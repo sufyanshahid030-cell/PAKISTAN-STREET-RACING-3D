@@ -20,8 +20,12 @@
 ## Phase 2 — Core game systems
 - [x] Source: 90-entry vehicle catalog, 20 paint swatches, persistent selection and controller performance application.
 - [x] Source: prototype HUD controls for next/previous catalog car and paint selection on the test vehicle.
-- [x] Source: procedural 3D vehicle preview with distinct Pakistan-market hatchback, sedan, pickup, van, SUV and sport silhouettes.\n- [x] Source: local ownership flags, cash purchase checks and garage BUY control.\n- [x] Source: starter cash grant for first-time profiles.\n- [ ] Garage showroom presentation and model-accurate manufacturer meshes.
-- [x] Source: offline cash, reputation, win count and eight-chapter unlock progression saved locally.\n- [x] Source: race-finish reward grants cash and reputation once per completed race.
+- [x] Source: procedural 3D vehicle preview with distinct Pakistan-market hatchback, sedan, pickup, van, SUV and sport silhouettes.
+- [x] Source: local ownership flags, cash purchase checks and garage BUY control.
+- [x] Source: starter cash grant for first-time profiles.
+- [ ] Garage showroom presentation and model-accurate manufacturer meshes.
+- [x] Source: offline cash, reputation, win count and eight-chapter unlock progression saved locally.
+- [x] Source: race-finish reward grants cash and reputation once per completed race.
 - [ ] Full career event graph, save migration and reward balancing.
 - [x] Source: ordered checkpoint validation and timed finish for a single test race.
 - [x] Source: configurable multi-lap checkpoint progression in race session manager.
@@ -34,7 +38,8 @@
 - [x] Source: editor-generated Pakistan city greybox with boulevard/cross roads and placeholder building blocks.
 - [ ] Art pass, local landmarks, traffic props and district-specific detail.
 - [ ] Additive district loading and mobile optimization.
-- [x] Source: 90-car roster including 30 Pakistan-market Suzuki, Toyota and Honda entries.\n- [ ] Replace procedural placeholders with licensed/created model-accurate meshes and detail textures.
+- [x] Source: 90-car roster including 30 Pakistan-market Suzuki, Toyota and Honda entries.
+- [ ] Replace procedural placeholders with licensed/created model-accurate meshes and detail textures.
 - [ ] Add paint/customization options toward 60+.
 - [ ] Career events and 8-chapter story.
 - [x] Source: configurable day/night lighting cycle in city blockout.
