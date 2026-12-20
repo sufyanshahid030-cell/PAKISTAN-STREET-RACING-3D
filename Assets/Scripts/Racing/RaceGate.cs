@@ -1,4 +1,5 @@
 using UnityEngine;
+
 namespace PakistanStreetRacing
 {
     [RequireComponent(typeof(BoxCollider))]
@@ -6,6 +7,7 @@ namespace PakistanStreetRacing
     {
         [SerializeField] private int gateIndex;
         [SerializeField] private RaceSessionManager race;
+
         public void Configure(int index, RaceSessionManager manager)
         {
             gateIndex = index;
@@ -13,10 +15,12 @@ namespace PakistanStreetRacing
             BoxCollider box = GetComponent<BoxCollider>();
             box.isTrigger = true;
         }
+
         private void OnTriggerEnter(Collider other)
         {
             ArcadeVehicleController vehicle = other.GetComponentInParent<ArcadeVehicleController>();
-            if (vehicle != null && race != null) race.TryPassGate(gateIndex);
+            if (vehicle != null && race != null)
+                race.TryPassGate(gateIndex, vehicle.transform);
         }
     }
 }
