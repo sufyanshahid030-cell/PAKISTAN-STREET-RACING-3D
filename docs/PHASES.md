@@ -114,7 +114,18 @@ This is the delivery contract for the Android-first game. A phase is not complet
 **Phase 8 status:** Backend-agnostic multiplayer session source and static checks are implemented. No networking provider is installed or connected, so online racing and private friend matches are not playable yet. Offline play remains the supported path.
 
 ## Phase 9 — Graphics & Optimization
-Materials, lighting, reflections, weather, day/night, audio, visual quality settings, thermal and frame-rate optimization.
+- [x] Source: four graphics presets (Ultra HDR, High, Balanced and Performance) with post-processing, shadow and anti-aliasing controls.
+- [x] Source: Android startup preset selection based on reported graphics memory, system RAM and processor count.
+- [x] Source: runtime frame-time governor with sustained slow-frame downgrade and stable-frame recovery; no third-party package required.
+- [x] Source: day/night cycle guards invalid duration values.
+- [x] Source: weather controller clamps particle emission and controls rain/fog state.
+- [x] Source: Phase 9 static validation added to GitHub Actions.
+- [ ] Configure and verify the actual URP pipeline asset for HDR, render scale, MSAA, shadow cascades and mobile renderer settings; runtime camera flags alone do not enable HDR in an incompatible pipeline.
+- [ ] Replace greybox/low-poly world and vehicle art with detailed original meshes, PBR materials, reflection probes, road decals, environment props and optimized LODs.
+- [ ] Add production audio mix, engine layers, surface sounds, ambience and spatial tuning.
+- [ ] Benchmark sustained FPS, memory, battery drain and thermal throttling on target Android devices; tune presets from real measurements.
+
+**Phase 9 status:** Adaptive quality and frame-time control source are implemented and statically checked. This does not make current greybox assets photorealistic or guarantee HDR output; URP asset configuration, detailed art, audio and physical-device performance validation remain outstanding.
 
 ## Phase 10 — Final QA & Android Release
 Unity build, APK signing and integrity checks, manifest/API verification, install testing, device QA and release artifact.
