@@ -119,7 +119,8 @@ if race_session_text:
 time_trial_path = root / "Assets/Scripts/Modes/TimeTrialController.cs"
 if time_trial_path.is_file():
     time_trial = time_trial_path.read_text(encoding="utf-8")
-    for token in ("BestTimeKey", "PlayerPrefs.SetFloat", "bool newBest", "if (active || race == null)"):
+    for token in ("BestTimeKey", "PlayerPrefs.SetFloat", "bool newBest", "if (active || race == null)", "private void OnDisable()", "race.SetCareerRewardsEnabled(true)"):
+
         if token not in time_trial:
             errors.append(f"time trial record/replay is missing: {token}")
 
