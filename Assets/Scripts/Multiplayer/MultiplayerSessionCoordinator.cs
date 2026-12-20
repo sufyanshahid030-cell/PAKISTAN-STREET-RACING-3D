@@ -1,0 +1,263 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PakistanStreetRacing
+{
+    public enum MultiplayerSessionState
+    {
+        Offline, Connecting, Lobby, Hosting, Joining, InRoom, StartingRace, Racing, Results, Disconnecting, Error
+    }
+
+    [Serializable]
+    public sealed class MultiplayerRoomSettings
+    {
+        public string roomCode;
+        public string trackId;
+        [Range(2, 8)] public int maxPlayers = 4;
+        public int laps = 3;
+        public bool isPrivate = true;
+
+        public bool IsValid(out string error)
+        {
+            if (string.IsNullOrWhiteSpace(roomCode) || roomCode.Trim().Length < 4 || roomCode.Trim().Length > 12)
+            { error = "Room code must be 4 to 12 characters."; return false; }
+            if (string.IsNullOrWhiteSpace(trackId))
+            { error = "A track must be selected."; return false; }
+            if (maxPlayers < 2 || maxPlayers > 8)
+            { error = "Room size must be between 2 and 8 players."; return false; }
+            if (laps < 1 || laps > 20)
+            { error = "Lap count must be between 1 and 20."; return false; }
+            error = null;
+            return true;
+        }
+    }
+
+    [Serializable]
+    public sealed class MultiplayerPlayerRecord
+    {
+        public string playerId;
+        public string displayName;
+        public string vehicleId;
+        public int paintIndex;
+        public bool isReady;
+        public int pingMilliseconds;
+    }
+
+    [Serializable]
+    public sealed class MultiplayerMatchResult
+    {
+        public string matchId;
+        public string playerId;
+        public int finishingPosition;
+        public float finishTimeSeconds;
+        public bool serverVerified;
+        public string verificationToken;
+        
+        public bool IsEligibleForOnlineReward()
+        {
+            return serverVerified && !string.IsNullOrWhiteSpace(matchId) &&
+                   !string.IsNullOrWhiteSpace(playerId) &&
+                   !string.IsNullOrWhiteSpace(verificationToken) &&
+                   finishingPosition > 0 && finishTimeSeconds > 0f;
+        }
+    }
+
+    // A provider adapter must implement real authenticated networking before a session can go live.
+    public interface IMultiplayerTransport
+    {
+        bool IsConnected { get; }
+        bool CreateRoom(MultiplayerRoomSettings settings, out string error);
+        bool JoinRoom(string roomCode, out string error);
+        bool SetReady(bool ready, out string error);
+        bool StartRace(out string error);
+        bool LeaveRoom(out string error);
+    }
+
+    public sealed class MultiplayerSessionCoordinator : MonoBehaviour
+    {
+        [SerializeField] private MonoBehaviour transportComponent;
+        [SerializeField] private string localPlayerId;
+        [SerializeField] private string localDisplayName = "Player";
+        private IMultiplayerTransport transport;
+        private readonly List<MultiplayerPlayerRecord> players = new List<MultiplayerPlayerRecord>();
+
+        public MultiplayerSessionState State { get; private set; } = MultiplayerSessionState.Offline;
+        public string LastError { get; private set; }
+        public MultiplayerRoomSettings CurrentRoom { get; private set; }
+        public IReadOnlyList<MultiplayerPlayerRecord> Players => players;
+        public bool IsHost { get; private set; }
+
+        private void Awake()
+        {
+            transport = transportComponent as IMultiplayerTransport;
+            if (string.IsNullOrWhiteSpace(localPlayerId))
+                localPlayerId = Guid.NewGuid().ToString("N");
+            if (transportComponent != null && transport == null)
+                SetError("Transport component does not implement IMultiplayerTransport.");
+        }
+
+        public bool ConfigureTransport(MonoBehaviour provider)
+        {
+            IMultiplayerTransport candidate = provider as IMultiplayerTransport;
+            if (candidate == null)
+            {
+                SetError("A valid multiplayer transport adapter is required.");
+                return false;
+            }
+            if (State != MultiplayerSessionState.Offline && State != MultiplayerSessionState.Error)
+                return false;
+            transportComponent = provider;
+            transport = candidate;
+            ClearError();
+            return true;
+        }
+
+        public bool CreatePrivateRoom(MultiplayerRoomSettings settings)
+        {
+            if (!CanBeginSession() || transport == null)
+                return Fail("Online service is not configured. Offline play remains available.");
+            string error;
+            if (settings == null || !settings.IsValid(out error)) return Fail(settings == null ? "Room settings are missing." : error);
+            State = MultiplayerSessionState.Hosting;
+            if (!transport.IsConnected || !transport.CreateRoom(settings, out error))
+                return Fail(string.IsNullOrEmpty(error) ? "Could not create room." : error);
+            CurrentRoom = settings;
+            IsHost = true;
+            players.Clear();
+            AddLocalPlayer();
+            State = MultiplayerSessionState.InRoom;
+            return true;
+        }
+
+        public bool JoinRoom(string roomCode)
+        {
+            if (!CanBeginSession() || transport == null)
+                return Fail("Online service is not configured. Offline play remains available.");
+            string code = (roomCode ?? string.Empty).Trim();
+            if (code.Length < 4 || code.Length > 12) return Fail("Enter a valid 4 to 12 character room code.");
+            State = MultiplayerSessionState.Joining;
+            string error;
+            if (!transport.IsConnected || !transport.JoinRoom(code, out error))
+                return Fail(string.IsNullOrEmpty(error) ? "Could not join room." : error);
+            IsHost = false;
+            State = MultiplayerSessionState.InRoom;
+            ClearError();
+            return true;
+        }
+
+        public bool SetLocalReady(bool ready)
+        {
+            if (State != MultiplayerSessionState.InRoom || transport == null) return false;
+            string error;
+            if (!transport.SetReady(ready, out error)) return Fail(error);
+            MultiplayerPlayerRecord local = FindLocalPlayer();
+            if (local != null) local.isReady = ready;
+            return true;
+        }
+
+        public bool TryStartRace()
+        {
+            if (State != MultiplayerSessionState.InRoom || !IsHost || transport == null)
+                return Fail("Only the room host can start a multiplayer race.");
+            if (players.Count < 2) return Fail("At least two confirmed players are required.");
+            for (int i = 0; i < players.Count; i++)
+                if (!players[i].isReady) return Fail("Every player must be ready before the race starts.");
+            State = MultiplayerSessionState.StartingRace;
+            string error;
+            if (!transport.StartRace(out error)) return Fail(string.IsNullOrEmpty(error) ? "Server rejected race start." : error);
+            State = MultiplayerSessionState.Racing;
+            return true;
+        }
+
+        public bool ApplyServerRoster(IList<MultiplayerPlayerRecord> roster)
+        {
+            if (State != MultiplayerSessionState.InRoom || roster == null || CurrentRoom == null) return false;
+            if (roster.Count < 1 || roster.Count > CurrentRoom.maxPlayers) return Fail("Server roster size is invalid.");
+            HashSet<string> ids = new HashSet<string>();
+            for (int i = 0; i < roster.Count; i++)
+            {
+                if (roster[i] == null || string.IsNullOrWhiteSpace(roster[i].playerId) ||
+                    !ids.Add(roster[i].playerId)) return Fail("Server roster contains an invalid or duplicate player.");
+            }
+            players.Clear();
+            for (int i = 0; i < roster.Count; i++)
+                players.Add(new MultiplayerPlayerRecord
+                {
+                    playerId = roster[i].playerId,
+                    displayName = roster[i].displayName,
+                    vehicleId = roster[i].vehicleId,
+                    paintIndex = Mathf.Max(0, roster[i].paintIndex),
+                    isReady = roster[i].isReady,
+                    pingMilliseconds = Mathf.Max(0, roster[i].pingMilliseconds)
+                });
+            return true;
+        }
+
+        public bool AcceptServerResult(MultiplayerMatchResult result)
+        {
+            if (State != MultiplayerSessionState.Racing || result == null || !result.IsEligibleForOnlineReward())
+                return Fail("Online result rejected: server verification is missing or invalid.");
+            if (result.playerId != localPlayerId)
+                return Fail("Online result belongs to a different player.");
+            State = MultiplayerSessionState.Results;
+            return true;
+        }
+
+        public bool LeaveRoom()
+        {
+            if (State == MultiplayerSessionState.Offline) return true;
+            if (transport == null) { ResetSession(); return true; }
+            State = MultiplayerSessionState.Disconnecting;
+            string error;
+            if (!transport.LeaveRoom(out error)) return Fail(string.IsNullOrEmpty(error) ? "Could not leave room cleanly." : error);
+            ResetSession();
+            return true;
+        }
+
+        private bool CanBeginSession()
+        {
+            return State == MultiplayerSessionState.Offline || State == MultiplayerSessionState.Error;
+        }
+
+        private void AddLocalPlayer()
+        {
+            players.Add(new MultiplayerPlayerRecord
+            {
+                playerId = localPlayerId,
+                displayName = localDisplayName,
+                isReady = false
+            });
+        }
+
+        private MultiplayerPlayerRecord FindLocalPlayer()
+        {
+            for (int i = 0; i < players.Count; i++)
+                if (players[i].playerId == localPlayerId) return players[i];
+            return null;
+        }
+
+        private bool Fail(string message)
+        {
+            SetError(message);
+            return false;
+        }
+
+        private void SetError(string message)
+        {
+            LastError = string.IsNullOrEmpty(message) ? "Multiplayer operation failed." : message;
+            State = MultiplayerSessionState.Error;
+        }
+
+        private void ClearError() { LastError = null; }
+
+        private void ResetSession()
+        {
+            players.Clear();
+            CurrentRoom = null;
+            IsHost = false;
+            ClearError();
+            State = MultiplayerSessionState.Offline;
+        }
+    }
+}
