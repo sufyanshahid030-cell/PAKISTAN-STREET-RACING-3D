@@ -30,3 +30,5 @@ jobs:
         run: python tools/validate_phase6.py
       - name: Validate Phase 7 career and story
         run: python tools/validate_phase7.py
+      - name: Validate Phase 8 multiplayer foundation
+        run: python tools/validate_phase8.py
