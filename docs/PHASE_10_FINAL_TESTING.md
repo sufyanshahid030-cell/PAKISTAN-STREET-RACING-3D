@@ -9,6 +9,16 @@ python tools/final_preflight.py
 
 The preflight runs source validators for Phases 1 and 3–9, checks the pinned Unity/package versions and Android build configuration, and reports release blockers separately from source failures. A successful preflight is **not** a Unity compile or an APK.
 
+## Unity batch build command
+
+After Unity 6000.0.38f1 and Android Build Support are installed and licensed, this entry point can generate the prototype scene if missing and run the Android build without interactive dialogs:
+
+```bash
+Unity -batchmode -quit -projectPath . -executeMethod AndroidBuildSetup.BuildArm64ApkBatch -logFile Builds/Android/unity-build.log
+```
+
+The command exits with a failure code if the Unity build fails. It still requires a valid Unity installation, Android toolchain and license. Configure signing securely in Unity before producing a distributable release.
+
 ## Current release gates
 - [x] Static source validators are part of GitHub Actions.
 - [x] Android build configuration declares package ID `com.sufyanshahid.psr3d`, landscape, min API 29, ARM64 and IL2CPP.
