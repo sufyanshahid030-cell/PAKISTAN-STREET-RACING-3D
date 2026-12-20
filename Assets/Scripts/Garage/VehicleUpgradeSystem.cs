@@ -1,0 +1,63 @@
+using UnityEngine;
+
+namespace PakistanStreetRacing
+{
+    /// <summary>Offline per-vehicle upgrade progression persisted with PlayerPrefs.</summary>
+    public sealed class VehicleUpgradeSystem : MonoBehaviour
+    {
+        private const int MaxLevel = 5;
+        private const string EnginePrefix = "PSR_Upgrade_Engine_";
+        private const string HandlingPrefix = "PSR_Upgrade_Handling_";
+        private const string BrakesPrefix = "PSR_Upgrade_Brakes_";
+        private static readonly int[] Costs = { 2500, 5000, 9000, 15000, 24000 };
+
+        public int EngineLevel(string vehicleId) => GetLevel(EnginePrefix, vehicleId);
+        public int HandlingLevel(string vehicleId) => GetLevel(HandlingPrefix, vehicleId);
+        public int BrakesLevel(string vehicleId) => GetLevel(BrakesPrefix, vehicleId);
+        public int NextUpgradeCost(string vehicleId, UpgradeType type)
+        {
+            int level = GetLevel(Prefix(type), vehicleId);
+            return level >= MaxLevel ? 0 : Costs[level];
+        }
+
+        public bool TryUpgrade(string vehicleId, UpgradeType type, PlayerProgression progression)
+        {
+            if (string.IsNullOrEmpty(vehicleId) || progression == null) return false;
+            string prefix = Prefix(type);
+            int level = GetLevel(prefix, vehicleId);
+            if (level >= MaxLevel || !progression.TrySpendCash(Costs[level])) return false;
+            PlayerPrefs.SetInt(prefix + vehicleId, level + 1);
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        public void ApplyTo(ArcadeVehicleController controller, VehicleDefinition vehicle)
+        {
+            if (controller == null || vehicle == null) return;
+            float engine = EngineLevel(vehicle.id) * 0.07f;
+            float handling = Mathf.Clamp01(vehicle.handling + HandlingLevel(vehicle.id) * 0.06f);
+            float brakes = BrakesLevel(vehicle.id) * 0.08f;
+            controller.ApplyGarageStats(
+                Mathf.Lerp(6500f, 14500f, vehicle.acceleration) * (1f + engine),
+                Mathf.Lerp(140f, 330f, vehicle.topSpeed) * (1f + engine * 0.45f),
+                handling,
+                11000f * (1f + brakes));
+        }
+
+        private static int GetLevel(string prefix, string vehicleId) =>
+            string.IsNullOrEmpty(vehicleId) ? 0 : Mathf.Clamp(PlayerPrefs.GetInt(prefix + vehicleId, 0), 0, MaxLevel);
+
+        private static string Prefix(UpgradeType type)
+        {
+            switch (type)
+            {
+                case UpgradeType.Engine: return EnginePrefix;
+                case UpgradeType.Handling: return HandlingPrefix;
+                case UpgradeType.Brakes: return BrakesPrefix;
+                default: return EnginePrefix;
+            }
+        }
+    }
+
+    public enum UpgradeType { Engine, Handling, Brakes }
+}
