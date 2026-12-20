@@ -95,6 +95,11 @@ namespace PakistanStreetRacing
             if (progress.finished || gateIndex != progress.nextGate) return;
 
             progress.nextGate++;
+            if (vehicleRoot == player)
+            {
+                nextGate = progress.nextGate;
+                Status = "CHECKPOINT " + progress.nextGate + " / " + checkpointCount;
+            }
             if (progress.nextGate < checkpointCount) return;
 
             if (progress.lap >= totalLaps)
