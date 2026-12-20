@@ -18,10 +18,12 @@ namespace PakistanStreetRacing
 
         public void Load()
         {
-            Cash = Mathf.Max(0, PlayerPrefs.GetInt(CashKey, 0));
+            bool firstProfile = !PlayerPrefs.HasKey(CashKey);
+            Cash = firstProfile ? 15000 : Mathf.Max(0, PlayerPrefs.GetInt(CashKey, 0));
             Reputation = Mathf.Max(0, PlayerPrefs.GetInt(ReputationKey, 0));
             UnlockedChapter = Mathf.Clamp(PlayerPrefs.GetInt(ChapterKey, 1), 1, 8);
             Wins = Mathf.Max(0, PlayerPrefs.GetInt(WinsKey, 0));
+            if (firstProfile) Save();
         }
 
         public void AwardRace(int cashReward, int reputationReward)
