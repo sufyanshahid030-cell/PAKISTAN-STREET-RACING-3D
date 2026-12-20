@@ -12,8 +12,11 @@ namespace PakistanStreetRacing
 
         private void Awake()
         {
-            if (visualRoot == null) Build("Street");
-            SetPaint(bodyColor);
+            if (visualRoot == null)
+            {
+                Build("Street");
+                SetPaint(bodyColor);
+            }
         }
 
         public Renderer[] GetPaintRenderers() => paintParts.ToArray();
