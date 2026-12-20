@@ -19,10 +19,15 @@ namespace PakistanStreetRacing
             cashText = cashLabel;
             buyButton = purchaseButton;
             Refresh();
-            if (garage != null) garage.SelectionChanged += OnSelectionChanged;
         }
 
-        private void OnDestroy()
+        private void OnEnable()
+        {
+            if (garage != null) garage.SelectionChanged += OnSelectionChanged;
+            Refresh();
+        }
+
+        private void OnDisable()
         {
             if (garage != null) garage.SelectionChanged -= OnSelectionChanged;
         }
