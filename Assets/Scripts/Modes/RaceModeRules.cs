@@ -30,6 +30,8 @@ namespace PakistanStreetRacing
                 case GameMode.Parking: return new RaceModeRuleset(mode, 1, 1, false, false);
                 case GameMode.PoliceChase: return new RaceModeRuleset(mode, 1, 1, false, false);
                 case GameMode.DrivingChallenges: return new RaceModeRuleset(mode, 1, 4, false, false);
+                case GameMode.OnlineRace:
+                case GameMode.PrivateFriendMatch: return new RaceModeRuleset(mode, 3, 6, true, false);
                 default: return new RaceModeRuleset(mode, 1, 4, false, true);
             }
         }
