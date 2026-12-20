@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 import sys
+import json
 
 root = Path(__file__).resolve().parents[1]
 sources = sorted((root / "Assets").rglob("*.cs"))
@@ -37,6 +38,8 @@ for name, paths in classes.items():
         errors.append(f"duplicate type '{name}': " + ", ".join(paths))
 
 required = [
+    "Packages/manifest.json",
+    "ProjectSettings/ProjectVersion.txt",
     "Assets/Scripts/Vehicle/ArcadeVehicleController.cs",
     "Assets/Scripts/Vehicle/VehicleHeadlightController.cs",
     "Assets/Scripts/World/DayNightCycle.cs",
@@ -58,6 +61,17 @@ required = [
 for relative in required:
     if not (root / relative).is_file():
         errors.append(f"missing required source: {relative}")
+
+manifest_path = root / "Packages/manifest.json"
+if manifest_path.is_file():
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if "com.unity.render-pipelines.universal" not in manifest.get("dependencies", {}):
+            errors.append("Unity package manifest is missing URP")
+        if "com.unity.ugui" not in manifest.get("dependencies", {}):
+            errors.append("Unity package manifest is missing UGUI")
+    except (json.JSONDecodeError, OSError) as exc:
+        errors.append(f"invalid Unity package manifest: {exc}")
 
 # Catch accidentally committed escaped line breaks in executable C# source.
 for path in sources:
