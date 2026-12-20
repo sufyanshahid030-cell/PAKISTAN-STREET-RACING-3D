@@ -14,6 +14,7 @@ namespace PakistanStreetRacing
 
         private void Awake()
         {
+            fullDayDurationSeconds = Mathf.Max(60f, fullDayDurationSeconds);
             ambientColor = BuildAmbientGradient();
             sunColor = BuildSunGradient();
             sunIntensity = new AnimationCurve(
@@ -24,6 +25,7 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
+            fullDayDurationSeconds = Mathf.Max(60f, fullDayDurationSeconds);
             timeOfDay = Mathf.Repeat(timeOfDay + Time.deltaTime / fullDayDurationSeconds, 1f);
             ApplyLighting();
         }
