@@ -6,17 +6,21 @@
 - [ ] Add CI/static validation for repository hygiene.
 
 ## Phase 1 — Driving vertical slice
-- [ ] One controllable car with Rigidbody-based handling.
-- [ ] Touch input layer with steer/throttle/brake/handbrake.
-- [ ] Chase and cockpit camera switching.
-- [ ] Speedometer, pause and restart.
-- [ ] Test track and repeatable race loop.
-- [ ] Test on Android device and tune performance.
+- [x] Source: Rigidbody-based car controller.
+- [x] Source: touch input bridge and hold controls (steer/throttle/brake/reverse/handbrake).
+- [x] Source: chase and cockpit camera switching.
+- [x] Source: speedometer HUD.
+- [x] Source: editor-generated test road and ordered checkpoint/finish gates.
+- [x] Source: race timer and checkpoint progression HUD.
+- [ ] Unity compile and generated-scene play test.
+- [ ] Tune handling and test on Android device.
+- [ ] Pause/restart flow and complete race results screen.
 
 ## Phase 2 — Core game systems
 - [ ] Vehicle data/configuration and garage.
 - [ ] Save system, player profile and progression.
-- [ ] Race rules, checkpoints, results and rewards.
+- [x] Source: ordered checkpoint validation and timed finish for a single test race.
+- [ ] Multi-lap race rules, results and rewards.
 - [ ] Audio, UI navigation and settings.
 - [ ] Traffic and basic AI opponents.
 
