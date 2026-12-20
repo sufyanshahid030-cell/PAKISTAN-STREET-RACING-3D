@@ -160,7 +160,11 @@ public static class PrototypeSceneBuilder
         CreateHoldButton(canvasObject.transform, "BRAKE", new Vector2(1f, 0f), new Vector2(-300f, 145f), new Vector2(125f, 110f), mobileInput, HoldControlButton.Control.Brake);
         CreateHoldButton(canvasObject.transform, "REVERSE", new Vector2(1f, 0f), new Vector2(-445f, 145f), new Vector2(125f, 110f), mobileInput, HoldControlButton.Control.Reverse);
         CreateHoldButton(canvasObject.transform, "GAS", new Vector2(1f, 0f), new Vector2(-150f, 145f), new Vector2(125f, 145f), mobileInput, HoldControlButton.Control.Throttle);
-        CreateHoldButton(canvasObject.transform, "HANDBRAKE", new Vector2(1f, 0f), new Vector2(-150f, 300f), new Vector2(125f, 85f), mobileInput, HoldControlButton.Control.Handbrake);\n        CreateHoldButton(canvasObject.transform, "NITRO", new Vector2(1f, 0f), new Vector2(-300f, 300f), new Vector2(125f, 85f), mobileInput, HoldControlButton.Control.Nitro);\n        Text nitroText = CreateText(canvasObject.transform, "Nitro Charge", "NITRO 100%", new Vector2(0f, 0f), new Vector2(220f, 65f), new Vector2(220f, 45f), 18, TextAnchor.MiddleCenter);\n        NitroHUD nitroHud = canvasObject.AddComponent<NitroHUD>();\n        nitroHud.Configure(nitro, nitroText);
+        CreateHoldButton(canvasObject.transform, "HANDBRAKE", new Vector2(1f, 0f), new Vector2(-150f, 300f), new Vector2(125f, 85f), mobileInput, HoldControlButton.Control.Handbrake);
+        CreateHoldButton(canvasObject.transform, "NITRO", new Vector2(1f, 0f), new Vector2(-300f, 300f), new Vector2(125f, 85f), mobileInput, HoldControlButton.Control.Nitro);
+        Text nitroText = CreateText(canvasObject.transform, "Nitro Charge", "NITRO 100%", new Vector2(0f, 0f), new Vector2(220f, 65f), new Vector2(220f, 45f), 18, TextAnchor.MiddleCenter);
+        NitroHUD nitroHud = canvasObject.AddComponent<NitroHUD>();
+        nitroHud.Configure(nitro, nitroText);
 
         GameObject cameraButton = CreateButton(canvasObject.transform, "CAMERA", new Vector2(1f, 1f), new Vector2(-115f, -75f), new Vector2(175f, 65f));
         cameraButton.AddComponent<CameraToggleButton>().Configure(switcher);
