@@ -103,6 +103,8 @@ if race_session_path.is_file():
 race_session_text = race_session_path.read_text(encoding="utf-8") if race_session_path.is_file() else ""
 if race_session_text and "CompetitorCount" not in race_session_text:
     errors.append("race session does not expose the live competitor count")
+if race_session_text and "if (!competitors.TryGetValue(vehicleRoot, out progress)) return;" not in race_session_text:
+    errors.append("race session allows unregistered traffic to enter race results")
 results_hud_path = root / "Assets/Scripts/UI/RaceResultsHUD.cs"
 if results_hud_path.is_file():
     results_hud = results_hud_path.read_text(encoding="utf-8")
