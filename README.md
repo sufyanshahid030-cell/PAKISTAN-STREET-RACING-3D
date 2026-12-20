@@ -21,20 +21,21 @@ An Android-first, offline-first 3D open-world street racing game project.
 - Mobile input bridge and hold controls for steering, throttle, brake, reverse and handbrake.
 - Chase/cockpit camera switching and chase-camera follow.
 - Speed and race timer/status HUD components.
-- Race checkpoint gates, ordered checkpoint validation, finish timing, pause/resume and restart.
+- Race checkpoint gates, player-only ordered checkpoint validation, finish timing, pause/resume, restart and a race-results overlay.
 - Data-driven 90-entry vehicle catalog: Suzuki Mehran, Alto, Cultus, Swift, Wagon R, Ravi, Bolan, Toyota Corolla, Yaris, Hilux, Fortuner, Land Cruiser, Prado, Honda Civic, City, BR-V and more; plus 20 paint swatches.
-- Persistent 90-car vehicle/paint selection, prototype garage HUD controls and vehicle performance application.
+- Persistent 90-car vehicle/paint selection, prototype garage HUD controls, ownership/purchase checks, starter cash and vehicle performance application.
 - Procedural low-poly 3D car visuals with body, cabin, windows, lights, wheels and pickup-bed details; garage selection changes vehicle class silhouette and paint.
-- Reusable waypoint-following AI driver and two placeholder rivals in the prototype scene (no obstacle avoidance).
+- Reusable waypoint-following AI driver with forward obstacle sensing/braking and two placeholder rivals in the prototype scene.
 - Catalog data for all 15 planned modes.
-- Offline player progression save data for cash, reputation, wins and chapter unlocks.
+- Offline player progression save data for cash, reputation, wins, career-event completion and chapter unlocks.
+- 24 Pakistan-inspired career events across eight chapters, with district names, cash/reputation rewards, a next-event HUD label and race-result summary.
 - Editor-generated Pakistan city greybox with a basic road grid, placeholder buildings and a simple traffic route.
 - Configurable multi-lap checkpoint progression (the current straight test scene is still one lap).
-- Waypoint traffic spawner prototype and a day/night lighting cycle in the city blockout.
+- Waypoint traffic spawner prototype with configurable spawn spacing and route-facing orientation, plus a day/night lighting cycle in the city blockout.
 - Unity Editor scene generator at PSR > Create Prototype Scene.
 
 ## Current status
-The repository contains an early Unity source prototype and an Editor scene generator. The 90-car roster has data definitions; the current scene uses procedural low-poly placeholder visuals, not manufacturer-accurate finished models. Real-world brand/model names are roster labels; model-specific 3D assets and licensing/brand approvals have not been supplied. The garage is a prototype HUD, and the AI rivals use simple fixed waypoint routes without obstacle avoidance. It is **not yet a complete Unity project** and has not been compiled or tested in Unity or on an Android device. No installable APK has been produced or verified.
+The repository contains an early Unity source prototype and an Editor scene generator. The 90-car roster has data definitions; the current scene uses procedural low-poly placeholder visuals, not manufacturer-accurate finished models. Real-world brand/model names are roster labels; model-specific 3D assets and licensing/brand approvals have not been supplied. The garage is a prototype HUD, and the AI rivals use simple fixed waypoint routes with basic obstacle braking; overtaking, lane discipline and collision recovery remain unfinished. Career event progression and results are source-level prototypes and still need in-Unity play testing. It is **not yet a complete Unity project** and has not been compiled or tested in Unity or on an Android device. No installable APK has been produced or verified.
 
 ## Start
 Create a Unity 6 LTS 3D URP project, copy this repository's Assets folder into it, then follow docs/UNITY_SETUP.md. The generated scene is a greybox test scene, not final game art.
