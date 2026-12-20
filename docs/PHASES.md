@@ -41,7 +41,18 @@ This is the delivery contract for the Android-first game. A phase is not complet
 **Phase 3 status:** Catalog, ownership, paint and prototype garage source are implemented and statically checked. The phase is not fully accepted until detailed car assets, balanced upgrades, Unity play tests and Android device validation are complete.
 
 ## Phase 4 — Pakistan Open World
-Connected districts, roads, landmarks, highways, environment streaming and world interaction.
+- [x] Source: expanded city greybox footprint to a 920m x 920m ground area.
+- [x] Source: nine Pakistan-inspired districts (Old City, Modern Centre, Residential, Industrial, Canal Road, University, Outskirts, Ring Road and Hill View).
+- [x] Source: district-local building block generation with varied heights and material palette.
+- [x] Source: expanded arterial roads and a four-sided perimeter bypass with road markings.
+- [x] Source: distance-based district chunk activation with load/unload hysteresis and periodic refresh.
+- [x] Source: street lighting, day/night cycle, weather and traffic-template hooks retained in the blockout builder.
+- [x] Source: Phase 4 static validation added to GitHub Actions.
+- [ ] Replace greybox buildings/roads and landmark placeholders with detailed original Pakistan-inspired art, terrain, props, signage and road furniture.
+- [ ] Add robust world bounds, route/navigation data, district transitions and streaming stress tests.
+- [ ] Unity compile, generated-scene play test, traffic/camera/lighting checks and Android performance validation.
+
+**Phase 4 status:** Expanded nine-district greybox and source-level chunk streaming are implemented. This is not a finished detailed open world; full acceptance is pending art/content production, Unity play testing and Android performance validation.
 
 ## Phase 5 — Traffic & AI
 Civilian traffic, racing rivals, police behaviour, obstacle avoidance, lane discipline and recovery.
