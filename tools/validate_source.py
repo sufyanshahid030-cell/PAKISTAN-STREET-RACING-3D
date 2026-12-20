@@ -250,6 +250,18 @@ if mobile_input_path.is_file() and hold_button_path.is_file():
         if token not in hold_button:
             errors.append(f"directional touch release handling is missing: {token}")
 
+# Guard the driving controller against using planar velocity before declaration.
+vehicle_path = root / "Assets/Scripts/Vehicle/ArcadeVehicleController.cs"
+if vehicle_path.is_file():
+    vehicle_source = vehicle_path.read_text(encoding="utf-8")
+    fixed_start = vehicle_source.find("private void FixedUpdate()")
+    fixed_end = vehicle_source.find("\n        public void ApplyGarageStats", fixed_start)
+    fixed_body = vehicle_source[fixed_start:fixed_end] if fixed_start >= 0 and fixed_end > fixed_start else ""
+    declaration = fixed_body.find("Vector3 planarVelocity =")
+    first_use = fixed_body.find("planarVelocity.magnitude")
+    if declaration < 0 or first_use < 0 or declaration > first_use:
+        errors.append("vehicle FixedUpdate uses planarVelocity before its declaration")
+
 if errors:
     print("\n".join("ERROR: " + item for item in errors))
     sys.exit(1)
