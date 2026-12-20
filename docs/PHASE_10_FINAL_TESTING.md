@@ -19,6 +19,16 @@ Unity -batchmode -quit -projectPath . -executeMethod AndroidBuildSetup.BuildArm6
 
 The command exits with a failure code if the Unity build fails. It still requires a valid Unity installation, Android toolchain and license. Configure signing securely in Unity before producing a distributable release.
 
+## APK integrity and signing verification
+
+After Unity creates the APK, run this on a machine with Android SDK Build Tools (`aapt` and `apksigner`) on PATH:
+
+```bash
+python tools/verify_apk.py Builds/Android/PSR-Android-ARM64.apk
+```
+
+The verifier checks ZIP CRC, manifest presence, DEX bytecode, ARM64 native libraries, package ID, minSdk and APK signature, then prints a SHA-256 checksum. It fails closed if the Android SDK verification tools are unavailable. This is an artifact check, not gameplay/device QA.
+
 ## Current release gates
 - [x] Static source validators are part of GitHub Actions.
 - [x] Android build configuration declares package ID `com.sufyanshahid.psr3d`, landscape, min API 29, ARM64 and IL2CPP.
@@ -27,7 +37,7 @@ The command exits with a failure code if the Unity build fails. It still require
 - [ ] Generate and save the prototype scene; verify it is included in Build Settings.
 - [ ] Resolve every Unity import/compiler error and test the scene in Play mode.
 - [ ] Build a signed ARM64 APK using a privately stored release keystore. Never commit keystore files or passwords.
-- [ ] Verify APK ZIP integrity, Android manifest, package ID, minSdk 29, ARM64 native libraries, DEX files and signing certificate.
+- [ ] Run `tools/verify_apk.py` and verify APK ZIP integrity, Android manifest, package ID, minSdk 29, ARM64 native libraries, DEX files and signing certificate.
 - [ ] Install and test on a physical Android 15 device: launch, touch controls, camera switching, driving, garage, race, pause/restart, graphics and thermal stability.
 - [ ] Archive a tested APK and publish a release with a checksum.
 
