@@ -28,6 +28,7 @@ namespace PakistanStreetRacing
         public void Apply(WeatherPreset next)
         {
             preset = next;
+            rainRate = Mathf.Max(0f, rainRate);
             RenderSettings.fog = preset == WeatherPreset.DenseFog;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = preset == WeatherPreset.DenseFog
