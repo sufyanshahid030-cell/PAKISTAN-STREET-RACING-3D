@@ -28,14 +28,19 @@ An Android-first, offline-first 3D open-world street racing game project.
 - Reusable waypoint-following AI driver with forward obstacle sensing/braking and two placeholder rivals in the prototype scene.
 - Catalog data for all 15 planned modes.
 - Offline player progression save data for cash, reputation, wins, career-event completion and chapter unlocks.
-- 24 Pakistan-inspired career events across eight chapters, with district names, cash/reputation rewards, a next-event HUD label and race-result summary.\n- Eight story chapters with Pakistan locations, mission objectives, start/progress HUD, persistent completion tracking and chapter rewards.\n- Prototype police chase with two pursuit vehicles, escape-distance progress, capture/escape outcomes and reset controls.
+- 24 Pakistan-inspired career events across eight chapters, with district names, cash/reputation rewards, a next-event HUD label and race-result summary.
+- Eight story chapters with Pakistan locations, mission objectives, start/progress HUD, persistent completion tracking and chapter rewards.
+- Prototype police chase with two pursuit vehicles, escape-distance progress, capture/escape outcomes and reset controls.
 - Editor-generated Pakistan city greybox with a basic road grid, placeholder buildings and a simple traffic route.
 - Configurable multi-lap checkpoint progression (the current straight test scene is still one lap).
 - Ultra HDR camera/post-processing preset with ACES tonemapping, color grading, bloom and vignette, plus Ultra HDR/High/Balanced/Performance in-game quality selection.
 - Waypoint traffic spawner prototype with configurable spawn spacing and route-facing orientation, plus a day/night lighting cycle in the city blockout.
 - Unity Editor scene generator at PSR > Create Prototype Scene.
 
-## Automated source checks\nA GitHub Actions workflow runs `python tools/validate_source.py` on pushes and pull requests. It checks C# brace balance, duplicate top-level type names and key source-file presence. This is a lightweight hygiene check only; it does not compile Unity scripts or build an APK.\n\n## Current status
+## Automated source checks
+A GitHub Actions workflow runs `python tools/validate_source.py` on pushes and pull requests. It checks C# brace balance, duplicate top-level type names and key source-file presence. This is a lightweight hygiene check only; it does not compile Unity scripts or build an APK.
+
+## Current status
 The repository contains an early Unity source prototype and an Editor scene generator. The Ultra HDR preset requires HDR to be enabled on the active URP Asset and real HDR output is dependent on compatible device hardware. The 90-car roster has data definitions; the current scene uses procedural low-poly placeholder visuals, not manufacturer-accurate finished models. Real-world brand/model names are roster labels; model-specific 3D assets and licensing/brand approvals have not been supplied. The garage is a prototype HUD, and the AI rivals use simple fixed waypoint routes with basic obstacle braking; overtaking, lane discipline and collision recovery remain unfinished. Career event progression and results are source-level prototypes and still need in-Unity play testing. It is **not yet a complete Unity project** and has not been compiled or tested in Unity or on an Android device. No installable APK has been produced or verified.
 
 ## Start
