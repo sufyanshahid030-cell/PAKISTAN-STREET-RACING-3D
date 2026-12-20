@@ -9,6 +9,7 @@ namespace PakistanStreetRacing
         private const string PaintKey = "PSR_Garage_SelectedPaint";
         [SerializeField] private ArcadeVehicleController vehicleController;
         [SerializeField] private Renderer[] paintRenderers;
+        [SerializeField] private ProceduralCarVisual carVisual;
         [SerializeField] private int selectedVehicleIndex;
         [SerializeField] private int selectedPaintIndex;
         public event Action<VehicleDefinition, int> SelectionChanged;
@@ -66,6 +67,7 @@ namespace PakistanStreetRacing
         {
             if (paintRenderers == null) return;
             Color color = GarageCatalog.Paints[selectedPaintIndex];
+            if (carVisual != null) carVisual.SetPaint(color);
             foreach (Renderer target in paintRenderers)
             {
                 if (target == null) continue;
