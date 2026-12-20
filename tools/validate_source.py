@@ -44,6 +44,7 @@ required = [
     "Assets/Scripts/Vehicle/NitroBoostController.cs",
     "Assets/Scripts/Modes/DriftScoreController.cs",
     "Assets/Scripts/UI/DriftScoreHUD.cs",
+    "Assets/Scripts/UI/RacePositionHUD.cs",
 ]
 for relative in required:
     if not (root / relative).is_file():
@@ -60,7 +61,7 @@ builder_path = root / "Assets/Editor/PrototypeSceneBuilder.cs"
 if builder_path.is_file():
     builder = builder_path.read_text(encoding="utf-8")
     for token in ("AddComponent<NitroBoostController>()", "AddComponent<DriftScoreController>()",
-                  "HoldControlButton.Control.Nitro", "driftHud.Configure"):
+                  "HoldControlButton.Control.Nitro", "driftHud.Configure", "positionHud.Configure"):
         if token not in builder:
             errors.append(f"prototype scene is missing integration: {token}")
 
