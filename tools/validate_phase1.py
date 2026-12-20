@@ -36,8 +36,26 @@ if android_setup.is_file():
         if token not in source:
             errors.append(f"Android build foundation missing: {token}")
 
-if builder.is_file() and "Create Prototype Scene" not in builder.read_text(encoding="utf-8"):
-    errors.append("prototype scene generator menu is missing")
+if builder.is_file():
+    source = builder.read_text(encoding="utf-8")
+    if "Create Prototype Scene" not in source:
+        errors.append("prototype scene generator menu is missing")
+    required_wiring = (
+        "DayNightCycle", "dayNight.Configure(light, 900f)",
+        "MobileFrameRateGovernor", "VehicleCameraSwitcher",
+        "switcher.Configure(chase, cockpit)", "MobileVehicleInput",
+        "RaceSessionManager", "race.Configure(3, car.transform, 1)",
+        "PlayerProgression", "CreateRaceGate", "CreateHoldButton",
+        "VehicleHUD", "RaceHUD", "RaceResultsHUD",
+        "EventSystem", "StandaloneInputModule",
+    )
+    for token in required_wiring:
+        if token not in source:
+            errors.append(f"prototype core wiring missing: {token}")
+    progression_at = source.find("PlayerProgression progression = car.AddComponent<PlayerProgression>();")
+    race_config_at = source.find("race.Configure(3, car.transform, 1);")
+    if progression_at < 0 or race_config_at < 0 or progression_at > race_config_at:
+        errors.append("PlayerProgression must be attached before RaceSessionManager.Configure")
 
 if errors:
     print("PHASE 1 FOUNDATION: FAILED")
