@@ -90,6 +90,9 @@ public static class PrototypeSceneBuilder
         switcher.Configure(chase, cockpit);
         VisualQualityManager visualQuality = cameraSystem.AddComponent<VisualQualityManager>();
         visualQuality.Configure(new Camera[] { chase, cockpit }, VisualQualityManager.QualityPreset.UltraHDR);
+        GameObject graphicsButton = CreateButton(canvasObject.transform, "GRAPHICS: ULTRA HDR", new Vector2(1f, 1f), new Vector2(-355f, -75f), new Vector2(220f, 60f));
+        VisualQualityHUD qualityHud = canvasObject.AddComponent<VisualQualityHUD>();
+        qualityHud.Configure(visualQuality, graphicsButton.GetComponent<Button>(), graphicsButton.GetComponentInChildren<Text>());
 
         GameObject eventSystem = new GameObject("EventSystem");
         eventSystem.AddComponent<EventSystem>();
