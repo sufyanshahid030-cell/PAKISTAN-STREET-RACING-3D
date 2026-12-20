@@ -63,6 +63,30 @@ namespace PakistanStreetRacing
             return true;
         }
 
+        public int GetUpgradeLevel(UpgradeType type)
+        {
+            if (upgrades == null) return 0;
+            string id = SelectedVehicle.id;
+            switch (type)
+            {
+                case UpgradeType.Engine: return upgrades.EngineLevel(id);
+                case UpgradeType.Handling: return upgrades.HandlingLevel(id);
+                case UpgradeType.Brakes: return upgrades.BrakesLevel(id);
+                default: return 0;
+            }
+        }
+
+        public int GetUpgradeCost(UpgradeType type) =>
+            upgrades == null ? 0 : upgrades.NextUpgradeCost(SelectedVehicle.id, type);
+
+        public bool BuyUpgrade(UpgradeType type)
+        {
+            if (!SelectedVehicleOwned || upgrades == null || progression == null) return false;
+            bool purchased = upgrades.TryUpgrade(SelectedVehicle.id, type, progression);
+            if (purchased) ApplySelection();
+            return purchased;
+        }
+
         public bool IsOwned(int index)
         {
             VehicleDefinition data = GarageCatalog.GetVehicle(index);
