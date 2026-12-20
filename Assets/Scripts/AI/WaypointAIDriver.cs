@@ -90,7 +90,7 @@ namespace PakistanStreetRacing
             return false;
         }
 
-        private float GetObstacleDistance()
+        private float GetObstacleDistance(out float avoidanceSteer)
         {
             Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
             int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward, obstacleHits, obstacleDetectionDistance);
