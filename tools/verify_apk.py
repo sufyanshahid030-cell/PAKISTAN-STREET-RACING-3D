@@ -21,6 +21,10 @@ def run_tool(name, args):
         raise RuntimeError(f"{name} failed: {(result.stdout + result.stderr).strip()}")
     return result.stdout + result.stderr
 
+def is_arm64_elf(data):
+    """Return true only for a 64-bit little-endian AArch64 ELF shared object."""
+    return (len(data) >= 20 and data[:4] == bytes([127, 69, 76, 70]) and data[4] == 2 and data[5] == 1 and int.from_bytes(data[18:20], "little") == 183)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
@@ -43,8 +47,13 @@ def main():
                 failures.append("AndroidManifest.xml is missing")
             if not any(re.fullmatch(r"classes\d*\.dex", Path(n).name) for n in names):
                 failures.append("No DEX bytecode file found")
-            if not any(n.startswith("lib/arm64-v8a/") and n.endswith(".so") for n in names):
+            arm64_libs = [n for n in names if n.startswith("lib/arm64-v8a/") and n.endswith(".so")]
+            if not arm64_libs:
                 failures.append("No ARM64 native library found under lib/arm64-v8a/")
+            else:
+                for lib in arm64_libs:
+                    if not is_arm64_elf(archive.read(lib)):
+                        failures.append(f"Native library is not a valid 64-bit little-endian AArch64 ELF: {lib}")
     except (zipfile.BadZipFile, OSError) as exc:
         failures.append(f"APK is not a readable ZIP archive: {exc}")
 
@@ -77,7 +86,7 @@ def main():
             print(f"FAIL: {item}")
         print(f"RESULT: FAILED ({len(failures)} issue(s))")
         return 1
-    print("PASS: ZIP integrity, manifest, DEX, ARM64 native library, package ID, minSdk and signature")
+    print("PASS: ZIP integrity, manifest, DEX, AArch64 ELF libraries, package ID, minSdk and signature")
     print("RESULT: VERIFIED")
     return 0
 
