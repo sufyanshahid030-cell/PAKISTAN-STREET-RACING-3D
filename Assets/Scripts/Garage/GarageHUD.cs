@@ -10,14 +10,16 @@ namespace PakistanStreetRacing
         [SerializeField] private Text paintText;
         [SerializeField] private Text cashText;
         [SerializeField] private Button buyButton;
+        [SerializeField] private Text upgradeText;
 
-        public void Configure(GarageSelection selection, Text vehicleLabel, Text paintLabel, Text cashLabel = null, Button purchaseButton = null)
+        public void Configure(GarageSelection selection, Text vehicleLabel, Text paintLabel, Text cashLabel = null, Button purchaseButton = null, Text upgradesLabel = null)
         {
             garage = selection;
             vehicleText = vehicleLabel;
             paintText = paintLabel;
             cashText = cashLabel;
             buyButton = purchaseButton;
+            upgradeText = upgradesLabel;
             Refresh();
         }
 
@@ -35,11 +37,23 @@ namespace PakistanStreetRacing
         public void NextVehicle() { if (garage != null) garage.SelectNextVehicle(); }
         public void PreviousVehicle() { if (garage != null) garage.SelectPreviousVehicle(); }
         public void NextPaint() { if (garage != null) garage.SelectPaint(garage.SelectedPaintIndex + 1); }
+
         public void BuySelected()
         {
             if (garage == null) return;
             bool purchased = garage.BuySelectedVehicle();
             if (!purchased) Debug.Log("Not enough cash to purchase this vehicle.");
+            Refresh();
+        }
+
+        public void UpgradeEngine() => BuyUpgrade(UpgradeType.Engine);
+        public void UpgradeHandling() => BuyUpgrade(UpgradeType.Handling);
+        public void UpgradeBrakes() => BuyUpgrade(UpgradeType.Brakes);
+
+        private void BuyUpgrade(UpgradeType type)
+        {
+            if (garage == null) return;
+            if (!garage.BuyUpgrade(type)) Debug.Log("Upgrade unavailable: vehicle must be owned and sufficient cash is required.");
             Refresh();
         }
 
@@ -59,6 +73,12 @@ namespace PakistanStreetRacing
                 buyButton.interactable = !owned && garage.Cash >= data.unlockCost;
                 Text label = buyButton.GetComponentInChildren<Text>();
                 if (label != null) label.text = owned ? "OWNED" : "BUY Rs " + data.unlockCost;
+            }
+            if (upgradeText != null)
+            {
+                upgradeText.text = owned
+                    ? "UPGRADES  ENGINE " + garage.GetUpgradeLevel(UpgradeType.Engine) + "/5  HANDLING " + garage.GetUpgradeLevel(UpgradeType.Handling) + "/5  BRAKES " + garage.GetUpgradeLevel(UpgradeType.Brakes) + "/5"
+                    : "BUY VEHICLE TO UNLOCK UPGRADES";
             }
         }
     }
