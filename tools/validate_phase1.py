@@ -42,6 +42,7 @@ if builder.is_file():
         errors.append("prototype scene generator menu is missing")
     required_wiring = (
         "DayNightCycle", "dayNight.Configure(light, 900f)",
+        "headlightController.Configure(dayNight, new Light[] { leftHeadlight, rightHeadlight })",
         "MobileFrameRateGovernor", "VehicleCameraSwitcher",
         "switcher.Configure(chase, cockpit)", "MobileVehicleInput",
         "RaceSessionManager", "race.Configure(3, car.transform, 1)",
