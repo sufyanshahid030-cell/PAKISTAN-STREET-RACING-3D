@@ -109,7 +109,7 @@ if race_session_text and "if (!competitors.TryGetValue(vehicleRoot, out progress
 ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
 if ai_driver_path.is_file():
     ai_driver = ai_driver_path.read_text(encoding="utf-8")
-    for token in ("private bool TrySelectWaypoint()", "if (!TrySelectWaypoint())", "private float GetObstacleDistance(out float avoidanceSteer)", "vehicle.SetSteering(obstacleSteering * obstacleAvoidanceStrength)", "nearestSteer = side"):
+    for token in ("private bool TrySelectWaypoint()", "if (!TrySelectWaypoint())", "private float GetObstacleDistance(out float avoidanceSteer)", "vehicle.SetSteering(obstacleSteering * obstacleAvoidanceStrength)", "nearestSteer = side", "GetSideClearance(origin, -transform.right)", "GetSideClearance(origin, transform.right)", "private float GetSideClearance(Vector3 origin, Vector3 direction)"):
         if token not in ai_driver:
             errors.append(f"AI waypoint/obstacle handling is missing: {token}")
 results_hud_path = root / "Assets/Scripts/UI/RaceResultsHUD.cs"
