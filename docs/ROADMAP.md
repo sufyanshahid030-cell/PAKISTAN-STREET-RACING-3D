@@ -21,7 +21,8 @@
 - [x] Source: 60-entry vehicle catalog, 20 paint swatches, persistent selection and controller performance application.
 - [x] Source: prototype HUD controls for next/previous catalog car and paint selection on the test vehicle.
 - [ ] Garage showroom, unlock economy and 3D model preview integration.
-- [ ] Save system, player profile and progression.
+- [x] Source: offline cash, reputation, win count and eight-chapter unlock progression saved locally.
+- [ ] Full career event graph, save migration and reward balancing.
 - [x] Source: ordered checkpoint validation and timed finish for a single test race.
 - [ ] Multi-lap race rules, results and rewards.
 - [ ] Audio, UI navigation and settings.
@@ -29,7 +30,8 @@
 - [ ] Traffic spawning, route setup, obstacle avoidance and race opponent balancing.
 
 ## Phase 3 — World and content
-- [ ] Pakistan-inspired district blockout.
+- [x] Source: editor-generated Pakistan city greybox with boulevard/cross roads and placeholder building blocks.
+- [ ] Art pass, local landmarks, traffic props and district-specific detail.
 - [ ] Additive district loading and mobile optimization.
 - [ ] Expand car roster toward 60+.
 - [ ] Add paint/customization options toward 60+.
@@ -37,7 +39,8 @@
 - [ ] Weather, time-of-day and police systems.
 
 ## Phase 4 — Modes
-- [ ] Free roam, quick race, circuit and street race.
+- [x] Source: data catalog for all 15 planned game modes.
+- [ ] Implement mode-specific gameplay, menus and event rules.
 - [ ] Drift, drag and time trial.
 - [ ] Police chase, championship and driving challenges.
 - [ ] Parking mode.
