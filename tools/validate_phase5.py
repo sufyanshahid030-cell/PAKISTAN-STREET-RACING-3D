@@ -8,6 +8,7 @@ targets = {
     "driver": root / "Assets/Scripts/AI/WaypointAIDriver.cs",
     "spawner": root / "Assets/Scripts/AI/TrafficSpawner.cs",
     "police": root / "Assets/Scripts/Modes/PoliceChaseController.cs",
+    "signals": root / "Assets/Scripts/AI/TrafficSignalController.cs",
 }
 errors = []
 sources = {}
@@ -24,6 +25,8 @@ checks = {
                 "Range(1, 32)", "SetTrafficEnabled", "Configure"),
     "police": ("StartChase", "captureTimer", "escapeTimer",
                "hasActivePolice", "ResetChase", "AwardRace"),
+    "signals": ("TrafficSignalState", "greenDuration", "yellowDuration",
+                "redDuration", "RequiresStop", "CycleDuration", "UpdateState"),
 }
 for key, tokens in checks.items():
     if key not in sources:
@@ -37,9 +40,13 @@ if "driver" in sources:
         errors.append("expected one obstacle detection method")
     if "hitCollider.isTrigger" not in sources["driver"]:
         errors.append("AI obstacle detection must ignore trigger colliders")
+    for token in ("GetTrafficSignalAhead", "signal.RequiresStop",
+                  "hitCollider.GetComponentInParent<TrafficSignalController>()"):
+        if token not in sources["driver"]:
+            errors.append(f"AI traffic-signal integration missing: {token}")
 
 if errors:
     print("\\n".join("ERROR: " + item for item in errors))
     sys.exit(1)
-print("Phase 5 static checks passed: waypoint following, obstacle avoidance, stuck recovery, pooled traffic controls and police pursuit guards.")
+print("Phase 5 static checks passed: waypoint following, obstacle avoidance, stuck recovery, traffic-signal compliance, pooled traffic controls and police pursuit guards.")
 print("Note: runtime driving, traffic density, collision and pursuit tuning still require Unity and Android play tests.")
