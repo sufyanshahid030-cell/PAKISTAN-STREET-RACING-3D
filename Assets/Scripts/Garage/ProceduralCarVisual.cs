@@ -8,6 +8,7 @@ namespace PakistanStreetRacing
         [SerializeField] private Color bodyColor = new Color(0.08f, 0.28f, 0.62f);
         private readonly List<Renderer> paintParts = new List<Renderer>();
         private Transform visualRoot;
+        private string builtStyle = string.Empty;
 
         private void Awake()
         {
