@@ -12,6 +12,7 @@ namespace PakistanStreetRacing
         [SerializeField] private bool loopRoute = true;
         [SerializeField] private bool spawnOnStart = true;
         private readonly List<GameObject> spawned = new List<GameObject>();
+        private int activeCount;
 
         private void Start()
         {
@@ -31,25 +32,28 @@ namespace PakistanStreetRacing
                 int routePass = i / route.Length;
                 Vector3 spawnPosition = start.position - direction * spawnSpacing * routePass;
                 Quaternion spawnRotation = direction.sqrMagnitude > 0.001f ? Quaternion.LookRotation(direction, Vector3.up) : start.rotation;
-                GameObject car = Instantiate(vehiclePrefab, spawnPosition, spawnRotation, transform);
-                car.name = "Traffic Vehicle " + (i + 1);
+                GameObject car = i < spawned.Count ? spawned[i] : null;
+                if (car == null)
+                {
+                    car = Instantiate(vehiclePrefab, transform);
+                    car.name = "Traffic Vehicle " + (i + 1);
+                    WaypointAIDriver driver = car.GetComponent<WaypointAIDriver>();
+                    if (driver == null) driver = car.AddComponent<WaypointAIDriver>();
+                    spawned.Add(car);
+                }
+                car.transform.SetPositionAndRotation(spawnPosition, spawnRotation);
+                WaypointAIDriver ai = car.GetComponent<WaypointAIDriver>();
+                if (ai != null) { ai.enabled = true; ai.Configure(route, loopRoute); }
                 car.SetActive(true);
-                WaypointAIDriver driver = car.GetComponent<WaypointAIDriver>();
-                if (driver == null) driver = car.AddComponent<WaypointAIDriver>();
-                driver.Configure(route, loopRoute);
-                spawned.Add(car);
+                activeCount++;
             }
         }
 
         public void ClearTraffic()
         {
+            activeCount = 0;
             for (int i = 0; i < spawned.Count; i++)
-            {
-                if (spawned[i] == null) continue;
-                if (Application.isPlaying) Destroy(spawned[i]);
-                else DestroyImmediate(spawned[i]);
-            }
-            spawned.Clear();
+                if (spawned[i] != null) spawned[i].SetActive(false);
         }
 
         public void Configure(GameObject prefab, Transform[] waypoints, int count, bool loop = true)
@@ -60,6 +64,9 @@ namespace PakistanStreetRacing
             loopRoute = loop;
         }
 
-        private void OnDestroy() { ClearTraffic(); }
+        public int ActiveVehicleCount => activeCount;
+        public int PooledVehicleCount => spawned.Count;
+
+        private void OnDestroy() { spawned.Clear(); }
     }
 }
