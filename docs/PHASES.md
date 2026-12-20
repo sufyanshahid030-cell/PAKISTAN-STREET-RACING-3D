@@ -1,6 +1,6 @@
-# Pakistan Street Racing 3D — 10-Phase Delivery Plan
+# Pakistan Street Racing 3D — Technical Workstream Ledger
 
-This is the delivery contract for the Android-first game. A phase is not complete merely because a file or checklist exists. Source checks, Unity compilation, play testing and Android validation are reported separately.
+The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEASE_PLAN.md](SEVEN_PHASE_RELEASE_PLAN.md). This file preserves the earlier technical workstream history for traceability. Do not treat its legacy phase numbers as a separate phase counter. A phase is not complete merely because a file or checklist exists. Source checks, Unity compilation, play testing and Android validation are reported separately.
 
 ## Phase 1 — Core Foundation
 - [x] Unity 6 project version pinned (6000.0.38f1).
@@ -10,9 +10,9 @@ This is the delivery contract for the Android-first game. A phase is not complet
 - [x] Static foundation preflight added to CI.
 - [ ] Open/import project in Unity and resolve all package/compiler errors.
 - [ ] Generate prototype scene and verify it opens and plays.
-- [ ] Build and install a signed ARM64 APK on a physical Android device.
+- [ ] Run the prototype Play Mode smoke test and confirm Android build settings. Final signed APK build and physical-device release testing are reserved for active Phase 7.
 
-**Phase 1 status:** Source/configuration foundation is present and statically checked. Full phase acceptance remains blocked by Unity Editor compilation, generated-scene play test and physical-device APK verification.
+**Legacy Phase 1 status:** Source/configuration foundation is present and statically checked. Unity Editor compilation and generated-scene Play Mode smoke test remain unverified. Final APK/device release validation is now explicitly reserved for active seven-phase Phase 7.
 
 ## Phase 2 — Driving Physics
 - [x] Source: Rigidbody acceleration, reverse, braking and planar speed limiting.
