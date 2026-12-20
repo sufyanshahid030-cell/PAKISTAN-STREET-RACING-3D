@@ -131,6 +131,7 @@ This is the delivery contract for the Android-first game. A phase is not complet
 - [x] Source: final preflight checks Unity/package versions and Android build configuration.
 - [x] Source: preflight runs Phase 1 and Phase 3–9 validators and separates source failures from release blockers.
 - [x] Source: Unity batch-mode Android build entry point generates the prototype scene when missing and returns a non-zero exit code on build failure.
+- [x] Source: APK verification script checks archive integrity, ARM64 libraries, DEX, package/API metadata and signature, then emits SHA-256.
 - [x] Source: GitHub Actions runs the Phase 10 preflight.
 - [ ] Generate the prototype scene in Unity and verify Build Settings.
 - [ ] Import/compile and play-test with Unity 6000.0.38f1 and Android Build Support.
