@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Static Phase 9 graphics/performance checks; does not benchmark Unity or Android."""
+from pathlib import Path
+import sys
+
+root = Path(__file__).resolve().parents[1]
+files = {
+    "quality": root / "Assets/Scripts/World/VisualQualityManager.cs",
+    "governor": root / "Assets/Scripts/World/MobileFrameRateGovernor.cs",
+    "daynight": root / "Assets/Scripts/World/DayNightCycle.cs",
+    "weather": root / "Assets/Scripts/World/WeatherController.cs",
+}
+errors = []
+src = {}
+for key, path in files.items():
+    if not path.is_file():
+        errors.append(f"missing {key}: {path.relative_to(root)}")
+    else:
+        src[key] = path.read_text(encoding="utf-8")
+
+checks = {
+    "quality": (
+        "UltraHDR", "Balanced", "Performance", "ResolveStartupPreset",
+        "graphicsMemorySize", "systemMemorySize", "Application.targetFrameRate",
+        "QualitySettings.shadowDistance", "camera.allowHDR", "renderPostProcessing"
+    ),
+    "governor": (
+        "MobileFrameRateGovernor", "LastAverageFrameTimeMs", "slowFrameThresholdMs",
+        "recoveryFrameThresholdMs", "StepDown", "StepUp", "automaticAdjustment"
+    ),
+    "daynight": ("fullDayDurationSeconds = Mathf.Max(60f", "ApplyLighting", "BuildAmbientGradient"),
+    "weather": ("WeatherPreset", "Mathf.Max(0f, rainRate)", "rainParticles.Stop", "RenderSettings.fog")
+}
+for key, tokens in checks.items():
+    if key in src:
+        for token in tokens:
+            if token not in src[key]:
+                errors.append(f"{key} missing contract: {token}")
+
+if errors:
+    print("\n".join("ERROR: " + item for item in errors))
+    sys.exit(1)
+print("Phase 9 static checks passed: device-aware quality presets, adaptive frame-time governor, day/night and weather safety.")
+print("Note: visual fidelity, HDR output, thermal behaviour and frame rate require Unity rendering and physical Android device tests.")
