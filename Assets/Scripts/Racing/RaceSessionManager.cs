@@ -1,15 +1,25 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PakistanStreetRacing
 {
     public sealed class RaceSessionManager : MonoBehaviour
     {
+        private sealed class CompetitorProgress
+        {
+            public int nextGate;
+            public int lap = 1;
+            public bool finished;
+            public float finishTime;
+        }
+
         [SerializeField, Min(1)] private int checkpointCount = 2;
         [SerializeField, Min(1)] private int totalLaps = 1;
         [SerializeField] private Transform player;
         [SerializeField] private Vector3 spawnPosition;
         [SerializeField] private Quaternion spawnRotation;
         private PlayerProgression progression;
+        private readonly Dictionary<Transform, CompetitorProgress> competitors = new Dictionary<Transform, CompetitorProgress>();
         private int currentLap = 1;
         private int nextGate;
         private float elapsed;
@@ -39,22 +49,35 @@ namespace PakistanStreetRacing
             totalLaps = Mathf.Max(1, laps);
             player = playerTransform;
             progression = player != null ? player.GetComponent<PlayerProgression>() : null;
+            competitors.Clear();
             if (player != null)
             {
                 spawnPosition = player.position;
                 spawnRotation = player.rotation;
+                competitors[player] = new CompetitorProgress();
             }
             ResetRace();
         }
 
         public void TryPassGate(int gateIndex, Transform vehicleRoot)
         {
-            if (player != null && vehicleRoot != player) return;
-            if (finished || gateIndex != nextGate) return;
-            nextGate++;
-            if (nextGate >= checkpointCount)
+            if (vehicleRoot == null || gateIndex < 0 || gateIndex >= checkpointCount) return;
+            CompetitorProgress progress;
+            if (!competitors.TryGetValue(vehicleRoot, out progress))
             {
-                if (currentLap >= totalLaps)
+                progress = new CompetitorProgress();
+                competitors.Add(vehicleRoot, progress);
+            }
+            if (progress.finished || gateIndex != progress.nextGate) return;
+
+            progress.nextGate++;
+            if (progress.nextGate < checkpointCount) return;
+
+            if (progress.lap >= totalLaps)
+            {
+                progress.finished = true;
+                progress.finishTime = elapsed;
+                if (vehicleRoot == player)
                 {
                     finished = true;
                     Status = "FINISH — " + FormatTime(elapsed);
@@ -67,17 +90,41 @@ namespace PakistanStreetRacing
                         rewardGranted = true;
                     }
                 }
-                else
+            }
+            else
+            {
+                progress.lap++;
+                progress.nextGate = 0;
+                if (vehicleRoot == player)
                 {
-                    currentLap++;
+                    currentLap = progress.lap;
                     nextGate = 0;
                     Status = "LAP " + currentLap + " / " + totalLaps;
                 }
             }
-            else
+        }
+
+        public int GetRacePosition(Transform vehicleRoot)
+        {
+            if (vehicleRoot == null) return 0;
+            int position = 1;
+            CompetitorProgress own;
+            if (!competitors.TryGetValue(vehicleRoot, out own)) return 0;
+            int ownProgress = own.finished ? checkpointCount * totalLaps + 1 :
+                (own.lap - 1) * checkpointCount + own.nextGate;
+            foreach (KeyValuePair<Transform, CompetitorProgress> item in competitors)
             {
-                Status = "CHECKPOINT " + nextGate + " / " + (checkpointCount - 1) + "  |  LAP " + currentLap + " / " + totalLaps;
+                if (item.Key == null || item.Key == vehicleRoot) continue;
+                CompetitorProgress other = item.Value;
+                int otherProgress = other.finished ? checkpointCount * totalLaps + 1 :
+                    (other.lap - 1) * checkpointCount + other.nextGate;
+                if (otherProgress > ownProgress ||
+                    (otherProgress == ownProgress && other.finished && !own.finished) ||
+                    (otherProgress == ownProgress && other.finished == own.finished &&
+                     other.finishTime > 0f && own.finishTime > 0f && other.finishTime < own.finishTime))
+                    position++;
             }
+            return position;
         }
 
         public void ResetRace()
@@ -88,8 +135,10 @@ namespace PakistanStreetRacing
             finished = false;
             rewardGranted = false;
             Status = "RACE IN PROGRESS";
+            competitors.Clear();
             if (player != null)
             {
+                competitors[player] = new CompetitorProgress();
                 player.SetPositionAndRotation(spawnPosition, spawnRotation);
                 Rigidbody body = player.GetComponent<Rigidbody>();
                 if (body != null)
