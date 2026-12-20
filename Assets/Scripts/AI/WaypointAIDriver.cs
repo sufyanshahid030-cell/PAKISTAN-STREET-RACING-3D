@@ -15,6 +15,7 @@ namespace PakistanStreetRacing
         [SerializeField] private bool loopPath = true;
         private ArcadeVehicleController vehicle;
         private int targetIndex;
+        private readonly RaycastHit[] obstacleHits = new RaycastHit[12];
 
         private void Awake() { vehicle = GetComponent<ArcadeVehicleController>(); }
 
@@ -59,10 +60,10 @@ namespace PakistanStreetRacing
         private bool HasObstacleAhead()
         {
             Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
-            RaycastHit[] hits = Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward, obstacleDetectionDistance);
-            for (int i = 0; i < hits.Length; i++)
+            int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward, obstacleHits, obstacleDetectionDistance);
+            for (int i = 0; i < hitCount; i++)
             {
-                Collider hitCollider = hits[i].collider;
+                Collider hitCollider = obstacleHits[i].collider;
                 if (hitCollider == null || hitCollider.transform.IsChildOf(transform) || transform.IsChildOf(hitCollider.transform))
                     continue;
                 if (hitCollider.isTrigger) continue;
