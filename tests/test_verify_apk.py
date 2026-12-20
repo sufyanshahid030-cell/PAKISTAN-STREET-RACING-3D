@@ -61,7 +61,7 @@ class ApkArchiveTests(unittest.TestCase):
             ("lib/arm64-v8a/libunity.so", Arm64ElfTests().make_elf()),
         ])
         issues = MODULE.inspect_apk_archive(apk)
-        self.assertTrue(any("manifest is empty" in issue.lower() for issue in issues))
+        self.assertTrue(any("androidmanifest.xml is empty" in issue.lower() for issue in issues))
         self.assertTrue(any("DEX bytecode files are empty" in issue for issue in issues))
 
     def test_rejects_missing_arm64_library(self):
