@@ -15,6 +15,7 @@ namespace PakistanStreetRacing
 
         [SerializeField, Min(1)] private int checkpointCount = 2;
         [SerializeField, Min(1)] private int totalLaps = 1;
+        [SerializeField, Min(0f)] private float countdownSeconds = 3f;
         [SerializeField] private Transform player;
         [SerializeField] private Vector3 spawnPosition;
         [SerializeField] private Quaternion spawnRotation;
@@ -23,11 +24,15 @@ namespace PakistanStreetRacing
         private int currentLap = 1;
         private int nextGate;
         private float elapsed;
+        private float countdownRemaining;
+        private bool raceStarted;
         private bool finished;
         private bool rewardGranted;
         private bool careerRewardsEnabled = true;
 
         public float ElapsedSeconds => elapsed;
+        public float CountdownRemaining => countdownRemaining;
+        public bool HasStarted => raceStarted;
         public int NextGate => nextGate;
         public int CurrentLap => currentLap;
         public int TotalLaps => totalLaps;
@@ -41,7 +46,18 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
-            if (!finished) elapsed += Time.deltaTime;
+            if (finished || raceStarted) return;
+            if (countdownRemaining > 0f)
+            {
+                countdownRemaining = Mathf.Max(0f, countdownRemaining - Time.deltaTime);
+                if (countdownRemaining > 0f)
+                {
+                    Status = "START IN " + Mathf.CeilToInt(countdownRemaining);
+                    return;
+                }
+            }
+            raceStarted = true;
+            Status = "GO!";
         }
 
         public void Configure(int checkpoints, Transform playerTransform = null, int laps = 1)
@@ -64,7 +80,7 @@ namespace PakistanStreetRacing
 
         public void TryPassGate(int gateIndex, Transform vehicleRoot)
         {
-            if (vehicleRoot == null || gateIndex < 0 || gateIndex >= checkpointCount) return;
+            if (!raceStarted || vehicleRoot == null || gateIndex < 0 || gateIndex >= checkpointCount) return;
             CompetitorProgress progress;
             if (!competitors.TryGetValue(vehicleRoot, out progress))
             {
@@ -136,11 +152,13 @@ namespace PakistanStreetRacing
         public void ResetRace()
         {
             elapsed = 0f;
+            countdownRemaining = countdownSeconds;
+            raceStarted = countdownSeconds <= 0f;
             nextGate = 0;
             currentLap = 1;
             finished = false;
             rewardGranted = false;
-            Status = "RACE IN PROGRESS";
+            Status = raceStarted ? "RACE IN PROGRESS" : "GET READY";
             competitors.Clear();
             if (player != null)
             {
