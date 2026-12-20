@@ -26,7 +26,12 @@ namespace PakistanStreetRacing
             {
                 Transform start = route[i % route.Length];
                 if (start == null) continue;
-                GameObject car = Instantiate(vehiclePrefab, start.position, start.rotation, transform);
+                Transform next = route[(i + 1) % route.Length];
+                Vector3 direction = next != null ? (next.position - start.position).normalized : start.forward;
+                int routePass = i / route.Length;
+                Vector3 spawnPosition = start.position - direction * spawnSpacing * routePass;
+                Quaternion spawnRotation = direction.sqrMagnitude > 0.001f ? Quaternion.LookRotation(direction, Vector3.up) : start.rotation;
+                GameObject car = Instantiate(vehiclePrefab, spawnPosition, spawnRotation, transform);
                 car.name = "Traffic Vehicle " + (i + 1);
                 car.SetActive(true);
                 WaypointAIDriver driver = car.GetComponent<WaypointAIDriver>();
