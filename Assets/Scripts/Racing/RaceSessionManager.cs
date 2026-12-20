@@ -10,7 +10,7 @@ namespace PakistanStreetRacing
         private int nextGate;
         private float elapsed;
         private bool finished;
-        private Transform player;
+        private Transform player;\n        private PlayerProgression progression;\n        private bool rewardGranted;
         private Vector3 spawnPosition;
         private Quaternion spawnRotation;
 
@@ -30,7 +30,7 @@ namespace PakistanStreetRacing
         {
             checkpointCount = Mathf.Max(1, checkpoints);
             totalLaps = Mathf.Max(1, laps);
-            player = playerTransform;
+            player = playerTransform;\n            progression = player != null ? player.GetComponent<PlayerProgression>() : null;
             if (player != null)
             {
                 spawnPosition = player.position;
