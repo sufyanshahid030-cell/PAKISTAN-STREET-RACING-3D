@@ -51,10 +51,12 @@
 - [x] Source: 24-event career progression catalog spanning eight Pakistan-inspired chapters.
 - [ ] Story cutscenes, dialogue and chapter-specific gameplay.
 - [x] Source: configurable day/night lighting cycle in city blockout.
+- [x] Source: automatic warm street lamps that switch on at night.
+- [x] Source: boulevard and cross-avenue road markings in the city greybox.
 - [x] Source: Ultra HDR camera/post-processing preset with ACES tonemapping, color grading, bloom and vignette.
 - [x] Source: in-game Ultra HDR, High, Balanced and Performance graphics selector.
 - [ ] Configure and verify HDR/shadows on the active URP Asset and supported Android hardware.
-- [ ] Skybox, headlights, weather, police systems and final visual art pass.
+- [ ] Skybox, vehicle headlights, weather, police systems and final visual art pass.
 
 ## Phase 4 — Modes
 - [x] Source: data catalog for all 15 planned game modes.
