@@ -49,5 +49,36 @@ namespace PakistanStreetRacing
             for (int i = 0; i < All.Length; i++) if (All[i].mode == mode) return All[i];
             return All[0];
         }
+
+        public static GameModeInfo[] GetOfflineModes()
+        {
+            int count = 0;
+            for (int i = 0; i < All.Length; i++) if (!All[i].requiresNetwork) count++;
+            GameModeInfo[] result = new GameModeInfo[count];
+            int index = 0;
+            for (int i = 0; i < All.Length; i++)
+                if (!All[i].requiresNetwork) result[index++] = All[i];
+            return result;
+        }
+
+        public static bool ValidateCatalog(out string error)
+        {
+            if (All == null || All.Length != 15) { error = "Expected exactly 15 game modes."; return false; }
+            bool[] seen = new bool[Enum.GetValues(typeof(GameMode)).Length];
+            for (int i = 0; i < All.Length; i++)
+            {
+                GameModeInfo item = All[i];
+                int index = (int)item.mode;
+                if (index < 0 || index >= seen.Length || seen[index])
+                { error = "Duplicate or invalid game mode entry."; return false; }
+                if (string.IsNullOrEmpty(item.title) || string.IsNullOrEmpty(item.description))
+                { error = "Every game mode needs a title and description."; return false; }
+                if ((item.mode == GameMode.OnlineRace || item.mode == GameMode.PrivateFriendMatch) && !item.requiresNetwork)
+                { error = "Online modes must be marked as network-required."; return false; }
+                seen[index] = true;
+            }
+            error = null;
+            return true;
+        }
     }
 }
