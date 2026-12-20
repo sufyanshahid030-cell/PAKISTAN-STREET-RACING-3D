@@ -127,6 +127,71 @@ namespace PakistanStreetRacing
             new VehicleDefinition("pk-089","Honda N-Box","Pakistani Kei Car",0.29f,0.52f,0.34f,4500),
             new VehicleDefinition("pk-090","Honda Accord","Luxury Sedan",0.69f,0.72f,0.75f,31000)        };
 
+
+        public static string GetMakeName(VehicleDefinition vehicle)
+        {
+            if (vehicle == null || string.IsNullOrEmpty(vehicle.displayName)) return "Other";
+            string name = vehicle.displayName;
+            if (name.StartsWith("Suzuki ", StringComparison.OrdinalIgnoreCase)) return "Suzuki";
+            if (name.StartsWith("Toyota ", StringComparison.OrdinalIgnoreCase)) return "Toyota";
+            if (name.StartsWith("Honda ", StringComparison.OrdinalIgnoreCase)) return "Honda";
+            return "Other";
+        }
+
+        public static int GetVehicleCountByMake(string make)
+        {
+            if (string.IsNullOrWhiteSpace(make)) return 0;
+            int count = 0;
+            for (int i = 0; i < Vehicles.Length; i++)
+                if (string.Equals(GetMakeName(Vehicles[i]), make.Trim(), StringComparison.OrdinalIgnoreCase)) count++;
+            return count;
+        }
+
+        public static VehicleDefinition[] GetVehiclesByMake(string make)
+        {
+            if (string.IsNullOrWhiteSpace(make)) return Array.Empty<VehicleDefinition>();
+            int count = GetVehicleCountByMake(make);
+            VehicleDefinition[] matches = new VehicleDefinition[count];
+            int write = 0;
+            for (int i = 0; i < Vehicles.Length; i++)
+                if (string.Equals(GetMakeName(Vehicles[i]), make.Trim(), StringComparison.OrdinalIgnoreCase))
+                    matches[write++] = Vehicles[i];
+            return matches;
+        }
+
+        public static VehicleDefinition[] GetPakistaniMarketVehicles()
+        {
+            VehicleDefinition[] matches = new VehicleDefinition[30];
+            int write = 0;
+            for (int i = 0; i < Vehicles.Length; i++)
+                if (GetMakeName(Vehicles[i]) != "Other") matches[write++] = Vehicles[i];
+            if (write == matches.Length) return matches;
+            VehicleDefinition[] result = new VehicleDefinition[write];
+            Array.Copy(matches, result, write);
+            return result;
+        }
+
+        public static bool ValidateCatalog(out string error)
+        {
+            if (Vehicles.Length != VehicleCount) { error = "Vehicle count does not match VehicleCount."; return false; }
+            if (Paints == null || Paints.Length != 20) { error = "Garage must contain exactly 20 paint colours."; return false; }
+            System.Collections.Generic.HashSet<string> ids = new System.Collections.Generic.HashSet<string>();
+            for (int i = 0; i < Vehicles.Length; i++)
+            {
+                VehicleDefinition vehicle = Vehicles[i];
+                if (vehicle == null || string.IsNullOrWhiteSpace(vehicle.id) || string.IsNullOrWhiteSpace(vehicle.displayName))
+                { error = "Vehicle entry " + i + " is missing its ID or display name."; return false; }
+                if (!ids.Add(vehicle.id)) { error = "Duplicate vehicle ID: " + vehicle.id; return false; }
+                if (vehicle.acceleration < 0f || vehicle.acceleration > 1f || vehicle.handling < 0f || vehicle.handling > 1f || vehicle.topSpeed < 0f || vehicle.topSpeed > 1f)
+                { error = "Vehicle stats must remain in the 0..1 range: " + vehicle.id; return false; }
+                if (vehicle.unlockCost < 0) { error = "Vehicle unlock cost cannot be negative: " + vehicle.id; return false; }
+            }
+            if (GetVehicleCountByMake("Suzuki") != 12 || GetVehicleCountByMake("Toyota") != 10 || GetVehicleCountByMake("Honda") != 8)
+            { error = "Pakistani-market make allocation must remain Suzuki 12, Toyota 10, Honda 8."; return false; }
+            error = string.Empty;
+            return true;
+        }
+
         public static VehicleDefinition GetVehicle(int index) => Vehicles[Mathf.Clamp(index, 0, Vehicles.Length - 1)];
         public static int GetVehicleIndex(string id)
         {
