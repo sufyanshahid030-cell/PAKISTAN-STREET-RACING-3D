@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Phase 2 driving physics and mobile input source contract; not a Unity runtime test."""
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = {
+    "vehicle": ROOT / "Assets/Scripts/Vehicle/ArcadeVehicleController.cs",
+    "mobile": ROOT / "Assets/Scripts/Vehicle/MobileVehicleInput.cs",
+    "nitro": ROOT / "Assets/Scripts/Vehicle/NitroBoostController.cs",
+    "camera": ROOT / "Assets/Scripts/Camera/SpeedCameraEffects.cs",
+    "builder": ROOT / "Assets/Editor/PrototypeSceneBuilder.cs",
+}
+errors = []
+src = {}
+for key, path in FILES.items():
+    if not path.is_file():
+        errors.append(f"missing {key} source: {path.relative_to(ROOT)}")
+    else:
+        src[key] = path.read_text(encoding="utf-8")
+
+checks = {
+    "vehicle": (
+        "RigidbodyInterpolation.Interpolate", "CollisionDetectionMode.ContinuousDynamic",
+        "requestingReverseWhileMovingForward", "requestingForwardWhileMovingBackward",
+        "body.AddForce(-planarVelocity.normalized", "aerodynamicDrag", "downforce",
+        "rollingResistance", "highSpeedSteeringScale", "handbrakeGrip",
+        "planarVelocity.sqrMagnitude > speedLimit * speedLimit",
+    ),
+    "mobile": (
+        "SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld",
+        "private void OnDisable()", "private void OnApplicationFocus(bool hasFocus)",
+        "private void OnApplicationPause(bool paused)", "nitro.SetBoost(false)",
+    ),
+    "nitro": (
+        "charge = Mathf.Max(0f", "charge = Mathf.Min(1f",
+        "body.AddForce(transform.forward * boostForce",
+        "Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f",
+    ),
+    "camera": ("Vector3.ProjectOnPlane(vehicleBody.velocity, Vector3.up).magnitude * 3.6f",),
+    "builder": (
+        "AddComponent<ArcadeVehicleController>()", "AddComponent<MobileVehicleInput>()",
+        "AddComponent<NitroBoostController>()", "HoldControlButton.Control.Nitro",
+    ),
+}
+for key, tokens in checks.items():
+    if key not in src:
+        continue
+    for token in tokens:
+        if token not in src[key]:
+            errors.append(f"{key} missing driving contract: {token}")
+
+if "vehicle" in src:
+    vehicle = src["vehicle"]
+    if vehicle.count("float planarSpeed = planarVelocity.magnitude;") != 1:
+        errors.append("expected one planar speed value for braking and speed limit")
+    if "body.AddForce(-body.velocity.normalized" in vehicle:
+        errors.append("braking must not apply force using full 3D velocity")
+    if vehicle.find("Vector3 planarVelocity =") > vehicle.find("requestingReverseWhileMovingForward"):
+        errors.append("planar velocity must be declared before direction-change braking")
+
+if errors:
+    print("PHASE 2 DRIVING: FAILED")
+    for error in errors:
+        print("- " + error)
+    sys.exit(1)
+
+print("PHASE 2 DRIVING: STATIC CHECKS PASSED")
+print("Physics, reverse interlock, mobile input safety, nitro and speed-camera contracts are present.")
+print("Unity compilation, handling feel, wheel/suspension contact and Android touch testing remain separate release gates.")
