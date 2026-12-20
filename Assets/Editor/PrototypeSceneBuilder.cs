@@ -171,6 +171,7 @@ public static class PrototypeSceneBuilder
         dragFinish.transform.position = new Vector3(0f, 0.02f, 45f);
         dragFinish.transform.localScale = new Vector3(18f, 0.04f, 0.45f);
         SetColor(dragFinish, new Color(1f, 0.72f, 0.08f));
+        car.AddComponent<VehicleUpgradeSystem>();
         GarageSelection garage = car.AddComponent<GarageSelection>();
         garage.Configure(vehicle, carVisual.GetPaintRenderers());
         Text garageVehicleText = CreateText(canvasObject.transform, "Garage Vehicle", "Mehr Compact", new Vector2(0f, 1f), new Vector2(250f, -55f), new Vector2(460f, 45f), 19, TextAnchor.MiddleLeft);
