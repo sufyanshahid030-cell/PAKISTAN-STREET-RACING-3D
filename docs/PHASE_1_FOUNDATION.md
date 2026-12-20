@@ -19,6 +19,11 @@
 - tools/validate_source.py checks source hygiene and expected gameplay source presence.
 - tools/validate_phase1.py checks the Phase 1 project and Android configuration contract.
 
+## Prototype scene integration
+The generated prototype scene now wires the day/night cycle to the sun and vehicle headlights, adds the adaptive mobile frame-rate governor beside the quality manager, and attaches PlayerProgression before configuring the race session so race rewards can bind to the player profile. The scene builder also creates the chase/cockpit cameras, mobile touch controls, checkpoint gates, AI rivals, HUD, race results and pause/restart UI.
+
+These are source-level scene-builder integrations. They still require Unity import/compile and Play Mode validation before they can be treated as runtime-tested.
+
 ## Unity Editor actions
 1. Open the repository in Unity Hub using the pinned editor and Android Build Support.
 2. Wait for package resolution and script compilation; fix all Console errors.
