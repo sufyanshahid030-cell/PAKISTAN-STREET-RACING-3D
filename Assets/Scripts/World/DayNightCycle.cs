@@ -14,8 +14,11 @@ namespace PakistanStreetRacing
 
         private void Awake()
         {
-            if (ambientColor == null) ambientColor = new Gradient();
-            if (sunColor == null) sunColor = new Gradient();
+            ambientColor = BuildAmbientGradient();
+            sunColor = BuildSunGradient();
+            sunIntensity = new AnimationCurve(
+                new Keyframe(0f, 0.02f), new Keyframe(0.22f, 0.8f),
+                new Keyframe(0.5f, 1.25f), new Keyframe(0.78f, 0.8f), new Keyframe(1f, 0.02f));
             ApplyLighting();
         }
 
@@ -41,6 +44,36 @@ namespace PakistanStreetRacing
                 sun.intensity = Mathf.Max(0f, sunIntensity.Evaluate(timeOfDay));
             }
             RenderSettings.ambientLight = ambientColor.Evaluate(timeOfDay);
+        }
+
+        private static Gradient BuildAmbientGradient()
+        {
+            Gradient gradient = new Gradient();
+            gradient.SetKeys(
+                new[] {
+                    new GradientColorKey(new Color(0.025f,0.035f,0.09f),0f),
+                    new GradientColorKey(new Color(0.9f,0.48f,0.28f),0.22f),
+                    new GradientColorKey(new Color(0.55f,0.68f,0.82f),0.5f),
+                    new GradientColorKey(new Color(0.9f,0.42f,0.22f),0.78f),
+                    new GradientColorKey(new Color(0.025f,0.035f,0.09f),1f)
+                },
+                new[] { new GradientAlphaKey(1f,0f), new GradientAlphaKey(1f,1f) });
+            return gradient;
+        }
+
+        private static Gradient BuildSunGradient()
+        {
+            Gradient gradient = new Gradient();
+            gradient.SetKeys(
+                new[] {
+                    new GradientColorKey(new Color(0.22f,0.28f,0.48f),0f),
+                    new GradientColorKey(new Color(1f,0.58f,0.32f),0.22f),
+                    new GradientColorKey(new Color(1f,0.96f,0.82f),0.5f),
+                    new GradientColorKey(new Color(1f,0.48f,0.25f),0.78f),
+                    new GradientColorKey(new Color(0.22f,0.28f,0.48f),1f)
+                },
+                new[] { new GradientAlphaKey(1f,0f), new GradientAlphaKey(1f,1f) });
+            return gradient;
         }
 
         public void Configure(Light directionalLight, float dayDuration)
