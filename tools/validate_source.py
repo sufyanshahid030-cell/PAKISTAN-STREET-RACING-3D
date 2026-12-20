@@ -216,7 +216,9 @@ if builder_path.is_file():
                   "WeatherController", "weather.Configure", "weatherHud.Configure",
                   "TimeTrialController", "timeTrial.Configure", "timeTrialHud.Configure",
                   "CreatePrototypeCityBlocks", "CreateVehicleHeadlight",
-                  "headlightController.Configure", "headlightHud.Configure"):
+                  "headlightController.Configure", "headlightHud.Configure",
+                  "DayNightCycle", "dayNight.Configure(light, 900f)",
+                  "MobileFrameRateGovernor"):
         if token not in builder:
             errors.append(f"prototype scene is missing integration: {token}")
 
