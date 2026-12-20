@@ -31,6 +31,8 @@ namespace PakistanStreetRacing
                 return false;
             chapterStarted = true;
             chapterRewarded = false;
+            race.SetCareerRewardsEnabled(false);
+            race.ResetRace();
             return true;
         }
 
@@ -45,12 +47,14 @@ namespace PakistanStreetRacing
             PlayerPrefs.Save();
             chapterRewarded = true;
             chapterStarted = false;
+            race.SetCareerRewardsEnabled(true);
         }
 
         public void ResetCurrentChapter()
         {
             chapterStarted = false;
             chapterRewarded = false;
+            if (race != null) race.SetCareerRewardsEnabled(true);
         }
     }
 }
