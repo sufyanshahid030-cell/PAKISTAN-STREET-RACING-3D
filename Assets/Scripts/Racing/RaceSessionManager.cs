@@ -6,13 +6,15 @@ namespace PakistanStreetRacing
     {
         [SerializeField, Min(1)] private int checkpointCount = 2;
         [SerializeField, Min(1)] private int totalLaps = 1;
+        [SerializeField] private Transform player;
+        [SerializeField] private Vector3 spawnPosition;
+        [SerializeField] private Quaternion spawnRotation;
+        private PlayerProgression progression;
         private int currentLap = 1;
         private int nextGate;
         private float elapsed;
         private bool finished;
-        [SerializeField] private Transform player;\n        private PlayerProgression progression;\n        private bool rewardGranted;
-        [SerializeField] private Vector3 spawnPosition;
-        [SerializeField] private Quaternion spawnRotation;
+        private bool rewardGranted;
 
         public float ElapsedSeconds => elapsed;
         public int NextGate => nextGate;
@@ -20,6 +22,11 @@ namespace PakistanStreetRacing
         public int TotalLaps => totalLaps;
         public bool IsFinished => finished;
         public string Status { get; private set; } = "RACE IN PROGRESS";
+
+        private void Awake()
+        {
+            if (player != null) progression = player.GetComponent<PlayerProgression>();
+        }
 
         private void Update()
         {
@@ -30,7 +37,8 @@ namespace PakistanStreetRacing
         {
             checkpointCount = Mathf.Max(1, checkpoints);
             totalLaps = Mathf.Max(1, laps);
-            player = playerTransform;\n            progression = player != null ? player.GetComponent<PlayerProgression>() : null;
+            player = playerTransform;
+            progression = player != null ? player.GetComponent<PlayerProgression>() : null;
             if (player != null)
             {
                 spawnPosition = player.position;
@@ -49,6 +57,11 @@ namespace PakistanStreetRacing
                 {
                     finished = true;
                     Status = "FINISH — " + FormatTime(elapsed);
+                    if (!rewardGranted && progression != null)
+                    {
+                        progression.AwardRace(500, 25);
+                        rewardGranted = true;
+                    }
                 }
                 else
                 {
@@ -69,6 +82,7 @@ namespace PakistanStreetRacing
             nextGate = 0;
             currentLap = 1;
             finished = false;
+            rewardGranted = false;
             Status = "RACE IN PROGRESS";
             if (player != null)
             {
