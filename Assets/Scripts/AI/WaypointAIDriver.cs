@@ -105,15 +105,35 @@ namespace PakistanStreetRacing
                 if (obstacleHits[i].distance >= nearest) continue;
 
                 Vector3 localHit = transform.InverseTransformPoint(obstacleHits[i].point);
-                float side = Mathf.Abs(localHit.x) > 0.15f
+                float preferredSide = Mathf.Abs(localHit.x) > 0.15f
                     ? -Mathf.Sign(localHit.x)
                     : -Mathf.Sign(transform.InverseTransformDirection(obstacleHits[i].normal).x);
-                if (Mathf.Approximately(side, 0f)) side = 1f;
+                if (Mathf.Approximately(preferredSide, 0f)) preferredSide = 1f;
+
+                // Check both escape lanes so a head-on obstacle does not always force the same turn.
+                float leftClearance = GetSideClearance(origin, -transform.right);
+                float rightClearance = GetSideClearance(origin, transform.right);
+                float side = leftClearance > rightClearance + 0.25f ? -1f
+                    : rightClearance > leftClearance + 0.25f ? 1f : preferredSide;
                 nearest = obstacleHits[i].distance;
                 nearestSteer = side;
             }
             avoidanceSteer = nearestSteer;
             return float.IsPositiveInfinity(nearest) ? -1f : nearest;
+        }
+
+        private float GetSideClearance(Vector3 origin, Vector3 direction)
+        {
+            RaycastHit hit;
+            if (Physics.SphereCast(origin, obstacleDetectionRadius, direction, out hit,
+                obstacleDetectionDistance * 0.55f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider != null &&
+                    (hit.collider.transform.IsChildOf(transform) || transform.IsChildOf(hit.collider.transform)))
+                    return obstacleDetectionDistance * 0.55f;
+                return hit.distance;
+            }
+            return obstacleDetectionDistance * 0.55f;
         }
 
         public void ResetForRace()
