@@ -47,6 +47,13 @@ public static class PrototypeSceneBuilder
         ArcadeVehicleController vehicle = car.AddComponent<ArcadeVehicleController>();
         MobileVehicleInput mobileInput = car.AddComponent<MobileVehicleInput>();
 
+        GameObject raceObject = new GameObject("Race Session");
+        RaceSessionManager race = raceObject.AddComponent<RaceSessionManager>();
+        race.Configure(3);
+        CreateRaceGate("Checkpoint 1", 0, new Vector3(0f, 1.5f, 8f), race);
+        CreateRaceGate("Checkpoint 2", 1, new Vector3(0f, 1.5f, 27f), race);
+        CreateRaceGate("Finish Line", 2, new Vector3(0f, 1.5f, 45f), race);
+
         GameObject chaseObject = new GameObject("Chase Camera");
         Camera chase = chaseObject.AddComponent<Camera>();
         chase.tag = "MainCamera";
@@ -90,6 +97,11 @@ public static class PrototypeSceneBuilder
         hudSerialized.FindProperty("speedText").objectReferenceValue = speedText;
         hudSerialized.ApplyModifiedPropertiesWithoutUndo();
 
+        Text timerText = CreateText(canvasObject.transform, "Race Timer", "00:00.00", new Vector2(0.5f, 1f), new Vector2(0f, -125f), new Vector2(260f, 45f), 24, TextAnchor.MiddleCenter);
+        Text statusText = CreateText(canvasObject.transform, "Race Status", "RACE IN PROGRESS", new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(420f, 42f), 20, TextAnchor.MiddleCenter);
+        RaceHUD raceHud = canvasObject.AddComponent<RaceHUD>();
+        raceHud.Configure(race, timerText, statusText);
+
         CreateHoldButton(canvasObject.transform, "LEFT", new Vector2(0f, 0f), new Vector2(145f, 145f), new Vector2(115f, 110f), mobileInput, HoldControlButton.Control.Left);
         CreateHoldButton(canvasObject.transform, "RIGHT", new Vector2(0f, 0f), new Vector2(290f, 145f), new Vector2(115f, 110f), mobileInput, HoldControlButton.Control.Right);
         CreateHoldButton(canvasObject.transform, "BRAKE", new Vector2(1f, 0f), new Vector2(-300f, 145f), new Vector2(125f, 110f), mobileInput, HoldControlButton.Control.Brake);
@@ -105,6 +117,16 @@ public static class PrototypeSceneBuilder
         AssetDatabase.SaveAssets();
         Selection.activeGameObject = car;
         Debug.Log("PSR prototype scene created at Assets/Scenes/Prototype.unity. Press Play to test.");
+    }
+
+    private static void CreateRaceGate(string label, int index, Vector3 position, RaceSessionManager race)
+    {
+        GameObject gate = new GameObject(label);
+        gate.transform.position = position;
+        BoxCollider trigger = gate.AddComponent<BoxCollider>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector3(18f, 5f, 1.5f);
+        gate.AddComponent<RaceGate>().Configure(index, race);
     }
 
     private static void CreateHoldButton(Transform parent, string label, Vector2 anchor, Vector2 position, Vector2 size, MobileVehicleInput input, HoldControlButton.Control control)
