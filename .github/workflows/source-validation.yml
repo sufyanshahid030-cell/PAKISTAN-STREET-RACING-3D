@@ -20,3 +20,5 @@ jobs:
         run: python tools/validate_source.py
       - name: Validate Phase 1 foundation contract
         run: python tools/validate_phase1.py
+      - name: Validate Phase 3 garage
+        run: python tools/validate_phase3.py
