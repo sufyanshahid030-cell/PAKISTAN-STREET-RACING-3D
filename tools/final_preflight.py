@@ -41,6 +41,9 @@ for token, label in [
 ]:
     require(token in setup, f"Android build setup contains {label}")
 
+verifier = ROOT / "tools/verify_apk.py"
+require(verifier.is_file(), "APK integrity and signing verifier exists")
+
 builder = read("Assets/Editor/PrototypeSceneBuilder.cs")
 require(bool(builder), "Prototype scene generator source exists")
 require('EditorSceneManager.SaveScene(scene, "Assets/Scenes/Prototype.unity")' in builder,
