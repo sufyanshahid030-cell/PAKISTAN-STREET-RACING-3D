@@ -34,11 +34,12 @@ public static class PrototypeSceneBuilder
         ground.transform.localScale = new Vector3(180f, 0.5f, 180f);
         SetColor(ground, new Color(0.18f, 0.24f, 0.18f));
 
-        GameObject car = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        car.name = "Player Car";
+        GameObject car = new GameObject("Player Car");
         car.transform.position = new Vector3(0f, 0.65f, -12f);
-        car.transform.localScale = new Vector3(1.9f, 0.85f, 3.8f);
-        SetColor(car, new Color(0.04f, 0.35f, 0.72f));
+        BoxCollider carCollider = car.AddComponent<BoxCollider>();
+        carCollider.center = new Vector3(0f, 0f, 0f);
+        carCollider.size = new Vector3(1.9f, 0.85f, 3.8f);
+        ProceduralCarVisual carVisual = car.AddComponent<ProceduralCarVisual>();
         Rigidbody rb = car.AddComponent<Rigidbody>();
         rb.mass = 1250f;
         rb.drag = 0.12f;
@@ -101,7 +102,7 @@ public static class PrototypeSceneBuilder
         hudSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         GarageSelection garage = car.AddComponent<GarageSelection>();
-        garage.Configure(vehicle, new Renderer[] { car.GetComponent<Renderer>() });
+        garage.Configure(vehicle, carVisual.GetPaintRenderers());
         Text garageVehicleText = CreateText(canvasObject.transform, "Garage Vehicle", "Mehr Compact", new Vector2(0f, 1f), new Vector2(250f, -55f), new Vector2(460f, 45f), 19, TextAnchor.MiddleLeft);
         Text garagePaintText = CreateText(canvasObject.transform, "Garage Paint", "PAINT 1/20", new Vector2(0f, 1f), new Vector2(250f, -100f), new Vector2(240f, 40f), 16, TextAnchor.MiddleLeft);
         GameObject previousCarButton = CreateButton(canvasObject.transform, "CAR -", new Vector2(0f, 1f), new Vector2(110f, -155f), new Vector2(150f, 55f));
@@ -156,11 +157,12 @@ public static class PrototypeSceneBuilder
 
     private static void CreateAIOpponent(string label, Vector3 position, Color color, float laneX)
     {
-        GameObject opponent = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        opponent.name = label;
+        GameObject opponent = new GameObject(label);
         opponent.transform.position = position;
-        opponent.transform.localScale = new Vector3(1.9f, 0.85f, 3.8f);
-        SetColor(opponent, color);
+        BoxCollider opponentCollider = opponent.AddComponent<BoxCollider>();
+        opponentCollider.size = new Vector3(1.9f, 0.85f, 3.8f);
+        ProceduralCarVisual opponentVisual = opponent.AddComponent<ProceduralCarVisual>();
+        opponentVisual.SetPaint(color);
         Rigidbody body = opponent.AddComponent<Rigidbody>();
         body.mass = 1250f;
         body.drag = 0.12f;
