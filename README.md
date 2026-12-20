@@ -35,7 +35,7 @@ An Android-first, offline-first 3D open-world street racing game project.
 - Waypoint traffic spawner prototype with configurable spawn spacing and route-facing orientation, plus a day/night lighting cycle in the city blockout.
 - Unity Editor scene generator at PSR > Create Prototype Scene.
 
-## Current status
+## Automated source checks\nA GitHub Actions workflow runs `python tools/validate_source.py` on pushes and pull requests. It checks C# brace balance, duplicate top-level type names and key source-file presence. This is a lightweight hygiene check only; it does not compile Unity scripts or build an APK.\n\n## Current status
 The repository contains an early Unity source prototype and an Editor scene generator. The Ultra HDR preset requires HDR to be enabled on the active URP Asset and real HDR output is dependent on compatible device hardware. The 90-car roster has data definitions; the current scene uses procedural low-poly placeholder visuals, not manufacturer-accurate finished models. Real-world brand/model names are roster labels; model-specific 3D assets and licensing/brand approvals have not been supplied. The garage is a prototype HUD, and the AI rivals use simple fixed waypoint routes with basic obstacle braking; overtaking, lane discipline and collision recovery remain unfinished. Career event progression and results are source-level prototypes and still need in-Unity play testing. It is **not yet a complete Unity project** and has not been compiled or tested in Unity or on an Android device. No installable APK has been produced or verified.
 
 ## Start
