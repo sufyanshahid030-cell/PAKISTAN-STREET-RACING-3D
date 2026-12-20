@@ -19,7 +19,8 @@
 
 ## Phase 2 — Core game systems
 - [x] Source: 60-entry vehicle catalog, 20 paint swatches, persistent selection and controller performance application.
-- [ ] Garage UI, unlock economy and 3D preview integration.
+- [x] Source: prototype HUD controls for next/previous catalog car and paint selection on the test vehicle.
+- [ ] Garage showroom, unlock economy and 3D model preview integration.
 - [ ] Save system, player profile and progression.
 - [x] Source: ordered checkpoint validation and timed finish for a single test race.
 - [ ] Multi-lap race rules, results and rewards.
