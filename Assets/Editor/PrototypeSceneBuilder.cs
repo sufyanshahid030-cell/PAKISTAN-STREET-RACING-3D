@@ -121,6 +121,10 @@ public static class PrototypeSceneBuilder
         hudSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         PlayerProgression progression = car.AddComponent<PlayerProgression>();
+        Transform policeOne = CreatePoliceVehicle("Police Cruiser 1", new Vector3(-3f, 0.65f, -31f));
+        Transform policeTwo = CreatePoliceVehicle("Police Cruiser 2", new Vector3(3f, 0.65f, -39f));
+        PoliceChaseController policeChase = car.AddComponent<PoliceChaseController>();
+        policeChase.Configure(car.transform, new Transform[] { policeOne, policeTwo });
         DragRaceController dragRace = car.AddComponent<DragRaceController>();
         dragRace.Configure(car.transform, 0f, 45f);
         GameObject dragStart = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -159,6 +163,12 @@ public static class PrototypeSceneBuilder
         Text dragText = CreateText(canvasObject.transform, "Drag Race Status", "APPROACH START LINE", new Vector2(0.5f, 0f), new Vector2(0f, 55f), new Vector2(520f, 45f), 20, TextAnchor.MiddleCenter);
         DragRaceHUD dragHud = canvasObject.AddComponent<DragRaceHUD>();
         dragHud.Configure(dragRace, dragText);
+        Text policeStatusText = CreateText(canvasObject.transform, "Police Chase Status", "POLICE CHASE READY", new Vector2(0.5f, 0f), new Vector2(0f, 105f), new Vector2(520f, 42f), 20, TextAnchor.MiddleCenter);
+        Text policeProgressText = CreateText(canvasObject.transform, "Police Escape Progress", "KEEP DISTANCE TO ESCAPE", new Vector2(0.5f, 0f), new Vector2(0f, 145f), new Vector2(520f, 36f), 16, TextAnchor.MiddleCenter);
+        GameObject policeStartButton = CreateButton(canvasObject.transform, "START POLICE CHASE", new Vector2(0.5f, 0f), new Vector2(0f, 195f), new Vector2(300f, 58f));
+        PoliceChaseHUD policeHud = canvasObject.AddComponent<PoliceChaseHUD>();
+        policeHud.Configure(policeChase, policeStatusText, policeProgressText, policeStartButton.GetComponent<Button>());
+
         Text careerEventText = CreateText(canvasObject.transform, "Career Event", "CAREER 1/24 | FIRST GEAR - OLD LAHORE", new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(760f, 40f), 18, TextAnchor.MiddleCenter);
         CareerEventHUD careerHud = canvasObject.AddComponent<CareerEventHUD>();
         careerHud.Configure(progression, careerEventText);
@@ -216,6 +226,23 @@ public static class PrototypeSceneBuilder
         Debug.Log("PSR prototype scene created at Assets/Scenes/Prototype.unity. Press Play to test.");
     }
 
+
+    private static Transform CreatePoliceVehicle(string label, Vector3 position)
+    {
+        GameObject police = new GameObject(label);
+        police.transform.position = position;
+        BoxCollider collider = police.AddComponent<BoxCollider>();
+        collider.size = new Vector3(1.9f, 0.85f, 3.8f);
+        ProceduralCarVisual visual = police.AddComponent<ProceduralCarVisual>();
+        visual.SetPaint(new Color(0.035f, 0.055f, 0.09f));
+        Rigidbody body = police.AddComponent<Rigidbody>();
+        body.mass = 1450f;
+        body.drag = 0.12f;
+        body.angularDrag = 1.8f;
+        body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+        police.AddComponent<ArcadeVehicleController>();
+        return police.transform;
+    }
 
     private static void CreateAIOpponent(string label, Vector3 position, Color color, float laneX)
     {
