@@ -52,7 +52,7 @@ namespace PakistanStreetRacing
 
         public void StartChase()
         {
-            if (player == null || finished) return;
+            if (player == null || finished || policeVehicles == null || policeBodies == null) return;
             active = true;
             escapeTimer = 0f;
             captureTimer = 0f;
@@ -69,12 +69,14 @@ namespace PakistanStreetRacing
         {
             if (!IsActive || player == null) return;
             float nearest = float.MaxValue;
+            bool hasActivePolice = false;
             for (int i = 0; i < policeVehicles.Length; i++)
             {
                 Transform cop = policeVehicles[i];
                 Rigidbody body = policeBodies[i];
                 if (cop == null || body == null || !cop.gameObject.activeInHierarchy) continue;
                 float distance = Vector3.Distance(cop.position, player.position);
+                hasActivePolice = true;
                 nearest = Mathf.Min(nearest, distance);
                 Vector3 flatTarget = player.position - cop.position;
                 flatTarget.y = 0f;
@@ -87,6 +89,7 @@ namespace PakistanStreetRacing
                     body.AddForce(forward * policeAcceleration, ForceMode.Acceleration);
             }
 
+            if (!hasActivePolice) return;
             if (nearest >= escapeDistance) escapeTimer += Time.fixedDeltaTime;
             else escapeTimer = Mathf.Max(0f, escapeTimer - Time.fixedDeltaTime * 0.5f);
             if (nearest <= captureDistance) captureTimer += Time.fixedDeltaTime;
