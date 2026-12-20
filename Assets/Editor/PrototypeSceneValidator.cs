@@ -62,6 +62,16 @@ public static class PrototypeSceneValidator
             if (assignedControls.Count != 7)
                 throw new InvalidOperationException("One or more mobile driving controls are missing.");
 
+            TrafficSignalController[] trafficSignals = Find<TrafficSignalController>(roots);
+            if (trafficSignals.Length != 2)
+                throw new InvalidOperationException("Expected two timed traffic signals on the prototype AI lanes; found " + trafficSignals.Length + ".");
+            foreach (TrafficSignalController signal in trafficSignals)
+            {
+                BoxCollider stopLine = signal.GetComponent<BoxCollider>();
+                if (stopLine == null || stopLine.isTrigger)
+                    throw new InvalidOperationException("Traffic signal must have a solid stop-line BoxCollider: " + signal.name);
+            }
+
             RaceSessionManager race = Require<RaceSessionManager>(roots, "race session");
             RaceGate[] gates = Find<RaceGate>(roots);
             if (gates.Length != 3)
