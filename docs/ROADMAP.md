@@ -37,7 +37,9 @@
 - [ ] Circuit route and Unity validation.
 - [ ] Audio, UI navigation and settings.
 - [x] Source: reusable waypoint-following AI driver (no obstacle avoidance yet).
-- [ ] Traffic spawning, route setup, obstacle avoidance and race opponent balancing.
+- [x] Source: waypoint AI now performs forward obstacle sensing and braking.
+- [x] Source: traffic spawns with route-facing orientation and configurable spacing.
+- [ ] Traffic lane discipline, overtaking, collision recovery and race opponent balancing.
 
 ## Phase 3 — World and content
 - [x] Source: editor-generated Pakistan city greybox with boulevard/cross roads and placeholder building blocks.
