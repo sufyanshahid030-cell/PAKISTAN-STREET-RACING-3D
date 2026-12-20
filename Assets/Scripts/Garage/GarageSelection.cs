@@ -12,6 +12,7 @@ namespace PakistanStreetRacing
         [SerializeField] private Renderer[] paintRenderers;
         [SerializeField] private ProceduralCarVisual carVisual;
         [SerializeField] private PlayerProgression progression;
+        [SerializeField] private VehicleUpgradeSystem upgrades;
         [SerializeField] private int selectedVehicleIndex;
         [SerializeField] private int selectedPaintIndex;
         public event Action<VehicleDefinition, int> SelectionChanged;
@@ -27,6 +28,7 @@ namespace PakistanStreetRacing
             selectedPaintIndex = Mathf.Clamp(PlayerPrefs.GetInt(PaintKey, 0), 0, GarageCatalog.Paints.Length - 1);
             if (carVisual == null) carVisual = GetComponent<ProceduralCarVisual>();
             if (progression == null) progression = GetComponent<PlayerProgression>();
+            if (upgrades == null) upgrades = GetComponent<VehicleUpgradeSystem>();
             if (!PlayerPrefs.HasKey(OwnedPrefix + GarageCatalog.GetVehicle(0).id))
                 PlayerPrefs.SetInt(OwnedPrefix + GarageCatalog.GetVehicle(0).id, 1);
             if (!IsOwned(selectedVehicleIndex)) selectedVehicleIndex = 60;
@@ -82,6 +84,7 @@ namespace PakistanStreetRacing
             paintRenderers = renderers;
             if (carVisual == null) carVisual = GetComponent<ProceduralCarVisual>();
             if (progression == null) progression = GetComponent<PlayerProgression>();
+            if (upgrades == null) upgrades = GetComponent<VehicleUpgradeSystem>();
             ApplySelection();
         }
 
@@ -93,6 +96,8 @@ namespace PakistanStreetRacing
                 vehicleController.ApplyGarageStats(Mathf.Lerp(6500f, 14500f, data.acceleration),
                     Mathf.Lerp(140f, 330f, data.topSpeed), data.handling);
             }
+            if (upgrades != null) upgrades.ApplyTo(vehicleController, SelectedVehicle);
+            else if (vehicleController != null) vehicleController.ApplyGarageStats(Mathf.Lerp(6500f, 14500f, SelectedVehicle.acceleration), Mathf.Lerp(140f, 330f, SelectedVehicle.topSpeed), SelectedVehicle.handling);
             if (carVisual != null) carVisual.ApplyDefinition(SelectedVehicle, GarageCatalog.Paints[selectedPaintIndex]);
             if (carVisual != null) paintRenderers = carVisual.GetPaintRenderers();
             ApplyPaint();
