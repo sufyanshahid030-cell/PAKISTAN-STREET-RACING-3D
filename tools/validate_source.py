@@ -130,6 +130,13 @@ if parking_path.is_file():
         if token not in parking:
             errors.append(f"parking challenge replay/alignment is missing: {token}")
 
+pause_path = root / "Assets/Scripts/UI/RacePauseMenu.cs"
+if pause_path.is_file():
+    pause_source = pause_path.read_text(encoding="utf-8")
+    for token in ("private void OnDisable()", "Time.timeScale = 1f", "public void Restart()", "race.ResetRace()"):
+        if token not in pause_source:
+            errors.append(f"pause/restart safety is missing: {token}")
+
 # Ensure the generated prototype actually wires the two new driving systems.
 builder_path = root / "Assets/Editor/PrototypeSceneBuilder.cs"
 if builder_path.is_file():
