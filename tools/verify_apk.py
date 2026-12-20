@@ -42,7 +42,7 @@ def inspect_apk_archive(apk):
                 failures.append("AndroidManifest.xml is missing")
             elif archive.getinfo("AndroidManifest.xml").file_size == 0:
                 failures.append("AndroidManifest.xml is empty")
-            dex_files = [n for n in names if re.fullmatch(r"classes\d*\.dex", Path(n).name)]
+            dex_files = [n for n in names if re.fullmatch(r"classes\d*\.dex", n)]
             if not dex_files:
                 failures.append("No DEX bytecode file found")
             elif all(archive.getinfo(name).file_size == 0 for name in dex_files):
