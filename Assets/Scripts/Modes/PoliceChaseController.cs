@@ -16,6 +16,8 @@ namespace PakistanStreetRacing
         [SerializeField] private int escapeCashReward = 1200;
         [SerializeField] private int escapeReputationReward = 60;
         private Rigidbody[] policeBodies;
+        private Vector3[] policeStartPositions;
+        private Quaternion[] policeStartRotations;
         private float escapeTimer;
         private float captureTimer;
         private bool active;
@@ -36,10 +38,14 @@ namespace PakistanStreetRacing
             policeVehicles = police;
             progression = target != null ? target.GetComponent<PlayerProgression>() : null;
             policeBodies = new Rigidbody[policeVehicles != null ? policeVehicles.Length : 0];
+            policeStartPositions = new Vector3[policeBodies.Length];
+            policeStartRotations = new Quaternion[policeBodies.Length];
             for (int i = 0; i < policeBodies.Length; i++)
             {
                 if (policeVehicles[i] == null) continue;
                 policeBodies[i] = policeVehicles[i].GetComponent<Rigidbody>();
+                policeStartPositions[i] = policeVehicles[i].position;
+                policeStartRotations[i] = policeVehicles[i].rotation;
                 policeVehicles[i].gameObject.SetActive(false);
             }
         }
@@ -53,6 +59,8 @@ namespace PakistanStreetRacing
             for (int i = 0; i < policeVehicles.Length; i++)
             {
                 if (policeVehicles[i] == null) continue;
+                policeVehicles[i].SetPositionAndRotation(policeStartPositions[i], policeStartRotations[i]);
+                if (policeBodies[i] != null) { policeBodies[i].velocity = Vector3.zero; policeBodies[i].angularVelocity = Vector3.zero; }
                 policeVehicles[i].gameObject.SetActive(true);
             }
         }
