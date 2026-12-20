@@ -2,6 +2,7 @@
 """Verify a built Android APK with Python ZIP checks and Android SDK tools."""
 from pathlib import Path
 import argparse
+from collections import Counter
 import hashlib
 import re
 import shutil
@@ -31,7 +32,7 @@ def inspect_apk_archive(apk):
     try:
         with zipfile.ZipFile(apk) as archive:
             names = archive.namelist()
-            duplicates = sorted({name for name in names if names.count(name) > 1})
+            duplicates = sorted(name for name, count in Counter(names).items() if count > 1)
             if duplicates:
                 failures.append("Duplicate ZIP entries: " + ", ".join(duplicates))
             bad_member = archive.testzip()
