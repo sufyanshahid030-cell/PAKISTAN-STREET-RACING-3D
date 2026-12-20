@@ -77,6 +77,8 @@ public static class PrototypeSceneBuilder
         chaseObject.AddComponent<UniversalAdditionalCameraData>();
         chaseObject.AddComponent<AudioListener>();
         VehicleCameraFollow follow = chaseObject.AddComponent<VehicleCameraFollow>();
+         SpeedCameraEffects speedEffects = chaseObject.AddComponent<SpeedCameraEffects>();
+         speedEffects.Configure(chase, car.GetComponent<Rigidbody>());
         follow.SetTarget(car.transform);
         chaseObject.transform.position = car.transform.position + new Vector3(0f, 4f, -8f);
         chaseObject.transform.LookAt(car.transform.position + Vector3.up);
