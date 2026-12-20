@@ -22,11 +22,13 @@ This is the delivery contract for the Android-first game. A phase is not complet
 - [x] Source: nitro boost with finite charge and automatic recharge.
 - [x] Source: touch steering supports simultaneous left/right presses and reliably releases inputs on focus loss, pause or disable.
 - [x] Source: automated checks cover the Phase 2 handling, nitro and mobile input contracts.
+- [x] Source: opposite-direction throttle now brakes first before engaging reverse/forward, and braking uses planar velocity rather than airborne vertical velocity.
+- [x] Source: dedicated Phase 2 validator is executed in GitHub Actions.
 - [ ] Unity Editor compile and play-test acceleration, reverse, braking, steering, handbrake, nitro and camera behaviour.
 - [ ] Tune handling against real Android touch input and device frame rate.
 - [ ] Validate suspension/road contact feel on a proper vehicle rig; current prototype remains Rigidbody-based and does not yet have a production wheel/suspension setup.
 
-**Phase 2 status:** Core driving source and static checks are implemented. Phase acceptance is pending Unity compilation, vehicle-rig/suspension validation and Android device handling tests.
+**Phase 2 status:** Core driving source, reverse/forward direction-change braking and dedicated static validation are implemented. Source-level work is complete; formal phase acceptance remains pending Unity compilation, vehicle-rig/suspension validation and Android device handling tests.
 
 ## Phase 3 — Pakistani Cars & Garage
 - [x] Source: 90 catalog entries with 30 Pakistani-market labels (12 Suzuki, 10 Toyota, 8 Honda) and 60 fictional entries.
