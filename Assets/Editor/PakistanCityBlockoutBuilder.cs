@@ -86,6 +86,24 @@ public static class PakistanCityBlockoutBuilder
         Rigidbody trafficBody = trafficTemplate.AddComponent<Rigidbody>();
         trafficBody.mass = 1100f;
         trafficTemplate.AddComponent<ArcadeVehicleController>();
+        VehicleHeadlightController vehicleLights = trafficTemplate.AddComponent<VehicleHeadlightController>();
+        Light[] headlamps = new Light[2];
+        for (int i = 0; i < headlamps.Length; i++)
+        {
+            GameObject headlamp = new GameObject("Vehicle Headlight " + (i + 1));
+            headlamp.transform.SetParent(trafficTemplate.transform, false);
+            headlamp.transform.localPosition = new Vector3(i == 0 ? -0.58f : 0.58f, 0.12f, 1.78f);
+            headlamp.transform.localRotation = Quaternion.Euler(5f, 0f, 0f);
+            Light beam = headlamp.AddComponent<Light>();
+            beam.type = LightType.Spot;
+            beam.color = new Color(1f, 0.91f, 0.72f);
+            beam.intensity = 3f;
+            beam.range = 28f;
+            beam.spotAngle = 52f;
+            beam.shadows = LightShadows.None;
+            headlamps[i] = beam;
+        }
+        vehicleLights.Configure(cycle, headlamps);
         trafficTemplate.SetActive(false);
 
         Transform[] trafficRoute = new Transform[4];
