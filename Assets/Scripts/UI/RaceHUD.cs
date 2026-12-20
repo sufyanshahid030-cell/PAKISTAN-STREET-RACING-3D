@@ -14,7 +14,9 @@ namespace PakistanStreetRacing
         private void Update()
         {
             if (race == null) return;
-            if (timerText != null) timerText.text = RaceSessionManager.FormatTime(race.ElapsedSeconds);
+            if (timerText != null) timerText.text = !race.HasStarted && !race.IsFinished
+                ? "START IN " + Mathf.CeilToInt(race.CountdownRemaining).ToString()
+                : RaceSessionManager.FormatTime(race.ElapsedSeconds);
             if (statusText != null) statusText.text = race.Status;
         }
     }
