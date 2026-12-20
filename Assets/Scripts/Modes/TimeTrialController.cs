@@ -60,6 +60,13 @@ namespace PakistanStreetRacing
             race.SetCareerRewardsEnabled(true);
         }
 
+        private void OnDisable()
+        {
+            // A disabled trial must not leave career rewards suppressed for later races.
+            active = false;
+            if (race != null) race.SetCareerRewardsEnabled(true);
+        }
+
         public void ResetTrial()
         {
             active = false;
