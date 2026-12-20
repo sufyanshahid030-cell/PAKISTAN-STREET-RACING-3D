@@ -162,6 +162,16 @@ if pause_path.is_file():
         if token not in pause_source:
             errors.append(f"pause/restart safety is missing: {token}")
 
+# Guard the Phase 2 handling stability additions against accidental removal.
+vehicle_path = root / "Assets/Scripts/Vehicle/ArcadeVehicleController.cs"
+if vehicle_path.is_file():
+    vehicle_source = vehicle_path.read_text(encoding="utf-8")
+    for token in ("aerodynamicDrag", "downforce", "highSpeedSteeringScale",
+                  "rollingResistance", "body.AddForce(Vector3.down * (planarSpeed * planarSpeed * downforce)",
+                  "Mathf.Lerp(1f, highSpeedSteeringScale, NormalizedSpeed)"):
+        if token not in vehicle_source:
+            errors.append(f"vehicle stability/handling feature is missing: {token}")
+
 # Ensure the generated prototype actually wires the two new driving systems.
 builder_path = root / "Assets/Editor/PrototypeSceneBuilder.cs"
 if builder_path.is_file():
