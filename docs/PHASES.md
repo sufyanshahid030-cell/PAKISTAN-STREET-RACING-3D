@@ -33,6 +33,7 @@ This is the delivery contract for the Android-first game. A phase is not complet
 ## Phase 3 — Pakistani Cars & Garage
 - [x] Source: 90 catalog entries with 30 Pakistani-market labels (12 Suzuki, 10 Toyota, 8 Honda) and 60 fictional entries.
 - [x] Source: 20 paint colours, persistent selection/ownership, cash-gated vehicle purchase and garage HUD controls.
+- [x] Source: vehicle catalog handling rating now changes lateral and handbrake grip when a car is selected.
 - [x] Source: make-based catalog queries and integrity checks for IDs, stats, prices and brand allocation.
 - [x] Source: procedural vehicle silhouettes adapt broadly to hatchback, sedan, SUV, van and pickup labels.
 - [x] Source: Phase 3 static validation is part of GitHub Actions.
