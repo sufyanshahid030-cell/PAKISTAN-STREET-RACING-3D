@@ -87,6 +87,10 @@ namespace PakistanStreetRacing
             player = playerTransform;
             progression = player != null ? player.GetComponent<PlayerProgression>() : null;
             competitors.Clear();
+            // A reused race manager must not keep rival drivers from its previous setup.
+            for (int i = 0; i < registeredDrivers.Count; i++)
+                if (registeredDrivers[i] != null) registeredDrivers[i].enabled = false;
+            registeredDrivers.Clear();
             registeredCompetitors.Clear();
             if (player != null)
             {
