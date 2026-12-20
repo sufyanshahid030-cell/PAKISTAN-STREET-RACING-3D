@@ -43,3 +43,5 @@ The Ultra HDR preset enables camera HDR, ACES tonemapping, color grading, bloom 
 
 ### City blockout lighting
 Run **PSR → World → Create Pakistan City Blockout** to regenerate the greybox. It now includes simple road markings and warm street lamps controlled by the day/night cycle. The lamps are intentionally shadowless to keep the prototype mobile-friendly. This is a lighting prototype, not a finished city art pass.
+
+Traffic headlights are controlled by the same day/night cycle as the street lamps. Their spotlights are shadowless by design for mobile performance; tune range, intensity and beam angle in Unity after testing on the target phone.
