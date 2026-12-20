@@ -20,8 +20,8 @@
 ## Phase 2 — Core game systems
 - [x] Source: 90-entry vehicle catalog, 20 paint swatches, persistent selection and controller performance application.
 - [x] Source: prototype HUD controls for next/previous catalog car and paint selection on the test vehicle.
-- [x] Source: procedural 3D vehicle preview with distinct Pakistan-market hatchback, sedan, pickup, van, SUV and sport silhouettes.\n- [ ] Garage showroom presentation, unlock economy and model-accurate manufacturer meshes.
-- [x] Source: offline cash, reputation, win count and eight-chapter unlock progression saved locally.
+- [x] Source: procedural 3D vehicle preview with distinct Pakistan-market hatchback, sedan, pickup, van, SUV and sport silhouettes.\n- [x] Source: local ownership flags, cash purchase checks and garage BUY control.\n- [x] Source: starter cash grant for first-time profiles.\n- [ ] Garage showroom presentation and model-accurate manufacturer meshes.
+- [x] Source: offline cash, reputation, win count and eight-chapter unlock progression saved locally.\n- [x] Source: race-finish reward grants cash and reputation once per completed race.
 - [ ] Full career event graph, save migration and reward balancing.
 - [x] Source: ordered checkpoint validation and timed finish for a single test race.
 - [x] Source: configurable multi-lap checkpoint progression in race session manager.
