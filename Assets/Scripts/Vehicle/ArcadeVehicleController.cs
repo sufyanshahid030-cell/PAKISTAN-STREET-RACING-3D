@@ -45,6 +45,7 @@ namespace PakistanStreetRacing
         {
             float forwardSpeed = Vector3.Dot(body.velocity, transform.forward);
             float speedLimit = maxSpeedKph / 3.6f;
+            Vector3 planarVelocity = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
             if (throttleInput > 0f && planarVelocity.magnitude < speedLimit)
                 body.AddForce(transform.forward * (throttleInput * acceleration), ForceMode.Force);
             else if (brakeInput > 0f)
@@ -52,7 +53,6 @@ namespace PakistanStreetRacing
             else if (throttleInput < 0f && forwardSpeed > -8f)
                 body.AddForce(-transform.forward * (-throttleInput * reverseAcceleration), ForceMode.Force);
             // Enforce the configured speed limit without clamping vertical motion.
-            Vector3 planarVelocity = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
             if (planarVelocity.sqrMagnitude > speedLimit * speedLimit)
             {
                 Vector3 verticalVelocity = Vector3.Project(body.velocity, Vector3.up);
