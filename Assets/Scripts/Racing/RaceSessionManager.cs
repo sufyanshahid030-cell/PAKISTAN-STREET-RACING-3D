@@ -60,7 +60,10 @@ namespace PakistanStreetRacing
                     Status = "FINISH — " + FormatTime(elapsed);
                     if (!rewardGranted && progression != null)
                     {
-                        if (!CareerEventCatalog.IsComplete(progression.CompletedCareerEvents))\n                            progression.CompleteCareerEvent();\n                        else\n                            progression.AwardRace(500, 25);
+                        if (!CareerEventCatalog.IsComplete(progression.CompletedCareerEvents))
+                            progression.CompleteCareerEvent();
+                        else
+                            progression.AwardRace(500, 25);
                         rewardGranted = true;
                     }
                 }
