@@ -40,7 +40,8 @@ namespace PakistanStreetRacing
         {
             if (targetCamera == null || vehicleBody == null) return;
 
-            float speedKph = vehicleBody.velocity.magnitude * 3.6f;
+            // Ignore vertical jump/fall velocity so the lens effect follows actual road speed.
+            float speedKph = Vector3.ProjectOnPlane(vehicleBody.velocity, Vector3.up).magnitude * 3.6f;
             float speed01 = Mathf.Clamp01(speedKph / Mathf.Max(1f, referenceSpeedKph));
             // Keep low-speed handling calm; build the cinematic lens effect progressively.
             float easedSpeed = speed01 * speed01;
