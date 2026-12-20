@@ -48,8 +48,10 @@ if builder.is_file():
         "switcher.Configure(chase, cockpit)", "MobileVehicleInput",
         "RaceSessionManager", "race.Configure(3, car.transform, 1)",
         "PlayerProgression", "CreateRaceGate", "CreateHoldButton",
-        "VehicleHUD", "RaceHUD", "RaceResultsHUD",
-        "EventSystem", "StandaloneInputModule",
+        "VehicleHUD", "RaceHUD", "RaceResultsHUD", "RacePauseMenu", "GarageHUD",
+        "VehicleHeadlightController", "HeadlightHUD", "WeatherController",
+        "VisualQualityHUD", "WeatherHUD", "NitroHUD", "CameraToggleButton",
+        "EventSystem", "StandaloneInputModule", "CreateParkingMark",
     )
     for token in required_wiring:
         if token not in source:
@@ -65,17 +67,25 @@ if scene_validator.is_file():
         'MenuItem("PSR/Validate Prototype Scene")',
         'EditorSceneManager.OpenScene',
         'Require<ArcadeVehicleController>',
+        'Require<Rigidbody>',
         'Require<MobileVehicleInput>',
+        'Require<VehicleHeadlightController>',
         'Require<VehicleCameraSwitcher>',
         'Require<VisualQualityManager>',
         'Require<MobileFrameRateGovernor>',
         'Require<DayNightCycle>',
         'Require<RaceSessionManager>',
+        'Require<WeatherController>',
         'Require<VehicleHUD>',
+        'Require<RaceHUD>',
+        'Require<RaceResultsHUD>',
+        'Require<GarageHUD>',
+        'Require<GraphicRaycaster>',
         'Require<RacePauseMenu>',
         'Require<EventSystem>',
         'controls.Length < 7',
         'gates.Length != 3',
+        'cameras.Length < 2',
         'race.CompetitorCount < 3',
     ):
         if token not in source:
