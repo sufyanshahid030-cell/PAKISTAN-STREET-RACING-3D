@@ -169,6 +169,29 @@ if speed_camera_path.is_file():
     if "Vector3.ProjectOnPlane(vehicleBody.velocity, Vector3.up).magnitude * 3.6f" not in speed_camera:
         errors.append("speed camera FOV effect includes vertical airborne velocity")
 
+# Guard Phase 2 mobile driving, nitro and camera behaviour.
+nitro_path = root / "Assets/Scripts/Vehicle/NitroBoostController.cs"
+if nitro_path.is_file():
+    nitro_source = nitro_path.read_text(encoding="utf-8")
+    if "Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f" not in nitro_source:
+        errors.append("nitro activation includes vertical airborne velocity")
+    for token in ("charge = Mathf.Max(0f", "charge = Mathf.Min(1f", "body.AddForce(transform.forward * boostForce"):
+        if token not in nitro_source:
+            errors.append(f"nitro boost/recharge behaviour is missing: {token}")
+
+mobile_path = root / "Assets/Scripts/Vehicle/MobileVehicleInput.cs"
+if mobile_path.is_file():
+    mobile_source = mobile_path.read_text(encoding="utf-8")
+    for token in ("SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld", "ReleaseAll()", "nitro.SetBoost(false)"):
+        if token not in mobile_source:
+            errors.append(f"mobile driving input safety is missing: {token}")
+
+speed_camera_path = root / "Assets/Scripts/Camera/SpeedCameraEffects.cs"
+if speed_camera_path.is_file():
+    speed_camera = speed_camera_path.read_text(encoding="utf-8")
+    if "Vector3.ProjectOnPlane(vehicleBody.velocity, Vector3.up).magnitude * 3.6f" not in speed_camera:
+        errors.append("speed camera FOV effect includes vertical airborne velocity")
+
 # Guard the Phase 2 handling stability additions against accidental removal.
 vehicle_path = root / "Assets/Scripts/Vehicle/ArcadeVehicleController.cs"
 if vehicle_path.is_file():
