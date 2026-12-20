@@ -40,6 +40,8 @@ if selection_path.is_file():
     for token in ("BuySelectedVehicle", "TrySpendCash", "PlayerPrefs.Save()", "ApplySelection", "SelectPaint", "data.handling"):
         if token not in source:
             errors.append(f"garage ownership/paint persistence missing: {token}")
+    if "upgrades.ApplyTo(vehicleController, SelectedVehicle)" not in source:
+        errors.append("garage selection does not apply persistent vehicle upgrades")
 
 if upgrade_path.is_file():
     source = upgrade_path.read_text(encoding="utf-8")
@@ -47,32 +49,25 @@ if upgrade_path.is_file():
         if token not in source:
             errors.append(f"vehicle upgrade contract missing: {token}")
 
-if selection_path.is_file():
-    source = selection_path.read_text(encoding="utf-8")
-    if "upgrades.ApplyTo(vehicleController, SelectedVehicle)" not in source:
-        errors.append("garage selection does not apply persistent vehicle upgrades")
-
 if hud_path.is_file():
     source = hud_path.read_text(encoding="utf-8")
-    for token in ("UpgradeEngine", "UpgradeHandling", "UpgradeBrakes", "GetUpgradeLevel"):
+    for token in ("UpgradeEngine", "UpgradeHandling", "UpgradeBrakes", "GetUpgradeLevel",
+                  "NextVehicle", "PreviousVehicle", "NextPaint", "BuySelected", "SelectionChanged"):
         if token not in source:
-            errors.append(f"garage upgrade HUD action missing: {token}")
+            errors.append(f"garage HUD action missing: {token}")
 
 if builder_path.is_file():
     source = builder_path.read_text(encoding="utf-8")
-    for token in ("ENGINE UPGRADE", "HANDLING UPGRADE", "BRAKES UPGRADE", "garageHud.UpgradeEngine", "garageHud.UpgradeHandling", "garageHud.UpgradeBrakes"):
+    for token in ("ENGINE UPGRADE", "HANDLING UPGRADE", "BRAKES UPGRADE",
+                  "garageHud.UpgradeEngine", "garageHud.UpgradeHandling", "garageHud.UpgradeBrakes"):
         if token not in source:
-            errors.append(f"prototype garage HUD wiring missing: {token}")\n\nif visual_path.is_file():
+            errors.append(f"prototype garage HUD wiring missing: {token}")
+
+if visual_path.is_file():
     source = visual_path.read_text(encoding="utf-8")
     for token in ("ApplyDefinition", "CreateWheel", "Front Windshield", "Front Grille", "Pickup Bed"):
         if token not in source:
             errors.append(f"procedural vehicle visual feature missing: {token}")
-
-if hud_path.is_file():
-    source = hud_path.read_text(encoding="utf-8")
-    for token in ("NextVehicle", "PreviousVehicle", "NextPaint", "BuySelected", "SelectionChanged"):
-        if token not in source:
-            errors.append(f"garage HUD control missing: {token}")
 
 if errors:
     print("\\n".join("ERROR: " + item for item in errors))
