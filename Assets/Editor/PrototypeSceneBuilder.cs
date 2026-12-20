@@ -110,6 +110,27 @@ public static class PrototypeSceneBuilder
         VisualQualityHUD qualityHud = canvasObject.AddComponent<VisualQualityHUD>();
         qualityHud.Configure(visualQuality, graphicsButton.GetComponent<Button>(), graphicsButton.GetComponentInChildren<Text>());
 
+        GameObject rainObject = new GameObject("Dynamic Rain Particles");
+        ParticleSystem rainParticles = rainObject.AddComponent<ParticleSystem>();
+        ParticleSystem.MainModule rainMain = rainParticles.main;
+        rainMain.loop = true;
+        rainMain.playOnAwake = false;
+        rainMain.startLifetime = 1.5f;
+        rainMain.startSpeed = 18f;
+        rainMain.startSize = 0.035f;
+        rainMain.maxParticles = 5000;
+        rainMain.simulationSpace = ParticleSystemSimulationSpace.World;
+        ParticleSystem.EmissionModule rainEmission = rainParticles.emission;
+        rainEmission.rateOverTime = 0f;
+        ParticleSystem.ShapeModule rainShape = rainParticles.shape;
+        rainShape.shapeType = ParticleSystemShapeType.Box;
+        rainShape.scale = new Vector3(90f, 1f, 90f);
+        WeatherController weather = cameraSystem.AddComponent<WeatherController>();
+        weather.Configure(car.transform, rainParticles);
+        GameObject weatherButton = CreateButton(canvasObject.transform, "WEATHER: CLEAR", new Vector2(1f, 1f), new Vector2(-570f, -75f), new Vector2(200f, 60f));
+        WeatherHUD weatherHud = canvasObject.AddComponent<WeatherHUD>();
+        weatherHud.Configure(weather, weatherButton.GetComponent<Button>(), weatherButton.GetComponentInChildren<Text>());
+
         Text speedText = CreateText(canvasObject.transform, "Speed", "0 km/h", new Vector2(0.5f, 1f), new Vector2(0f, -65f), new Vector2(260f, 70f), 34, TextAnchor.MiddleCenter);
         Text driftText = CreateText(canvasObject.transform, "Drift Score", "DRIFT 0", new Vector2(0.5f, 1f), new Vector2(0f, -250f), new Vector2(340f, 42f), 20, TextAnchor.MiddleCenter);
         DriftScoreHUD driftHud = canvasObject.AddComponent<DriftScoreHUD>();
