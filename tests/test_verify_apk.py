@@ -64,6 +64,14 @@ class ApkArchiveTests(unittest.TestCase):
         self.assertTrue(any("androidmanifest.xml is empty" in issue.lower() for issue in issues))
         self.assertTrue(any("DEX bytecode files are empty" in issue for issue in issues))
 
+    def test_rejects_dex_hidden_in_nested_folder(self):
+        apk = self.build_apk([
+            ("AndroidManifest.xml", b"manifest"),
+            ("assets/classes.dex", b"dex"),
+            ("lib/arm64-v8a/libunity.so", Arm64ElfTests().make_elf()),
+        ])
+        self.assertTrue(any("No DEX bytecode" in issue for issue in MODULE.inspect_apk_archive(apk)))
+
     def test_rejects_missing_arm64_library(self):
         apk = self.build_apk([
             ("AndroidManifest.xml", b"manifest"),
