@@ -115,12 +115,10 @@ namespace PakistanStreetRacing
         public void TryPassGate(int gateIndex, Transform vehicleRoot)
         {
             if (!raceStarted || vehicleRoot == null || gateIndex < 0 || gateIndex >= checkpointCount) return;
+            // Only the player and explicitly registered race entrants may score gates.
+            // Ambient traffic must never become a race competitor by crossing a trigger.
             CompetitorProgress progress;
-            if (!competitors.TryGetValue(vehicleRoot, out progress))
-            {
-                progress = new CompetitorProgress();
-                competitors.Add(vehicleRoot, progress);
-            }
+            if (!competitors.TryGetValue(vehicleRoot, out progress)) return;
             if (progress.finished || gateIndex != progress.nextGate) return;
 
             progress.nextGate++;
