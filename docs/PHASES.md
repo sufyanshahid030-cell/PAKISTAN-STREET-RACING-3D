@@ -99,7 +99,19 @@ This is the delivery contract for the Android-first game. A phase is not complet
 **Phase 7 status:** Career progression and eight-chapter narrative mission source are implemented and statically checked. Actual chapter content/scene wiring, cinematic production and Unity/device testing remain outstanding.
 
 ## Phase 8 — Multiplayer
-Online racing and private friend matches, only after a sustainable backend and end-to-end tests are available. Offline play must remain functional.
+- [x] Source: backend-agnostic session state model for offline, room, race, results, disconnect and error states.
+- [x] Source: private room settings validation (room code, track, player limit and laps).
+- [x] Source: transport adapter contract for a future authenticated networking provider; no provider is bundled.
+- [x] Source: host-only race start, minimum-player and all-ready gates.
+- [x] Source: server roster validation for player IDs, duplicates and room capacity.
+- [x] Source: online result acceptance requires server verification fields and a matching local player ID; no client-side online rewards are granted.
+- [x] Source: Phase 8 static validation added to GitHub Actions.
+- [ ] Integrate a sustainable, free-tier-compatible multiplayer service with authentication, matchmaking, relay/transport, room persistence and abuse protection.
+- [ ] Implement and test real-time vehicle state synchronization, latency handling, reconnects, race authority and server-signed results.
+- [ ] Wire online/private friend lobby, invite/code sharing, race scene and result UI; verify Android-to-Android matches.
+- [ ] Unity compile, multiplayer play tests, network interruption tests and Android device performance tests.
+
+**Phase 8 status:** Backend-agnostic multiplayer session source and static checks are implemented. No networking provider is installed or connected, so online racing and private friend matches are not playable yet. Offline play remains the supported path.
 
 ## Phase 9 — Graphics & Optimization
 Materials, lighting, reflections, weather, day/night, audio, visual quality settings, thermal and frame-rate optimization.
