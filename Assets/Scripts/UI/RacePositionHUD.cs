@@ -20,7 +20,7 @@ namespace PakistanStreetRacing
         {
             if (race == null || player == null || positionText == null) return;
             int position = race.GetRacePosition(player);
-            positionText.text = position > 0 ? "POSITION  " + position + " / 3" : "POSITION  --";
+            positionText.text = position > 0 ? "POSITION  " + position + " / " + race.CompetitorCount : "POSITION  --";
         }
     }
 }
