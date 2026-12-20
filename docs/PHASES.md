@@ -68,7 +68,20 @@ This is the delivery contract for the Android-first game. A phase is not complet
 **Phase 5 status:** Core waypoint AI, obstacle avoidance, recovery and prototype police pursuit source are implemented and statically checked. Traffic rules, advanced police behaviour and Unity/device play testing remain outstanding.
 
 ## Phase 6 — Racing Modes
-Race formats, rules, routes, checkpoints, results, drift, drag, time trial, parking and challenges.
+- [x] Source: 15-mode catalog with explicit network-required flags for online race and private friend match.
+- [x] Source: offline mode filtering and catalog integrity checks.
+- [x] Source: reusable rulesets for circuit, street race, quick race, time trial, drag, drift, parking, police chase and driving challenges.
+- [x] Source: ruleset validation for laps, checkpoint counts, solo challenge constraints and network reward isolation.
+- [x] Source: checkpoint/lap race session with registered entrants only, countdown, race positions, finish handling and guarded career reward.
+- [x] Source: drift combo scoring, drag launch/finish timing, time-trial target/best-time tracking, parking alignment/hold challenge and police chase prototype retained.
+- [x] Source: offline championship standings with position points, event completion and one-time series reward.
+- [x] Source: Phase 6 static validation added to GitHub Actions.
+- [ ] Wire each ruleset to authored routes, checkpoint transforms, AI entrants, mode-specific scene setup and results screens.
+- [ ] Build complete challenge/event selection flow and validate race restart/pause/result UI across all modes.
+- [ ] Online Race and Private Friend Match remain unavailable until a verified, sustainable multiplayer backend and end-to-end tests exist.
+- [ ] Unity compile and play-test every mode, checkpoint order, lap transitions, reward guards, championship progression and Android touch/performance.
+
+**Phase 6 status:** Core mode catalog, ruleset source, checkpoint race flow, specialist prototype challenges and offline championship scoring are implemented and statically checked. Complete playable route wiring, online multiplayer and Unity/device testing remain outstanding.
 
 ## Phase 7 — Career & Story
 Eight chapters, missions, progression, unlocks, rewards and narrative presentation.
