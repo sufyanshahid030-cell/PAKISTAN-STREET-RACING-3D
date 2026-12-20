@@ -103,6 +103,11 @@ if race_session_path.is_file():
 race_session_text = race_session_path.read_text(encoding="utf-8") if race_session_path.is_file() else ""
 if race_session_text and "CompetitorCount" not in race_session_text:
     errors.append("race session does not expose the live competitor count")
+results_hud_path = root / "Assets/Scripts/UI/RaceResultsHUD.cs"
+if results_hud_path.is_file():
+    results_hud = results_hud_path.read_text(encoding="utf-8")
+    if "race.GetRacePosition" not in results_hud or "race.CompetitorCount" not in results_hud:
+        errors.append("race results do not display the final player position")
 
 position_hud_path = root / "Assets/Scripts/UI/RacePositionHUD.cs"
 if position_hud_path.is_file():
