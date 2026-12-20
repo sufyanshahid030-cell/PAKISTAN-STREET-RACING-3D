@@ -36,7 +36,8 @@ An Android-first, offline-first 3D open-world street racing game project.
 - Unity project scaffold with Unity 6 LTS version metadata and URP/UGUI package manifest.
 - Editor Android setup/build menu for landscape, API 29 minimum, ARM64 IL2CPP and APK output under `Builds/Android/`.
 - Prototype police chase with two pursuit vehicles, escape-distance progress, capture/escape outcomes and reset controls.
-- Editor-generated Pakistan city greybox with a basic road grid, placeholder buildings and a simple traffic route.\n- Prototype driving scene includes a small Lahore-inspired roadside building blockout and boulevard lane markings.
+- Editor-generated Pakistan city greybox with a basic road grid, placeholder buildings and a simple traffic route.
+- Prototype driving scene includes a small Lahore-inspired roadside building blockout and boulevard lane markings.
 - Configurable multi-lap checkpoint progression (the current straight test scene is still one lap).
 - Ultra HDR camera/post-processing preset with ACES tonemapping, color grading, bloom and vignette, plus Ultra HDR/High/Balanced/Performance in-game quality selection.
 - Waypoint traffic spawner prototype with configurable spawn spacing and route-facing orientation, plus a day/night lighting cycle in the city blockout.
