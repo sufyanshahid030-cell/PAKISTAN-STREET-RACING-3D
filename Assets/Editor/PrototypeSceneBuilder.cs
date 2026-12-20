@@ -65,8 +65,8 @@ public static class PrototypeSceneBuilder
         CreateRaceGate("Checkpoint 2", 1, new Vector3(0f, 1.5f, 27f), race);
         CreateRaceGate("Finish Line", 2, new Vector3(0f, 1.5f, 45f), race);
 
-        CreateAIOpponent("AI Rival 1", new Vector3(-5f, 0.65f, -8f), new Color(0.72f, 0.12f, 0.08f), -5f);
-        CreateAIOpponent("AI Rival 2", new Vector3(5f, 0.65f, -8f), new Color(0.82f, 0.62f, 0.08f), 5f);
+        race.RegisterCompetitor(CreateAIOpponent("AI Rival 1", new Vector3(-5f, 0.65f, -8f), new Color(0.72f, 0.12f, 0.08f), -5f));
+        race.RegisterCompetitor(CreateAIOpponent("AI Rival 2", new Vector3(5f, 0.65f, -8f), new Color(0.82f, 0.62f, 0.08f), 5f));
 
         GameObject chaseObject = new GameObject("Chase Camera");
         Camera chase = chaseObject.AddComponent<Camera>();
@@ -361,7 +361,7 @@ public static class PrototypeSceneBuilder
         return police.transform;
     }
 
-    private static void CreateAIOpponent(string label, Vector3 position, Color color, float laneX)
+    private static Transform CreateAIOpponent(string label, Vector3 position, Color color, float laneX)
     {
         GameObject opponent = new GameObject(label);
         opponent.transform.position = position;
@@ -391,6 +391,7 @@ public static class PrototypeSceneBuilder
             route[i] = waypoint.transform;
         }
         driver.Configure(route, true);
+        return opponent.transform;
     }
 
     private static void CreateRaceGate(string label, int index, Vector3 position, RaceSessionManager race)
