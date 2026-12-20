@@ -6,16 +6,17 @@
 - Android Build Support module, including Android SDK & NDK Tools and OpenJDK.
 - Git (optional if using GitHub Desktop or a Git client).
 
-## Create the Unity project
-1. In Unity Hub, create a new 3D (URP) project using a Unity 6 LTS editor.
-2. Name it PakistanStreetRacing3D.
-3. Close the editor before copying this repository Assets folder into the new project.
-4. Copy the repository Assets folder into the project root. Keep the Assets/Scripts folder structure unchanged.
-5. Open the project and wait for script compilation.
-6. In Build Profiles, select Android and switch platform.
-7. Set orientation to Landscape Left or Auto Rotation (landscape only).
-8. Set Minimum API Level to Android 10 / API 29 or higher, and enable ARM64.
-9. Add a scene to the build profile after the prototype scene has been created in the Unity Editor.
+## Open the project
+1. Clone or download this repository to a computer that can run Unity Hub. The repository now includes `ProjectSettings/ProjectVersion.txt` and `Packages/manifest.json` for a Unity 6 URP project scaffold.
+2. In Unity Hub, choose **Add** and select the repository folder `PAKISTAN-STREET-RACING-3D`.
+3. Install the Unity Editor version shown in `ProjectSettings/ProjectVersion.txt` and its Android Build Support module, including Android SDK & NDK Tools and OpenJDK.
+4. Open the project and wait for URP/UGUI packages to resolve and scripts to compile.
+5. In the Unity Editor menu, choose **PSR → Create Prototype Scene**. This generates `Assets/Scenes/Prototype.unity` locally.
+6. Choose **PSR → World → Create Pakistan City Blockout** to generate the separate city greybox scene. The city builder is not yet connected to the driving prototype as one seamless world.
+7. In Build Profiles, select Android and switch platform.
+8. Set orientation to Landscape Left or Auto Rotation (landscape only).
+9. Set Minimum API Level to Android 10 / API 29 or higher, and enable ARM64.
+10. Add `Assets/Scenes/Prototype.unity` to the Android build profile after generating it.
 
 ## Current input integration
 ArcadeVehicleController supports keyboard input in the Editor/Standalone. For touch UI, attach MobileVehicleInput to the car and use HoldControlButton on UI elements:
