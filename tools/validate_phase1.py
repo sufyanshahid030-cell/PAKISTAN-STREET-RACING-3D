@@ -10,8 +10,9 @@ version_file = ROOT / "ProjectSettings/ProjectVersion.txt"
 manifest_file = ROOT / "Packages/manifest.json"
 android_setup = ROOT / "Assets/Editor/AndroidBuildSetup.cs"
 builder = ROOT / "Assets/Editor/PrototypeSceneBuilder.cs"
+scene_validator = ROOT / "Assets/Editor/PrototypeSceneValidator.cs"
 
-for path in (version_file, manifest_file, android_setup, builder):
+for path in (version_file, manifest_file, android_setup, builder, scene_validator):
     if not path.is_file():
         errors.append(f"missing foundation file: {path.relative_to(ROOT)}")
 
@@ -57,6 +58,28 @@ if builder.is_file():
     race_config_at = source.find("race.Configure(3, car.transform, 1);")
     if progression_at < 0 or race_config_at < 0 or progression_at > race_config_at:
         errors.append("PlayerProgression must be attached before RaceSessionManager.Configure")
+
+if scene_validator.is_file():
+    source = scene_validator.read_text(encoding="utf-8")
+    for token in (
+        'MenuItem("PSR/Validate Prototype Scene")',
+        'EditorSceneManager.OpenScene',
+        'Require<ArcadeVehicleController>',
+        'Require<MobileVehicleInput>',
+        'Require<VehicleCameraSwitcher>',
+        'Require<VisualQualityManager>',
+        'Require<MobileFrameRateGovernor>',
+        'Require<DayNightCycle>',
+        'Require<RaceSessionManager>',
+        'Require<VehicleHUD>',
+        'Require<RacePauseMenu>',
+        'Require<EventSystem>',
+        'controls.Length < 7',
+        'gates.Length != 3',
+        'race.CompetitorCount < 3',
+    ):
+        if token not in source:
+            errors.append(f"prototype scene acceptance validator missing check: {token}")
 
 if errors:
     print("PHASE 1 FOUNDATION: FAILED")
