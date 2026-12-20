@@ -54,6 +54,9 @@ public static class PrototypeSceneBuilder
         CreateRaceGate("Checkpoint 2", 1, new Vector3(0f, 1.5f, 27f), race);
         CreateRaceGate("Finish Line", 2, new Vector3(0f, 1.5f, 45f), race);
 
+        CreateAIOpponent("AI Rival 1", new Vector3(-5f, 0.65f, -8f), new Color(0.72f, 0.12f, 0.08f), -5f);
+        CreateAIOpponent("AI Rival 2", new Vector3(5f, 0.65f, -8f), new Color(0.82f, 0.62f, 0.08f), 5f);
+
         GameObject chaseObject = new GameObject("Chase Camera");
         Camera chase = chaseObject.AddComponent<Camera>();
         chase.tag = "MainCamera";
@@ -148,6 +151,38 @@ public static class PrototypeSceneBuilder
         AssetDatabase.SaveAssets();
         Selection.activeGameObject = car;
         Debug.Log("PSR prototype scene created at Assets/Scenes/Prototype.unity. Press Play to test.");
+    }
+
+
+    private static void CreateAIOpponent(string label, Vector3 position, Color color, float laneX)
+    {
+        GameObject opponent = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        opponent.name = label;
+        opponent.transform.position = position;
+        opponent.transform.localScale = new Vector3(1.9f, 0.85f, 3.8f);
+        SetColor(opponent, color);
+        Rigidbody body = opponent.AddComponent<Rigidbody>();
+        body.mass = 1250f;
+        body.drag = 0.12f;
+        body.angularDrag = 1.8f;
+        body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+        opponent.AddComponent<ArcadeVehicleController>();
+        WaypointAIDriver driver = opponent.AddComponent<WaypointAIDriver>();
+        Transform[] route = new Transform[4];
+        Vector3[] points =
+        {
+            new Vector3(laneX, 0.65f, 8f),
+            new Vector3(laneX, 0.65f, 25f),
+            new Vector3(laneX, 0.65f, 42f),
+            new Vector3(laneX, 0.65f, -8f)
+        };
+        for (int i = 0; i < points.Length; i++)
+        {
+            GameObject waypoint = new GameObject(label + " Waypoint " + (i + 1));
+            waypoint.transform.position = points[i];
+            route[i] = waypoint.transform;
+        }
+        driver.Configure(route, true);
     }
 
     private static void CreateRaceGate(string label, int index, Vector3 position, RaceSessionManager race)
