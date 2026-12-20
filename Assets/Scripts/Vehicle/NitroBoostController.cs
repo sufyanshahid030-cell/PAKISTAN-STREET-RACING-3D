@@ -20,7 +20,9 @@ namespace PakistanStreetRacing
 
         private void FixedUpdate()
         {
-            bool canBoost = requested && charge > 0f && body.velocity.magnitude * 3.6f >= minimumSpeedKph;
+            // Nitro activation is based on road speed, not vertical jump/fall velocity.
+            float roadSpeedKph = Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
+            bool canBoost = requested && charge > 0f && roadSpeedKph >= minimumSpeedKph;
             IsBoosting = canBoost;
             if (canBoost)
             {
