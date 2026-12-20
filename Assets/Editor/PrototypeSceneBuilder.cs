@@ -101,15 +101,15 @@ public static class PrototypeSceneBuilder
         hudSerialized.FindProperty("speedText").objectReferenceValue = speedText;
         hudSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-        GarageSelection garage = car.AddComponent<GarageSelection>();
+        PlayerProgression progression = car.AddComponent<PlayerProgression>();\n        GarageSelection garage = car.AddComponent<GarageSelection>();
         garage.Configure(vehicle, carVisual.GetPaintRenderers());
         Text garageVehicleText = CreateText(canvasObject.transform, "Garage Vehicle", "Mehr Compact", new Vector2(0f, 1f), new Vector2(250f, -55f), new Vector2(460f, 45f), 19, TextAnchor.MiddleLeft);
-        Text garagePaintText = CreateText(canvasObject.transform, "Garage Paint", "PAINT 1/20", new Vector2(0f, 1f), new Vector2(250f, -100f), new Vector2(240f, 40f), 16, TextAnchor.MiddleLeft);
+        Text garagePaintText = CreateText(canvasObject.transform, "Garage Paint", "PAINT 1/20", new Vector2(0f, 1f), new Vector2(250f, -100f), new Vector2(240f, 40f), 16, TextAnchor.MiddleLeft);\n        Text garageCashText = CreateText(canvasObject.transform, "Garage Cash", "CASH Rs 15000", new Vector2(0f, 1f), new Vector2(250f, -135f), new Vector2(260f, 35f), 16, TextAnchor.MiddleLeft);
         GameObject previousCarButton = CreateButton(canvasObject.transform, "CAR -", new Vector2(0f, 1f), new Vector2(110f, -155f), new Vector2(150f, 55f));
         GameObject nextCarButton = CreateButton(canvasObject.transform, "CAR +", new Vector2(0f, 1f), new Vector2(280f, -155f), new Vector2(150f, 55f));
-        GameObject paintButton = CreateButton(canvasObject.transform, "NEXT PAINT", new Vector2(0f, 1f), new Vector2(195f, -220f), new Vector2(190f, 55f));
+        GameObject paintButton = CreateButton(canvasObject.transform, "NEXT PAINT", new Vector2(0f, 1f), new Vector2(195f, -220f), new Vector2(190f, 55f));\n        GameObject buyCarButton = CreateButton(canvasObject.transform, "BUY", new Vector2(0f, 1f), new Vector2(195f, -285f), new Vector2(190f, 55f));
         GarageHUD garageHud = canvasObject.AddComponent<GarageHUD>();
-        garageHud.Configure(garage, garageVehicleText, garagePaintText);
+        garageHud.Configure(garage, garageVehicleText, garagePaintText, garageCashText, buyCarButton.GetComponent<Button>());\n        buyCarButton.GetComponent<Button>().onClick.AddListener(garageHud.BuySelected);
         previousCarButton.GetComponent<Button>().onClick.AddListener(garageHud.PreviousVehicle);
         nextCarButton.GetComponent<Button>().onClick.AddListener(garageHud.NextVehicle);
         paintButton.GetComponent<Button>().onClick.AddListener(garageHud.NextPaint);
