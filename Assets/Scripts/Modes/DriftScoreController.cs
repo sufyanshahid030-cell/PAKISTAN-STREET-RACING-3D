@@ -66,6 +66,7 @@ namespace PakistanStreetRacing
         {
             IsDrifting = false;
             LastBankedScore = comboScore;
+            if (progression == null) progression = GetComponent<PlayerProgression>();
             if (LastBankedScore > 0 && progression != null)
                 progression.AwardDrift(LastBankedScore / 10, Mathf.Max(1, LastBankedScore / 100));
             comboDuration = 0f;
