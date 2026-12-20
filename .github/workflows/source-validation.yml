@@ -18,3 +18,5 @@ jobs:
           python-version: "3.x"
       - name: Validate C# source hygiene
         run: python tools/validate_source.py
+      - name: Validate Phase 1 foundation contract
+        run: python tools/validate_phase1.py
