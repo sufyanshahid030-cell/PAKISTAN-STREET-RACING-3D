@@ -32,12 +32,13 @@ namespace PakistanStreetRacing
             if (trial == null) return;
             if (statusText != null)
                 statusText.text = "TIME TRIAL | " + trial.Status +
-                    (trial.IsCompleted ? " | " + trial.ResultTime.ToString("0.00") + "s" : "");
+                    (trial.IsCompleted ? " | " + trial.ResultTime.ToString("0.00") + "s" : "") +
+                    (trial.HasBestTime ? " | BEST " + trial.BestTime.ToString("0.00") + "s" : " | NO RECORD");
             if (startButton != null)
             {
                 Text label = startButton.GetComponentInChildren<Text>();
-                if (label != null) label.text = trial.IsCompleted ? "TRIAL COMPLETE" : trial.IsActive ? "TRIAL RUNNING" : "START TIME TRIAL";
-                startButton.interactable = !trial.IsActive && !trial.IsCompleted;
+                if (label != null) label.text = trial.IsActive ? "TRIAL RUNNING" : trial.IsCompleted ? "RETRY TIME TRIAL" : "START TIME TRIAL";
+                startButton.interactable = !trial.IsActive;
             }
         }
     }
