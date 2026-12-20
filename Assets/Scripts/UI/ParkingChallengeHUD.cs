@@ -35,8 +35,8 @@ namespace PakistanStreetRacing
             if (startButton != null)
             {
                 Text label = startButton.GetComponentInChildren<Text>();
-                if (label != null) label.text = challenge.IsCompleted ? "PARKING COMPLETE" : challenge.IsActive ? "PARKING ACTIVE" : "START PARKING";
-                startButton.interactable = !challenge.IsActive && !challenge.IsCompleted;
+                if (label != null) label.text = challenge.IsActive ? "PARKING ACTIVE" : challenge.IsCompleted ? "RETRY PARKING" : "START PARKING";
+                startButton.interactable = !challenge.IsActive;
             }
         }
     }
