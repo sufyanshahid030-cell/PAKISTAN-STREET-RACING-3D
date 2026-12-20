@@ -1,0 +1,164 @@
+#if UNITY_EDITOR
+using System.IO;
+using PakistanStreetRacing;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public static class PrototypeSceneBuilder
+{
+    [MenuItem("PSR/Create Prototype Scene")]
+    public static void CreatePrototypeScene()
+    {
+        EnsureFolder("Assets/Scenes");
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        GameObject sun = new GameObject("Sun");
+        Light light = sun.AddComponent<Light>();
+        light.type = LightType.Directional;
+        light.intensity = 1.15f;
+        sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+
+        GameObject road = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        road.name = "Prototype Road";
+        road.transform.position = new Vector3(0f, -0.55f, 0f);
+        road.transform.localScale = new Vector3(18f, 1f, 100f);
+        SetColor(road, new Color(0.12f, 0.13f, 0.15f));
+
+        GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        ground.name = "Ground";
+        ground.transform.position = new Vector3(0f, -1.2f, 0f);
+        ground.transform.localScale = new Vector3(180f, 0.5f, 180f);
+        SetColor(ground, new Color(0.18f, 0.24f, 0.18f));
+
+        GameObject car = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        car.name = "Player Car";
+        car.transform.position = new Vector3(0f, 0.65f, -12f);
+        car.transform.localScale = new Vector3(1.9f, 0.85f, 3.8f);
+        SetColor(car, new Color(0.04f, 0.35f, 0.72f));
+        Rigidbody rb = car.AddComponent<Rigidbody>();
+        rb.mass = 1250f;
+        rb.drag = 0.12f;
+        rb.angularDrag = 1.8f;
+        rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+        ArcadeVehicleController vehicle = car.AddComponent<ArcadeVehicleController>();
+        MobileVehicleInput mobileInput = car.AddComponent<MobileVehicleInput>();
+
+        GameObject chaseObject = new GameObject("Chase Camera");
+        Camera chase = chaseObject.AddComponent<Camera>();
+        chase.tag = "MainCamera";
+        chase.fieldOfView = 68f;
+        chaseObject.AddComponent<AudioListener>();
+        VehicleCameraFollow follow = chaseObject.AddComponent<VehicleCameraFollow>();
+        follow.SetTarget(car.transform);
+        chaseObject.transform.position = car.transform.position + new Vector3(0f, 4f, -8f);
+        chaseObject.transform.LookAt(car.transform.position + Vector3.up);
+
+        GameObject cockpitObject = new GameObject("Cockpit Camera");
+        cockpitObject.transform.SetParent(car.transform, false);
+        cockpitObject.transform.localPosition = new Vector3(0f, 0.62f, 0.55f);
+        cockpitObject.transform.localRotation = Quaternion.identity;
+        Camera cockpit = cockpitObject.AddComponent<Camera>();
+        cockpit.fieldOfView = 78f;
+        cockpit.enabled = false;
+        AudioListener cockpitListener = cockpitObject.AddComponent<AudioListener>();
+        cockpitListener.enabled = false;
+
+        GameObject cameraSystem = new GameObject("Camera System");
+        VehicleCameraSwitcher switcher = cameraSystem.AddComponent<VehicleCameraSwitcher>();
+        switcher.Configure(chase, cockpit);
+
+        GameObject eventSystem = new GameObject("EventSystem");
+        eventSystem.AddComponent<EventSystem>();
+        eventSystem.AddComponent<StandaloneInputModule>();
+
+        GameObject canvasObject = new GameObject("Driving HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        Text speedText = CreateText(canvasObject.transform, "Speed", "0 km/h", new Vector2(0.5f, 1f), new Vector2(0f, -65f), new Vector2(260f, 70f), 34, TextAnchor.MiddleCenter);
+        VehicleHUD hud = canvasObject.AddComponent<VehicleHUD>();
+        SerializedObject hudSerialized = new SerializedObject(hud);
+        hudSerialized.FindProperty("vehicle").objectReferenceValue = vehicle;
+        hudSerialized.FindProperty("speedText").objectReferenceValue = speedText;
+        hudSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        CreateHoldButton(canvasObject.transform, "LEFT", new Vector2(0f, 0f), new Vector2(145f, 145f), new Vector2(115f, 110f), mobileInput, HoldControlButton.Control.Left);
+        CreateHoldButton(canvasObject.transform, "RIGHT", new Vector2(0f, 0f), new Vector2(290f, 145f), new Vector2(115f, 110f), mobileInput, HoldControlButton.Control.Right);
+        CreateHoldButton(canvasObject.transform, "BRAKE", new Vector2(1f, 0f), new Vector2(-300f, 145f), new Vector2(125f, 110f), mobileInput, HoldControlButton.Control.Brake);
+        CreateHoldButton(canvasObject.transform, "REVERSE", new Vector2(1f, 0f), new Vector2(-445f, 145f), new Vector2(125f, 110f), mobileInput, HoldControlButton.Control.Reverse);
+        CreateHoldButton(canvasObject.transform, "GAS", new Vector2(1f, 0f), new Vector2(-150f, 145f), new Vector2(125f, 145f), mobileInput, HoldControlButton.Control.Throttle);
+        CreateHoldButton(canvasObject.transform, "HANDBRAKE", new Vector2(1f, 0f), new Vector2(-150f, 300f), new Vector2(125f, 85f), mobileInput, HoldControlButton.Control.Handbrake);
+
+        GameObject cameraButton = CreateButton(canvasObject.transform, "CAMERA", new Vector2(1f, 1f), new Vector2(-115f, -75f), new Vector2(175f, 65f));
+        cameraButton.AddComponent<CameraToggleButton>().Configure(switcher);
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene, "Assets/Scenes/Prototype.unity");
+        AssetDatabase.SaveAssets();
+        Selection.activeGameObject = car;
+        Debug.Log("PSR prototype scene created at Assets/Scenes/Prototype.unity. Press Play to test.");
+    }
+
+    private static void CreateHoldButton(Transform parent, string label, Vector2 anchor, Vector2 position, Vector2 size, MobileVehicleInput input, HoldControlButton.Control control)
+    {
+        GameObject button = CreateButton(parent, label, anchor, position, size);
+        button.AddComponent<HoldControlButton>().Configure(input, control);
+    }
+
+    private static GameObject CreateButton(Transform parent, string label, Vector2 anchor, Vector2 position, Vector2 size)
+    {
+        GameObject go = new GameObject(label + " Button", typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        Image image = go.GetComponent<Image>();
+        image.color = new Color(0.06f, 0.1f, 0.16f, 0.78f);
+        CreateText(go.transform, "Label", label, Vector2.zero, Vector2.zero, size, 20, TextAnchor.MiddleCenter);
+        return go;
+    }
+
+    private static Text CreateText(Transform parent, string objectName, string value, Vector2 anchor, Vector2 position, Vector2 size, int fontSize, TextAnchor alignment)
+    {
+        GameObject go = new GameObject(objectName, typeof(RectTransform), typeof(Text));
+        go.transform.SetParent(parent, false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        Text text = go.GetComponent<Text>();
+        text.text = value;
+        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.fontSize = fontSize;
+        text.alignment = alignment;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        return text;
+    }
+
+    private static void SetColor(GameObject target, Color color)
+    {
+        Renderer renderer = target.GetComponent<Renderer>();
+        if (renderer != null) renderer.sharedMaterial.color = color;
+    }
+
+    private static void EnsureFolder(string path)
+    {
+        if (!Directory.Exists(path)) Directory.CreateDirectory(path);
+        AssetDatabase.Refresh();
+    }
+}
+#endif
