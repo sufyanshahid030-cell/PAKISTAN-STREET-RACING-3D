@@ -15,7 +15,18 @@ This is the delivery contract for the Android-first game. A phase is not complet
 **Phase 1 status:** Source/configuration foundation is present and statically checked. Full phase acceptance remains blocked by Unity Editor compilation, generated-scene play test and physical-device APK verification.
 
 ## Phase 2 — Driving Physics
-Vehicle handling, suspension feel, braking, steering, drift, nitro and touch-control tuning.
+- [x] Source: Rigidbody acceleration, reverse, braking and planar speed limiting.
+- [x] Source: speed-sensitive steering and lateral grip/handbrake grip.
+- [x] Source: speed-scaled aerodynamic drag, downforce and rolling resistance.
+- [x] Source: ground-plane speed used for HUD/steering and speed-responsive camera effects.
+- [x] Source: nitro boost with finite charge and automatic recharge.
+- [x] Source: touch steering supports simultaneous left/right presses and reliably releases inputs on focus loss, pause or disable.
+- [x] Source: automated checks cover the Phase 2 handling, nitro and mobile input contracts.
+- [ ] Unity Editor compile and play-test acceleration, reverse, braking, steering, handbrake, nitro and camera behaviour.
+- [ ] Tune handling against real Android touch input and device frame rate.
+- [ ] Validate suspension/road contact feel on a proper vehicle rig; current prototype remains Rigidbody-based and does not yet have a production wheel/suspension setup.
+
+**Phase 2 status:** Core driving source and static checks are implemented. Phase acceptance is pending Unity compilation, vehicle-rig/suspension validation and Android device handling tests.
 
 ## Phase 3 — Pakistani Cars & Garage
 Pakistani-market Suzuki, Toyota and Honda priority; car models, garage, paint, upgrades and ownership.
