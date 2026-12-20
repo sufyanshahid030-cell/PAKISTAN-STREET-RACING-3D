@@ -24,6 +24,12 @@ The generated prototype scene now wires the day/night cycle to the sun and vehic
 
 These are source-level scene-builder integrations. They still require Unity import/compile and Play Mode validation before they can be treated as runtime-tested.
 
+## Phase 1 scene acceptance validator
+
+After opening the project in Unity 6.0.38f1, run **PSR → Validate Prototype Scene** from the Unity menu. The validator generates the prototype scene if it is missing, opens the saved scene, and checks the core vehicle, mobile controls, cameras, quality systems, day/night, weather, race session, HUD, pause/restart, EventSystem, seven touch controls, three race gates and player-plus-two-rival registration. It saves the validated scene and reports a clear pass/fail result in the Unity Console.
+
+This editor-side validator is committed and covered by static source checks. It has not itself been executed in Unity in this environment, so its result remains pending until the Unity Editor command is run successfully.
+
 ## Unity Editor actions
 1. Open the repository in Unity Hub using the pinned editor and Android Build Support.
 2. Wait for package resolution and script compilation; fix all Console errors.
