@@ -12,6 +12,7 @@ namespace PakistanStreetRacing
         [SerializeField] private float steeringSensitivity = 1.8f;
         [SerializeField, Range(0.2f, 1f)] private float obstacleCrawlThrottle = 0.28f;
         [SerializeField, Min(0f)] private float obstacleBrakeStrength = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float obstacleAvoidanceStrength = 0.7f;
         [SerializeField, Min(0f)] private float obstacleSlowDistance = 6f;
         [SerializeField, Min(1f)] private float obstacleDetectionDistance = 9f;
         [SerializeField, Min(0.1f)] private float obstacleDetectionRadius = 0.65f;
@@ -33,13 +34,14 @@ namespace PakistanStreetRacing
                 return;
             }
 
-            float obstacleDistance = GetObstacleDistance();
+            float obstacleSteering;
+            float obstacleDistance = GetObstacleDistance(out obstacleSteering);
             if (obstacleDistance >= 0f)
             {
                 // Slow down behind traffic instead of permanently stopping at any detected collider.
                 float slowFactor = obstacleSlowDistance > 0.01f
                     ? Mathf.Clamp01(obstacleDistance / obstacleSlowDistance) : 0f;
-                vehicle.SetSteering(0f);
+                vehicle.SetSteering(obstacleSteering * obstacleAvoidanceStrength);
                 vehicle.SetThrottle(Mathf.Lerp(0f, obstacleCrawlThrottle, slowFactor));
                 vehicle.SetBrake(Mathf.Lerp(1f, obstacleBrakeStrength, slowFactor));
                 return;
@@ -93,16 +95,24 @@ namespace PakistanStreetRacing
             Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
             int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward, obstacleHits, obstacleDetectionDistance);
             float nearest = float.PositiveInfinity;
+            float nearestSteer = 0f;
             for (int i = 0; i < hitCount; i++)
             {
                 Collider hitCollider = obstacleHits[i].collider;
                 if (hitCollider == null || hitCollider.transform.IsChildOf(transform) || transform.IsChildOf(hitCollider.transform))
                     continue;
                 if (hitCollider.isTrigger) continue;
-                ArcadeVehicleController otherVehicle = hitCollider.GetComponentInParent<ArcadeVehicleController>();
-                if (otherVehicle == null || otherVehicle.transform == transform) continue;
-                if (obstacleHits[i].distance < nearest) nearest = obstacleHits[i].distance;
+                if (obstacleHits[i].distance >= nearest) continue;
+
+                Vector3 localHit = transform.InverseTransformPoint(obstacleHits[i].point);
+                float side = Mathf.Abs(localHit.x) > 0.15f
+                    ? -Mathf.Sign(localHit.x)
+                    : -Mathf.Sign(transform.InverseTransformDirection(obstacleHits[i].normal).x);
+                if (Mathf.Approximately(side, 0f)) side = 1f;
+                nearest = obstacleHits[i].distance;
+                nearestSteer = side;
             }
+            avoidanceSteer = nearestSteer;
             return float.IsPositiveInfinity(nearest) ? -1f : nearest;
         }
 
