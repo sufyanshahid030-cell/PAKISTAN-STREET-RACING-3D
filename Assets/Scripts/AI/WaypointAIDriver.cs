@@ -72,6 +72,15 @@ namespace PakistanStreetRacing
                 return;
             }
 
+            TrafficSignalController signal = GetTrafficSignalAhead();
+            if (signal != null && signal.RequiresStop)
+            {
+                vehicle.SetSteering(0f);
+                vehicle.SetThrottle(0f);
+                vehicle.SetBrake(1f);
+                return;
+            }
+
             float obstacleSteering;
             float obstacleDistance = GetObstacleDistance(out obstacleSteering);
             if (obstacleDistance >= 0f)
@@ -128,6 +137,26 @@ namespace PakistanStreetRacing
             return false;
         }
 
+        private TrafficSignalController GetTrafficSignalAhead()
+        {
+            Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
+            int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward,
+                obstacleHits, obstacleDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            TrafficSignalController nearestSignal = null;
+            float nearestDistance = float.PositiveInfinity;
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider hitCollider = obstacleHits[i].collider;
+                if (hitCollider == null || hitCollider.transform.IsChildOf(transform) ||
+                    transform.IsChildOf(hitCollider.transform)) continue;
+                TrafficSignalController signal = hitCollider.GetComponentInParent<TrafficSignalController>();
+                if (signal == null || obstacleHits[i].distance >= nearestDistance) continue;
+                nearestSignal = signal;
+                nearestDistance = obstacleHits[i].distance;
+            }
+            return nearestSignal;
+        }
+
         private float GetObstacleDistance(out float avoidanceSteer)
         {
             Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
@@ -140,6 +169,7 @@ namespace PakistanStreetRacing
                 if (hitCollider == null || hitCollider.transform.IsChildOf(transform) || transform.IsChildOf(hitCollider.transform))
                     continue;
                 if (hitCollider.isTrigger) continue;
+                if (hitCollider.GetComponentInParent<TrafficSignalController>() != null) continue;
                 if (obstacleHits[i].distance >= nearest) continue;
 
                 Vector3 localHit = transform.InverseTransformPoint(obstacleHits[i].point);
