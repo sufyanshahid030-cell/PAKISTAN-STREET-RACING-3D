@@ -52,7 +52,7 @@ for relative in required:
 # Catch accidentally committed escaped line breaks in executable C# source.
 for path in sources:
     raw = path.read_text(encoding="utf-8")
-    if r"\\n        " in raw:
+    if r"\n        " in raw:
         errors.append(f"{path.relative_to(root)}: suspicious escaped newline between C# statements")
 
 # Ensure the generated prototype actually wires the two new driving systems.
