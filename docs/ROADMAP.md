@@ -14,15 +14,18 @@
 - [x] Source: race timer and checkpoint progression HUD.
 - [ ] Unity compile and generated-scene play test.
 - [ ] Tune handling and test on Android device.
-- [x] Source: pause/resume overlay and race restart with player reset.\n- [ ] Complete race results screen and Unity play-test.
+- [x] Source: pause/resume overlay and race restart with player reset.
+- [ ] Complete race results screen and Unity play-test.
 
 ## Phase 2 — Core game systems
-- [x] Source: 60-entry vehicle catalog, 20 paint swatches, persistent selection and controller performance application.\n- [ ] Garage UI, unlock economy and 3D preview integration.
+- [x] Source: 60-entry vehicle catalog, 20 paint swatches, persistent selection and controller performance application.
+- [ ] Garage UI, unlock economy and 3D preview integration.
 - [ ] Save system, player profile and progression.
 - [x] Source: ordered checkpoint validation and timed finish for a single test race.
 - [ ] Multi-lap race rules, results and rewards.
 - [ ] Audio, UI navigation and settings.
-- [x] Source: reusable waypoint-following AI driver (no obstacle avoidance yet).\n- [ ] Traffic spawning, route setup, obstacle avoidance and race opponent balancing.
+- [x] Source: reusable waypoint-following AI driver (no obstacle avoidance yet).
+- [ ] Traffic spawning, route setup, obstacle avoidance and race opponent balancing.
 
 ## Phase 3 — World and content
 - [ ] Pakistan-inspired district blockout.
