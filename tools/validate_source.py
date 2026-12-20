@@ -132,6 +132,8 @@ if prototype_builder_path.is_file():
         errors.append("AI opponent builder does not return its transform")
 if race_session_text and "registeredCompetitors" not in race_session_text:
     errors.append("race session does not preserve registered competitors on reset")
+if race_session_text and ("registeredDrivers.Clear()" not in race_session_text or "registeredDrivers[i].enabled = false" not in race_session_text):
+    errors.append("race session reconfiguration does not clear stale AI drivers")
 
 if race_session_text:
     for token in ("registeredDrivers", "driver.enabled = raceStarted && !finished", "registeredDrivers[i].ResetForRace()", "registeredDrivers[i].enabled = raceStarted"):
