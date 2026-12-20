@@ -48,6 +48,7 @@ namespace PakistanStreetRacing
                 return Mathf.Max(1, count);
             }
         }
+        public Transform PlayerTransform => player;
         public bool IsFinished => finished;
         public string Status { get; private set; } = "RACE IN PROGRESS";
 
