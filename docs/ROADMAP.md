@@ -15,7 +15,8 @@
 - [ ] Unity compile and generated-scene play test.
 - [ ] Tune handling and test on Android device.
 - [x] Source: pause/resume overlay and race restart with player reset.
-- [ ] Complete race results screen and Unity play-test.
+- [x] Source: race results overlay with replay action and player progression summary.
+- [ ] Unity play-test of generated results overlay.
 
 ## Phase 2 — Core game systems
 - [x] Source: 90-entry vehicle catalog, 20 paint swatches, persistent selection and controller performance application.
@@ -26,10 +27,14 @@
 - [ ] Garage showroom presentation and model-accurate manufacturer meshes.
 - [x] Source: offline cash, reputation, win count and eight-chapter unlock progression saved locally.
 - [x] Source: race-finish reward grants cash and reputation once per completed race.
-- [ ] Full career event graph, save migration and reward balancing.
+- [x] Source: 24 sequential Pakistan career events across eight chapters, with districts and escalating cash/reputation rewards.
+- [x] Source: race completion advances the next career event and persists chapter progress.
+- [ ] Career event selection graph, save migration and reward balancing.
 - [x] Source: ordered checkpoint validation and timed finish for a single test race.
 - [x] Source: configurable multi-lap checkpoint progression in race session manager.
-- [ ] Circuit route, results screen and reward integration.
+- [x] Source: race finish is restricted to the player vehicle; AI cannot trigger player race completion.
+- [x] Source: results overlay displays completed career event, time, cash, wins, reputation and chapter.
+- [ ] Circuit route and Unity validation.
 - [ ] Audio, UI navigation and settings.
 - [x] Source: reusable waypoint-following AI driver (no obstacle avoidance yet).
 - [ ] Traffic spawning, route setup, obstacle avoidance and race opponent balancing.
@@ -41,7 +46,8 @@
 - [x] Source: 90-car roster including 30 Pakistan-market Suzuki, Toyota and Honda entries.
 - [ ] Replace procedural placeholders with licensed/created model-accurate meshes and detail textures.
 - [ ] Add paint/customization options toward 60+.
-- [ ] Career events and 8-chapter story.
+- [x] Source: 24-event career progression catalog spanning eight Pakistan-inspired chapters.
+- [ ] Story cutscenes, dialogue and chapter-specific gameplay.
 - [x] Source: configurable day/night lighting cycle in city blockout.
 - [ ] Skybox, headlights, weather, police systems and visual polish.
 
