@@ -7,21 +7,29 @@ namespace PakistanStreetRacing
     {
         private const string SelectedKey = "PSR_Garage_SelectedVehicle";
         private const string PaintKey = "PSR_Garage_SelectedPaint";
+        private const string OwnedPrefix = "PSR_Garage_Owned_";
         [SerializeField] private ArcadeVehicleController vehicleController;
         [SerializeField] private Renderer[] paintRenderers;
         [SerializeField] private ProceduralCarVisual carVisual;
+        [SerializeField] private PlayerProgression progression;
         [SerializeField] private int selectedVehicleIndex;
         [SerializeField] private int selectedPaintIndex;
         public event Action<VehicleDefinition, int> SelectionChanged;
         public VehicleDefinition SelectedVehicle => GarageCatalog.GetVehicle(selectedVehicleIndex);
         public int SelectedPaintIndex => selectedPaintIndex;
         public int SelectedVehicleIndex => selectedVehicleIndex;
+        public bool SelectedVehicleOwned => IsOwned(selectedVehicleIndex);
+        public int Cash => progression != null ? progression.Cash : 0;
 
         private void Awake()
         {
             selectedVehicleIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedKey, 0), 0, GarageCatalog.VehicleCount - 1);
             selectedPaintIndex = Mathf.Clamp(PlayerPrefs.GetInt(PaintKey, 0), 0, GarageCatalog.Paints.Length - 1);
             if (carVisual == null) carVisual = GetComponent<ProceduralCarVisual>();
+            if (progression == null) progression = GetComponent<PlayerProgression>();
+            if (!PlayerPrefs.HasKey(OwnedPrefix + GarageCatalog.GetVehicle(0).id))
+                PlayerPrefs.SetInt(OwnedPrefix + GarageCatalog.GetVehicle(0).id, 1);
+            if (!IsOwned(selectedVehicleIndex)) selectedVehicleIndex = 0;
             ApplySelection();
         }
 
@@ -31,9 +39,31 @@ namespace PakistanStreetRacing
         public void SelectVehicle(int index)
         {
             selectedVehicleIndex = (index % GarageCatalog.VehicleCount + GarageCatalog.VehicleCount) % GarageCatalog.VehicleCount;
+            if (IsOwned(selectedVehicleIndex))
+            {
+                PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
+                PlayerPrefs.Save();
+                ApplySelection();
+            }
+            else SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
+        public bool BuySelectedVehicle()
+        {
+            VehicleDefinition data = SelectedVehicle;
+            if (IsOwned(selectedVehicleIndex)) return true;
+            if (progression == null || !progression.TrySpendCash(data.unlockCost)) return false;
+            PlayerPrefs.SetInt(OwnedPrefix + data.id, 1);
             PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
             PlayerPrefs.Save();
             ApplySelection();
+            return true;
+        }
+
+        public bool IsOwned(int index)
+        {
+            VehicleDefinition data = GarageCatalog.GetVehicle(index);
+            return data.unlockCost <= 0 || PlayerPrefs.GetInt(OwnedPrefix + data.id, 0) == 1;
         }
 
         public void SelectPaint(int index)
@@ -50,6 +80,7 @@ namespace PakistanStreetRacing
             vehicleController = controller;
             paintRenderers = renderers;
             if (carVisual == null) carVisual = GetComponent<ProceduralCarVisual>();
+            if (progression == null) progression = GetComponent<PlayerProgression>();
             ApplySelection();
         }
 
@@ -76,9 +107,7 @@ namespace PakistanStreetRacing
             {
                 if (target == null) continue;
                 foreach (Material material in target.materials)
-                {
                     if (material != null && material.HasProperty("_Color")) material.color = color;
-                }
             }
         }
     }
