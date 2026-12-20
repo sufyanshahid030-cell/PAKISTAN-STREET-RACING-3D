@@ -86,6 +86,13 @@ for path in sources:
         errors.append(f"{path.relative_to(root)}: suspicious escaped newline between C# statements")
 
 # Guard the recently added race and challenge progression behaviour against regressions.
+race_hud_path = root / "Assets/Scripts/UI/RaceHUD.cs"
+if race_hud_path.is_file():
+    race_hud = race_hud_path.read_text(encoding="utf-8")
+    for token in ("race.HasStarted", "race.CountdownRemaining", "Mathf.CeilToInt"):
+        if token not in race_hud:
+            errors.append(f"race HUD countdown display is missing: {token}")
+
 race_session_path = root / "Assets/Scripts/Racing/RaceSessionManager.cs"
 if race_session_path.is_file():
     race_session = race_session_path.read_text(encoding="utf-8")
