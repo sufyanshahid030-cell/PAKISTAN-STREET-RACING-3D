@@ -9,9 +9,10 @@ catalog_path = root / "Assets/Scripts/Garage/GarageCatalog.cs"
 selection_path = root / "Assets/Scripts/Garage/GarageSelection.cs"
 visual_path = root / "Assets/Scripts/Garage/ProceduralCarVisual.cs"
 hud_path = root / "Assets/Scripts/Garage/GarageHUD.cs"
+upgrade_path = root / "Assets/Scripts/Garage/VehicleUpgradeSystem.cs"
 errors = []
 
-for path in (catalog_path, selection_path, visual_path, hud_path):
+for path in (catalog_path, selection_path, visual_path, hud_path, upgrade_path):
     if not path.is_file():
         errors.append(f"missing garage source: {path.relative_to(root)}")
 
@@ -38,6 +39,17 @@ if selection_path.is_file():
     for token in ("BuySelectedVehicle", "TrySpendCash", "PlayerPrefs.Save()", "ApplySelection", "SelectPaint", "data.handling"):
         if token not in source:
             errors.append(f"garage ownership/paint persistence missing: {token}")
+
+if upgrade_path.is_file():
+    source = upgrade_path.read_text(encoding="utf-8")
+    for token in ("TryUpgrade", "EngineLevel", "HandlingLevel", "BrakesLevel", "PlayerPrefs.Save()", "ApplyTo", "UpgradeType"):
+        if token not in source:
+            errors.append(f"vehicle upgrade contract missing: {token}")
+
+if selection_path.is_file():
+    source = selection_path.read_text(encoding="utf-8")
+    if "upgrades.ApplyTo(vehicleController, SelectedVehicle)" not in source:
+        errors.append("garage selection does not apply persistent vehicle upgrades")
 
 if visual_path.is_file():
     source = visual_path.read_text(encoding="utf-8")
