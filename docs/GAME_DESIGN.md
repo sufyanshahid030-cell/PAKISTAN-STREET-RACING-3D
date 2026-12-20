@@ -45,7 +45,7 @@ Online modes are planned, not guaranteed to be operational in the zero-budget re
 ## Initial vertical slice
 - One drivable placeholder car.
 - One compact test road and environment.
-- A source catalog for 90 vehicle entries (including 30 Pakistan-market Suzuki, Toyota and Honda models) and 20 paint swatches.
+- A source catalog for 90 vehicle entries (including 30 Pakistan-market Suzuki, Toyota and Honda models), 20 paint swatches and procedural low-poly vehicle visual prototypes.
 - Prototype garage selection controls and two waypoint-driven AI rivals.
 - A separate Pakistan city greybox scene generator for early layout iteration.
 - Touch controls and speed display.
