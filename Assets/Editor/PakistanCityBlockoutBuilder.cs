@@ -53,6 +53,8 @@ public static class PakistanCityBlockoutBuilder
         light.type = LightType.Directional;
         light.intensity = 1.1f;
         sun.transform.rotation = Quaternion.Euler(48f,-30f,0f);
+        DayNightCycle cycle = sun.AddComponent<DayNightCycle>();
+        cycle.Configure(light, 720f);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene,"Assets/Scenes/PakistanCityBlockout.unity");
