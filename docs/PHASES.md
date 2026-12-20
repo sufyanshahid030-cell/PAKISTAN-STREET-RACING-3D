@@ -29,7 +29,16 @@ This is the delivery contract for the Android-first game. A phase is not complet
 **Phase 2 status:** Core driving source and static checks are implemented. Phase acceptance is pending Unity compilation, vehicle-rig/suspension validation and Android device handling tests.
 
 ## Phase 3 — Pakistani Cars & Garage
-Pakistani-market Suzuki, Toyota and Honda priority; car models, garage, paint, upgrades and ownership.
+- [x] Source: 90 catalog entries with 30 Pakistani-market labels (12 Suzuki, 10 Toyota, 8 Honda) and 60 fictional entries.
+- [x] Source: 20 paint colours, persistent selection/ownership, cash-gated vehicle purchase and garage HUD controls.
+- [x] Source: make-based catalog queries and integrity checks for IDs, stats, prices and brand allocation.
+- [x] Source: procedural vehicle silhouettes adapt broadly to hatchback, sedan, SUV, van and pickup labels.
+- [x] Source: Phase 3 static validation is part of GitHub Actions.
+- [ ] Replace procedural block silhouettes with detailed, original vehicle meshes/materials, interiors, lights and wheel rigs; no licensed OEM models are included.
+- [ ] Add fully tuned engine/handling/tyre/brake upgrades and validate their balance in-game.
+- [ ] Unity compile, garage navigation/purchase/paint play test and Android touch/device test.
+
+**Phase 3 status:** Catalog, ownership, paint and prototype garage source are implemented and statically checked. The phase is not fully accepted until detailed car assets, balanced upgrades, Unity play tests and Android device validation are complete.
 
 ## Phase 4 — Pakistan Open World
 Connected districts, roads, landmarks, highways, environment streaming and world interaction.
