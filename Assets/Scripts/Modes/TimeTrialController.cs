@@ -29,6 +29,7 @@ namespace PakistanStreetRacing
         public void StartTrial()
         {
             if (active || completed || race == null) return;
+            race.SetCareerRewardsEnabled(false);
             race.ResetRace();
             active = true;
             resultTime = 0f;
@@ -42,6 +43,7 @@ namespace PakistanStreetRacing
             resultTime = race.ElapsedSeconds;
             passed = resultTime <= targetSeconds;
             if (passed && progression != null) progression.AwardRace(900, 45);
+            race.SetCareerRewardsEnabled(true);
         }
 
         public void ResetTrial()
@@ -50,6 +52,7 @@ namespace PakistanStreetRacing
             completed = false;
             passed = false;
             resultTime = 0f;
+            if (race != null) race.SetCareerRewardsEnabled(true);
         }
     }
 }
