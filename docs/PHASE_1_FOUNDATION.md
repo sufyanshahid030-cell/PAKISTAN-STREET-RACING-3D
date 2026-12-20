@@ -35,8 +35,8 @@ This editor-side validator is committed and covered by static source checks. It 
 2. Wait for package resolution and script compilation; fix all Console errors.
 3. Run PSR > Create Prototype Scene.
 4. Enter Play mode and verify the car, mobile controls, cameras and race HUD.
-5. Run PSR > Android > Configure Android Build.
-6. Build ARM64 APK and install it on a physical Android device.
+5. Run PSR > Android > Configure Android Build and verify the Android settings in Player Settings.
+6. Do not create the release APK yet; signed APK generation, verification and physical-device installation are reserved for active Phase 7.
 
 ## Phase 1 exit criteria
 Phase 1 is the core foundation milestone, not the final release milestone. It can be accepted when:
