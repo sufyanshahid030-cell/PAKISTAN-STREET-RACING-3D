@@ -7,7 +7,7 @@ namespace PakistanStreetRacing
     {
         [SerializeField] private GameObject vehiclePrefab;
         [SerializeField] private Transform[] route;
-        [SerializeField, Min(1)] private int vehicleCount = 6;
+        [SerializeField, Range(1, 32)] private int vehicleCount = 6;
         [SerializeField, Min(2f)] private float spawnSpacing = 18f;
         [SerializeField] private bool loopRoute = true;
         [SerializeField] private bool spawnOnStart = true;
@@ -23,6 +23,7 @@ namespace PakistanStreetRacing
         {
             ClearTraffic();
             if (vehiclePrefab == null || route == null || route.Length < 2) return;
+            vehicleCount = Mathf.Clamp(vehicleCount, 1, 32);
             for (int i = 0; i < vehicleCount; i++)
             {
                 Transform start = route[i % route.Length];
@@ -60,8 +61,14 @@ namespace PakistanStreetRacing
         {
             vehiclePrefab = prefab;
             route = waypoints;
-            vehicleCount = Mathf.Max(1, count);
+            vehicleCount = Mathf.Clamp(count, 1, 32);
             loopRoute = loop;
+        }
+
+        public void SetTrafficEnabled(bool enabled)
+        {
+            if (enabled) SpawnTraffic();
+            else ClearTraffic();
         }
 
         public int ActiveVehicleCount => activeCount;
