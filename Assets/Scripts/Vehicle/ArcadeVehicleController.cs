@@ -46,12 +46,27 @@ namespace PakistanStreetRacing
             float forwardSpeed = Vector3.Dot(body.velocity, transform.forward);
             float speedLimit = maxSpeedKph / 3.6f;
             Vector3 planarVelocity = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
-            if (throttleInput > 0f && planarVelocity.magnitude < speedLimit)
+            // Opposite-direction throttle first brakes the car, then engages reverse/forward.
+            // Braking uses planar velocity so airborne vertical motion is not converted into road braking.
+            float planarSpeed = planarVelocity.magnitude;
+            bool requestingReverseWhileMovingForward = throttleInput < 0f && forwardSpeed > 1f;
+            bool requestingForwardWhileMovingBackward = throttleInput > 0f && forwardSpeed < -1f;
+            if (brakeInput > 0f || requestingReverseWhileMovingForward || requestingForwardWhileMovingBackward)
+            {
+                if (planarSpeed > 0.05f)
+                {
+                    float brakeInputStrength = brakeInput > 0f ? brakeInput : Mathf.Abs(throttleInput);
+                    body.AddForce(-planarVelocity.normalized * (brakeInputStrength * brakeStrength), ForceMode.Force);
+                }
+            }
+            else if (throttleInput > 0f && planarSpeed < speedLimit)
+            {
                 body.AddForce(transform.forward * (throttleInput * acceleration), ForceMode.Force);
-            else if (brakeInput > 0f)
-                body.AddForce(-body.velocity.normalized * (brakeInput * brakeStrength), ForceMode.Force);
-            else if (throttleInput < 0f && forwardSpeed > -8f)
+            }
+            else if (throttleInput < 0f && forwardSpeed >= -8f)
+            {
                 body.AddForce(-transform.forward * (-throttleInput * reverseAcceleration), ForceMode.Force);
+            }
             // Enforce the configured speed limit without clamping vertical motion.
             if (planarVelocity.sqrMagnitude > speedLimit * speedLimit)
             {
@@ -64,11 +79,11 @@ namespace PakistanStreetRacing
 
             // Aerodynamic resistance and downforce scale with planar speed.
             Vector3 planar = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
-            float planarSpeed = planar.magnitude;
-            if (planarSpeed > 0.1f)
+            float aeroSpeed = planar.magnitude;
+            if (aeroSpeed > 0.1f)
             {
-                body.AddForce(-planar.normalized * (planarSpeed * planarSpeed * aerodynamicDrag), ForceMode.Force);
-                body.AddForce(Vector3.down * (planarSpeed * planarSpeed * downforce), ForceMode.Force);
+                body.AddForce(-planar.normalized * (aeroSpeed * aeroSpeed * aerodynamicDrag), ForceMode.Force);
+                body.AddForce(Vector3.down * (aeroSpeed * aeroSpeed * downforce), ForceMode.Force);
                 body.AddForce(-planar.normalized * rollingResistance, ForceMode.Acceleration);
             }
 
