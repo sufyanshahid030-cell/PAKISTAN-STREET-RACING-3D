@@ -45,6 +45,18 @@ if "driver" in sources:
         if token not in sources["driver"]:
             errors.append(f"AI traffic-signal integration missing: {token}")
 
+
+builder_path = root / "Assets/Editor/PrototypeSceneBuilder.cs"
+if not builder_path.is_file():
+    errors.append("missing prototype scene builder")
+else:
+    builder = builder_path.read_text(encoding="utf-8")
+    for token in ("CreateTrafficSignal(\"Left Lane Traffic Signal\"",
+                  "CreateTrafficSignal(\"Right Lane Traffic Signal\"",
+                  "TrafficSignalController", "CreateSignalLamp"):
+        if token not in builder:
+            errors.append(f"prototype traffic-signal scene integration missing: {token}")
+
 if errors:
     print("\\n".join("ERROR: " + item for item in errors))
     sys.exit(1)
