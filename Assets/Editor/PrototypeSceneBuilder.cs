@@ -122,6 +122,9 @@ public static class PrototypeSceneBuilder
         Text statusText = CreateText(canvasObject.transform, "Race Status", "RACE IN PROGRESS", new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(420f, 42f), 20, TextAnchor.MiddleCenter);
         RaceHUD raceHud = canvasObject.AddComponent<RaceHUD>();
         raceHud.Configure(race, timerText, statusText);
+        Text careerEventText = CreateText(canvasObject.transform, "Career Event", "CAREER 1/24 | FIRST GEAR - OLD LAHORE", new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(760f, 40f), 18, TextAnchor.MiddleCenter);
+        CareerEventHUD careerHud = canvasObject.AddComponent<CareerEventHUD>();
+        careerHud.Configure(progression, careerEventText);
 
         GameObject resultsPanel = new GameObject("Race Results Panel", typeof(RectTransform), typeof(Image));
         resultsPanel.transform.SetParent(canvasObject.transform, false);
