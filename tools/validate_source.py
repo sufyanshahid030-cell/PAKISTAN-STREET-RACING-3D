@@ -105,6 +105,13 @@ if race_session_text and "CompetitorCount" not in race_session_text:
     errors.append("race session does not expose the live competitor count")
 if race_session_text and "if (!competitors.TryGetValue(vehicleRoot, out progress)) return;" not in race_session_text:
     errors.append("race session allows unregistered traffic to enter race results")
+
+ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
+if ai_driver_path.is_file():
+    ai_driver = ai_driver_path.read_text(encoding="utf-8")
+    for token in ("private bool TrySelectWaypoint()", "if (!TrySelectWaypoint())", "otherVehicle == null || otherVehicle.transform == transform"):
+        if token not in ai_driver:
+            errors.append(f"AI waypoint/obstacle handling is missing: {token}")
 results_hud_path = root / "Assets/Scripts/UI/RaceResultsHUD.cs"
 if results_hud_path.is_file():
     results_hud = results_hud_path.read_text(encoding="utf-8")
