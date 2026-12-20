@@ -94,7 +94,8 @@ if builder_path.is_file():
                   "StoryChapterController", "storyController.Configure", "storyHud.Configure",
                   "ParkingChallengeController", "parkingChallenge.Configure", "parkingHud.Configure",
                   "WeatherController", "weather.Configure", "weatherHud.Configure",
-                  "TimeTrialController", "timeTrial.Configure", "timeTrialHud.Configure"):
+                  "TimeTrialController", "timeTrial.Configure", "timeTrialHud.Configure",
+                  "CreatePrototypeCityBlocks"):
         if token not in builder:
             errors.append(f"prototype scene is missing integration: {token}")
 
