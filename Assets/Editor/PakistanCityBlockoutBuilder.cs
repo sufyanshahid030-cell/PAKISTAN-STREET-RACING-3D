@@ -52,6 +52,8 @@ public static class PakistanCityBlockoutBuilder
         Light light = sun.AddComponent<Light>();
         light.type = LightType.Directional;
         light.intensity = 1.1f;
+        light.shadows = LightShadows.Soft;
+        light.shadowStrength = 0.92f;
         sun.transform.rotation = Quaternion.Euler(48f,-30f,0f);
         DayNightCycle cycle = sun.AddComponent<DayNightCycle>();
         cycle.Configure(light, 720f);
