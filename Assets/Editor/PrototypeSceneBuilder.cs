@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.Rendering.Universal;
 
 public static class PrototypeSceneBuilder
 {
@@ -62,6 +63,9 @@ public static class PrototypeSceneBuilder
         Camera chase = chaseObject.AddComponent<Camera>();
         chase.tag = "MainCamera";
         chase.fieldOfView = 68f;
+        chase.allowHDR = true;
+        chase.allowMSAA = true;
+        chaseObject.AddComponent<UniversalAdditionalCameraData>();
         chaseObject.AddComponent<AudioListener>();
         VehicleCameraFollow follow = chaseObject.AddComponent<VehicleCameraFollow>();
         follow.SetTarget(car.transform);
@@ -74,6 +78,9 @@ public static class PrototypeSceneBuilder
         cockpitObject.transform.localRotation = Quaternion.identity;
         Camera cockpit = cockpitObject.AddComponent<Camera>();
         cockpit.fieldOfView = 78f;
+        cockpit.allowHDR = true;
+        cockpit.allowMSAA = true;
+        cockpitObject.AddComponent<UniversalAdditionalCameraData>();
         cockpit.enabled = false;
         AudioListener cockpitListener = cockpitObject.AddComponent<AudioListener>();
         cockpitListener.enabled = false;
@@ -81,6 +88,8 @@ public static class PrototypeSceneBuilder
         GameObject cameraSystem = new GameObject("Camera System");
         VehicleCameraSwitcher switcher = cameraSystem.AddComponent<VehicleCameraSwitcher>();
         switcher.Configure(chase, cockpit);
+        VisualQualityManager visualQuality = cameraSystem.AddComponent<VisualQualityManager>();
+        visualQuality.Configure(new Camera[] { chase, cockpit }, VisualQualityManager.QualityPreset.UltraHDR);
 
         GameObject eventSystem = new GameObject("EventSystem");
         eventSystem.AddComponent<EventSystem>();
