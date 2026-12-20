@@ -128,7 +128,15 @@ This is the delivery contract for the Android-first game. A phase is not complet
 **Phase 9 status:** Adaptive quality and frame-time control source are implemented and statically checked. This does not make current greybox assets photorealistic or guarantee HDR output; URP asset configuration, detailed art, audio and physical-device performance validation remain outstanding.
 
 ## Phase 10 — Final QA & Android Release
-Unity build, APK signing and integrity checks, manifest/API verification, install testing, device QA and release artifact.
+- [x] Source: final preflight checks Unity/package versions and Android build configuration.
+- [x] Source: preflight runs Phase 1 and Phase 3–9 validators and separates source failures from release blockers.
+- [x] Source: GitHub Actions runs the Phase 10 preflight.
+- [ ] Generate the prototype scene in Unity and verify Build Settings.
+- [ ] Import/compile and play-test with Unity 6000.0.38f1 and Android Build Support.
+- [ ] Build and sign an ARM64 APK; verify ZIP, manifest, minSdk, DEX, native libraries and signature.
+- [ ] Install and test on a physical Android device; publish only a verified release artifact.
+
+**Phase 10 status:** Static release preflight source is implemented. No generated Unity scene or verified APK is currently present; Unity compilation, APK build/signing and physical-device testing remain blocked and are not claimed as complete.
 
 ## Reporting rules
 - **Source implemented** means code/configuration exists in the repository.
