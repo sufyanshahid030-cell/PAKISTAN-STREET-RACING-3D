@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace PakistanStreetRacing
 {
-    [DefaultExecutionOrder(-100)]\n    public sealed class PlayerProgression : MonoBehaviour
+    [DefaultExecutionOrder(-100)]
+    public sealed class PlayerProgression : MonoBehaviour
     {
         private const string CashKey = "PSR_Profile_Cash";
         private const string ReputationKey = "PSR_Profile_Reputation";
