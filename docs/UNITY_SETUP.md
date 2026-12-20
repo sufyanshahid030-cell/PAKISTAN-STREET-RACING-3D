@@ -29,3 +29,14 @@ Attach VehicleCameraFollow to the chase camera and assign the car transform as t
 
 ## Important validation note
 The scripts are source additions only. They have not been compiled by Unity or tested on an Android device in this environment. Treat any compile/build issue as unresolved until it is reproduced and fixed in Unity.
+
+## Ultra HDR graphics setup
+The prototype source now includes an Ultra HDR post-processing preset and an in-game graphics selector (Ultra HDR, High, Balanced and Performance). To get the intended look in Unity 6 URP:
+
+1. Open the active Universal Render Pipeline Asset in Project Settings > Graphics (and the active Quality level if it uses a separate URP Asset).
+2. Enable **HDR** on the URP Asset. Keep the renderer set to Universal Renderer.
+3. Enable Main Light Shadows, set shadow resolution to High or Very High, and use 2–4 shadow cascades. Start with a 100–120 m shadow distance for the Ultra preset.
+4. In the prototype scene, keep the directional sun as the main light and make sure the global volume is not excluded by the camera's volume layer mask.
+5. Test Ultra HDR on the actual Android device. If frame rate or temperature is poor, use High or Balanced from the in-game GRAPHICS button.
+
+The Ultra HDR preset enables camera HDR, ACES tonemapping, color grading, bloom and vignette, with a 4x MSAA request and 60 FPS target. Actual HDR output depends on the phone display, GPU, Android graphics driver and URP Asset; the preset cannot force a non-HDR display to become HDR. The current car/world meshes are still procedural greybox assets, so post-processing alone does not make them final photorealistic art. Use Performance or Balanced on lower-end devices to avoid overheating and frame drops.
