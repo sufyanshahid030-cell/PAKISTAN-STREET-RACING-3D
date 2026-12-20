@@ -14,7 +14,7 @@ namespace PakistanStreetRacing
         [SerializeField] private float handbrakeGrip = 2.2f;
         [Header("Stability and Aero")]
         [SerializeField, Min(0f)] private float aerodynamicDrag = 0.018f;
-        [SerializeField, Min(0f)] private float downforce = 18f;
+        [SerializeField, Min(0f)] private float downforce = 0.8f;
         [SerializeField, Range(0.1f, 1f)] private float highSpeedSteeringScale = 0.62f;
         [SerializeField, Min(0f)] private float rollingResistance = 0.8f;
         [SerializeField] private Transform centerOfMass;
