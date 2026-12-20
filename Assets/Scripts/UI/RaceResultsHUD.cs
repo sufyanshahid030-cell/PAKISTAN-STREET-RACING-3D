@@ -31,10 +31,18 @@ namespace PakistanStreetRacing
             if (panel != null) panel.SetActive(true);
             if (resultText != null)
             {
-                resultText.text = "RACE COMPLETE\nTIME  " + RaceSessionManager.FormatTime(race.ElapsedSeconds)
+                string eventLine = "CAREER EVENT COMPLETE";
+                if (progression != null && progression.CompletedCareerEvents > 0)
+                {
+                    CareerEventDefinition completedEvent = CareerEventCatalog.Get(progression.CompletedCareerEvents - 1);
+                    eventLine = completedEvent.title + "  |  " + completedEvent.district;
+                }
+                resultText.text = "RACE COMPLETE\n" + eventLine
+                    + "\nTIME  " + RaceSessionManager.FormatTime(race.ElapsedSeconds)
                     + "\nCASH  Rs " + (progression != null ? progression.Cash.ToString("N0") : "0")
                     + "\nWINS  " + (progression != null ? progression.Wins.ToString() : "0")
-                    + "\nREPUTATION  " + (progression != null ? progression.Reputation.ToString() : "0");
+                    + "\nREPUTATION  " + (progression != null ? progression.Reputation.ToString() : "0")
+                    + "\nCHAPTER  " + (progression != null ? progression.UnlockedChapter.ToString() : "1") + " / 8";
             }
         }
 
