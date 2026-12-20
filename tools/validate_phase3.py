@@ -9,7 +9,8 @@ catalog_path = root / "Assets/Scripts/Garage/GarageCatalog.cs"
 selection_path = root / "Assets/Scripts/Garage/GarageSelection.cs"
 visual_path = root / "Assets/Scripts/Garage/ProceduralCarVisual.cs"
 hud_path = root / "Assets/Scripts/Garage/GarageHUD.cs"
-upgrade_path = root / "Assets/Scripts/Garage/VehicleUpgradeSystem.cs"\nbuilder_path = root / "Assets/Editor/PrototypeSceneBuilder.cs"
+upgrade_path = root / "Assets/Scripts/Garage/VehicleUpgradeSystem.cs"
+builder_path = root / "Assets/Editor/PrototypeSceneBuilder.cs"
 errors = []
 
 for path in (catalog_path, selection_path, visual_path, hud_path, upgrade_path, builder_path):
@@ -51,7 +52,17 @@ if selection_path.is_file():
     if "upgrades.ApplyTo(vehicleController, SelectedVehicle)" not in source:
         errors.append("garage selection does not apply persistent vehicle upgrades")
 
-if hud_path.is_file():\n    source = hud_path.read_text(encoding="utf-8")\n    for token in ("UpgradeEngine", "UpgradeHandling", "UpgradeBrakes", "GetUpgradeLevel"):\n        if token not in source:\n            errors.append(f"garage upgrade HUD action missing: {token}")\n\nif builder_path.is_file():\n    source = builder_path.read_text(encoding="utf-8")\n    for token in ("ENGINE UPGRADE", "HANDLING UPGRADE", "BRAKES UPGRADE", "garageHud.UpgradeEngine", "garageHud.UpgradeHandling", "garageHud.UpgradeBrakes"):\n        if token not in source:\n            errors.append(f"prototype garage HUD wiring missing: {token}")\n\nif visual_path.is_file():
+if hud_path.is_file():
+    source = hud_path.read_text(encoding="utf-8")
+    for token in ("UpgradeEngine", "UpgradeHandling", "UpgradeBrakes", "GetUpgradeLevel"):
+        if token not in source:
+            errors.append(f"garage upgrade HUD action missing: {token}")
+
+if builder_path.is_file():
+    source = builder_path.read_text(encoding="utf-8")
+    for token in ("ENGINE UPGRADE", "HANDLING UPGRADE", "BRAKES UPGRADE", "garageHud.UpgradeEngine", "garageHud.UpgradeHandling", "garageHud.UpgradeBrakes"):
+        if token not in source:
+            errors.append(f"prototype garage HUD wiring missing: {token}")\n\nif visual_path.is_file():
     source = visual_path.read_text(encoding="utf-8")
     for token in ("ApplyDefinition", "CreateWheel", "Front Windshield", "Front Grille", "Pickup Bed"):
         if token not in source:
