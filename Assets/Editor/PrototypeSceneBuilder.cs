@@ -59,6 +59,8 @@ public static class PrototypeSceneBuilder
         DriftScoreController driftScoring = car.AddComponent<DriftScoreController>();
         NitroBoostController nitro = car.AddComponent<NitroBoostController>();
         MobileVehicleInput mobileInput = car.AddComponent<MobileVehicleInput>();
+        // Attach progression before configuring the race manager so it can bind the player profile.
+        PlayerProgression progression = car.AddComponent<PlayerProgression>();
 
         GameObject raceObject = new GameObject("Race Session");
         RaceSessionManager race = raceObject.AddComponent<RaceSessionManager>();
@@ -151,7 +153,6 @@ public static class PrototypeSceneBuilder
         hudSerialized.FindProperty("speedText").objectReferenceValue = speedText;
         hudSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-        PlayerProgression progression = car.AddComponent<PlayerProgression>();
         StoryChapterController storyController = car.AddComponent<StoryChapterController>();
         storyController.Configure(race, progression);
         Transform policeOne = CreatePoliceVehicle("Police Cruiser 1", new Vector3(-3f, 0.65f, -31f));
