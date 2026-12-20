@@ -59,5 +59,22 @@ namespace PakistanStreetRacing
         }
 
         public static bool IsComplete(int completedEvents) => completedEvents >= Events.Length;
+
+        public static bool ValidateCatalog(out string error)
+        {
+            if (Events == null || Events.Length != 24) { error = "Expected exactly 24 career events."; return false; }
+            for (int i = 0; i < Events.Length; i++)
+            {
+                CareerEventDefinition item = Events[i];
+                if (item == null || item.chapter < 1 || item.chapter > 8 ||
+                    string.IsNullOrEmpty(item.title) || string.IsNullOrEmpty(item.district) ||
+                    item.cashReward < 0 || item.reputationReward < 0)
+                { error = "Career event " + (i + 1) + " has invalid event data."; return false; }
+                if (i > 0 && item.chapter < Events[i - 1].chapter)
+                { error = "Career events must be ordered by chapter."; return false; }
+            }
+            error = null;
+            return true;
+        }
     }
 }
