@@ -29,7 +29,7 @@ An Android-first, offline-first 3D open-world street racing game project.
 - Catalog data for all 15 planned modes.
 - Offline player progression save data for cash, reputation, wins, career-event completion and chapter unlocks.
 - 24 Pakistan-inspired career events across eight chapters, with district names, cash/reputation rewards, a next-event HUD label and race-result summary.
-- Eight story chapters with Pakistan locations, mission objectives, start/progress HUD, persistent completion tracking and chapter rewards.\n- Playable precision-parking challenge with a marked bay, low-speed hold validation and cash/reputation reward.\n- Unity project scaffold with Unity 6 LTS version metadata and URP/UGUI package manifest.\n- Editor Android setup/build menu for landscape, API 29 minimum, ARM64 IL2CPP and APK output under `Builds/Android/`.
+- Eight story chapters with Pakistan locations, mission objectives, start/progress HUD, persistent completion tracking and chapter rewards.\n- Playable precision-parking challenge with a marked bay, low-speed hold validation and cash/reputation reward.\n- Runtime clear/rain/dense-fog weather selector with follow-player rain particles and fog settings.\n- Unity project scaffold with Unity 6 LTS version metadata and URP/UGUI package manifest.\n- Editor Android setup/build menu for landscape, API 29 minimum, ARM64 IL2CPP and APK output under `Builds/Android/`.
 - Prototype police chase with two pursuit vehicles, escape-distance progress, capture/escape outcomes and reset controls.
 - Editor-generated Pakistan city greybox with a basic road grid, placeholder buildings and a simple traffic route.
 - Configurable multi-lap checkpoint progression (the current straight test scene is still one lap).
