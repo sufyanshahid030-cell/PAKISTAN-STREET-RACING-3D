@@ -38,6 +38,16 @@ namespace PakistanStreetRacing
         public int NextGate => nextGate;
         public int CurrentLap => currentLap;
         public int TotalLaps => totalLaps;
+        public int CompetitorCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (KeyValuePair<Transform, CompetitorProgress> item in competitors)
+                    if (item.Key != null) count++;
+                return Mathf.Max(1, count);
+            }
+        }
         public bool IsFinished => finished;
         public string Status { get; private set; } = "RACE IN PROGRESS";
 
