@@ -10,6 +10,9 @@ namespace PakistanStreetRacing
         [SerializeField] private float cruiseThrottle = 0.72f;
         [SerializeField] private float cornerBrake = 0.25f;
         [SerializeField] private float steeringSensitivity = 1.8f;
+        [SerializeField, Range(0.2f, 1f)] private float obstacleCrawlThrottle = 0.28f;
+        [SerializeField, Min(0f)] private float obstacleBrakeStrength = 0.55f;
+        [SerializeField, Min(0f)] private float obstacleSlowDistance = 6f;
         [SerializeField, Min(1f)] private float obstacleDetectionDistance = 9f;
         [SerializeField, Min(0.1f)] private float obstacleDetectionRadius = 0.65f;
         [SerializeField] private bool loopPath = true;
@@ -27,11 +30,15 @@ namespace PakistanStreetRacing
                 return;
             }
 
-            if (HasObstacleAhead())
+            float obstacleDistance = GetObstacleDistance();
+            if (obstacleDistance >= 0f)
             {
+                // Slow down behind traffic instead of permanently stopping at any detected collider.
+                float slowFactor = obstacleSlowDistance > 0.01f
+                    ? Mathf.Clamp01(obstacleDistance / obstacleSlowDistance) : 0f;
                 vehicle.SetSteering(0f);
-                vehicle.SetThrottle(0f);
-                vehicle.SetBrake(1f);
+                vehicle.SetThrottle(Mathf.Lerp(0f, obstacleCrawlThrottle, slowFactor));
+                vehicle.SetBrake(Mathf.Lerp(1f, obstacleBrakeStrength, slowFactor));
                 return;
             }
 
@@ -57,19 +64,20 @@ namespace PakistanStreetRacing
             vehicle.SetBrake(brake);
         }
 
-        private bool HasObstacleAhead()
+        private float GetObstacleDistance()
         {
             Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
             int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward, obstacleHits, obstacleDetectionDistance);
+            float nearest = float.PositiveInfinity;
             for (int i = 0; i < hitCount; i++)
             {
                 Collider hitCollider = obstacleHits[i].collider;
                 if (hitCollider == null || hitCollider.transform.IsChildOf(transform) || transform.IsChildOf(hitCollider.transform))
                     continue;
                 if (hitCollider.isTrigger) continue;
-                return true;
+                if (obstacleHits[i].distance < nearest) nearest = obstacleHits[i].distance;
             }
-            return false;
+            return float.IsPositiveInfinity(nearest) ? -1f : nearest;
         }
 
         public void Configure(Transform[] route, bool shouldLoop = true)
