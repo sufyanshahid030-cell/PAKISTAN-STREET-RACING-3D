@@ -52,6 +52,7 @@
 - [ ] Story cutscenes, dialogue and chapter-specific gameplay.
 - [x] Source: configurable day/night lighting cycle in city blockout.
 - [x] Source: automatic warm street lamps that switch on at night.
+- [x] Source: traffic vehicle spot headlights that activate at night.
 - [x] Source: boulevard and cross-avenue road markings in the city greybox.
 - [x] Source: Ultra HDR camera/post-processing preset with ACES tonemapping, color grading, bloom and vignette.
 - [x] Source: in-game Ultra HDR, High, Balanced and Performance graphics selector.
