@@ -58,6 +58,26 @@ public static class PakistanCityBlockoutBuilder
         DayNightCycle cycle = sun.AddComponent<DayNightCycle>();
         cycle.Configure(light, 720f);
 
+        GameObject streetLighting = new GameObject("Automatic Street Lighting");
+        streetLighting.transform.SetParent(root.transform);
+        System.Collections.Generic.List<Light> streetLamps = new System.Collections.Generic.List<Light>();
+        for (int i = -4; i <= 4; i++)
+        {
+            float z = i * 25f;
+            CreateStreetLamp(streetLighting.transform, new Vector3(-14f, 0f, z), streetLamps);
+            CreateStreetLamp(streetLighting.transform, new Vector3(14f, 0f, z + 12f), streetLamps);
+        }
+        AutomaticLightController automaticLights = streetLighting.AddComponent<AutomaticLightController>();
+        automaticLights.Configure(cycle, streetLamps.ToArray());
+
+        GameObject roadMarkings = new GameObject("Road Markings");
+        roadMarkings.transform.SetParent(root.transform);
+        Material markingMaterial = MakeMaterial(new Color(0.88f, 0.82f, 0.62f));
+        for (int z = -110; z <= 110; z += 12)
+            AddMarking(roadMarkings.transform, "Boulevard Dash", new Vector3(0f, 0.14f, z), new Vector3(0.22f, 0.035f, 5f), markingMaterial);
+        for (int x = -108; x <= 108; x += 12)
+            AddMarking(roadMarkings.transform, "Cross Avenue Dash", new Vector3(x, 0.15f, 0f), new Vector3(5f, 0.035f, 0.22f), markingMaterial);
+
         GameObject trafficTemplate = GameObject.CreatePrimitive(PrimitiveType.Cube);
         trafficTemplate.name = "Traffic Vehicle Template";
         trafficTemplate.transform.position = new Vector3(0f, -20f, 0f);
@@ -90,6 +110,46 @@ public static class PakistanCityBlockoutBuilder
         AssetDatabase.SaveAssets();
         Selection.activeGameObject = root;
         Debug.Log("Pakistan city greybox saved to Assets/Scenes/PakistanCityBlockout.unity.");
+    }
+
+    private static void CreateStreetLamp(Transform parent, Vector3 position, System.Collections.Generic.List<Light> lights)
+    {
+        GameObject pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        pole.name = "Street Lamp Pole";
+        pole.transform.SetParent(parent);
+        pole.transform.position = position + new Vector3(0f, 4f, 0f);
+        pole.transform.localScale = new Vector3(0.12f, 4f, 0.12f);
+        pole.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.16f, 0.18f, 0.2f));
+
+        GameObject arm = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        arm.name = "Lamp Arm";
+        arm.transform.SetParent(parent);
+        arm.transform.position = position + new Vector3(0.75f, 7.8f, 0f);
+        arm.transform.localScale = new Vector3(1.5f, 0.12f, 0.12f);
+        arm.GetComponent<Renderer>().sharedMaterial = pole.GetComponent<Renderer>().sharedMaterial;
+
+        GameObject lampObject = new GameObject("Warm Street Light");
+        lampObject.transform.SetParent(parent);
+        lampObject.transform.position = position + new Vector3(1.35f, 7.65f, 0f);
+        Light lamp = lampObject.AddComponent<Light>();
+        lamp.type = LightType.Point;
+        lamp.color = new Color(1f, 0.72f, 0.42f);
+        lamp.intensity = 2.2f;
+        lamp.range = 15f;
+        lamp.shadows = LightShadows.None;
+        lights.Add(lamp);
+    }
+
+    private static void AddMarking(Transform parent, string label, Vector3 position, Vector3 scale, Material material)
+    {
+        GameObject marking = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        marking.name = label;
+        marking.transform.SetParent(parent);
+        marking.transform.position = position;
+        marking.transform.localScale = scale;
+        marking.GetComponent<Renderer>().sharedMaterial = material;
+        Collider collider = marking.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
     }
 
     private static void AddRoad(Transform parent,string label,Vector3 position,Vector3 scale)
