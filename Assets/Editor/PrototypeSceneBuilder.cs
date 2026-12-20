@@ -45,7 +45,7 @@ public static class PrototypeSceneBuilder
         Light leftHeadlight = CreateVehicleHeadlight(car.transform, "Left Headlight", new Vector3(-0.58f, 0.08f, 1.92f));
         Light rightHeadlight = CreateVehicleHeadlight(car.transform, "Right Headlight", new Vector3(0.58f, 0.08f, 1.92f));
         VehicleHeadlightController headlightController = car.AddComponent<VehicleHeadlightController>();
-        headlightController.Configure(null, new Light[] { leftHeadlight, rightHeadlight });
+        headlightController.Configure(dayNight, new Light[] { leftHeadlight, rightHeadlight });
         BoxCollider carCollider = car.AddComponent<BoxCollider>();
         carCollider.center = new Vector3(0f, 0f, 0f);
         carCollider.size = new Vector3(1.9f, 0.85f, 3.8f);
