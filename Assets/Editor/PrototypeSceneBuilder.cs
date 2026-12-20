@@ -210,6 +210,13 @@ public static class PrototypeSceneBuilder
         ParkingChallengeHUD parkingHud = canvasObject.AddComponent<ParkingChallengeHUD>();
         parkingHud.Configure(parkingChallenge, parkingStatusText, parkingStartButton.GetComponent<Button>());
 
+        TimeTrialController timeTrial = car.AddComponent<TimeTrialController>();
+        timeTrial.Configure(race, progression, 45f);
+        Text timeTrialStatus = CreateText(canvasObject.transform, "Time Trial Status", "TIME TRIAL | READY FOR TIME TRIAL", new Vector2(0.5f, 0f), new Vector2(-360f, 205f), new Vector2(500f, 42f), 18, TextAnchor.MiddleCenter);
+        GameObject timeTrialButton = CreateButton(canvasObject.transform, "START TIME TRIAL", new Vector2(0.5f, 0f), new Vector2(-360f, 305f), new Vector2(270f, 55f));
+        TimeTrialHUD timeTrialHud = canvasObject.AddComponent<TimeTrialHUD>();
+        timeTrialHud.Configure(timeTrial, timeTrialStatus, timeTrialButton.GetComponent<Button>());
+
         Text careerEventText = CreateText(canvasObject.transform, "Career Event", "CAREER 1/24 | FIRST GEAR - OLD LAHORE", new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(760f, 40f), 18, TextAnchor.MiddleCenter);
         CareerEventHUD careerHud = canvasObject.AddComponent<CareerEventHUD>();
         careerHud.Configure(progression, careerEventText);
