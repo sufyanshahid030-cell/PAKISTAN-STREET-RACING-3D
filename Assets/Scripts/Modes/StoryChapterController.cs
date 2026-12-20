@@ -27,7 +27,7 @@ namespace PakistanStreetRacing
 
         public bool StartChapter()
         {
-            if (IsComplete || chapterStarted || progression == null || progression.UnlockedChapter < Current.chapter)
+            if (IsComplete || chapterStarted || race == null || progression == null || progression.UnlockedChapter < Current.chapter)
                 return false;
             chapterStarted = true;
             chapterRewarded = false;
