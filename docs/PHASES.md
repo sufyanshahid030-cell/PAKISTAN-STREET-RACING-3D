@@ -37,12 +37,13 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: per-vehicle engine, handling and brake upgrade levels persist locally; upgrades spend progression cash and apply to the selected vehicle in the prototype scene.\n- [x] Source: garage HUD exposes engine, handling and brake upgrade buttons with live level display; prototype scene builder wires all three purchase actions.
 - [x] Source: make-based catalog queries and integrity checks for IDs, stats, prices and brand allocation.
 - [x] Source: procedural vehicle silhouettes adapt broadly to hatchback, sedan, SUV, van and pickup labels.
+- [x] Source: exterior blockout details expanded with bonnet/deck/roof panels, window pillars, door handles, side skirts, fog lamps, grille slats, number plates and SUV roof rails.
 - [x] Source: Phase 3 static validation is part of GitHub Actions.
 - [ ] Replace procedural block silhouettes with detailed, original vehicle meshes/materials, interiors, lights and wheel rigs; no licensed OEM models are included.
 - [ ] Add fully tuned engine/handling/tyre/brake upgrades and validate their balance in-game.
 - [ ] Unity compile, garage navigation/purchase/paint play test and Android touch/device test.
 
-**Phase 3 status:** Catalog, ownership, paint and prototype garage source are implemented and statically checked. The phase is not fully accepted until detailed car assets, balanced upgrades, Unity play tests and Android device validation are complete.
+**Phase 3 status:** Catalog, ownership, paint, prototype garage source and a richer procedural exterior blockout are implemented. These remain generated primitive-based prototypes, not detailed production meshes. The phase is not fully accepted until original detailed car assets, balanced upgrades, Unity play tests and Android device validation are complete.
 
 ## Phase 4 — Pakistan Open World
 - [x] Source: expanded city greybox footprint to a 920m x 920m ground area.
