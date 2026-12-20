@@ -56,6 +56,33 @@ public static class PakistanCityBlockoutBuilder
         DayNightCycle cycle = sun.AddComponent<DayNightCycle>();
         cycle.Configure(light, 720f);
 
+        GameObject trafficTemplate = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        trafficTemplate.name = "Traffic Vehicle Template";
+        trafficTemplate.transform.position = new Vector3(0f, -20f, 0f);
+        trafficTemplate.transform.localScale = new Vector3(1.8f, 0.8f, 3.5f);
+        trafficTemplate.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.12f,0.32f,0.62f));
+        Rigidbody trafficBody = trafficTemplate.AddComponent<Rigidbody>();
+        trafficBody.mass = 1100f;
+        trafficTemplate.AddComponent<ArcadeVehicleController>();
+        trafficTemplate.SetActive(false);
+
+        Transform[] trafficRoute = new Transform[4];
+        Vector3[] trafficPoints = {
+            new Vector3(-5f,0.5f,-95f), new Vector3(-5f,0.5f,-25f),
+            new Vector3(-5f,0.5f,45f), new Vector3(-5f,0.5f,110f)
+        };
+        for (int i = 0; i < trafficPoints.Length; i++)
+        {
+            GameObject waypoint = new GameObject("Traffic Route " + (i + 1));
+            waypoint.transform.SetParent(root.transform);
+            waypoint.transform.position = trafficPoints[i];
+            trafficRoute[i] = waypoint.transform;
+        }
+        GameObject trafficSystem = new GameObject("Traffic System");
+        trafficSystem.transform.SetParent(root.transform);
+        TrafficSpawner spawner = trafficSystem.AddComponent<TrafficSpawner>();
+        spawner.Configure(trafficTemplate, trafficRoute, 4, true);
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene,"Assets/Scenes/PakistanCityBlockout.unity");
         AssetDatabase.SaveAssets();
