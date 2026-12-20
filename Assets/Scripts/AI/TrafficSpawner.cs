@@ -28,6 +28,7 @@ namespace PakistanStreetRacing
                 if (start == null) continue;
                 GameObject car = Instantiate(vehiclePrefab, start.position, start.rotation, transform);
                 car.name = "Traffic Vehicle " + (i + 1);
+                car.SetActive(true);
                 WaypointAIDriver driver = car.GetComponent<WaypointAIDriver>();
                 if (driver == null) driver = car.AddComponent<WaypointAIDriver>();
                 driver.Configure(route, loopRoute);
