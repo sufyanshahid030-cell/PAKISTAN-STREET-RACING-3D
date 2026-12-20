@@ -45,7 +45,7 @@ namespace PakistanStreetRacing
         {
             float forwardSpeed = Vector3.Dot(body.velocity, transform.forward);
             float speedLimit = maxSpeedKph / 3.6f;
-            if (throttleInput > 0f && body.velocity.magnitude < speedLimit)
+            if (throttleInput > 0f && planarVelocity.magnitude < speedLimit)
                 body.AddForce(transform.forward * (throttleInput * acceleration), ForceMode.Force);
             else if (brakeInput > 0f)
                 body.AddForce(-body.velocity.normalized * (brakeInput * brakeStrength), ForceMode.Force);
@@ -72,7 +72,7 @@ namespace PakistanStreetRacing
                 body.AddForce(-planar.normalized * rollingResistance, ForceMode.Acceleration);
             }
 
-            float speedFactor = Mathf.Clamp01(body.velocity.magnitude / 4f);
+            float speedFactor = Mathf.Clamp01(planarVelocity.magnitude / 4f);
             float speedSteering = Mathf.Lerp(1f, highSpeedSteeringScale, NormalizedSpeed);
             float direction = forwardSpeed >= -0.5f ? 1f : -1f;
             float yaw = steerInput * steeringDegreesPerSecond * speedFactor * speedSteering * direction * Time.fixedDeltaTime;
