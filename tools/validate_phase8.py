@@ -19,7 +19,7 @@ for key, path in files.items():
 
 checks = {
     "session": (
-        "MultiplayerSessionState", "MultiplayerRoomSettings", "IMultiplayerTransport",
+        "MultiplayerSessionState", "MultiplayerRoomSettings", "IMultiplayerTransport", "bool Connect(out string error)",
         "CreatePrivateRoom", "JoinRoom", "SetLocalReady", "TryStartRace",
         "ApplyServerRoster", "AcceptServerResult", "serverVerified",
         "verificationToken", "Only the room host", "Offline play remains available",
