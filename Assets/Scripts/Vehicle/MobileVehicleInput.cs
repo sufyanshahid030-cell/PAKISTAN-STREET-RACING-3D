@@ -30,5 +30,15 @@ namespace PakistanStreetRacing
             if (vehicle != null) vehicle.ClearInputs();
             if (nitro != null) nitro.SetBoost(false);
         }
+
+        private void OnDisable() { ReleaseAll(); }
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) ReleaseAll();
+        }
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) ReleaseAll();
+        }
     }
 }
