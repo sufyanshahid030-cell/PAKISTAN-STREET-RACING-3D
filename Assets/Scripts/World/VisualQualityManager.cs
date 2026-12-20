@@ -29,6 +29,23 @@ namespace PakistanStreetRacing
             ApplyPreset(startupPreset);
         }
 
+        public void CyclePreset()
+        {
+            int next = ((int)CurrentPreset + 1) % 4;
+            ApplyPreset((QualityPreset)next);
+        }
+
+        public string GetPresetLabel()
+        {
+            switch (CurrentPreset)
+            {
+                case QualityPreset.UltraHDR: return "ULTRA HDR";
+                case QualityPreset.High: return "HIGH";
+                case QualityPreset.Balanced: return "BALANCED";
+                default: return "PERFORMANCE";
+            }
+        }
+
         public void ApplyPreset(QualityPreset preset)
         {
             if (preset == QualityPreset.UltraHDR && !allowUltraHDR)
