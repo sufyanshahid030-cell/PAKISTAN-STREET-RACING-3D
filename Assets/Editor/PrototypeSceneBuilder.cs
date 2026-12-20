@@ -24,6 +24,8 @@ public static class PrototypeSceneBuilder
         light.shadows = LightShadows.Soft;
         light.shadowStrength = 0.92f;
         sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+        DayNightCycle dayNight = sun.AddComponent<DayNightCycle>();
+        dayNight.Configure(light, 900f);
 
         GameObject road = GameObject.CreatePrimitive(PrimitiveType.Cube);
         road.name = "Prototype Road";
@@ -101,6 +103,7 @@ public static class PrototypeSceneBuilder
         switcher.Configure(chase, cockpit);
         VisualQualityManager visualQuality = cameraSystem.AddComponent<VisualQualityManager>();
         visualQuality.Configure(new Camera[] { chase, cockpit }, VisualQualityManager.QualityPreset.UltraHDR);
+        cameraSystem.AddComponent<MobileFrameRateGovernor>();
         GameObject eventSystem = new GameObject("EventSystem");
         eventSystem.AddComponent<EventSystem>();
         eventSystem.AddComponent<StandaloneInputModule>();
