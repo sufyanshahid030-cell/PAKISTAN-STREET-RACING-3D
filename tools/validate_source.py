@@ -182,6 +182,18 @@ if vehicle_path.is_file():
     if "planarVelocity.sqrMagnitude > speedLimit * speedLimit" not in vehicle_source:
         errors.append("vehicle controller does not enforce its configured planar speed limit")
 
+mobile_input_path = root / "Assets/Scripts/Vehicle/MobileVehicleInput.cs"
+hold_button_path = root / "Assets/Scripts/UI/HoldControlButton.cs"
+if mobile_input_path.is_file() and hold_button_path.is_file():
+    mobile_input = mobile_input_path.read_text(encoding="utf-8")
+    hold_button = hold_button_path.read_text(encoding="utf-8")
+    for token in ("SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld"):
+        if token not in mobile_input:
+            errors.append(f"mobile steering multi-touch handling is missing: {token}")
+    for token in ("input.SetLeftHeld(true)", "input.SetRightHeld(true)", "input.SetLeftHeld(false)", "input.SetRightHeld(false)"):
+        if token not in hold_button:
+            errors.append(f"directional touch release handling is missing: {token}")
+
 if errors:
     print("\n".join("ERROR: " + item for item in errors))
     sys.exit(1)
