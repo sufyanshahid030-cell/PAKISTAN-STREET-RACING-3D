@@ -6,6 +6,8 @@ namespace PakistanStreetRacing
         [SerializeField] private Camera chaseCamera;
         [SerializeField] private Camera cockpitCamera;
         public bool IsCockpitView { get; private set; }
+        public Camera ChaseCamera => chaseCamera;
+        public Camera CockpitCamera => cockpitCamera;
         public void Configure(Camera chase, Camera cockpit) { chaseCamera = chase; cockpitCamera = cockpit; SetCockpit(false); }
         private void Awake() { SetCockpit(false); }
         public void ToggleCamera() { SetCockpit(!IsCockpitView); }
