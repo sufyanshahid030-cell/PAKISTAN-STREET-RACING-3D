@@ -26,3 +26,5 @@ jobs:
         run: python tools/validate_phase4.py
       - name: Validate Phase 5 traffic and AI
         run: python tools/validate_phase5.py
+      - name: Validate Phase 6 racing modes
+        run: python tools/validate_phase6.py
