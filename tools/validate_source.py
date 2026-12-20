@@ -44,6 +44,7 @@ required = [
     "Assets/Scripts/Vehicle/VehicleHeadlightController.cs",
     "Assets/Scripts/World/DayNightCycle.cs",
     "Assets/Editor/PrototypeSceneBuilder.cs",
+    "Assets/Editor/AndroidBuildSetup.cs",
     "Assets/Scripts/Vehicle/NitroBoostController.cs",
     "Assets/Scripts/Modes/DriftScoreController.cs",
     "Assets/Scripts/UI/DriftScoreHUD.cs",
@@ -90,6 +91,14 @@ if builder_path.is_file():
                   "ParkingChallengeController", "parkingChallenge.Configure", "parkingHud.Configure"):
         if token not in builder:
             errors.append(f"prototype scene is missing integration: {token}")
+
+android_builder = root / "Assets/Editor/AndroidBuildSetup.cs"
+if android_builder.is_file():
+    android_source = android_builder.read_text(encoding="utf-8")
+    for token in ("AndroidApiLevel29", "AndroidArchitecture.ARM64", "ScriptingImplementation.IL2CPP",
+                  "PSR/Android/Build ARM64 APK", "BuildPipeline.BuildPlayer"):
+        if token not in android_source:
+            errors.append(f"Android build setup is missing: {token}")
 
 if errors:
     print("\n".join("ERROR: " + item for item in errors))
