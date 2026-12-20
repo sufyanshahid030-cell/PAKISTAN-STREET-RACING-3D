@@ -8,6 +8,9 @@ namespace PakistanStreetRacing
         [SerializeField] private int gateIndex;
         [SerializeField] private RaceSessionManager race;
 
+        public int GateIndex => gateIndex;
+        public RaceSessionManager Race => race;
+
         public void Configure(int index, RaceSessionManager manager)
         {
             gateIndex = index;
