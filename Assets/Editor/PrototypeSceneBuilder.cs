@@ -49,6 +49,7 @@ public static class PrototypeSceneBuilder
         rb.angularDrag = 1.8f;
         rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
         ArcadeVehicleController vehicle = car.AddComponent<ArcadeVehicleController>();
+        DriftScoreController driftScoring = car.AddComponent<DriftScoreController>();
         NitroBoostController nitro = car.AddComponent<NitroBoostController>();
         MobileVehicleInput mobileInput = car.AddComponent<MobileVehicleInput>();
 
@@ -110,6 +111,9 @@ public static class PrototypeSceneBuilder
         qualityHud.Configure(visualQuality, graphicsButton.GetComponent<Button>(), graphicsButton.GetComponentInChildren<Text>());
 
         Text speedText = CreateText(canvasObject.transform, "Speed", "0 km/h", new Vector2(0.5f, 1f), new Vector2(0f, -65f), new Vector2(260f, 70f), 34, TextAnchor.MiddleCenter);
+        Text driftText = CreateText(canvasObject.transform, "Drift Score", "DRIFT 0", new Vector2(0.5f, 1f), new Vector2(0f, -250f), new Vector2(340f, 42f), 20, TextAnchor.MiddleCenter);
+        DriftScoreHUD driftHud = canvasObject.AddComponent<DriftScoreHUD>();
+        driftHud.Configure(driftScoring, driftText);
         VehicleHUD hud = canvasObject.AddComponent<VehicleHUD>();
         SerializedObject hudSerialized = new SerializedObject(hud);
         hudSerialized.FindProperty("vehicle").objectReferenceValue = vehicle;
