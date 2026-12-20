@@ -97,6 +97,19 @@ public static class PrototypeSceneBuilder
         hudSerialized.FindProperty("speedText").objectReferenceValue = speedText;
         hudSerialized.ApplyModifiedPropertiesWithoutUndo();
 
+        GarageSelection garage = car.AddComponent<GarageSelection>();
+        garage.Configure(vehicle, new Renderer[] { car.GetComponent<Renderer>() });
+        Text garageVehicleText = CreateText(canvasObject.transform, "Garage Vehicle", "Mehr Compact", new Vector2(0f, 1f), new Vector2(250f, -55f), new Vector2(460f, 45f), 19, TextAnchor.MiddleLeft);
+        Text garagePaintText = CreateText(canvasObject.transform, "Garage Paint", "PAINT 1/20", new Vector2(0f, 1f), new Vector2(250f, -100f), new Vector2(240f, 40f), 16, TextAnchor.MiddleLeft);
+        GameObject previousCarButton = CreateButton(canvasObject.transform, "CAR -", new Vector2(0f, 1f), new Vector2(110f, -155f), new Vector2(150f, 55f));
+        GameObject nextCarButton = CreateButton(canvasObject.transform, "CAR +", new Vector2(0f, 1f), new Vector2(280f, -155f), new Vector2(150f, 55f));
+        GameObject paintButton = CreateButton(canvasObject.transform, "NEXT PAINT", new Vector2(0f, 1f), new Vector2(195f, -220f), new Vector2(190f, 55f));
+        GarageHUD garageHud = canvasObject.AddComponent<GarageHUD>();
+        garageHud.Configure(garage, garageVehicleText, garagePaintText);
+        previousCarButton.GetComponent<Button>().onClick.AddListener(garageHud.PreviousVehicle);
+        nextCarButton.GetComponent<Button>().onClick.AddListener(garageHud.NextVehicle);
+        paintButton.GetComponent<Button>().onClick.AddListener(garageHud.NextPaint);
+
         Text timerText = CreateText(canvasObject.transform, "Race Timer", "00:00.00", new Vector2(0.5f, 1f), new Vector2(0f, -125f), new Vector2(260f, 45f), 24, TextAnchor.MiddleCenter);
         Text statusText = CreateText(canvasObject.transform, "Race Status", "RACE IN PROGRESS", new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(420f, 42f), 20, TextAnchor.MiddleCenter);
         RaceHUD raceHud = canvasObject.AddComponent<RaceHUD>();
