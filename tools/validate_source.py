@@ -85,6 +85,28 @@ for path in sources:
     if r"\n        " in raw:
         errors.append(f"{path.relative_to(root)}: suspicious escaped newline between C# statements")
 
+# Guard the recently added race and challenge progression behaviour against regressions.
+race_session_path = root / "Assets/Scripts/Racing/RaceSessionManager.cs"
+if race_session_path.is_file():
+    race_session = race_session_path.read_text(encoding="utf-8")
+    for token in ("countdownRemaining", "raceStarted", "if (!raceStarted", "CountdownRemaining"):
+        if token not in race_session:
+            errors.append(f"race countdown is missing: {token}")
+
+time_trial_path = root / "Assets/Scripts/Modes/TimeTrialController.cs"
+if time_trial_path.is_file():
+    time_trial = time_trial_path.read_text(encoding="utf-8")
+    for token in ("BestTimeKey", "PlayerPrefs.SetFloat", "bool newBest", "if (active || race == null)"):
+        if token not in time_trial:
+            errors.append(f"time trial record/replay is missing: {token}")
+
+parking_path = root / "Assets/Scripts/Modes/ParkingChallengeController.cs"
+if parking_path.is_file():
+    parking = parking_path.read_text(encoding="utf-8")
+    for token in ("maximumAngleError", "RewardClaimedKey", "PlayerPrefs.GetInt", "completed = false"):
+        if token not in parking:
+            errors.append(f"parking challenge replay/alignment is missing: {token}")
+
 # Ensure the generated prototype actually wires the two new driving systems.
 builder_path = root / "Assets/Editor/PrototypeSceneBuilder.cs"
 if builder_path.is_file():
