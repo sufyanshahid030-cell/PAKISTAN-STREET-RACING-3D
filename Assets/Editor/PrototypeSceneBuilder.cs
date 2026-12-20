@@ -49,7 +49,7 @@ public static class PrototypeSceneBuilder
 
         GameObject raceObject = new GameObject("Race Session");
         RaceSessionManager race = raceObject.AddComponent<RaceSessionManager>();
-        race.Configure(3, car.transform, 2);
+        race.Configure(3, car.transform, 1);
         CreateRaceGate("Checkpoint 1", 0, new Vector3(0f, 1.5f, 8f), race);
         CreateRaceGate("Checkpoint 2", 1, new Vector3(0f, 1.5f, 27f), race);
         CreateRaceGate("Finish Line", 2, new Vector3(0f, 1.5f, 45f), race);
