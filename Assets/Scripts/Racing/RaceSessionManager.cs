@@ -21,6 +21,7 @@ namespace PakistanStreetRacing
         [SerializeField] private Quaternion spawnRotation;
         private PlayerProgression progression;
         private readonly Dictionary<Transform, CompetitorProgress> competitors = new Dictionary<Transform, CompetitorProgress>();
+        private readonly List<Transform> registeredCompetitors = new List<Transform>();
         private int currentLap = 1;
         private int nextGate;
         private float elapsed;
@@ -72,13 +73,20 @@ namespace PakistanStreetRacing
             player = playerTransform;
             progression = player != null ? player.GetComponent<PlayerProgression>() : null;
             competitors.Clear();
+            registeredCompetitors.Clear();
             if (player != null)
             {
                 spawnPosition = player.position;
                 spawnRotation = player.rotation;
-                competitors[player] = new CompetitorProgress();
             }
             ResetRace();
+        }
+
+        public void RegisterCompetitor(Transform vehicleRoot)
+        {
+            if (vehicleRoot == null || vehicleRoot == player || registeredCompetitors.Contains(vehicleRoot)) return;
+            registeredCompetitors.Add(vehicleRoot);
+            competitors[vehicleRoot] = new CompetitorProgress();
         }
 
         public void SetCareerRewardsEnabled(bool enabled) { careerRewardsEnabled = enabled; }
@@ -180,6 +188,16 @@ namespace PakistanStreetRacing
                     body.velocity = Vector3.zero;
                     body.angularVelocity = Vector3.zero;
                 }
+            }
+            for (int i = registeredCompetitors.Count - 1; i >= 0; i--)
+            {
+                Transform competitor = registeredCompetitors[i];
+                if (competitor == null)
+                {
+                    registeredCompetitors.RemoveAt(i);
+                    continue;
+                }
+                competitors[competitor] = new CompetitorProgress();
             }
         }
 
