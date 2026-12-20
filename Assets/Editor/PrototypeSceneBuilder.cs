@@ -92,10 +92,6 @@ public static class PrototypeSceneBuilder
         switcher.Configure(chase, cockpit);
         VisualQualityManager visualQuality = cameraSystem.AddComponent<VisualQualityManager>();
         visualQuality.Configure(new Camera[] { chase, cockpit }, VisualQualityManager.QualityPreset.UltraHDR);
-        GameObject graphicsButton = CreateButton(canvasObject.transform, "GRAPHICS: ULTRA HDR", new Vector2(1f, 1f), new Vector2(-355f, -75f), new Vector2(220f, 60f));
-        VisualQualityHUD qualityHud = canvasObject.AddComponent<VisualQualityHUD>();
-        qualityHud.Configure(visualQuality, graphicsButton.GetComponent<Button>(), graphicsButton.GetComponentInChildren<Text>());
-
         GameObject eventSystem = new GameObject("EventSystem");
         eventSystem.AddComponent<EventSystem>();
         eventSystem.AddComponent<StandaloneInputModule>();
@@ -107,6 +103,10 @@ public static class PrototypeSceneBuilder
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
+
+        GameObject graphicsButton = CreateButton(canvasObject.transform, "GRAPHICS: ULTRA HDR", new Vector2(1f, 1f), new Vector2(-355f, -75f), new Vector2(220f, 60f));
+        VisualQualityHUD qualityHud = canvasObject.AddComponent<VisualQualityHUD>();
+        qualityHud.Configure(visualQuality, graphicsButton.GetComponent<Button>(), graphicsButton.GetComponentInChildren<Text>());
 
         Text speedText = CreateText(canvasObject.transform, "Speed", "0 km/h", new Vector2(0.5f, 1f), new Vector2(0f, -65f), new Vector2(260f, 70f), 34, TextAnchor.MiddleCenter);
         VehicleHUD hud = canvasObject.AddComponent<VehicleHUD>();
