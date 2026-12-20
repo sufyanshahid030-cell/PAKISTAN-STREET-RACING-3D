@@ -36,6 +36,7 @@ public static class PrototypeSceneBuilder
         ground.transform.position = new Vector3(0f, -1.2f, 0f);
         ground.transform.localScale = new Vector3(180f, 0.5f, 180f);
         SetColor(ground, new Color(0.18f, 0.24f, 0.18f));
+        CreatePrototypeCityBlocks();
 
         GameObject car = new GameObject("Player Car");
         car.transform.position = new Vector3(0f, 0.65f, -12f);
@@ -274,6 +275,41 @@ public static class PrototypeSceneBuilder
         Debug.Log("PSR prototype scene created at Assets/Scenes/Prototype.unity. Press Play to test.");
     }
 
+
+    private static void CreatePrototypeCityBlocks()
+    {
+        Color[] palette =
+        {
+            new Color(0.48f, 0.43f, 0.36f),
+            new Color(0.62f, 0.57f, 0.48f),
+            new Color(0.35f, 0.42f, 0.46f),
+            new Color(0.58f, 0.48f, 0.38f)
+        };
+        float[] lanes = { -52f, -32f, 32f, 52f };
+        float[] blocks = { -38f, -12f, 14f, 40f };
+        int index = 0;
+        for (int x = 0; x < lanes.Length; x++)
+        for (int z = 0; z < blocks.Length; z++)
+        {
+            float height = 7f + ((x * 7 + z * 11) % 4) * 3f;
+            GameObject building = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            building.name = "Lahore Street Building " + (++index);
+            building.transform.position = new Vector3(lanes[x], height * 0.5f, blocks[z]);
+            building.transform.localScale = new Vector3(13f + (z % 2) * 3f, height, 15f + (x % 2) * 3f);
+            SetColor(building, palette[(x + z) % palette.Length]);
+        }
+
+        for (int i = -2; i <= 2; i++)
+        {
+            GameObject divider = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            divider.name = "Boulevard Centre Marking";
+            divider.transform.position = new Vector3(0f, 0.015f, i * 18f);
+            divider.transform.localScale = new Vector3(0.22f, 0.03f, 7f);
+            SetColor(divider, new Color(0.88f, 0.78f, 0.48f));
+            Collider collider = divider.GetComponent<Collider>();
+            if (collider != null) Object.DestroyImmediate(collider);
+        }
+    }
 
     private static void CreateParkingMark(string label, Vector3 position, Vector3 scale)
     {
