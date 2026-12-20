@@ -42,6 +42,7 @@ required = [
     "ProjectSettings/ProjectVersion.txt",
     "Assets/Scripts/Vehicle/ArcadeVehicleController.cs",
     "Assets/Scripts/Vehicle/VehicleHeadlightController.cs",
+    "Assets/Scripts/UI/HeadlightHUD.cs",
     "Assets/Scripts/World/DayNightCycle.cs",
     "Assets/Editor/PrototypeSceneBuilder.cs",
     "Assets/Editor/AndroidBuildSetup.cs",
@@ -95,7 +96,8 @@ if builder_path.is_file():
                   "ParkingChallengeController", "parkingChallenge.Configure", "parkingHud.Configure",
                   "WeatherController", "weather.Configure", "weatherHud.Configure",
                   "TimeTrialController", "timeTrial.Configure", "timeTrialHud.Configure",
-                  "CreatePrototypeCityBlocks"):
+                  "CreatePrototypeCityBlocks", "CreateVehicleHeadlight",
+                  "headlightController.Configure", "headlightHud.Configure"):
         if token not in builder:
             errors.append(f"prototype scene is missing integration: {token}")
 
