@@ -121,6 +121,18 @@ public static class PrototypeSceneBuilder
         hudSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         PlayerProgression progression = car.AddComponent<PlayerProgression>();
+        DragRaceController dragRace = car.AddComponent<DragRaceController>();
+        dragRace.Configure(car.transform, 0f, 45f);
+        GameObject dragStart = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        dragStart.name = "Drag Start Line";
+        dragStart.transform.position = new Vector3(0f, 0.02f, 0f);
+        dragStart.transform.localScale = new Vector3(18f, 0.04f, 0.45f);
+        SetColor(dragStart, new Color(0.1f, 0.8f, 1f));
+        GameObject dragFinish = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        dragFinish.name = "Drag Finish Line";
+        dragFinish.transform.position = new Vector3(0f, 0.02f, 45f);
+        dragFinish.transform.localScale = new Vector3(18f, 0.04f, 0.45f);
+        SetColor(dragFinish, new Color(1f, 0.72f, 0.08f));
         GarageSelection garage = car.AddComponent<GarageSelection>();
         garage.Configure(vehicle, carVisual.GetPaintRenderers());
         Text garageVehicleText = CreateText(canvasObject.transform, "Garage Vehicle", "Mehr Compact", new Vector2(0f, 1f), new Vector2(250f, -55f), new Vector2(460f, 45f), 19, TextAnchor.MiddleLeft);
@@ -144,6 +156,9 @@ public static class PrototypeSceneBuilder
         Text positionText = CreateText(canvasObject.transform, "Race Position", "POSITION  1 / 3", new Vector2(0.5f, 1f), new Vector2(0f, -285f), new Vector2(300f, 42f), 20, TextAnchor.MiddleCenter);
         RacePositionHUD positionHud = canvasObject.AddComponent<RacePositionHUD>();
         positionHud.Configure(race, car.transform, positionText);
+        Text dragText = CreateText(canvasObject.transform, "Drag Race Status", "APPROACH START LINE", new Vector2(0.5f, 0f), new Vector2(0f, 55f), new Vector2(520f, 45f), 20, TextAnchor.MiddleCenter);
+        DragRaceHUD dragHud = canvasObject.AddComponent<DragRaceHUD>();
+        dragHud.Configure(dragRace, dragText);
         Text careerEventText = CreateText(canvasObject.transform, "Career Event", "CAREER 1/24 | FIRST GEAR - OLD LAHORE", new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(760f, 40f), 18, TextAnchor.MiddleCenter);
         CareerEventHUD careerHud = canvasObject.AddComponent<CareerEventHUD>();
         careerHud.Configure(progression, careerEventText);
