@@ -176,6 +176,19 @@ public static class PrototypeSceneBuilder
         StoryChapterHUD storyHud = canvasObject.AddComponent<StoryChapterHUD>();
         storyHud.Configure(storyController, storyChapterText, storyStartButton.GetComponent<Button>());
 
+        GameObject parkingTarget = new GameObject("Parking Bay Target");
+        parkingTarget.transform.position = new Vector3(6f, 0.65f, 35f);
+        CreateParkingMark("Parking Bay Left", new Vector3(3.2f, 0.03f, 35f), new Vector3(0.12f, 0.05f, 8f));
+        CreateParkingMark("Parking Bay Right", new Vector3(8.8f, 0.03f, 35f), new Vector3(0.12f, 0.05f, 8f));
+        CreateParkingMark("Parking Bay Front", new Vector3(6f, 0.03f, 39f), new Vector3(5.7f, 0.05f, 0.12f));
+        CreateParkingMark("Parking Bay Rear", new Vector3(6f, 0.03f, 31f), new Vector3(5.7f, 0.05f, 0.12f));
+        ParkingChallengeController parkingChallenge = car.AddComponent<ParkingChallengeController>();
+        parkingChallenge.Configure(car.transform, parkingTarget.transform);
+        Text parkingStatusText = CreateText(canvasObject.transform, "Parking Challenge Status", "PARKING | READY TO PARK", new Vector2(0.5f, 0f), new Vector2(0f, 205f), new Vector2(600f, 42f), 18, TextAnchor.MiddleCenter);
+        GameObject parkingStartButton = CreateButton(canvasObject.transform, "START PARKING", new Vector2(0.5f, 0f), new Vector2(0f, 305f), new Vector2(270f, 55f));
+        ParkingChallengeHUD parkingHud = canvasObject.AddComponent<ParkingChallengeHUD>();
+        parkingHud.Configure(parkingChallenge, parkingStatusText, parkingStartButton.GetComponent<Button>());
+
         Text careerEventText = CreateText(canvasObject.transform, "Career Event", "CAREER 1/24 | FIRST GEAR - OLD LAHORE", new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(760f, 40f), 18, TextAnchor.MiddleCenter);
         CareerEventHUD careerHud = canvasObject.AddComponent<CareerEventHUD>();
         careerHud.Configure(progression, careerEventText);
@@ -233,6 +246,15 @@ public static class PrototypeSceneBuilder
         Debug.Log("PSR prototype scene created at Assets/Scenes/Prototype.unity. Press Play to test.");
     }
 
+
+    private static void CreateParkingMark(string label, Vector3 position, Vector3 scale)
+    {
+        GameObject mark = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        mark.name = label;
+        mark.transform.position = position;
+        mark.transform.localScale = scale;
+        SetColor(mark, new Color(0.95f, 0.82f, 0.2f));
+    }
 
     private static Transform CreatePoliceVehicle(string label, Vector3 position)
     {
