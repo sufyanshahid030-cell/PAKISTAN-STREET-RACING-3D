@@ -24,7 +24,8 @@
 - [x] Source: offline cash, reputation, win count and eight-chapter unlock progression saved locally.
 - [ ] Full career event graph, save migration and reward balancing.
 - [x] Source: ordered checkpoint validation and timed finish for a single test race.
-- [ ] Multi-lap race rules, results and rewards.
+- [x] Source: configurable multi-lap checkpoint progression in race session manager.
+- [ ] Circuit route, results screen and reward integration.
 - [ ] Audio, UI navigation and settings.
 - [x] Source: reusable waypoint-following AI driver (no obstacle avoidance yet).
 - [ ] Traffic spawning, route setup, obstacle avoidance and race opponent balancing.
@@ -36,7 +37,8 @@
 - [ ] Expand car roster toward 60+.
 - [ ] Add paint/customization options toward 60+.
 - [ ] Career events and 8-chapter story.
-- [ ] Weather, time-of-day and police systems.
+- [x] Source: configurable day/night lighting cycle in city blockout.
+- [ ] Skybox, headlights, weather, police systems and visual polish.
 
 ## Phase 4 — Modes
 - [x] Source: data catalog for all 15 planned game modes.
