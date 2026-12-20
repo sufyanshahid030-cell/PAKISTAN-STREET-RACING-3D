@@ -137,7 +137,7 @@ namespace PakistanStreetRacing
             string code = (roomCode ?? string.Empty).Trim();
             if (code.Length < 4 || code.Length > 12) return Fail("Enter a valid 4 to 12 character room code.");
             State = MultiplayerSessionState.Joining;
-            string error;
+            string error = null;
             if (!transport.IsConnected || !transport.JoinRoom(code, out error))
                 return Fail(string.IsNullOrEmpty(error) ? "Could not join room." : error);
             IsHost = false;
