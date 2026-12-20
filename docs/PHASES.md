@@ -55,7 +55,17 @@ This is the delivery contract for the Android-first game. A phase is not complet
 **Phase 4 status:** Expanded nine-district greybox and source-level chunk streaming are implemented. This is not a finished detailed open world; full acceptance is pending art/content production, Unity play testing and Android performance validation.
 
 ## Phase 5 — Traffic & AI
-Civilian traffic, racing rivals, police behaviour, obstacle avoidance, lane discipline and recovery.
+- [x] Source: waypoint-driven AI vehicles with route looping and waypoint null checks.
+- [x] Source: forward obstacle detection with side-clearance checks and steering avoidance.
+- [x] Source: stuck detection and timed reverse recovery for blocked AI vehicles.
+- [x] Source: pooled traffic spawning, clear/reuse behaviour and a bounded runtime density control.
+- [x] Source: police pursuit start/reset, escape and capture timers, reward guard and empty-patrol safety checks.
+- [x] Source: Phase 5 static validation added to GitHub Actions.
+- [ ] Add production lane graphs, traffic signals, junction right-of-way, lane changes and varied civilian driving profiles.
+- [ ] Add police path planning, safe interception, pursuit escalation and robust collision/recovery behaviour.
+- [ ] Unity compile and play-test traffic flow, avoidance, deadlocks, police chase and pooled respawns; validate CPU/physics cost on Android.
+
+**Phase 5 status:** Core waypoint AI, obstacle avoidance, recovery and prototype police pursuit source are implemented and statically checked. Traffic rules, advanced police behaviour and Unity/device play testing remain outstanding.
 
 ## Phase 6 — Racing Modes
 Race formats, rules, routes, checkpoints, results, drift, drag, time trial, parking and challenges.
