@@ -121,6 +121,8 @@ public static class PrototypeSceneBuilder
         hudSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         PlayerProgression progression = car.AddComponent<PlayerProgression>();
+        StoryChapterController storyController = car.AddComponent<StoryChapterController>();
+        storyController.Configure(race, progression);
         Transform policeOne = CreatePoliceVehicle("Police Cruiser 1", new Vector3(-3f, 0.65f, -31f));
         Transform policeTwo = CreatePoliceVehicle("Police Cruiser 2", new Vector3(3f, 0.65f, -39f));
         PoliceChaseController policeChase = car.AddComponent<PoliceChaseController>();
@@ -168,6 +170,11 @@ public static class PrototypeSceneBuilder
         GameObject policeStartButton = CreateButton(canvasObject.transform, "START POLICE CHASE", new Vector2(0.5f, 0f), new Vector2(0f, 195f), new Vector2(300f, 58f));
         PoliceChaseHUD policeHud = canvasObject.AddComponent<PoliceChaseHUD>();
         policeHud.Configure(policeChase, policeStatusText, policeProgressText, policeStartButton.GetComponent<Button>());
+
+        Text storyChapterText = CreateText(canvasObject.transform, "Story Chapter", "STORY 1/8 | THE FIRST INVITATION", new Vector2(0.5f, 1f), new Vector2(0f, -345f), new Vector2(760f, 56f), 17, TextAnchor.MiddleCenter);
+        GameObject storyStartButton = CreateButton(canvasObject.transform, "START STORY MISSION", new Vector2(0.5f, 0f), new Vector2(0f, 255f), new Vector2(300f, 58f));
+        StoryChapterHUD storyHud = canvasObject.AddComponent<StoryChapterHUD>();
+        storyHud.Configure(storyController, storyChapterText, storyStartButton.GetComponent<Button>());
 
         Text careerEventText = CreateText(canvasObject.transform, "Career Event", "CAREER 1/24 | FIRST GEAR - OLD LAHORE", new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(760f, 40f), 18, TextAnchor.MiddleCenter);
         CareerEventHUD careerHud = canvasObject.AddComponent<CareerEventHUD>();
