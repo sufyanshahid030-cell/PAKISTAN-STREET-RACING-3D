@@ -38,6 +38,7 @@ namespace PakistanStreetRacing
                     eventLine = completedEvent.title + "  |  " + completedEvent.district;
                 }
                 resultText.text = "RACE COMPLETE\n" + eventLine
+                    + "\nPOSITION  " + race.GetRacePosition(race.PlayerTransform) + " / " + race.CompetitorCount
                     + "\nTIME  " + RaceSessionManager.FormatTime(race.ElapsedSeconds)
                     + "\nCASH  Rs " + (progression != null ? progression.Cash.ToString("N0") : "0")
                     + "\nWINS  " + (progression != null ? progression.Wins.ToString() : "0")
