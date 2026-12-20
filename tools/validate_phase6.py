@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Static Phase 6 racing-mode checks; does not compile or run Unity."""
+from pathlib import Path
+import sys
+
+root = Path(__file__).resolve().parents[1]
+files = {
+    "catalog": root / "Assets/Scripts/Modes/GameModeCatalog.cs",
+    "rules": root / "Assets/Scripts/Modes/RaceModeRules.cs",
+    "championship": root / "Assets/Scripts/Modes/ChampionshipSeriesController.cs",
+    "race": root / "Assets/Scripts/Racing/RaceSessionManager.cs",
+    "gate": root / "Assets/Scripts/Racing/RaceGate.cs",
+    "drift": root / "Assets/Scripts/Modes/DriftScoreController.cs",
+    "drag": root / "Assets/Scripts/Modes/DragRaceController.cs",
+    "trial": root / "Assets/Scripts/Modes/TimeTrialController.cs",
+    "parking": root / "Assets/Scripts/Modes/ParkingChallengeController.cs",
+    "police": root / "Assets/Scripts/Modes/PoliceChaseController.cs",
+}
+errors = []
+src = {}
+for key, path in files.items():
+    if not path.is_file():
+        errors.append(f"missing {key} source: {path.relative_to(root)}")
+    else:
+        src[key] = path.read_text(encoding="utf-8")
+
+checks = {
+    "catalog": ("OnlineRace", "PrivateFriendMatch", "GetOfflineModes", "ValidateCatalog", "All.Length != 15"),
+    "rules": ("RaceModeRuleset", "GameMode.Circuit", "GameMode.TimeTrial", "IsPlayableOffline", "Validate"),
+    "championship": ("PositionPoints", "RecordEventResult", "EventsCompleted", "BestSeriesKey", "AwardRace"),
+    "race": ("TryPassGate", "GetRacePosition", "ResetRace", "FormatTime", "rewardGranted"),
+    "gate": ("OnTriggerEnter", "TryPassGate", "GetComponentInParent"),
+    "drift": ("minimumSlipAngle", "maximumSlipAngle", "BankCombo", "CurrentMultiplier"),
+    "drag": ("minimumLaunchSpeedKph", "finishLineZ", "ResetRun", "rewarded"),
+    "trial": ("StartTrial", "BestTimeKey", "SetCareerRewardsEnabled", "ResetTrial"),
+    "parking": ("parkingRadius", "maximumAngleError", "holdSecondsRequired", "ResetChallenge"),
+    "police": ("StartChase", "escapeTimer", "captureTimer", "ResetChase"),
+}
+for key, tokens in checks.items():
+    if key in src:
+        for token in tokens:
+            if token not in src[key]:
+                errors.append(f"{key} missing race-mode contract: {token}")
+
+if "catalog" in src and src["catalog"].count("new GameModeInfo(") != 15:
+    errors.append("expected exactly 15 game mode definitions")
+if "championship" in src and "finishingPosition <= PositionPoints.Length" not in src["championship"]:
+    errors.append("championship position scoring must safely bound the points table")
+if "race" in src and "competitors.TryGetValue(vehicleRoot, out progress)" not in src["race"]:
+    errors.append("race gates must only advance registered entrants")
+
+if errors:
+    print("\\n".join("ERROR: " + item for item in errors))
+    sys.exit(1)
+print("Phase 6 static checks passed: 15-mode catalog, offline rulesets, checkpoint/lap race flow, specialist challenges and championship scoring.")
+print("Note: these checks do not establish Unity compilation, scene wiring, playable route content or online multiplayer readiness.")
