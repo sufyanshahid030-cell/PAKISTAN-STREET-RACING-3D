@@ -3,7 +3,7 @@
 ## Phase 0 — Repository bootstrap
 - [x] Create repository documentation and scope.
 - [ ] Add Unity project settings and source structure.
-- [ ] Add CI/static validation for repository hygiene.
+- [x] Add CI/static validation for repository hygiene (brace balance, duplicate type names and required source presence; not a Unity compile).
 
 ## Phase 1 — Driving vertical slice
 - [x] Source: Rigidbody-based car controller.
