@@ -29,7 +29,12 @@ An Android-first, offline-first 3D open-world street racing game project.
 - Catalog data for all 15 planned modes.
 - Offline player progression save data for cash, reputation, wins, career-event completion and chapter unlocks.
 - 24 Pakistan-inspired career events across eight chapters, with district names, cash/reputation rewards, a next-event HUD label and race-result summary.
-- Eight story chapters with Pakistan locations, mission objectives, start/progress HUD, persistent completion tracking and chapter rewards.\n- Playable precision-parking challenge with a marked bay, low-speed hold validation and cash/reputation reward.\n- Runtime clear/rain/dense-fog weather selector with follow-player rain particles and fog settings.\n- Playable time trial with a 45-second prototype target, checkpoint timing, success/failure result and reward.\n- Unity project scaffold with Unity 6 LTS version metadata and URP/UGUI package manifest.\n- Editor Android setup/build menu for landscape, API 29 minimum, ARM64 IL2CPP and APK output under `Builds/Android/`.
+- Eight story chapters with Pakistan locations, mission objectives, start/progress HUD, persistent completion tracking and chapter rewards.
+- Playable precision-parking challenge with a marked bay, low-speed hold validation and cash/reputation reward.
+- Runtime clear/rain/dense-fog weather selector with follow-player rain particles and fog settings.
+- Playable time trial with a 45-second prototype target, checkpoint timing, success/failure result and reward.
+- Unity project scaffold with Unity 6 LTS version metadata and URP/UGUI package manifest.
+- Editor Android setup/build menu for landscape, API 29 minimum, ARM64 IL2CPP and APK output under `Builds/Android/`.
 - Prototype police chase with two pursuit vehicles, escape-distance progress, capture/escape outcomes and reset controls.
 - Editor-generated Pakistan city greybox with a basic road grid, placeholder buildings and a simple traffic route.
 - Configurable multi-lap checkpoint progression (the current straight test scene is still one lap).
@@ -41,14 +46,14 @@ An Android-first, offline-first 3D open-world street racing game project.
 A GitHub Actions workflow runs `python tools/validate_source.py` on pushes and pull requests. It checks C# brace balance, duplicate top-level type names and key source-file presence. This is a lightweight hygiene check only; it does not compile Unity scripts or build an APK.
 
 ## Current status
-The repository now contains a Unity 6 URP project scaffold, an early Unity source prototype and Editor scene generators. The Ultra HDR preset requires HDR to be enabled on the active URP Asset and real HDR output is dependent on compatible device hardware. The 90-car roster has data definitions; the current scene uses procedural low-poly placeholder visuals, not manufacturer-accurate finished models. Real-world brand/model names are roster labels; model-specific 3D assets and licensing/brand approvals have not been supplied. The garage is a prototype HUD, and the AI rivals use simple fixed waypoint routes with basic obstacle braking; overtaking, lane discipline and collision recovery remain unfinished. Career event progression and results are source-level prototypes and still need in-Unity play testing. It is **not yet a complete Unity project** and has not been compiled or tested in Unity or on an Android device. No installable APK has been produced or verified.
+The repository now contains a Unity 6 URP project scaffold, an early Unity source prototype and Editor scene generators. The Ultra HDR preset requires HDR to be enabled on the active URP Asset and real HDR output is dependent on compatible device hardware. The 90-car roster has data definitions; the current scene uses procedural low-poly placeholder visuals, not manufacturer-accurate finished models. Real-world brand/model names are roster labels; model-specific 3D assets and licensing/brand approvals have not been supplied. The garage is a prototype HUD, and the AI rivals use simple fixed waypoint routes with basic obstacle braking; overtaking, lane discipline and collision recovery remain unfinished. Career/story event progression, time trial, parking and weather are source-level prototypes and still need in-Unity play testing. It is **not yet a complete Unity project** and has not been compiled or tested in Unity or on an Android device. No installable APK has been produced or verified.
 
 ## Start
-Create a Unity 6 LTS 3D URP project, copy this repository's Assets folder into it, then follow docs/UNITY_SETUP.md. The generated scene is a greybox test scene, not final game art.
+Open this repository folder in Unity Hub using the editor version in `ProjectSettings/ProjectVersion.txt`, wait for package import, then run **PSR → Create Prototype Scene**. Follow `docs/UNITY_SETUP.md` for Android configuration and build steps. The generated scene is a greybox test scene, not final game art.
 
 See docs/GAME_DESIGN.md and docs/ROADMAP.md.
 
 ### City lighting prototype
-The Pakistan city greybox builder now creates boulevard/cross-avenue lane markings and warm street lamps that switch on automatically during the night portion of the day/night cycle. These remain greybox visuals; final road materials, realistic buildings, skybox, vehicle headlights and weather are still planned.
+The Pakistan city greybox builder now creates boulevard/cross-avenue lane markings and warm street lamps that switch on automatically during the night portion of the day/night cycle. These remain greybox visuals; final road materials, realistic buildings and a finished skybox are still planned.
 
 Traffic vehicles in the city blockout also receive automatic forward spot headlights for night driving. Lighting is a functional prototype and still needs in-Unity visual tuning on target Android hardware.
