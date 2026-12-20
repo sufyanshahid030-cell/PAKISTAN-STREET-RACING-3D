@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Static Phase 3 garage/catalog contract checks; not Unity runtime validation."""
+from pathlib import Path
+import re
+import sys
+
+root = Path(__file__).resolve().parents[1]
+catalog_path = root / "Assets/Scripts/Garage/GarageCatalog.cs"
+selection_path = root / "Assets/Scripts/Garage/GarageSelection.cs"
+visual_path = root / "Assets/Scripts/Garage/ProceduralCarVisual.cs"
+hud_path = root / "Assets/Scripts/Garage/GarageHUD.cs"
+errors = []
+
+for path in (catalog_path, selection_path, visual_path, hud_path):
+    if not path.is_file():
+        errors.append(f"missing garage source: {path.relative_to(root)}")
+
+if catalog_path.is_file():
+    source = catalog_path.read_text(encoding="utf-8")
+    for token in ("VehicleCount = 90", "GetMakeName", "GetVehiclesByMake", "GetPakistaniMarketVehicles",
+                  "ValidateCatalog", "GetVehicleCountByMake", "Suzuki", "Toyota", "Honda"):
+        if token not in source:
+            errors.append(f"garage catalog contract missing: {token}")
+    entries = re.findall(r'new VehicleDefinition\("([^"]+)"', source)
+    if len(entries) != 90:
+        errors.append(f"expected 90 vehicle definitions, found {len(entries)}")
+    if len(set(entries)) != len(entries):
+        errors.append("vehicle catalog contains duplicate IDs")
+    if source.count("new Color32(") != 20:
+        errors.append("expected exactly 20 paint colour entries")
+    for make, expected in (("Suzuki", 12), ("Toyota", 10), ("Honda", 8)):
+        actual = len(re.findall(r'new VehicleDefinition\("pk-\d+","' + make + r' ', source))
+        if actual != expected:
+            errors.append(f"expected {expected} {make} entries, found {actual}")
+
+if selection_path.is_file():
+    source = selection_path.read_text(encoding="utf-8")
+    for token in ("BuySelectedVehicle", "TrySpendCash", "PlayerPrefs.Save()", "ApplySelection", "SelectPaint"):
+        if token not in source:
+            errors.append(f"garage ownership/paint persistence missing: {token}")
+
+if visual_path.is_file():
+    source = visual_path.read_text(encoding="utf-8")
+    for token in ("ApplyDefinition", "CreateWheel", "Front Windshield", "Front Grille", "Pickup Bed"):
+        if token not in source:
+            errors.append(f"procedural vehicle visual feature missing: {token}")
+
+if hud_path.is_file():
+    source = hud_path.read_text(encoding="utf-8")
+    for token in ("NextVehicle", "PreviousVehicle", "NextPaint", "BuySelected", "SelectionChanged"):
+        if token not in source:
+            errors.append(f"garage HUD control missing: {token}")
+
+if errors:
+    print("\\n".join("ERROR: " + item for item in errors))
+    sys.exit(1)
+print("Phase 3 garage/catalog static checks passed: 90 entries, 20 paints, Suzuki/Toyota/Honda allocation and ownership flow.")
+print("Note: procedural silhouettes are prototypes; licensed detailed car models and Unity/device tests remain outstanding.")
