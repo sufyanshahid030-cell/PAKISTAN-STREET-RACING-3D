@@ -12,6 +12,11 @@ namespace PakistanStreetRacing
         [SerializeField] private float steeringDegreesPerSecond = 95f;
         [SerializeField] private float lateralGrip = 7f;
         [SerializeField] private float handbrakeGrip = 2.2f;
+        [Header("Stability and Aero")]
+        [SerializeField, Min(0f)] private float aerodynamicDrag = 0.018f;
+        [SerializeField, Min(0f)] private float downforce = 18f;
+        [SerializeField, Range(0.1f, 1f)] private float highSpeedSteeringScale = 0.62f;
+        [SerializeField, Min(0f)] private float rollingResistance = 0.8f;
         [SerializeField] private Transform centerOfMass;
         private Rigidbody body;
         private float steerInput, throttleInput, brakeInput;
@@ -55,9 +60,21 @@ namespace PakistanStreetRacing
             float grip = handbrake ? handbrakeGrip : lateralGrip;
             Vector3 localVelocity = transform.InverseTransformDirection(body.velocity);
             body.AddForce(-transform.right * (localVelocity.x * grip), ForceMode.Acceleration);
+
+            // Aerodynamic resistance and downforce scale with planar speed.
+            Vector3 planar = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
+            float planarSpeed = planar.magnitude;
+            if (planarSpeed > 0.1f)
+            {
+                body.AddForce(-planar.normalized * (planarSpeed * planarSpeed * aerodynamicDrag), ForceMode.Force);
+                body.AddForce(Vector3.down * (planarSpeed * planarSpeed * downforce), ForceMode.Force);
+                body.AddForce(-planar.normalized * rollingResistance, ForceMode.Acceleration);
+            }
+
             float speedFactor = Mathf.Clamp01(body.velocity.magnitude / 4f);
+            float speedSteering = Mathf.Lerp(1f, highSpeedSteeringScale, NormalizedSpeed);
             float direction = forwardSpeed >= -0.5f ? 1f : -1f;
-            float yaw = steerInput * steeringDegreesPerSecond * speedFactor * direction * Time.fixedDeltaTime;
+            float yaw = steerInput * steeringDegreesPerSecond * speedFactor * speedSteering * direction * Time.fixedDeltaTime;
             if (body.velocity.sqrMagnitude > 1f) body.MoveRotation(body.rotation * Quaternion.Euler(0f, yaw, 0f));
         }
         public void ApplyGarageStats(float newAcceleration, float newMaxSpeedKph)
