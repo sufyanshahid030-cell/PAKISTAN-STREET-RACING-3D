@@ -40,6 +40,10 @@ public static class PrototypeSceneBuilder
 
         GameObject car = new GameObject("Player Car");
         car.transform.position = new Vector3(0f, 0.65f, -12f);
+        Light leftHeadlight = CreateVehicleHeadlight(car.transform, "Left Headlight", new Vector3(-0.58f, 0.08f, 1.92f));
+        Light rightHeadlight = CreateVehicleHeadlight(car.transform, "Right Headlight", new Vector3(0.58f, 0.08f, 1.92f));
+        VehicleHeadlightController headlightController = car.AddComponent<VehicleHeadlightController>();
+        headlightController.Configure(null, new Light[] { leftHeadlight, rightHeadlight });
         BoxCollider carCollider = car.AddComponent<BoxCollider>();
         carCollider.center = new Vector3(0f, 0f, 0f);
         carCollider.size = new Vector3(1.9f, 0.85f, 3.8f);
@@ -249,6 +253,9 @@ public static class PrototypeSceneBuilder
 
         GameObject cameraButton = CreateButton(canvasObject.transform, "CAMERA", new Vector2(1f, 1f), new Vector2(-115f, -75f), new Vector2(175f, 65f));
         cameraButton.AddComponent<CameraToggleButton>().Configure(switcher);
+        GameObject headlightButton = CreateButton(canvasObject.transform, "HEADLIGHTS: OFF", new Vector2(1f, 1f), new Vector2(-115f, -235f), new Vector2(220f, 58f));
+        HeadlightHUD headlightHud = canvasObject.AddComponent<HeadlightHUD>();
+        headlightHud.Configure(headlightController, headlightButton.GetComponent<Button>(), headlightButton.GetComponentInChildren<Text>());
 
         GameObject pausePanel = new GameObject("Pause Panel", typeof(RectTransform), typeof(Image));
         pausePanel.transform.SetParent(canvasObject.transform, false);
@@ -318,6 +325,23 @@ public static class PrototypeSceneBuilder
         mark.transform.position = position;
         mark.transform.localScale = scale;
         SetColor(mark, new Color(0.95f, 0.82f, 0.2f));
+    }
+
+    private static Light CreateVehicleHeadlight(Transform parent, string label, Vector3 localPosition)
+    {
+        GameObject lightObject = new GameObject(label);
+        lightObject.transform.SetParent(parent, false);
+        lightObject.transform.localPosition = localPosition;
+        lightObject.transform.localRotation = Quaternion.Euler(5f, 0f, 0f);
+        Light light = lightObject.AddComponent<Light>();
+        light.type = LightType.Spot;
+        light.range = 38f;
+        light.spotAngle = 62f;
+        light.intensity = 4.5f;
+        light.color = new Color(0.82f, 0.9f, 1f);
+        light.shadows = LightShadows.None;
+        light.enabled = false;
+        return light;
     }
 
     private static Transform CreatePoliceVehicle(string label, Vector3 position)
