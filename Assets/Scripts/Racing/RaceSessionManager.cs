@@ -94,7 +94,8 @@ namespace PakistanStreetRacing
             if (driver != null)
             {
                 if (!registeredDrivers.Contains(driver)) registeredDrivers.Add(driver);
-                driver.enabled = false;
+                // A rival registered after the countdown must join an already-running race.
+                driver.enabled = raceStarted;
             }
         }
 
