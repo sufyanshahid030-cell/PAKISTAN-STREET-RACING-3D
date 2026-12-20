@@ -41,9 +41,9 @@ namespace PakistanStreetRacing
             visualRoot.SetParent(transform, false);
             paintParts.Clear();
 
-            float length = style.Contains("SUV") || style.Contains("Offroad") || style.Contains("Pickup") ? 4.0f : 3.65f;
+            float length = style.Contains("Pickup") || style.Contains("SUV") || style.Contains("Offroad") ? 4.0f : (style.Contains("Hatchback") || style.Contains("Kei") ? 3.35f : 3.65f);
             float width = style.Contains("SUV") || style.Contains("Offroad") ? 1.95f : 1.78f;
-            float height = style.Contains("Van") ? 1.55f : (style.Contains("SUV") ? 1.35f : 1.12f);
+            float height = style.Contains("Van") ? 1.55f : (style.Contains("SUV") || style.Contains("Offroad") ? 1.35f : (style.Contains("Hatchback") ? 1.02f : 1.12f));
             CreatePart("Lower Body", PrimitiveType.Cube, new Vector3(0f, 0.02f, 0f), new Vector3(width, 0.48f, length), bodyColor, true);
             CreatePart("Upper Cabin", PrimitiveType.Cube, new Vector3(0f, 0.48f, -0.12f), new Vector3(width * 0.78f, height * 0.58f, length * 0.48f), bodyColor, true);
             CreatePart("Front Windshield", PrimitiveType.Cube, new Vector3(0f, 0.69f, length * 0.18f), new Vector3(width * 0.72f, 0.025f, 0.52f), new Color(0.08f,0.16f,0.22f), false);
@@ -60,18 +60,24 @@ namespace PakistanStreetRacing
                     CreateWheel(new Vector3(side * width * 0.51f, -0.20f, axle * length * 0.32f));
             }
             CreatePart("Front Grille", PrimitiveType.Cube, new Vector3(0f,-0.01f,length*0.505f), new Vector3(width*0.28f,0.12f,0.04f), new Color(0.035f,0.04f,0.05f), false);
+            if (style.Contains("Pickup"))
+            {
+                CreatePart("Pickup Bed Floor", PrimitiveType.Cube, new Vector3(0f,0.29f,-length*0.34f), new Vector3(width*0.82f,0.08f,length*0.27f), new Color(0.16f,0.17f,0.18f), false);
+                CreatePart("Pickup Bed Left Rail", PrimitiveType.Cube, new Vector3(-width*0.40f,0.43f,-length*0.34f), new Vector3(0.08f,0.28f,length*0.27f), bodyColor, true);
+                CreatePart("Pickup Bed Right Rail", PrimitiveType.Cube, new Vector3(width*0.40f,0.43f,-length*0.34f), new Vector3(0.08f,0.28f,length*0.27f), bodyColor, true);
+            }
             visualRoot.localPosition = Vector3.zero;
             visualRoot.localRotation = Quaternion.identity;
         }
 
         private void ResizeForStyle(string style)
         {
-            float length = style.Contains("SUV") || style.Contains("Offroad") || style.Contains("Pickup") ? 4.0f : 3.65f;
+            float length = style.Contains("Pickup") || style.Contains("SUV") || style.Contains("Offroad") ? 4.0f : (style.Contains("Hatchback") || style.Contains("Kei") ? 3.35f : 3.65f);
             float width = style.Contains("SUV") || style.Contains("Offroad") ? 1.95f : 1.78f;
             Transform body = visualRoot.Find("Lower Body");
             Transform cabin = visualRoot.Find("Upper Cabin");
             if (body != null) body.localScale = new Vector3(width,0.48f,length);
-            if (cabin != null) cabin.localScale = new Vector3(width*0.78f, style.Contains("SUV") ? 0.78f : 0.65f,length*0.48f);
+            if (cabin != null) cabin.localScale = new Vector3(width*0.78f, style.Contains("SUV") || style.Contains("Offroad") ? 0.78f : (style.Contains("Hatchback") ? 0.58f : 0.65f),length*0.48f);
         }
 
         private void CreateWheel(Vector3 position)
