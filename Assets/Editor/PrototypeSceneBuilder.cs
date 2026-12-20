@@ -141,7 +141,8 @@ public static class PrototypeSceneBuilder
         rect.sizeDelta = size;
         Text text = go.GetComponent<Text>();
         text.text = value;
-        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        if (text.font == null) text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
         text.fontSize = fontSize;
         text.alignment = alignment;
         text.color = Color.white;
@@ -152,7 +153,7 @@ public static class PrototypeSceneBuilder
     private static void SetColor(GameObject target, Color color)
     {
         Renderer renderer = target.GetComponent<Renderer>();
-        if (renderer != null) renderer.sharedMaterial.color = color;
+        if (renderer != null) renderer.material.color = color;
     }
 
     private static void EnsureFolder(string path)
