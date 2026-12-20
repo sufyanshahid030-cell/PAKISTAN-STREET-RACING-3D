@@ -1,4 +1,5 @@
 name: Source validation
+# Active seven-phase plan: source validation is not Unity/device acceptance.
 
 on:
   push:
