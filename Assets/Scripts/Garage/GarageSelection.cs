@@ -13,7 +13,8 @@ namespace PakistanStreetRacing
         [SerializeField] private int selectedPaintIndex;
         public event Action<VehicleDefinition, int> SelectionChanged;
         public VehicleDefinition SelectedVehicle => GarageCatalog.GetVehicle(selectedVehicleIndex);
-        public int SelectedPaintIndex => selectedPaintIndex;\n        public int SelectedVehicleIndex => selectedVehicleIndex;
+        public int SelectedPaintIndex => selectedPaintIndex;
+        public int SelectedVehicleIndex => selectedVehicleIndex;
 
         private void Awake()
         {
