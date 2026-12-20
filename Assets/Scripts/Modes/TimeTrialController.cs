@@ -4,6 +4,7 @@ namespace PakistanStreetRacing
 {
     public sealed class TimeTrialController : MonoBehaviour
     {
+        private const string BestTimeKey = "PSR_TimeTrial_BestSeconds";
         [SerializeField] private RaceSessionManager race;
         [SerializeField] private PlayerProgression progression;
         [SerializeField] private float targetSeconds = 45f;
@@ -11,11 +12,14 @@ namespace PakistanStreetRacing
         private bool completed;
         private bool passed;
         private float resultTime;
+        private float bestTime;
 
         public bool IsActive => active;
         public bool IsCompleted => completed;
         public float TargetSeconds => targetSeconds;
         public float ResultTime => resultTime;
+        public float BestTime => bestTime;
+        public bool HasBestTime => bestTime > 0f;
         public string Status => !completed ? active ? "BEAT " + targetSeconds.ToString("0.0") + " SECONDS" : "READY FOR TIME TRIAL" :
             passed ? "TARGET BEATEN!" : "TARGET MISSED";
 
@@ -24,14 +28,17 @@ namespace PakistanStreetRacing
             race = session;
             progression = player;
             targetSeconds = Mathf.Max(10f, target);
+            bestTime = PlayerPrefs.GetFloat(BestTimeKey, 0f);
         }
 
         public void StartTrial()
         {
-            if (active || completed || race == null) return;
+            if (active || race == null) return;
             race.SetCareerRewardsEnabled(false);
             race.ResetRace();
             active = true;
+            completed = false;
+            passed = false;
             resultTime = 0f;
         }
 
@@ -42,7 +49,14 @@ namespace PakistanStreetRacing
             completed = true;
             resultTime = race.ElapsedSeconds;
             passed = resultTime <= targetSeconds;
-            if (passed && progression != null) progression.AwardRace(900, 45);
+            bool newBest = passed && (!HasBestTime || resultTime < bestTime);
+            if (newBest)
+            {
+                bestTime = resultTime;
+                PlayerPrefs.SetFloat(BestTimeKey, bestTime);
+                PlayerPrefs.Save();
+                if (progression != null) progression.AwardRace(900, 45);
+            }
             race.SetCareerRewardsEnabled(true);
         }
 
