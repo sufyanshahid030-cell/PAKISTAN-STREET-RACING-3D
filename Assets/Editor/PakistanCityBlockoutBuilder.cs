@@ -16,36 +16,59 @@ public static class PakistanCityBlockoutBuilder
         ground.name = "City Ground";
         ground.transform.SetParent(root.transform);
         ground.transform.position = new Vector3(0f, -0.6f, 0f);
-        ground.transform.localScale = new Vector3(260f, 1f, 260f);
+        ground.transform.localScale = new Vector3(920f, 1f, 920f);
         ground.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.24f,0.27f,0.23f));
 
         GameObject roads = new GameObject("Road Network");
         roads.transform.SetParent(root.transform);
-        AddRoad(roads.transform,"Main Boulevard",new Vector3(0f,0f,0f),new Vector3(22f,0.2f,240f));
-        AddRoad(roads.transform,"Cross Avenue",new Vector3(0f,0.02f,0f),new Vector3(240f,0.2f,18f));
-        AddRoad(roads.transform,"North Link",new Vector3(-72f,0.02f,0f),new Vector3(12f,0.2f,240f));
+        AddRoad(roads.transform,"Main Boulevard",new Vector3(0f,0f,0f),new Vector3(28f,0.2f,880f));
+        AddRoad(roads.transform,"Cross Avenue",new Vector3(0f,0.02f,0f),new Vector3(880f,0.2f,24f));
+        AddRoad(roads.transform,"North Link",new Vector3(-72f,0.02f,0f),new Vector3(14f,0.2f,880f));
         AddRoad(roads.transform,"South Link",new Vector3(72f,0.02f,0f),new Vector3(12f,0.2f,240f));
         GameObject districts = new GameObject("District Building Blocks");
         districts.transform.SetParent(root.transform);
         Color[] palette = { new Color(0.62f,0.48f,0.34f), new Color(0.72f,0.68f,0.56f), new Color(0.42f,0.48f,0.52f), new Color(0.68f,0.56f,0.42f) };
-        for (int x = -4; x <= 4; x++)
-        for (int z = -4; z <= 4; z++)
+        Transform[] districtChunks = new Transform[PakistanStreetRacing.PakistanDistrictCatalog.Districts.Length];
+        for (int districtIndex = 0; districtIndex < districtChunks.Length; districtIndex++)
         {
-            if (Mathf.Abs(x) <= 1 || Mathf.Abs(z) <= 1) continue;
-            float height = 5f + ((x * 13 + z * 7 + 100) % 4) * 3f;
-            GameObject building = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            building.name = "Block Building " + x + "_" + z;
-            building.transform.SetParent(districts.transform);
-            building.transform.position = new Vector3(x * 25f, height * 0.5f, z * 25f);
-            building.transform.localScale = new Vector3(17f, height, 17f);
-            building.GetComponent<Renderer>().sharedMaterial = MakeMaterial(palette[(x - z + 40) % palette.Length]);
+            PakistanStreetRacing.PakistanDistrictDefinition definition = PakistanStreetRacing.PakistanDistrictCatalog.Get(districtIndex);
+            int gridX = districtIndex % 3 - 1;
+            int gridZ = districtIndex / 3 - 1;
+            GameObject district = new GameObject(definition.displayName + " District Chunk");
+            district.transform.SetParent(districts.transform);
+            district.transform.position = new Vector3(gridX * 270f, 0f, gridZ * 270f);
+            districtChunks[districtIndex] = district.transform;
+
+            for (int x = -1; x <= 1; x++)
+            for (int z = -1; z <= 1; z++)
+            {
+                float height = 8f + ((districtIndex * 11 + x * 7 + z * 13 + 100) % 5) * 5f;
+                GameObject building = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                building.name = definition.displayName + " Building " + x + "_" + z;
+                building.transform.SetParent(district.transform);
+                building.transform.localPosition = new Vector3(x * 68f, height * 0.5f, z * 68f);
+                building.transform.localScale = new Vector3(42f, height, 42f);
+                building.GetComponent<Renderer>().sharedMaterial = MakeMaterial(palette[(districtIndex + x - z + 40) % palette.Length]);
+            }
         }
+        GameObject chunkSystem = new GameObject("Open World District Streaming");
+        chunkSystem.transform.SetParent(root.transform);
+        PakistanStreetRacing.WorldChunkStreamer streamer = chunkSystem.AddComponent<PakistanStreetRacing.WorldChunkStreamer>();
+        streamer.Configure(null, districtChunks, 390f);
+
+        // Add connecting arterial roads and a perimeter bypass to link the district grid.
+        AddRoad(roads.transform, "East West Arterial", new Vector3(0f, 0.03f, 270f), new Vector3(880f, 0.2f, 20f));
+        AddRoad(roads.transform, "North South Arterial", new Vector3(270f, 0.03f, 0f), new Vector3(20f, 0.2f, 880f));
+        AddRoad(roads.transform, "Outer Ring North", new Vector3(0f, 0.03f, 430f), new Vector3(880f, 0.2f, 16f));
+        AddRoad(roads.transform, "Outer Ring South", new Vector3(0f, 0.03f, -430f), new Vector3(880f, 0.2f, 16f));
+        AddRoad(roads.transform, "Outer Ring East", new Vector3(430f, 0.03f, 0f), new Vector3(16f, 0.2f, 880f));
+        AddRoad(roads.transform, "Outer Ring West", new Vector3(-430f, 0.03f, 0f), new Vector3(16f, 0.2f, 880f));
 
         GameObject landmark = GameObject.CreatePrimitive(PrimitiveType.Cube);
         landmark.name = "Civic Landmark Placeholder";
         landmark.transform.SetParent(root.transform);
-        landmark.transform.position = new Vector3(0f, 5f, 75f);
-        landmark.transform.localScale = new Vector3(20f, 10f, 20f);
+        landmark.transform.position = new Vector3(0f, 11f, 350f);
+        landmark.transform.localScale = new Vector3(38f, 22f, 38f);
         landmark.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.75f,0.72f,0.62f));
 
         GameObject sun = new GameObject("City Sun");
@@ -73,9 +96,9 @@ public static class PakistanCityBlockoutBuilder
         GameObject roadMarkings = new GameObject("Road Markings");
         roadMarkings.transform.SetParent(root.transform);
         Material markingMaterial = MakeMaterial(new Color(0.88f, 0.82f, 0.62f));
-        for (int z = -110; z <= 110; z += 12)
+        for (int z = -410; z <= 410; z += 12)
             AddMarking(roadMarkings.transform, "Boulevard Dash", new Vector3(0f, 0.14f, z), new Vector3(0.22f, 0.035f, 5f), markingMaterial);
-        for (int x = -108; x <= 108; x += 12)
+        for (int x = -410; x <= 410; x += 12)
             AddMarking(roadMarkings.transform, "Cross Avenue Dash", new Vector3(x, 0.15f, 0f), new Vector3(5f, 0.035f, 0.22f), markingMaterial);
 
         GameObject trafficTemplate = GameObject.CreatePrimitive(PrimitiveType.Cube);
