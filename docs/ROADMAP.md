@@ -18,9 +18,9 @@
 - [ ] Complete race results screen and Unity play-test.
 
 ## Phase 2 — Core game systems
-- [x] Source: 60-entry vehicle catalog, 20 paint swatches, persistent selection and controller performance application.
+- [x] Source: 90-entry vehicle catalog, 20 paint swatches, persistent selection and controller performance application.
 - [x] Source: prototype HUD controls for next/previous catalog car and paint selection on the test vehicle.
-- [ ] Garage showroom, unlock economy and 3D model preview integration.
+- [x] Source: procedural 3D vehicle preview with distinct Pakistan-market hatchback, sedan, pickup, van, SUV and sport silhouettes.\n- [ ] Garage showroom presentation, unlock economy and model-accurate manufacturer meshes.
 - [x] Source: offline cash, reputation, win count and eight-chapter unlock progression saved locally.
 - [ ] Full career event graph, save migration and reward balancing.
 - [x] Source: ordered checkpoint validation and timed finish for a single test race.
@@ -34,7 +34,7 @@
 - [x] Source: editor-generated Pakistan city greybox with boulevard/cross roads and placeholder building blocks.
 - [ ] Art pass, local landmarks, traffic props and district-specific detail.
 - [ ] Additive district loading and mobile optimization.
-- [ ] Expand car roster toward 60+.
+- [x] Source: 90-car roster including 30 Pakistan-market Suzuki, Toyota and Honda entries.\n- [ ] Replace procedural placeholders with licensed/created model-accurate meshes and detail textures.
 - [ ] Add paint/customization options toward 60+.
 - [ ] Career events and 8-chapter story.
 - [x] Source: configurable day/night lighting cycle in city blockout.
