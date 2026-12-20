@@ -16,6 +16,12 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float obstacleSlowDistance = 6f;
         [SerializeField, Min(1f)] private float obstacleDetectionDistance = 9f;
         [SerializeField, Min(0.1f)] private float obstacleDetectionRadius = 0.65f;
+        [SerializeField, Min(1f)] private float stuckSpeedThreshold = 1.2f;
+        [SerializeField, Min(0.5f)] private float stuckRecoveryDelay = 3f;
+        [SerializeField, Min(0.5f)] private float reverseRecoveryDuration = 1.1f;
+        private float stuckTimer;
+        private float reverseRecoveryTimer;
+        private Vector3 lastPosition;
         [SerializeField] private bool loopPath = true;
         private ArcadeVehicleController vehicle;
         private int targetIndex;
@@ -23,14 +29,46 @@ namespace PakistanStreetRacing
         private Quaternion spawnRotation;
         private readonly RaycastHit[] obstacleHits = new RaycastHit[12];
 
-        private void Awake() { vehicle = GetComponent<ArcadeVehicleController>(); }
+        private void Awake()
+        {
+            vehicle = GetComponent<ArcadeVehicleController>();
+            lastPosition = transform.position;
+        }
 
         private void FixedUpdate()
         {
+            if (vehicle == null) vehicle = GetComponent<ArcadeVehicleController>();
+            if (vehicle == null) return;
             if (!TrySelectWaypoint())
             {
                 vehicle.ClearInputs();
                 enabled = false;
+                return;
+            }
+
+            if (reverseRecoveryTimer > 0f)
+            {
+                reverseRecoveryTimer -= Time.fixedDeltaTime;
+                vehicle.SetSteering(0.65f);
+                vehicle.SetThrottle(-0.42f);
+                vehicle.SetBrake(0f);
+                lastPosition = transform.position;
+                return;
+            }
+
+            float moved = Vector3.Distance(transform.position, lastPosition);
+            lastPosition = transform.position;
+            if (moved < 0.08f && vehicle.SpeedKph < stuckSpeedThreshold * 3.6f)
+                stuckTimer += Time.fixedDeltaTime;
+            else
+                stuckTimer = Mathf.Max(0f, stuckTimer - Time.fixedDeltaTime * 2f);
+            if (stuckTimer >= stuckRecoveryDelay)
+            {
+                stuckTimer = 0f;
+                reverseRecoveryTimer = reverseRecoveryDuration;
+                vehicle.SetSteering(0.65f);
+                vehicle.SetThrottle(-0.42f);
+                vehicle.SetBrake(0f);
                 return;
             }
 
@@ -139,6 +177,9 @@ namespace PakistanStreetRacing
         public void ResetForRace()
         {
             targetIndex = 0;
+            stuckTimer = 0f;
+            reverseRecoveryTimer = 0f;
+            lastPosition = spawnPosition;
             transform.SetPositionAndRotation(spawnPosition, spawnRotation);
             Rigidbody body = GetComponent<Rigidbody>();
             if (body != null)
@@ -154,6 +195,9 @@ namespace PakistanStreetRacing
             waypoints = route;
             loopPath = shouldLoop;
             targetIndex = 0;
+            stuckTimer = 0f;
+            reverseRecoveryTimer = 0f;
+            lastPosition = transform.position;
             spawnPosition = transform.position;
             spawnRotation = transform.rotation;
         }
