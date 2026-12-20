@@ -7,10 +7,17 @@ namespace PakistanStreetRacing
         [SerializeField] private Light sun;
         [SerializeField, Min(60f)] private float fullDayDurationSeconds = 900f;
         [SerializeField, Range(0f, 1f)] private float timeOfDay = 0.32f;
-        [SerializeField] private Gradient ambientColor;
-        [SerializeField] private Gradient sunColor;
+        [SerializeField] private Gradient ambientColor = new Gradient();
+        [SerializeField] private Gradient sunColor = new Gradient();
         [SerializeField] private AnimationCurve sunIntensity = AnimationCurve.EaseInOut(0f, 0.05f, 1f, 0.05f);
         public float TimeOfDay => timeOfDay;
+
+        private void Awake()
+        {
+            if (ambientColor == null) ambientColor = new Gradient();
+            if (sunColor == null) sunColor = new Gradient();
+            ApplyLighting();
+        }
 
         private void Update()
         {
