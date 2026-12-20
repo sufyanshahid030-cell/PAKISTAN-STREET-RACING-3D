@@ -41,10 +41,28 @@ required = [
     "Assets/Scripts/Vehicle/VehicleHeadlightController.cs",
     "Assets/Scripts/World/DayNightCycle.cs",
     "Assets/Editor/PrototypeSceneBuilder.cs",
+    "Assets/Scripts/Vehicle/NitroBoostController.cs",
+    "Assets/Scripts/Modes/DriftScoreController.cs",
+    "Assets/Scripts/UI/DriftScoreHUD.cs",
 ]
 for relative in required:
     if not (root / relative).is_file():
         errors.append(f"missing required source: {relative}")
+
+# Catch accidentally committed escaped line breaks in executable C# source.
+for path in sources:
+    raw = path.read_text(encoding="utf-8")
+    if r"\\n        " in raw:
+        errors.append(f"{path.relative_to(root)}: suspicious escaped newline between C# statements")
+
+# Ensure the generated prototype actually wires the two new driving systems.
+builder_path = root / "Assets/Editor/PrototypeSceneBuilder.cs"
+if builder_path.is_file():
+    builder = builder_path.read_text(encoding="utf-8")
+    for token in ("AddComponent<NitroBoostController>()", "AddComponent<DriftScoreController>()",
+                  "HoldControlButton.Control.Nitro", "driftHud.Configure"):
+        if token not in builder:
+            errors.append(f"prototype scene is missing integration: {token}")
 
 if errors:
     print("\n".join("ERROR: " + item for item in errors))
