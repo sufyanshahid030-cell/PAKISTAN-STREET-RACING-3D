@@ -24,7 +24,7 @@ An Android-first, offline-first 3D open-world street racing game project.
 - Race checkpoint gates, ordered checkpoint validation, finish timing, pause/resume and restart.
 - Data-driven 60-entry fictional vehicle catalog and 20 paint swatches.
 - Persistent vehicle/paint selection, prototype garage HUD controls and vehicle performance application.
-- Reusable waypoint-following AI driver source (route setup and obstacle avoidance are not yet implemented).
+- Reusable waypoint-following AI driver and two placeholder rivals in the prototype scene (no obstacle avoidance).\n- Catalog data for all 15 planned modes.\n- Offline player progression save data for cash, reputation, wins and chapter unlocks.\n- Editor-generated Pakistan city greybox with a basic road grid and placeholder buildings.
 - Unity Editor scene generator at PSR > Create Prototype Scene.
 
 ## Current status
