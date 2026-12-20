@@ -61,11 +61,13 @@ This is the delivery contract for the Android-first game. A phase is not complet
 - [x] Source: pooled traffic spawning, clear/reuse behaviour and a bounded runtime density control.
 - [x] Source: police pursuit start/reset, escape and capture timers, reward guard and empty-patrol safety checks.
 - [x] Source: Phase 5 static validation added to GitHub Actions.
-- [ ] Add production lane graphs, traffic signals, junction right-of-way, lane changes and varied civilian driving profiles.
+- [x] Source: timed green/yellow/red traffic signal controller with configurable phase lengths, visual lamp references and phase offset.
+- [x] Source: waypoint AI detects signal stop-line colliders and brakes for yellow/red while excluding signal colliders from generic obstacle avoidance.
+- [ ] Add production lane graphs, junction right-of-way, lane changes and varied civilian driving profiles.
 - [ ] Add police path planning, safe interception, pursuit escalation and robust collision/recovery behaviour.
 - [ ] Unity compile and play-test traffic flow, avoidance, deadlocks, police chase and pooled respawns; validate CPU/physics cost on Android.
 
-**Phase 5 status:** Core waypoint AI, obstacle avoidance, recovery and prototype police pursuit source are implemented and statically checked. Traffic rules, advanced police behaviour and Unity/device play testing remain outstanding.
+**Phase 5 status:** Core waypoint AI, obstacle avoidance, recovery, timed traffic signal compliance and prototype police pursuit source are implemented and statically checked. Production lane/junction logic, advanced police behaviour and Unity/device play testing remain outstanding.
 
 ## Phase 6 — Racing Modes
 - [x] Source: 15-mode catalog with explicit network-required flags for online race and private friend match.
