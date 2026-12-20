@@ -18,6 +18,9 @@
 9. Set Minimum API Level to Android 10 / API 29 or higher, and enable ARM64.
 10. Add `Assets/Scenes/Prototype.unity` to the Android build profile after generating it.
 
+## Android APK build menu
+After generating the prototype scene, run **PSR → Android → Configure Android Build**. This sets the application ID to `com.sufyanshahid.psr3d`, landscape orientation, minimum API 29, ARM64 architecture and IL2CPP scripting backend. Then run **PSR → Android → Build ARM64 APK**. Unity writes the output to `Builds/Android/PSR-Android-ARM64.apk`. The menu does not install Android Build Support for you; install that module in Unity Hub first. A successful APK still needs installation and real-device testing.
+
 ## Current input integration
 ArcadeVehicleController supports keyboard input in the Editor/Standalone. For touch UI, attach MobileVehicleInput to the car and use HoldControlButton on UI elements:
 - Left: hold sets steering to -1, release sets steering to 0.
