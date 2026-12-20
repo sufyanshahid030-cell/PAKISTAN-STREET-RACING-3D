@@ -32,3 +32,5 @@ jobs:
         run: python tools/validate_phase7.py
       - name: Validate Phase 8 multiplayer foundation
         run: python tools/validate_phase8.py
+      - name: Validate Phase 9 graphics and performance
+        run: python tools/validate_phase9.py
