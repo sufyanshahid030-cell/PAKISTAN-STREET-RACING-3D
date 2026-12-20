@@ -18,6 +18,8 @@ namespace PakistanStreetRacing
         [SerializeField] private bool loopPath = true;
         private ArcadeVehicleController vehicle;
         private int targetIndex;
+        private Vector3 spawnPosition;
+        private Quaternion spawnRotation;
         private readonly RaycastHit[] obstacleHits = new RaycastHit[12];
 
         private void Awake() { vehicle = GetComponent<ArcadeVehicleController>(); }
@@ -80,11 +82,26 @@ namespace PakistanStreetRacing
             return float.IsPositiveInfinity(nearest) ? -1f : nearest;
         }
 
+        public void ResetForRace()
+        {
+            targetIndex = 0;
+            transform.SetPositionAndRotation(spawnPosition, spawnRotation);
+            Rigidbody body = GetComponent<Rigidbody>();
+            if (body != null)
+            {
+                body.velocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+            if (vehicle != null) vehicle.ClearInputs();
+        }
+
         public void Configure(Transform[] route, bool shouldLoop = true)
         {
             waypoints = route;
             loopPath = shouldLoop;
             targetIndex = 0;
+            spawnPosition = transform.position;
+            spawnRotation = transform.rotation;
         }
     }
 }
