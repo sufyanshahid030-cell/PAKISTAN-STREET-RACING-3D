@@ -205,8 +205,8 @@ public static class PrototypeSceneBuilder
         CreateParkingMark("Parking Bay Rear", new Vector3(6f, 0.03f, 31f), new Vector3(5.7f, 0.05f, 0.12f));
         ParkingChallengeController parkingChallenge = car.AddComponent<ParkingChallengeController>();
         parkingChallenge.Configure(car.transform, parkingTarget.transform);
-        Text parkingStatusText = CreateText(canvasObject.transform, "Parking Challenge Status", "PARKING | READY TO PARK", new Vector2(0.5f, 0f), new Vector2(0f, 205f), new Vector2(600f, 42f), 18, TextAnchor.MiddleCenter);
-        GameObject parkingStartButton = CreateButton(canvasObject.transform, "START PARKING", new Vector2(0.5f, 0f), new Vector2(0f, 305f), new Vector2(270f, 55f));
+        Text parkingStatusText = CreateText(canvasObject.transform, "Parking Challenge Status", "PARKING | READY TO PARK", new Vector2(0.5f, 0f), new Vector2(360f, 205f), new Vector2(500f, 42f), 18, TextAnchor.MiddleCenter);
+        GameObject parkingStartButton = CreateButton(canvasObject.transform, "START PARKING", new Vector2(0.5f, 0f), new Vector2(360f, 305f), new Vector2(270f, 55f));
         ParkingChallengeHUD parkingHud = canvasObject.AddComponent<ParkingChallengeHUD>();
         parkingHud.Configure(parkingChallenge, parkingStatusText, parkingStartButton.GetComponent<Button>());
 
