@@ -36,3 +36,5 @@ jobs:
         run: python tools/validate_phase9.py
       - name: Run Phase 10 final release preflight
         run: python tools/final_preflight.py
+      - name: Compile Python validation tools
+        run: python -m py_compile tools/*.py
