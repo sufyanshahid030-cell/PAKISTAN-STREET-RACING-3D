@@ -8,6 +8,7 @@ namespace PakistanStreetRacing
         [SerializeField] private Transform parkingTarget;
         [SerializeField] private float parkingRadius = 2.8f;
         [SerializeField] private float maximumSpeedKph = 2f;
+        [SerializeField, Range(1f, 90f)] private float maximumAngleError = 18f;
         [SerializeField] private float holdSecondsRequired = 2f;
         private ArcadeVehicleController driving;
         private PlayerProgression progression;
@@ -22,6 +23,7 @@ namespace PakistanStreetRacing
         public float HoldProgress => Mathf.Clamp01(holdTime / holdSecondsRequired);
         public string Status => completed ? "PARKING COMPLETE!" : !active ? "READY TO PARK" :
             Vector3.Distance(vehicle.position, parkingTarget.position) > parkingRadius ? "MOVE INTO THE PARKING BAY" :
+            Quaternion.Angle(vehicle.rotation, parkingTarget.rotation) > maximumAngleError ? "ALIGN THE CAR WITH THE BAY" :
             driving.SpeedKph > maximumSpeedKph ? "SLOW DOWN AND STOP" : "HOLD POSITION...";
 
         public void Configure(Transform player, Transform target)
@@ -46,7 +48,8 @@ namespace PakistanStreetRacing
             if (!active || completed || vehicle == null || parkingTarget == null || driving == null) return;
             elapsed += Time.deltaTime;
             bool inBay = Vector3.Distance(vehicle.position, parkingTarget.position) <= parkingRadius;
-            if (inBay && driving.SpeedKph <= maximumSpeedKph) holdTime += Time.deltaTime;
+            bool aligned = Quaternion.Angle(vehicle.rotation, parkingTarget.rotation) <= maximumAngleError;
+            if (inBay && aligned && driving.SpeedKph <= maximumSpeedKph) holdTime += Time.deltaTime;
             else holdTime = 0f;
             if (holdTime < holdSecondsRequired) return;
             completed = true;
