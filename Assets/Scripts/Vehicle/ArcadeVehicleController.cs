@@ -45,6 +45,13 @@ namespace PakistanStreetRacing
                 body.AddForce(-body.velocity.normalized * (brakeInput * brakeStrength), ForceMode.Force);
             else if (throttleInput < 0f && forwardSpeed > -8f)
                 body.AddForce(-transform.forward * (-throttleInput * reverseAcceleration), ForceMode.Force);
+            // Enforce the configured speed limit without clamping vertical motion.
+            Vector3 planarVelocity = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
+            if (planarVelocity.sqrMagnitude > speedLimit * speedLimit)
+            {
+                Vector3 verticalVelocity = Vector3.Project(body.velocity, Vector3.up);
+                body.velocity = planarVelocity.normalized * speedLimit + verticalVelocity;
+            }
             float grip = handbrake ? handbrakeGrip : lateralGrip;
             Vector3 localVelocity = transform.InverseTransformDirection(body.velocity);
             body.AddForce(-transform.right * (localVelocity.x * grip), ForceMode.Acceleration);
