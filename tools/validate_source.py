@@ -111,6 +111,11 @@ if prototype_builder_path.is_file():
 if race_session_text and "registeredCompetitors" not in race_session_text:
     errors.append("race session does not preserve registered competitors on reset")
 
+if race_session_text:
+    for token in ("registeredDrivers", "driver.enabled = false", "registeredDrivers[i].enabled = raceStarted"):
+        if token not in race_session_text:
+            errors.append(f"AI countdown gating is missing: {token}")
+
 time_trial_path = root / "Assets/Scripts/Modes/TimeTrialController.cs"
 if time_trial_path.is_file():
     time_trial = time_trial_path.read_text(encoding="utf-8")
