@@ -22,7 +22,7 @@ namespace PakistanStreetRacing
 
     public static class GarageCatalog
     {
-        public const int VehicleCount = 60;
+        public const int VehicleCount = 90;
         public static readonly Color[] Paints =
         {
             new Color32(20, 35, 55, 255), new Color32(190, 25, 35, 255), new Color32(235, 235, 225, 255),
@@ -95,8 +95,37 @@ namespace PakistanStreetRacing
             new VehicleDefinition("psr-057","Glacier Rally","Rally",0.80f,0.89f,0.77f,44000),
             new VehicleDefinition("psr-058","Indus Hyper","Hyper",0.97f,0.92f,1.00f,100000),
             new VehicleDefinition("psr-059","Pak Legend","Classic",0.78f,0.74f,0.81f,60000),
-            new VehicleDefinition("psr-060","Shaheen X","Hyper",1.00f,0.95f,1.00f,125000)
-        };
+            new VehicleDefinition("psr-060","Shaheen X","Hyper",1.00f,0.95f,1.00f,125000),
+            new VehicleDefinition("pk-061","Suzuki Mehran VX","Pakistani Hatchback",0.20f,0.42f,0.28f,0),
+            new VehicleDefinition("pk-062","Suzuki Alto 660","Pakistani Hatchback",0.30f,0.58f,0.38f,2500),
+            new VehicleDefinition("pk-063","Suzuki Cultus VXL","Pakistani Hatchback",0.37f,0.62f,0.43f,5000),
+            new VehicleDefinition("pk-064","Suzuki Swift GLX","Pakistani Hatchback",0.48f,0.76f,0.58f,11000),
+            new VehicleDefinition("pk-065","Suzuki Wagon R","Pakistani Hatchback",0.32f,0.53f,0.39f,3500),
+            new VehicleDefinition("pk-066","Suzuki Khyber","Pakistani Classic",0.25f,0.48f,0.32f,1500),
+            new VehicleDefinition("pk-067","Suzuki Baleno","Pakistani Sedan",0.39f,0.58f,0.46f,5500),
+            new VehicleDefinition("pk-068","Suzuki Liana","Pakistani Sedan",0.42f,0.57f,0.49f,6000),
+            new VehicleDefinition("pk-069","Suzuki Ravi Pickup","Pakistani Pickup",0.24f,0.43f,0.30f,1800),
+            new VehicleDefinition("pk-070","Suzuki Bolan","Pakistani Van",0.18f,0.34f,0.25f,1200),
+            new VehicleDefinition("pk-071","Suzuki Jimny","Offroad",0.48f,0.64f,0.52f,12500),
+            new VehicleDefinition("pk-072","Suzuki Vitara","SUV",0.58f,0.68f,0.64f,18000),
+            new VehicleDefinition("pk-073","Toyota Corolla GLi","Pakistani Sedan",0.48f,0.64f,0.57f,9000),
+            new VehicleDefinition("pk-074","Toyota Corolla Altis Grande","Pakistani Sedan",0.58f,0.70f,0.67f,17000),
+            new VehicleDefinition("pk-075","Toyota Yaris ATIV","Pakistani Sedan",0.43f,0.66f,0.52f,8500),
+            new VehicleDefinition("pk-076","Toyota Hilux Revo","Pakistani Pickup",0.64f,0.60f,0.66f,26000),
+            new VehicleDefinition("pk-077","Toyota Fortuner","Pakistani SUV",0.68f,0.59f,0.70f,33000),
+            new VehicleDefinition("pk-078","Toyota Land Cruiser V8","SUV",0.76f,0.63f,0.79f,52000),
+            new VehicleDefinition("pk-079","Toyota Prado","SUV",0.67f,0.65f,0.71f,37000),
+            new VehicleDefinition("pk-080","Toyota Passo","Pakistani Hatchback",0.34f,0.57f,0.40f,4000),
+            new VehicleDefinition("pk-081","Toyota Aqua","Hybrid",0.42f,0.69f,0.51f,9500),
+            new VehicleDefinition("pk-082","Toyota Prius","Hybrid",0.48f,0.72f,0.58f,14000),
+            new VehicleDefinition("pk-083","Honda Civic Rebirth","Pakistani Sedan",0.53f,0.67f,0.62f,12500),
+            new VehicleDefinition("pk-084","Honda Civic X","Pakistani Sedan",0.68f,0.78f,0.76f,26000),
+            new VehicleDefinition("pk-085","Honda Civic RS Turbo","Pakistani Sport",0.78f,0.82f,0.84f,42000),
+            new VehicleDefinition("pk-086","Honda City Aspire","Pakistani Sedan",0.45f,0.66f,0.54f,9500),
+            new VehicleDefinition("pk-087","Honda BR-V","Pakistani SUV",0.48f,0.58f,0.52f,13500),
+            new VehicleDefinition("pk-088","Honda Vezel","Hybrid SUV",0.62f,0.72f,0.67f,24000),
+            new VehicleDefinition("pk-089","Honda N-Box","Pakistani Kei Car",0.29f,0.52f,0.34f,4500),
+            new VehicleDefinition("pk-090","Honda Accord","Luxury Sedan",0.69f,0.72f,0.75f,31000)        };
 
         public static VehicleDefinition GetVehicle(int index) => Vehicles[Mathf.Clamp(index, 0, Vehicles.Length - 1)];
         public static int GetVehicleIndex(string id)
