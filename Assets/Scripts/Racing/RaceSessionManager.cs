@@ -10,9 +10,9 @@ namespace PakistanStreetRacing
         private int nextGate;
         private float elapsed;
         private bool finished;
-        private Transform player;\n        private PlayerProgression progression;\n        private bool rewardGranted;
-        private Vector3 spawnPosition;
-        private Quaternion spawnRotation;
+        [SerializeField] private Transform player;\n        private PlayerProgression progression;\n        private bool rewardGranted;
+        [SerializeField] private Vector3 spawnPosition;
+        [SerializeField] private Quaternion spawnRotation;
 
         public float ElapsedSeconds => elapsed;
         public int NextGate => nextGate;
