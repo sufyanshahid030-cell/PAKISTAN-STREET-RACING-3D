@@ -92,10 +92,10 @@ if scene_validator.is_file():
         'GetComponent<AudioListener>()',
         'race.PlayerTransform.GetComponent<PlayerProgression>()',
         'Require<EventSystem>',
-        'controls.Length < 7',
+        'controls.Length != 7',
         'gates.Length != 3',
-        'cameras.Length < 2',
-        'race.CompetitorCount < 3',
+        'cameras.Length != 2',
+        'race.CompetitorCount != 3',
     ):
         if token not in source:
             errors.append(f"prototype scene acceptance validator missing check: {token}")
