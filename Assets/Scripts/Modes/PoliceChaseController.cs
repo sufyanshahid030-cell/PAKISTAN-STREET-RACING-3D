@@ -1,0 +1,119 @@
+using UnityEngine;
+
+namespace PakistanStreetRacing
+{
+    public sealed class PoliceChaseController : MonoBehaviour
+    {
+        [SerializeField] private Transform player;
+        [SerializeField] private Transform[] policeVehicles;
+        [SerializeField] private float escapeDistance = 55f;
+        [SerializeField] private float escapeHoldSeconds = 8f;
+        [SerializeField] private float captureDistance = 5f;
+        [SerializeField] private float captureHoldSeconds = 3f;
+        [SerializeField] private float policeAcceleration = 24f;
+        [SerializeField] private float policeMaxSpeed = 32f;
+        [SerializeField] private float steeringRate = 110f;
+        [SerializeField] private int escapeCashReward = 1200;
+        [SerializeField] private int escapeReputationReward = 60;
+        private Rigidbody[] policeBodies;
+        private float escapeTimer;
+        private float captureTimer;
+        private bool active;
+        private bool finished;
+        private bool escaped;
+        private bool rewarded;
+        private PlayerProgression progression;
+
+        public bool IsActive => active && !finished;
+        public bool IsFinished => finished;
+        public bool Escaped => escaped;
+        public float EscapeProgress => Mathf.Clamp01(escapeTimer / Mathf.Max(0.1f, escapeHoldSeconds));
+        public string Status => !active ? "POLICE CHASE READY" : !finished ? "POLICE PURSUIT - ESCAPE!" : escaped ? "YOU ESCAPED THE POLICE" : "BUSTED! CHASE OVER";
+
+        public void Configure(Transform target, Transform[] police)
+        {
+            player = target;
+            policeVehicles = police;
+            progression = target != null ? target.GetComponent<PlayerProgression>() : null;
+            policeBodies = new Rigidbody[policeVehicles != null ? policeVehicles.Length : 0];
+            for (int i = 0; i < policeBodies.Length; i++)
+            {
+                if (policeVehicles[i] == null) continue;
+                policeBodies[i] = policeVehicles[i].GetComponent<Rigidbody>();
+                policeVehicles[i].gameObject.SetActive(false);
+            }
+        }
+
+        public void StartChase()
+        {
+            if (player == null || finished) return;
+            active = true;
+            escapeTimer = 0f;
+            captureTimer = 0f;
+            for (int i = 0; i < policeVehicles.Length; i++)
+            {
+                if (policeVehicles[i] == null) continue;
+                policeVehicles[i].gameObject.SetActive(true);
+            }
+        }
+
+        private void FixedUpdate()
+        {
+            if (!IsActive || player == null) return;
+            float nearest = float.MaxValue;
+            for (int i = 0; i < policeVehicles.Length; i++)
+            {
+                Transform cop = policeVehicles[i];
+                Rigidbody body = policeBodies[i];
+                if (cop == null || body == null || !cop.gameObject.activeInHierarchy) continue;
+                float distance = Vector3.Distance(cop.position, player.position);
+                nearest = Mathf.Min(nearest, distance);
+                Vector3 flatTarget = player.position - cop.position;
+                flatTarget.y = 0f;
+                if (flatTarget.sqrMagnitude < 0.1f) continue;
+                Quaternion desired = Quaternion.LookRotation(flatTarget.normalized, Vector3.up);
+                body.MoveRotation(Quaternion.RotateTowards(body.rotation, desired, steeringRate * Time.fixedDeltaTime));
+                Vector3 forward = cop.forward;
+                float speedAlong = Vector3.Dot(body.velocity, forward);
+                if (speedAlong < policeMaxSpeed)
+                    body.AddForce(forward * policeAcceleration, ForceMode.Acceleration);
+            }
+
+            if (nearest >= escapeDistance) escapeTimer += Time.fixedDeltaTime;
+            else escapeTimer = Mathf.Max(0f, escapeTimer - Time.fixedDeltaTime * 0.5f);
+            if (nearest <= captureDistance) captureTimer += Time.fixedDeltaTime;
+            else captureTimer = Mathf.Max(0f, captureTimer - Time.fixedDeltaTime);
+
+            if (escapeTimer >= escapeHoldSeconds) Finish(true);
+            else if (captureTimer >= captureHoldSeconds) Finish(false);
+        }
+
+        private void Finish(bool didEscape)
+        {
+            finished = true;
+            escaped = didEscape;
+            active = false;
+            if (escaped && !rewarded && progression != null)
+            {
+                progression.AwardRace(escapeCashReward, escapeReputationReward);
+                rewarded = true;
+            }
+            if (policeVehicles == null) return;
+            for (int i = 0; i < policeVehicles.Length; i++)
+                if (policeVehicles[i] != null) policeVehicles[i].gameObject.SetActive(false);
+        }
+
+        public void ResetChase()
+        {
+            active = false;
+            finished = false;
+            escaped = false;
+            rewarded = false;
+            escapeTimer = 0f;
+            captureTimer = 0f;
+            if (policeVehicles == null) return;
+            for (int i = 0; i < policeVehicles.Length; i++)
+                if (policeVehicles[i] != null) policeVehicles[i].gameObject.SetActive(false);
+        }
+    }
+}
