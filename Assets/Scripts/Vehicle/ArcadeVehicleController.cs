@@ -53,7 +53,7 @@ namespace PakistanStreetRacing
             float yaw = steerInput * steeringDegreesPerSecond * speedFactor * direction * Time.fixedDeltaTime;
             if (body.velocity.sqrMagnitude > 1f) body.MoveRotation(body.rotation * Quaternion.Euler(0f, yaw, 0f));
         }
-        public void SetSteering(float value) => steerInput = Mathf.Clamp(value, -1f, 1f);
+        public void ApplyGarageStats(float newAcceleration, float newMaxSpeedKph)\n        {\n            acceleration = Mathf.Max(1000f, newAcceleration);\n            maxSpeedKph = Mathf.Max(80f, newMaxSpeedKph);\n        }\n        public void SetSteering(float value) => steerInput = Mathf.Clamp(value, -1f, 1f);
         public void SetThrottle(float value) => throttleInput = Mathf.Clamp(value, -1f, 1f);
         public void SetBrake(float value) => brakeInput = Mathf.Clamp01(value);
         public void SetHandbrake(bool pressed) => handbrake = pressed;
