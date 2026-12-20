@@ -34,7 +34,7 @@ namespace PakistanStreetRacing
             if (vehicleText != null)
             {
                 VehicleDefinition data = garage.SelectedVehicle;
-                vehicleText.text = data.displayName + "  |  " + data.className + "  |  " + (garage.SelectedVehicleIndex + 1) + "/60";
+                vehicleText.text = data.displayName + "  |  " + data.className + "  |  " + (garage.SelectedVehicleIndex + 1) + "/" + GarageCatalog.VehicleCount;
             }
             if (paintText != null) paintText.text = "PAINT " + (garage.SelectedPaintIndex + 1) + "/20";
         }
