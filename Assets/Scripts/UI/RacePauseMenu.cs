@@ -27,6 +27,16 @@ namespace PakistanStreetRacing
             SetPaused(false);
         }
 
+        private void OnDisable()
+        {
+            // Never leave the game frozen when the HUD or scene is disabled/unloaded.
+            if (isPaused)
+            {
+                isPaused = false;
+                Time.timeScale = 1f;
+            }
+        }
+
         private void OnDestroy()
         {
             if (isPaused) Time.timeScale = 1f;
