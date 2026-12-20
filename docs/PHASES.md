@@ -84,7 +84,19 @@ This is the delivery contract for the Android-first game. A phase is not complet
 **Phase 6 status:** Core mode catalog, ruleset source, checkpoint race flow, specialist prototype challenges and offline championship scoring are implemented and statically checked. Complete playable route wiring, online multiplayer and Unity/device testing remain outstanding.
 
 ## Phase 7 — Career & Story
-Eight chapters, missions, progression, unlocks, rewards and narrative presentation.
+- [x] Source: 24 career events across eight chapters, with Pakistan-inspired districts and cash/reputation rewards.
+- [x] Source: career event catalog integrity validation for count, chapter order, labels and non-negative rewards.
+- [x] Source: explicit career event start/finish flow, one-time completion application and reward isolation from generic race rewards.
+- [x] Source: eight story chapters with objectives, rival names, intro/outro narrative lines, event types and chapter rewards.
+- [x] Source: story catalog integrity validation and persistent completed-chapter progress.
+- [x] Source: story mission start gating, chapter unlock synchronization, one-time mission rewards and safe reward-state restoration on disable.
+- [x] Source: career and story HUD controls display mission briefing, rival and event type.
+- [x] Source: Phase 7 static validation added to GitHub Actions.
+- [ ] Author and wire actual chapter-specific routes, rivals, cutscenes, dialogue/audio, mission triggers and district scenes; current narrative text is data, not a playable cinematic campaign.
+- [ ] Add save-slot/profile migration, reward recovery after app interruption and full career/story menu navigation.
+- [ ] Unity compile and play-test all 24 career events and eight story chapters, including restart, interruption, unlock and reward edge cases on Android.
+
+**Phase 7 status:** Career progression and eight-chapter narrative mission source are implemented and statically checked. Actual chapter content/scene wiring, cinematic production and Unity/device testing remain outstanding.
 
 ## Phase 8 — Multiplayer
 Online racing and private friend matches, only after a sustainable backend and end-to-end tests are available. Offline play must remain functional.
