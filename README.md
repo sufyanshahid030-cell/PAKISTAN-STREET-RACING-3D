@@ -21,7 +21,7 @@ An Android-first, offline-first 3D open-world street racing game project.
 - Mobile input bridge and hold controls for steering, throttle, brake, reverse and handbrake.
 - Chase/cockpit camera switching and chase-camera follow.
 - Speed and race timer/status HUD components.
-- Race checkpoint gates, player-only ordered checkpoint validation, finish timing, pause/resume, restart and a race-results overlay.
+- Race checkpoint gates, ordered checkpoint/lap progress for player and AI rivals, finish timing, pause/resume, restart and a race-results overlay.
 - Data-driven 90-entry vehicle catalog: Suzuki Mehran, Alto, Cultus, Swift, Wagon R, Ravi, Bolan, Toyota Corolla, Yaris, Hilux, Fortuner, Land Cruiser, Prado, Honda Civic, City, BR-V and more; plus 20 paint swatches.
 - Persistent 90-car vehicle/paint selection, prototype garage HUD controls, ownership/purchase checks, starter cash and vehicle performance application.
 - Procedural low-poly 3D car visuals with body, cabin, windows, lights, wheels and pickup-bed details; garage selection changes vehicle class silhouette and paint.
