@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
@@ -13,6 +14,14 @@ public static class AndroidBuildSetup
     [MenuItem("PSR/Android/Configure Android Build")]
     public static void ConfigureAndroid()
     {
+        ApplyAndroidSettings();
+        Debug.Log("PSR Android configured: landscape, min API 29, ARM64, IL2CPP.");
+        if (!Application.isBatchMode)
+            EditorUtility.DisplayDialog("PSR Android Setup", "Android settings configured. Confirm the Android Build Support module is installed before building.", "OK");
+    }
+
+    private static void ApplyAndroidSettings()
+    {
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.sufyanshahid.psr3d");
         PlayerSettings.productName = "Pakistan Street Racing 3D";
         PlayerSettings.companyName = "PSR Studio";
@@ -21,46 +30,87 @@ public static class AndroidBuildSetup
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         EditorUserBuildSettings.buildAppBundle = false;
-        Debug.Log("PSR Android configured: landscape, min API 29, ARM64, IL2CPP.");
-        EditorUtility.DisplayDialog("PSR Android Setup", "Android settings configured. Confirm the Android Build Support module is installed before building.", "OK");
     }
 
     [MenuItem("PSR/Android/Build ARM64 APK")]
     public static void BuildArm64Apk()
     {
-        if (!File.Exists(PrototypeScene))
-        {
-            EditorUtility.DisplayDialog("Scene Missing", "First run PSR > Create Prototype Scene, then build again.", "OK");
-            return;
-        }
+        bool success = BuildArm64ApkInternal();
+        if (Application.isBatchMode)
+            EditorApplication.Exit(success ? 0 : 1);
+    }
 
-        ConfigureAndroid();
-        EditorBuildSettings.scenes = new[]
-        {
-            new EditorBuildSettingsScene(PrototypeScene, true)
-        };
+    // Unity batch-mode entry point:
+    // Unity -batchmode -quit -projectPath <project> -executeMethod AndroidBuildSetup.BuildArm64ApkBatch
+    public static void BuildArm64ApkBatch()
+    {
+        bool success = BuildArm64ApkInternal();
+        EditorApplication.Exit(success ? 0 : 1);
+    }
 
-        string absoluteOutput = Path.GetFullPath(OutputPath);
-        Directory.CreateDirectory(Path.GetDirectoryName(absoluteOutput));
-        BuildPlayerOptions options = new BuildPlayerOptions
+    private static bool BuildArm64ApkInternal()
+    {
+        try
         {
-            scenes = new[] { PrototypeScene },
-            locationPathName = absoluteOutput,
-            target = BuildTarget.Android,
-            options = BuildOptions.None
-        };
+            if (!EditorUserBuildSettings.activeBuildTarget.Equals(BuildTarget.Android))
+            {
+                if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
+                    throw new InvalidOperationException("Unity could not switch the active build target to Android.");
+            }
 
-        BuildReport report = BuildPipeline.BuildPlayer(options);
-        if (report.summary.result == BuildResult.Succeeded)
-        {
+            if (!File.Exists(PrototypeScene))
+            {
+                Debug.LogWarning("Prototype scene missing. Generating it through the project scene builder.");
+                PrototypeSceneBuilder.CreatePrototypeScene();
+            }
+
+            if (!File.Exists(PrototypeScene))
+                throw new FileNotFoundException("Prototype scene generation did not create the expected file.", PrototypeScene);
+
+            ApplyAndroidSettings();
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(PrototypeScene, true)
+            };
+
+            string absoluteOutput = Path.GetFullPath(OutputPath);
+            string outputDirectory = Path.GetDirectoryName(absoluteOutput);
+            if (string.IsNullOrEmpty(outputDirectory))
+                throw new InvalidOperationException("APK output directory could not be resolved.");
+            Directory.CreateDirectory(outputDirectory);
+
+            BuildPlayerOptions options = new BuildPlayerOptions
+            {
+                scenes = new[] { PrototypeScene },
+                locationPathName = absoluteOutput,
+                target = BuildTarget.Android,
+                options = BuildOptions.None
+            };
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != BuildResult.Succeeded)
+            {
+                Debug.LogError("PSR APK build failed: " + report.summary.result + " | " + report.summary.totalErrors + " errors.");
+                if (!Application.isBatchMode)
+                    EditorUtility.DisplayDialog("APK Build Failed", "Unity reported " + report.summary.totalErrors + " build errors. Check the Console for details.", "OK");
+                return false;
+            }
+
+            if (!File.Exists(absoluteOutput) || new FileInfo(absoluteOutput).Length == 0)
+                throw new IOException("Unity reported success but the APK is missing or empty.");
+
             Debug.Log("PSR APK build succeeded: " + absoluteOutput + " (" + report.summary.totalSize + " bytes)");
-            EditorUtility.RevealInFinder(absoluteOutput);
-            EditorUtility.DisplayDialog("APK Build Complete", "APK created at:\n" + absoluteOutput, "OK");
+            if (!Application.isBatchMode)
+            {
+                EditorUtility.RevealInFinder(absoluteOutput);
+                EditorUtility.DisplayDialog("APK Build Complete", "APK created at:\\n" + absoluteOutput, "OK");
+            }
+            return true;
         }
-        else
+        catch (Exception exception)
         {
-            Debug.LogError("PSR APK build failed: " + report.summary.result + " | " + report.summary.totalErrors + " errors.");
-            EditorUtility.DisplayDialog("APK Build Failed", "Unity reported " + report.summary.totalErrors + " build errors. Check the Console for details.", "OK");
+            Debug.LogException(exception);
+            return false;
         }
     }
 }
