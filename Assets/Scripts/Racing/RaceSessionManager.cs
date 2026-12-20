@@ -22,6 +22,7 @@ namespace PakistanStreetRacing
         private PlayerProgression progression;
         private readonly Dictionary<Transform, CompetitorProgress> competitors = new Dictionary<Transform, CompetitorProgress>();
         private readonly List<Transform> registeredCompetitors = new List<Transform>();
+        private readonly List<WaypointAIDriver> registeredDrivers = new List<WaypointAIDriver>();
         private int currentLap = 1;
         private int nextGate;
         private float elapsed;
@@ -63,6 +64,8 @@ namespace PakistanStreetRacing
                 }
             }
             raceStarted = true;
+            for (int i = 0; i < registeredDrivers.Count; i++)
+                if (registeredDrivers[i] != null) registeredDrivers[i].enabled = true;
             Status = "GO!";
         }
 
@@ -87,6 +90,12 @@ namespace PakistanStreetRacing
             if (vehicleRoot == null || vehicleRoot == player || registeredCompetitors.Contains(vehicleRoot)) return;
             registeredCompetitors.Add(vehicleRoot);
             competitors[vehicleRoot] = new CompetitorProgress();
+            WaypointAIDriver driver = vehicleRoot.GetComponent<WaypointAIDriver>();
+            if (driver != null)
+            {
+                if (!registeredDrivers.Contains(driver)) registeredDrivers.Add(driver);
+                driver.enabled = false;
+            }
         }
 
         public void SetCareerRewardsEnabled(bool enabled) { careerRewardsEnabled = enabled; }
@@ -117,6 +126,8 @@ namespace PakistanStreetRacing
                 if (vehicleRoot == player)
                 {
                     finished = true;
+                    for (int i = 0; i < registeredDrivers.Count; i++)
+                        if (registeredDrivers[i] != null) registeredDrivers[i].enabled = false;
                     Status = "FINISH — " + FormatTime(elapsed);
                     if (!rewardGranted)
                     {
@@ -189,6 +200,8 @@ namespace PakistanStreetRacing
                     body.angularVelocity = Vector3.zero;
                 }
             }
+            for (int i = 0; i < registeredDrivers.Count; i++)
+                if (registeredDrivers[i] != null) registeredDrivers[i].enabled = false;
             for (int i = registeredCompetitors.Count - 1; i >= 0; i--)
             {
                 Transform competitor = registeredCompetitors[i];
