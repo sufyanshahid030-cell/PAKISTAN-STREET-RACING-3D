@@ -41,7 +41,7 @@ def inspect_apk_archive(apk):
                 failures.append("AndroidManifest.xml is missing")
             elif archive.getinfo("AndroidManifest.xml").file_size == 0:
                 failures.append("AndroidManifest.xml is empty")
-            dex_files = [n for n in names if re.fullmatch(r"classes\\d*\\.dex", Path(n).name)]
+            dex_files = [n for n in names if re.fullmatch(r"classes\d*\.dex", Path(n).name)]
             if not dex_files:
                 failures.append("No DEX bytecode file found")
             elif all(archive.getinfo(name).file_size == 0 for name in dex_files):
@@ -80,7 +80,7 @@ def main():
     try:
         badging = run_tool("aapt", ["dump", "badging", str(apk)])
         package_match = re.search(r"^package: name='([^']+)'", badging, re.M)
-        sdk_match = re.search(r"^sdkVersion:'(\\d+)'", badging, re.M)
+        sdk_match = re.search(r"^sdkVersion:'(\d+)'", badging, re.M)
         if not package_match or package_match.group(1) != args.package:
             failures.append(f"Package ID mismatch; expected {args.package}, got {package_match.group(1) if package_match else 'unreadable'}")
         if not sdk_match or int(sdk_match.group(1)) != args.min_sdk:
