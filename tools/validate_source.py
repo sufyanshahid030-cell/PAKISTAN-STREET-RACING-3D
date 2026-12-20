@@ -171,6 +171,8 @@ if vehicle_path.is_file():
                   "Mathf.Lerp(1f, highSpeedSteeringScale, NormalizedSpeed)"):
         if token not in vehicle_source:
             errors.append(f"vehicle stability/handling feature is missing: {token}")
+    if "Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f" not in vehicle_source:
+        errors.append("vehicle speed readout includes vertical airborne velocity")
 
 # Ensure the generated prototype actually wires the two new driving systems.
 builder_path = root / "Assets/Editor/PrototypeSceneBuilder.cs"
