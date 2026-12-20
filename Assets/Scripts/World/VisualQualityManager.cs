@@ -1,0 +1,166 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace PakistanStreetRacing
+{
+    public sealed class VisualQualityManager : MonoBehaviour
+    {
+        public enum QualityPreset { UltraHDR, High, Balanced, Performance }
+
+        [Header("Camera and post-processing")]
+        [SerializeField] private Camera[] gameCameras;
+        [SerializeField] private Volume globalVolume;
+        [SerializeField] private QualityPreset startupPreset = QualityPreset.UltraHDR;
+        [SerializeField] private bool allowUltraHDR = true;
+
+        public QualityPreset CurrentPreset { get; private set; }
+
+        public void Configure(Camera[] cameras, QualityPreset preset = QualityPreset.UltraHDR)
+        {
+            gameCameras = cameras;
+            startupPreset = preset;
+        }
+
+        private void Awake()
+        {
+            if (globalVolume == null)
+                globalVolume = CreatePostProcessingVolume();
+            ApplyPreset(startupPreset);
+        }
+
+        public void ApplyPreset(QualityPreset preset)
+        {
+            if (preset == QualityPreset.UltraHDR && !allowUltraHDR)
+                preset = QualityPreset.High;
+
+            CurrentPreset = preset;
+            int targetFps;
+            float exposure;
+            float contrast;
+            float saturation;
+            float bloom;
+            float shadowDistance;
+            int antiAliasing;
+
+            switch (preset)
+            {
+                case QualityPreset.UltraHDR:
+                    targetFps = 60;
+                    exposure = 0.15f;
+                    contrast = 18f;
+                    saturation = 12f;
+                    bloom = 0.32f;
+                    shadowDistance = 120f;
+                    antiAliasing = 4;
+                    break;
+                case QualityPreset.High:
+                    targetFps = 60;
+                    exposure = 0.1f;
+                    contrast = 14f;
+                    saturation = 8f;
+                    bloom = 0.22f;
+                    shadowDistance = 85f;
+                    antiAliasing = 2;
+                    break;
+                case QualityPreset.Balanced:
+                    targetFps = 45;
+                    exposure = 0.05f;
+                    contrast = 10f;
+                    saturation = 5f;
+                    bloom = 0.12f;
+                    shadowDistance = 55f;
+                    antiAliasing = 2;
+                    break;
+                default:
+                    targetFps = 30;
+                    exposure = 0f;
+                    contrast = 6f;
+                    saturation = 0f;
+                    bloom = 0.04f;
+                    shadowDistance = 28f;
+                    antiAliasing = 0;
+                    break;
+            }
+
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = targetFps;
+            QualitySettings.antiAliasing = antiAliasing;
+            QualitySettings.shadowDistance = shadowDistance;
+            QualitySettings.shadowResolution = preset == QualityPreset.UltraHDR
+                ? ShadowResolution.VeryHigh
+                : preset == QualityPreset.High ? ShadowResolution.High : ShadowResolution.Medium;
+
+            if (gameCameras != null)
+            {
+                for (int i = 0; i < gameCameras.Length; i++)
+                {
+                    Camera camera = gameCameras[i];
+                    if (camera == null) continue;
+                    camera.allowHDR = preset != QualityPreset.Performance;
+                    camera.allowMSAA = antiAliasing > 0;
+                    UniversalAdditionalCameraData cameraData = camera.GetComponent<UniversalAdditionalCameraData>();
+                    if (cameraData != null)
+                    {
+                        cameraData.renderPostProcessing = preset != QualityPreset.Performance;
+                        cameraData.antialiasing = preset == QualityPreset.UltraHDR || preset == QualityPreset.High
+                            ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None;
+                    }
+                }
+            }
+
+            if (globalVolume != null && globalVolume.profile != null)
+            {
+                ColorAdjustments color = globalVolume.profile.Get<ColorAdjustments>();
+                if (color != null)
+                {
+                    color.postExposure.value = exposure;
+                    color.contrast.value = contrast;
+                    color.saturation.value = saturation;
+                }
+                Bloom glow = globalVolume.profile.Get<Bloom>();
+                if (glow != null) glow.intensity.value = bloom;
+                Vignette vignette = globalVolume.profile.Get<Vignette>();
+                if (vignette != null) vignette.intensity.value = preset == QualityPreset.UltraHDR ? 0.16f : 0.1f;
+            }
+        }
+
+        private Volume CreatePostProcessingVolume()
+        {
+            GameObject volumeObject = new GameObject("PSR Global HDR Post Processing");
+            volumeObject.transform.SetParent(transform, false);
+            Volume volume = volumeObject.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.priority = 10f;
+            VolumeProfile profile = ScriptableObject.CreateInstance<VolumeProfile>();
+
+            ColorAdjustments color = profile.Add<ColorAdjustments>(true);
+            color.postExposure.overrideState = true;
+            color.contrast.overrideState = true;
+            color.saturation.overrideState = true;
+
+            Bloom bloom = profile.Add<Bloom>(true);
+            bloom.intensity.overrideState = true;
+            bloom.threshold.overrideState = true;
+            bloom.scatter.overrideState = true;
+            bloom.threshold.value = 1.05f;
+            bloom.scatter.value = 0.68f;
+
+            Tonemapping tone = profile.Add<Tonemapping>(true);
+            tone.mode.overrideState = true;
+            tone.mode.value = TonemappingMode.ACES;
+
+            Vignette vignette = profile.Add<Vignette>(true);
+            vignette.intensity.overrideState = true;
+            vignette.smoothness.overrideState = true;
+            vignette.smoothness.value = 0.42f;
+
+            WhiteBalance whiteBalance = profile.Add<WhiteBalance>(true);
+            whiteBalance.temperature.overrideState = true;
+            whiteBalance.temperature.value = 4f;
+
+            volume.sharedProfile = profile;
+            return volume;
+        }
+    }
+}
