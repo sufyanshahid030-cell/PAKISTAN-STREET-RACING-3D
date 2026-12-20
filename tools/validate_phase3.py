@@ -65,7 +65,7 @@ if builder_path.is_file():
 
 if visual_path.is_file():
     source = visual_path.read_text(encoding="utf-8")
-    for token in ("ApplyDefinition", "CreateWheel", "Front Windshield", "Front Grille", "Pickup Bed"):
+    for token in ("ApplyDefinition", "CreateWheel", "Front Windshield", "Front Bonnet", "Rear Deck", "Roof Panel", "Door Handle", "Fog Lamp", "Grille Slat", "Front Number Plate", "Roof Rail Left", "Pickup Bed"):
         if token not in source:
             errors.append(f"procedural vehicle visual feature missing: {token}")
 
