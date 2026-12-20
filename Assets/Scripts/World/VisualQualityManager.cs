@@ -20,6 +20,7 @@ namespace PakistanStreetRacing
         {
             gameCameras = cameras;
             startupPreset = preset;
+            ApplyPreset(startupPreset);
         }
 
         private void Awake()
