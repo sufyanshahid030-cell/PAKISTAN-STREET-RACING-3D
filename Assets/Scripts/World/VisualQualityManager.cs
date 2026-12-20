@@ -13,6 +13,8 @@ namespace PakistanStreetRacing
         [SerializeField] private Volume globalVolume;
         [SerializeField] private QualityPreset startupPreset = QualityPreset.UltraHDR;
         [SerializeField] private bool allowUltraHDR = true;
+        [SerializeField] private bool autoSelectMobilePreset = true;
+        [SerializeField, Min(1024)] private int ultraMinimumGraphicsMemoryMb = 4096;
 
         public QualityPreset CurrentPreset { get; private set; }
 
@@ -27,7 +29,20 @@ namespace PakistanStreetRacing
         {
             if (globalVolume == null)
                 globalVolume = CreatePostProcessingVolume();
-            ApplyPreset(startupPreset);
+            ApplyPreset(ResolveStartupPreset());
+        }
+
+        private QualityPreset ResolveStartupPreset()
+        {
+            if (!autoSelectMobilePreset || Application.isEditor || Application.platform != RuntimePlatform.Android)
+                return startupPreset;
+            int memory = SystemInfo.graphicsMemorySize;
+            int ram = SystemInfo.systemMemorySize;
+            if (memory >= ultraMinimumGraphicsMemoryMb && ram >= 6000 && SystemInfo.processorCount >= 8)
+                return startupPreset;
+            if (memory >= 2048 && ram >= 4000) return QualityPreset.High;
+            if (memory >= 1024 && ram >= 2500) return QualityPreset.Balanced;
+            return QualityPreset.Performance;
         }
 
         public void CyclePreset()
@@ -49,7 +64,8 @@ namespace PakistanStreetRacing
 
         public void ApplyPreset(QualityPreset preset)
         {
-            if (preset == QualityPreset.UltraHDR && !allowUltraHDR)
+            if (preset == QualityPreset.UltraHDR && (!allowUltraHDR ||
+                (Application.platform == RuntimePlatform.Android && SystemInfo.graphicsMemorySize < ultraMinimumGraphicsMemoryMb)))
                 preset = QualityPreset.High;
 
             CurrentPreset = preset;
@@ -115,7 +131,7 @@ namespace PakistanStreetRacing
                 {
                     Camera camera = gameCameras[i];
                     if (camera == null) continue;
-                    camera.allowHDR = preset != QualityPreset.Performance;
+                    camera.allowHDR = preset == QualityPreset.UltraHDR || preset == QualityPreset.High;
                     camera.allowMSAA = antiAliasing > 0;
                     UniversalAdditionalCameraData cameraData = camera.GetComponent<UniversalAdditionalCameraData>();
                     if (cameraData != null)
