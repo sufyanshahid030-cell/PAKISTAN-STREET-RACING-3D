@@ -21,7 +21,8 @@ namespace PakistanStreetRacing
         private Rigidbody body;
         private float steerInput, throttleInput, brakeInput;
         private bool handbrake;
-        public float SpeedKph => body == null ? 0f : body.velocity.magnitude * 3.6f;
+        // Speed shown to the player and used for steering is ground-plane speed; jumps must not inflate it.
+        public float SpeedKph => body == null ? 0f : Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
         public float NormalizedSpeed => Mathf.Clamp01(SpeedKph / Mathf.Max(1f, maxSpeedKph));
         private void Awake()
         {
