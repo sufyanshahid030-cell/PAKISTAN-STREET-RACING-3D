@@ -13,8 +13,8 @@ namespace PakistanStreetRacing
             if (input == null) return;
             switch (control)
             {
-                case Control.Left: input.SetSteer(-1f); break;
-                case Control.Right: input.SetSteer(1f); break;
+                case Control.Left: input.SetLeftHeld(true); break;
+                case Control.Right: input.SetRightHeld(true); break;
                 case Control.Throttle: input.SetThrottle(1f); break;
                 case Control.Brake: input.SetBrake(1f); break;
                 case Control.Reverse: input.SetThrottle(-1f); break;
@@ -29,8 +29,8 @@ namespace PakistanStreetRacing
             if (input == null) return;
             switch (control)
             {
-                case Control.Left:
-                case Control.Right: input.SetSteer(0f); break;
+                case Control.Left: input.SetLeftHeld(false); break;
+                case Control.Right: input.SetRightHeld(false); break;
                 case Control.Throttle:
                 case Control.Reverse: input.SetThrottle(0f); break;
                 case Control.Brake: input.SetBrake(0f); break;
