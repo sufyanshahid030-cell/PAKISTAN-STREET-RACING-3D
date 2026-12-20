@@ -37,4 +37,6 @@ jobs:
       - name: Run Phase 10 final release preflight
         run: python tools/final_preflight.py
       - name: Compile Python validation tools
-        run: python -m py_compile tools/*.py
+        run: python -m py_compile tools/*.py tests/*.py
+      - name: Test APK architecture verifier
+        run: python -m unittest discover -s tests -v
