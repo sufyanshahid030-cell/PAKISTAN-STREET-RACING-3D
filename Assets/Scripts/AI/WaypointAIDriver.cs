@@ -26,9 +26,10 @@ namespace PakistanStreetRacing
 
         private void FixedUpdate()
         {
-            if (waypoints == null || waypoints.Length == 0 || targetIndex >= waypoints.Length || waypoints[targetIndex] == null)
+            if (!TrySelectWaypoint())
             {
                 vehicle.ClearInputs();
+                enabled = false;
                 return;
             }
 
@@ -49,12 +50,12 @@ namespace PakistanStreetRacing
             if (distance <= reachDistance)
             {
                 targetIndex++;
-                if (targetIndex >= waypoints.Length)
+                if (!TrySelectWaypoint())
                 {
-                    if (loopPath) targetIndex = 0;
-                    else { vehicle.ClearInputs(); enabled = false; return; }
+                    vehicle.ClearInputs();
+                    enabled = false;
+                    return;
                 }
-                if (waypoints[targetIndex] == null) { vehicle.ClearInputs(); return; }
                 localTarget = transform.InverseTransformPoint(waypoints[targetIndex].position);
             }
 
@@ -64,6 +65,27 @@ namespace PakistanStreetRacing
             vehicle.SetSteering(steer);
             vehicle.SetThrottle(brake > 0f ? 0.35f : cruiseThrottle);
             vehicle.SetBrake(brake);
+        }
+
+        private bool TrySelectWaypoint()
+        {
+            if (waypoints == null || waypoints.Length == 0) return false;
+            int candidate = Mathf.Max(0, targetIndex);
+            for (int checkedCount = 0; checkedCount < waypoints.Length; checkedCount++)
+            {
+                if (candidate >= waypoints.Length)
+                {
+                    if (!loopPath) return false;
+                    candidate = 0;
+                }
+                if (waypoints[candidate] != null)
+                {
+                    targetIndex = candidate;
+                    return true;
+                }
+                candidate++;
+            }
+            return false;
         }
 
         private float GetObstacleDistance()
@@ -77,6 +99,8 @@ namespace PakistanStreetRacing
                 if (hitCollider == null || hitCollider.transform.IsChildOf(transform) || transform.IsChildOf(hitCollider.transform))
                     continue;
                 if (hitCollider.isTrigger) continue;
+                ArcadeVehicleController otherVehicle = hitCollider.GetComponentInParent<ArcadeVehicleController>();
+                if (otherVehicle == null || otherVehicle.transform == transform) continue;
                 if (obstacleHits[i].distance < nearest) nearest = obstacleHits[i].distance;
             }
             return float.IsPositiveInfinity(nearest) ? -1f : nearest;
