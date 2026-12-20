@@ -5,6 +5,8 @@ namespace PakistanStreetRacing
     public sealed class RaceSessionManager : MonoBehaviour
     {
         [SerializeField, Min(1)] private int checkpointCount = 2;
+        [SerializeField, Min(1)] private int totalLaps = 1;
+        private int currentLap = 1;
         private int nextGate;
         private float elapsed;
         private bool finished;
@@ -14,6 +16,8 @@ namespace PakistanStreetRacing
 
         public float ElapsedSeconds => elapsed;
         public int NextGate => nextGate;
+        public int CurrentLap => currentLap;
+        public int TotalLaps => totalLaps;
         public bool IsFinished => finished;
         public string Status { get; private set; } = "RACE IN PROGRESS";
 
@@ -22,9 +26,10 @@ namespace PakistanStreetRacing
             if (!finished) elapsed += Time.deltaTime;
         }
 
-        public void Configure(int checkpoints, Transform playerTransform = null)
+        public void Configure(int checkpoints, Transform playerTransform = null, int laps = 1)
         {
             checkpointCount = Mathf.Max(1, checkpoints);
+            totalLaps = Mathf.Max(1, laps);
             player = playerTransform;
             if (player != null)
             {
@@ -40,12 +45,21 @@ namespace PakistanStreetRacing
             nextGate++;
             if (nextGate >= checkpointCount)
             {
-                finished = true;
-                Status = "FINISH — " + FormatTime(elapsed);
+                if (currentLap >= totalLaps)
+                {
+                    finished = true;
+                    Status = "FINISH — " + FormatTime(elapsed);
+                }
+                else
+                {
+                    currentLap++;
+                    nextGate = 0;
+                    Status = "LAP " + currentLap + " / " + totalLaps;
+                }
             }
             else
             {
-                Status = "CHECKPOINT " + nextGate + " / " + (checkpointCount - 1);
+                Status = "CHECKPOINT " + nextGate + " / " + (checkpointCount - 1) + "  |  LAP " + currentLap + " / " + totalLaps;
             }
         }
 
@@ -53,6 +67,7 @@ namespace PakistanStreetRacing
         {
             elapsed = 0f;
             nextGate = 0;
+            currentLap = 1;
             finished = false;
             Status = "RACE IN PROGRESS";
             if (player != null)
