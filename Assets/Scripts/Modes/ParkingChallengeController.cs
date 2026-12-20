@@ -1,0 +1,65 @@
+using UnityEngine;
+
+namespace PakistanStreetRacing
+{
+    public sealed class ParkingChallengeController : MonoBehaviour
+    {
+        [SerializeField] private Transform vehicle;
+        [SerializeField] private Transform parkingTarget;
+        [SerializeField] private float parkingRadius = 2.8f;
+        [SerializeField] private float maximumSpeedKph = 2f;
+        [SerializeField] private float holdSecondsRequired = 2f;
+        private ArcadeVehicleController driving;
+        private PlayerProgression progression;
+        private float elapsed;
+        private float holdTime;
+        private bool active;
+        private bool completed;
+
+        public bool IsActive => active;
+        public bool IsCompleted => completed;
+        public float Elapsed => elapsed;
+        public float HoldProgress => Mathf.Clamp01(holdTime / holdSecondsRequired);
+        public string Status => completed ? "PARKING COMPLETE!" : !active ? "READY TO PARK" :
+            Vector3.Distance(vehicle.position, parkingTarget.position) > parkingRadius ? "MOVE INTO THE PARKING BAY" :
+            driving.SpeedKph > maximumSpeedKph ? "SLOW DOWN AND STOP" : "HOLD POSITION...";
+
+        public void Configure(Transform player, Transform target)
+        {
+            vehicle = player;
+            parkingTarget = target;
+            driving = player != null ? player.GetComponent<ArcadeVehicleController>() : null;
+            progression = player != null ? player.GetComponent<PlayerProgression>() : null;
+            ResetChallenge();
+        }
+
+        public void StartChallenge()
+        {
+            if (vehicle == null || parkingTarget == null || driving == null || completed) return;
+            active = true;
+            elapsed = 0f;
+            holdTime = 0f;
+        }
+
+        private void Update()
+        {
+            if (!active || completed || vehicle == null || parkingTarget == null || driving == null) return;
+            elapsed += Time.deltaTime;
+            bool inBay = Vector3.Distance(vehicle.position, parkingTarget.position) <= parkingRadius;
+            if (inBay && driving.SpeedKph <= maximumSpeedKph) holdTime += Time.deltaTime;
+            else holdTime = 0f;
+            if (holdTime < holdSecondsRequired) return;
+            completed = true;
+            active = false;
+            if (progression != null) progression.AwardRace(600, 30);
+        }
+
+        public void ResetChallenge()
+        {
+            active = false;
+            completed = false;
+            elapsed = 0f;
+            holdTime = 0f;
+        }
+    }
+}
