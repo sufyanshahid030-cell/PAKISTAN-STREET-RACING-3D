@@ -100,6 +100,17 @@ if race_session_path.is_file():
         if token not in race_session:
             errors.append(f"race countdown is missing: {token}")
 
+race_session_text = race_session_path.read_text(encoding="utf-8") if race_session_path.is_file() else ""
+prototype_builder_path = root / "Assets/Editor/PrototypeSceneBuilder.cs"
+if prototype_builder_path.is_file():
+    prototype_builder = prototype_builder_path.read_text(encoding="utf-8")
+    if "race.RegisterCompetitor(CreateAIOpponent(" not in prototype_builder:
+        errors.append("prototype scene does not register AI race competitors")
+    if "return opponent.transform;" not in prototype_builder:
+        errors.append("AI opponent builder does not return its transform")
+if race_session_text and "registeredCompetitors" not in race_session_text:
+    errors.append("race session does not preserve registered competitors on reset")
+
 time_trial_path = root / "Assets/Scripts/Modes/TimeTrialController.cs"
 if time_trial_path.is_file():
     time_trial = time_trial_path.read_text(encoding="utf-8")
