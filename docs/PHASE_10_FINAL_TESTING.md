@@ -1,0 +1,25 @@
+# Phase 10 — Final QA & Android Release
+
+## Automated repository preflight
+Run from the project root:
+
+```bash
+python tools/final_preflight.py
+```
+
+The preflight runs source validators for Phases 1 and 3–9, checks the pinned Unity/package versions and Android build configuration, and reports release blockers separately from source failures. A successful preflight is **not** a Unity compile or an APK.
+
+## Current release gates
+- [x] Static source validators are part of GitHub Actions.
+- [x] Android build configuration declares package ID `com.sufyanshahid.psr3d`, landscape, min API 29, ARM64 and IL2CPP.
+- [x] Editor script exists to generate `Assets/Scenes/Prototype.unity`.
+- [ ] Open the project in Unity 6000.0.38f1 with Android Build Support, SDK/NDK and OpenJDK installed.
+- [ ] Generate and save the prototype scene; verify it is included in Build Settings.
+- [ ] Resolve every Unity import/compiler error and test the scene in Play mode.
+- [ ] Build a signed ARM64 APK using a privately stored release keystore. Never commit keystore files or passwords.
+- [ ] Verify APK ZIP integrity, Android manifest, package ID, minSdk 29, ARM64 native libraries, DEX files and signing certificate.
+- [ ] Install and test on a physical Android 15 device: launch, touch controls, camera switching, driving, garage, race, pause/restart, graphics and thermal stability.
+- [ ] Archive a tested APK and publish a release with a checksum.
+
+## Current honest status
+The repository has Android build setup and a prototype-scene generator, but no generated `Prototype.unity`, no checked-in `EditorBuildSettings.asset`, and no verified APK artifact. GitHub source validation cannot replace Unity Editor compilation or device testing. A real APK must not be advertised until the build and integrity/device gates above pass.
