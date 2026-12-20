@@ -16,6 +16,7 @@ namespace PakistanStreetRacing
         private float comboTimer;
         private float comboDuration;
         private float scoreBuffer;
+        private int comboScore;
 
         public int TotalScore { get; private set; }
         public float CurrentMultiplier { get; private set; } = 1f;
@@ -50,6 +51,7 @@ namespace PakistanStreetRacing
                 if (gained > 0)
                 {
                     TotalScore += gained;
+                    comboScore += gained;
                     scoreBuffer -= gained;
                 }
             }
@@ -63,14 +65,13 @@ namespace PakistanStreetRacing
         private void BankCombo()
         {
             IsDrifting = false;
-            LastBankedScore = Mathf.Max(0, Mathf.RoundToInt(comboDuration * 0f) + Mathf.FloorToInt(scoreBuffer));
-            int comboPoints = Mathf.Max(0, Mathf.RoundToInt(comboDuration * pointsPerSecond * CurrentMultiplier));
-            LastBankedScore = Mathf.Max(LastBankedScore, comboPoints);
+            LastBankedScore = comboScore;
             if (LastBankedScore > 0 && progression != null)
                 progression.AwardDrift(LastBankedScore / 10, Mathf.Max(1, LastBankedScore / 100));
             comboDuration = 0f;
             comboTimer = 0f;
             scoreBuffer = 0f;
+            comboScore = 0;
             CurrentMultiplier = 1f;
         }
     }
