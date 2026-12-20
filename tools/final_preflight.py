@@ -2,7 +2,6 @@
 """Phase 10 release preflight. Static checks only; never claims a Unity build."""
 from pathlib import Path
 import json
-import re
 import subprocess
 import sys
 
@@ -36,6 +35,8 @@ for token, label in [
     ("AndroidArchitecture.ARM64", "ARM64 target"),
     ("ScriptingImplementation.IL2CPP", "IL2CPP backend"),
     ("UIOrientation.LandscapeLeft", "landscape orientation"),
+    ("BuildArm64ApkBatch", "non-interactive Unity batch build entry point"),
+    ("BuildPipeline.BuildPlayer(options)", "Unity Android build pipeline invocation"),
     ('"Assets/Scenes/Prototype.unity"', "prototype scene build path"),
 ]:
     require(token in setup, f"Android build setup contains {label}")
