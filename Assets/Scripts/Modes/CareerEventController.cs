@@ -1,0 +1,59 @@
+using UnityEngine;
+
+namespace PakistanStreetRacing
+{
+    /// <summary>Runs the 24-event offline career ladder without double-paying race rewards.</summary>
+    public sealed class CareerEventController : MonoBehaviour
+    {
+        [SerializeField] private RaceSessionManager race;
+        [SerializeField] private PlayerProgression progression;
+        private bool eventActive;
+        private bool resultApplied;
+
+        public bool IsActive => eventActive;
+        public bool IsCareerComplete => progression != null && CareerEventCatalog.IsComplete(progression.CompletedCareerEvents);
+        public CareerEventDefinition Current => progression != null ? progression.NextCareerEvent : CareerEventCatalog.Get(0);
+        public string Status => IsCareerComplete ? "CAREER COMPLETE - NATIONAL LEGEND" :
+            eventActive ? "EVENT ACTIVE: " + Current.title : "READY: " + Current.title;
+
+        public void Configure(RaceSessionManager session, PlayerProgression player)
+        {
+            race = session;
+            progression = player;
+            eventActive = false;
+            resultApplied = false;
+        }
+
+        public bool StartNextEvent()
+        {
+            if (race == null || progression == null || eventActive || IsCareerComplete) return false;
+            eventActive = true;
+            resultApplied = false;
+            race.SetCareerRewardsEnabled(false);
+            race.ResetRace();
+            return true;
+        }
+
+        private void Update()
+        {
+            if (!eventActive || resultApplied || race == null || !race.IsFinished) return;
+            resultApplied = true;
+            eventActive = false;
+            progression.CompleteCareerEvent();
+            race.SetCareerRewardsEnabled(true);
+        }
+
+        public void CancelEvent()
+        {
+            eventActive = false;
+            resultApplied = false;
+            if (race != null) race.SetCareerRewardsEnabled(true);
+        }
+
+        private void OnDisable()
+        {
+            if (race != null) race.SetCareerRewardsEnabled(true);
+            eventActive = false;
+        }
+    }
+}
