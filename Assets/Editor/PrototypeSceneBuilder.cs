@@ -165,6 +165,8 @@ public static class PrototypeSceneBuilder
         rect.sizeDelta = size;
         Image image = go.GetComponent<Image>();
         image.color = new Color(0.06f, 0.1f, 0.16f, 0.78f);
+        Button button = go.AddComponent<Button>();
+        button.targetGraphic = image;
         CreateText(go.transform, "Label", label, Vector2.zero, Vector2.zero, size, 20, TextAnchor.MiddleCenter);
         return go;
     }
