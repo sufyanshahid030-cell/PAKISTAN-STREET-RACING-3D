@@ -25,6 +25,7 @@ namespace PakistanStreetRacing
         private float elapsed;
         private bool finished;
         private bool rewardGranted;
+        private bool careerRewardsEnabled = true;
 
         public float ElapsedSeconds => elapsed;
         public int NextGate => nextGate;
@@ -59,6 +60,8 @@ namespace PakistanStreetRacing
             ResetRace();
         }
 
+        public void SetCareerRewardsEnabled(bool enabled) { careerRewardsEnabled = enabled; }
+
         public void TryPassGate(int gateIndex, Transform vehicleRoot)
         {
             if (vehicleRoot == null || gateIndex < 0 || gateIndex >= checkpointCount) return;
@@ -81,12 +84,15 @@ namespace PakistanStreetRacing
                 {
                     finished = true;
                     Status = "FINISH — " + FormatTime(elapsed);
-                    if (!rewardGranted && progression != null)
+                    if (!rewardGranted)
                     {
-                        if (!CareerEventCatalog.IsComplete(progression.CompletedCareerEvents))
-                            progression.CompleteCareerEvent();
-                        else
-                            progression.AwardRace(500, 25);
+                        if (careerRewardsEnabled && progression != null)
+                        {
+                            if (!CareerEventCatalog.IsComplete(progression.CompletedCareerEvents))
+                                progression.CompleteCareerEvent();
+                            else
+                                progression.AwardRace(500, 25);
+                        }
                         rewardGranted = true;
                     }
                 }
