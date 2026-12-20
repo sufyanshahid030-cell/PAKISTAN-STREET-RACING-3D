@@ -123,6 +123,20 @@ public static class PrototypeSceneBuilder
         RaceHUD raceHud = canvasObject.AddComponent<RaceHUD>();
         raceHud.Configure(race, timerText, statusText);
 
+        GameObject resultsPanel = new GameObject("Race Results Panel", typeof(RectTransform), typeof(Image));
+        resultsPanel.transform.SetParent(canvasObject.transform, false);
+        RectTransform resultsRect = resultsPanel.GetComponent<RectTransform>();
+        resultsRect.anchorMin = new Vector2(0.5f, 0.5f);
+        resultsRect.anchorMax = new Vector2(0.5f, 0.5f);
+        resultsRect.pivot = new Vector2(0.5f, 0.5f);
+        resultsRect.anchoredPosition = Vector2.zero;
+        resultsRect.sizeDelta = new Vector2(620f, 480f);
+        resultsPanel.GetComponent<Image>().color = new Color(0.015f, 0.035f, 0.06f, 0.97f);
+        Text resultsText = CreateText(resultsPanel.transform, "Results Summary", "RACE COMPLETE", new Vector2(0.5f, 0.5f), new Vector2(0f, 55f), new Vector2(540f, 300f), 28, TextAnchor.MiddleCenter);
+        GameObject againButton = CreateButton(resultsPanel.transform, "RACE AGAIN", new Vector2(0.5f, 0f), new Vector2(0f, 75f), new Vector2(300f, 65f));
+        RaceResultsHUD resultsHud = canvasObject.AddComponent<RaceResultsHUD>();
+        resultsHud.Configure(race, progression, resultsPanel, resultsText, againButton.GetComponent<Button>());
+
         CreateHoldButton(canvasObject.transform, "LEFT", new Vector2(0f, 0f), new Vector2(145f, 145f), new Vector2(115f, 110f), mobileInput, HoldControlButton.Control.Left);
         CreateHoldButton(canvasObject.transform, "RIGHT", new Vector2(0f, 0f), new Vector2(290f, 145f), new Vector2(115f, 110f), mobileInput, HoldControlButton.Control.Right);
         CreateHoldButton(canvasObject.transform, "BRAKE", new Vector2(1f, 0f), new Vector2(-300f, 145f), new Vector2(125f, 110f), mobileInput, HoldControlButton.Control.Brake);
