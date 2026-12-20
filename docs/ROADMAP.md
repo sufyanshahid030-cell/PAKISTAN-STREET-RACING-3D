@@ -1,0 +1,53 @@
+# Development Roadmap
+
+## Phase 0 — Repository bootstrap
+- [x] Create repository documentation and scope.
+- [ ] Add Unity project settings and source structure.
+- [ ] Add CI/static validation for repository hygiene.
+
+## Phase 1 — Driving vertical slice
+- [ ] One controllable car with Rigidbody-based handling.
+- [ ] Touch input layer with steer/throttle/brake/handbrake.
+- [ ] Chase and cockpit camera switching.
+- [ ] Speedometer, pause and restart.
+- [ ] Test track and repeatable race loop.
+- [ ] Test on Android device and tune performance.
+
+## Phase 2 — Core game systems
+- [ ] Vehicle data/configuration and garage.
+- [ ] Save system, player profile and progression.
+- [ ] Race rules, checkpoints, results and rewards.
+- [ ] Audio, UI navigation and settings.
+- [ ] Traffic and basic AI opponents.
+
+## Phase 3 — World and content
+- [ ] Pakistan-inspired district blockout.
+- [ ] Additive district loading and mobile optimization.
+- [ ] Expand car roster toward 60+.
+- [ ] Add paint/customization options toward 60+.
+- [ ] Career events and 8-chapter story.
+- [ ] Weather, time-of-day and police systems.
+
+## Phase 4 — Modes
+- [ ] Free roam, quick race, circuit and street race.
+- [ ] Drift, drag and time trial.
+- [ ] Police chase, championship and driving challenges.
+- [ ] Parking mode.
+- [ ] Mode-specific QA and balancing.
+
+## Phase 5 — Online (conditional)
+- [ ] Evaluate genuinely free/maintainable networking and hosting.
+- [ ] Add account/session abstraction without blocking offline play.
+- [ ] Online race and private friend match.
+- [ ] Abuse prevention, disconnect handling and privacy review.
+- [ ] Do not ship online claims until end-to-end tests pass.
+
+## Phase 6 — Release
+- [ ] Android ARM64 build and install test.
+- [ ] Verify minSdk 29, target/compile SDK, manifest and permissions.
+- [ ] Verify APK/AAB signature, package metadata and archive integrity.
+- [ ] Device QA, crash fixes and performance pass.
+- [ ] Publish release notes and verified artifact.
+
+## Definition of done
+A phase is complete only after its code exists, relevant checks pass, and device/Unity validation is recorded. Documentation or placeholder assets alone do not count as a finished feature.
