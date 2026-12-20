@@ -59,6 +59,8 @@ required = [
     "Assets/Scripts/UI/ParkingChallengeHUD.cs",
     "Assets/Scripts/World/WeatherController.cs",
     "Assets/Scripts/UI/WeatherHUD.cs",
+    "Assets/Scripts/Modes/TimeTrialController.cs",
+    "Assets/Scripts/UI/TimeTrialHUD.cs",
     "Assets/Scripts/UI/DragRaceHUD.cs",
 ]
 for relative in required:
@@ -91,7 +93,8 @@ if builder_path.is_file():
                   "PoliceChaseController", "policeChase.Configure", "policeHud.Configure",
                   "StoryChapterController", "storyController.Configure", "storyHud.Configure",
                   "ParkingChallengeController", "parkingChallenge.Configure", "parkingHud.Configure",
-                  "WeatherController", "weather.Configure", "weatherHud.Configure"):
+                  "WeatherController", "weather.Configure", "weatherHud.Configure",
+                  "TimeTrialController", "timeTrial.Configure", "timeTrialHud.Configure"):
         if token not in builder:
             errors.append(f"prototype scene is missing integration: {token}")
 
