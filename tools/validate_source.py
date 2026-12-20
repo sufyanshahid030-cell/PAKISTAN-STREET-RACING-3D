@@ -101,6 +101,14 @@ if race_session_path.is_file():
             errors.append(f"race countdown is missing: {token}")
 
 race_session_text = race_session_path.read_text(encoding="utf-8") if race_session_path.is_file() else ""
+if race_session_text and "CompetitorCount" not in race_session_text:
+    errors.append("race session does not expose the live competitor count")
+
+position_hud_path = root / "Assets/Scripts/UI/RacePositionHUD.cs"
+if position_hud_path.is_file():
+    position_hud = position_hud_path.read_text(encoding="utf-8")
+    if "race.CompetitorCount" not in position_hud:
+        errors.append("race position HUD does not show the live competitor count")
 prototype_builder_path = root / "Assets/Editor/PrototypeSceneBuilder.cs"
 if prototype_builder_path.is_file():
     prototype_builder = prototype_builder_path.read_text(encoding="utf-8")
