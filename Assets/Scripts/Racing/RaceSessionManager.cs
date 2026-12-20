@@ -46,7 +46,12 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
-            if (finished || raceStarted) return;
+            if (finished) return;
+            if (raceStarted)
+            {
+                elapsed += Time.deltaTime;
+                return;
+            }
             if (countdownRemaining > 0f)
             {
                 countdownRemaining = Mathf.Max(0f, countdownRemaining - Time.deltaTime);
