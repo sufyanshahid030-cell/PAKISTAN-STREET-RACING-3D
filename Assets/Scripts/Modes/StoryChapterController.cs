@@ -15,6 +15,10 @@ namespace PakistanStreetRacing
         public bool IsStarted => chapterStarted;
         public bool IsComplete => completedChapters >= StoryChapterCatalog.Chapters.Length;
         public StoryChapterDefinition Current => StoryChapterCatalog.Get(completedChapters);
+        public string IntroLine => IsComplete ? "Your name is known across Pakistan." : Current.introLine;
+        public string OutroLine => completedChapters <= 0 ? string.Empty : StoryChapterCatalog.Get(completedChapters - 1).outroLine;
+        public string RivalName => IsComplete ? "National Champion" : Current.rivalName;
+        public string EventType => IsComplete ? "Complete" : Current.eventType;
         public string Status => IsComplete ? "STORY COMPLETE - PAKISTAN STREET LEGEND" :
             chapterStarted ? "MISSION ACTIVE: " + Current.objective : "READY: " + Current.title;
 
@@ -23,6 +27,8 @@ namespace PakistanStreetRacing
             race = raceSession;
             progression = playerProgression;
             completedChapters = Mathf.Clamp(PlayerPrefs.GetInt(StoryProgressKey, 0), 0, StoryChapterCatalog.Chapters.Length);
+            if (completedChapters > 0 && progression != null)
+                progression.UnlockChapter(Mathf.Min(8, completedChapters + 1));
         }
 
         public bool StartChapter()
@@ -48,6 +54,12 @@ namespace PakistanStreetRacing
             chapterRewarded = true;
             chapterStarted = false;
             race.SetCareerRewardsEnabled(true);
+        }
+
+        private void OnDisable()
+        {
+            chapterStarted = false;
+            if (race != null) race.SetCareerRewardsEnabled(true);
         }
 
         public void ResetCurrentChapter()
