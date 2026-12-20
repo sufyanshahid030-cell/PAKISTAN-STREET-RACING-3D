@@ -23,13 +23,14 @@ namespace PakistanStreetRacing
 
         private void Awake()
         {
-            selectedVehicleIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedKey, 0), 0, GarageCatalog.VehicleCount - 1);
+            selectedVehicleIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedKey, 60), 0, GarageCatalog.VehicleCount - 1);
             selectedPaintIndex = Mathf.Clamp(PlayerPrefs.GetInt(PaintKey, 0), 0, GarageCatalog.Paints.Length - 1);
             if (carVisual == null) carVisual = GetComponent<ProceduralCarVisual>();
             if (progression == null) progression = GetComponent<PlayerProgression>();
             if (!PlayerPrefs.HasKey(OwnedPrefix + GarageCatalog.GetVehicle(0).id))
                 PlayerPrefs.SetInt(OwnedPrefix + GarageCatalog.GetVehicle(0).id, 1);
-            if (!IsOwned(selectedVehicleIndex)) selectedVehicleIndex = 0;
+            if (!IsOwned(selectedVehicleIndex)) selectedVehicleIndex = 60;
+            if (!PlayerPrefs.HasKey(SelectedKey)) PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
             ApplySelection();
         }
 
