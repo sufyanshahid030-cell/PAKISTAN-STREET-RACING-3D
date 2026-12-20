@@ -24,7 +24,7 @@ public static class PakistanCityBlockoutBuilder
         AddRoad(roads.transform,"Main Boulevard",new Vector3(0f,0f,0f),new Vector3(22f,0.2f,240f));
         AddRoad(roads.transform,"Cross Avenue",new Vector3(0f,0.02f,0f),new Vector3(240f,0.2f,18f));
         AddRoad(roads.transform,"North Link",new Vector3(-72f,0.02f,0f),new Vector3(12f,0.2f,240f));
-        AddRoad(roads.transform,"South Link",new Vector3(72f,0.02f,0f),new Vector3(12f,0.2f,240f);
+        AddRoad(roads.transform,"South Link",new Vector3(72f,0.02f,0f),new Vector3(12f,0.2f,240f));
         GameObject districts = new GameObject("District Building Blocks");
         districts.transform.SetParent(root.transform);
         Color[] palette = { new Color(0.62f,0.48f,0.34f), new Color(0.72f,0.68f,0.56f), new Color(0.42f,0.48f,0.52f), new Color(0.68f,0.56f,0.42f) };
