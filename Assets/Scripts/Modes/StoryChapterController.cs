@@ -1,0 +1,56 @@
+using UnityEngine;
+
+namespace PakistanStreetRacing
+{
+    public sealed class StoryChapterController : MonoBehaviour
+    {
+        private const string StoryProgressKey = "PSR_Story_CompletedChapters";
+        [SerializeField] private RaceSessionManager race;
+        [SerializeField] private PlayerProgression progression;
+        private int completedChapters;
+        private bool chapterStarted;
+        private bool chapterRewarded;
+
+        public int CompletedChapters => completedChapters;
+        public bool IsStarted => chapterStarted;
+        public bool IsComplete => completedChapters >= StoryChapterCatalog.Chapters.Length;
+        public StoryChapterDefinition Current => StoryChapterCatalog.Get(completedChapters);
+        public string Status => IsComplete ? "STORY COMPLETE - PAKISTAN STREET LEGEND" :
+            chapterStarted ? "MISSION ACTIVE: " + Current.objective : "READY: " + Current.title;
+
+        public void Configure(RaceSessionManager raceSession, PlayerProgression playerProgression)
+        {
+            race = raceSession;
+            progression = playerProgression;
+            completedChapters = Mathf.Clamp(PlayerPrefs.GetInt(StoryProgressKey, 0), 0, StoryChapterCatalog.Chapters.Length);
+        }
+
+        public bool StartChapter()
+        {
+            if (IsComplete || chapterStarted || progression == null || progression.UnlockedChapter < Current.chapter)
+                return false;
+            chapterStarted = true;
+            chapterRewarded = false;
+            return true;
+        }
+
+        private void Update()
+        {
+            if (!chapterStarted || chapterRewarded || race == null || !race.IsFinished) return;
+            StoryChapterDefinition chapter = Current;
+            completedChapters++;
+            progression.AwardDrift(chapter.cashReward, chapter.reputationReward);
+            progression.UnlockChapter(Mathf.Min(8, completedChapters + 1));
+            PlayerPrefs.SetInt(StoryProgressKey, completedChapters);
+            PlayerPrefs.Save();
+            chapterRewarded = true;
+            chapterStarted = false;
+        }
+
+        public void ResetCurrentChapter()
+        {
+            chapterStarted = false;
+            chapterRewarded = false;
+        }
+    }
+}
