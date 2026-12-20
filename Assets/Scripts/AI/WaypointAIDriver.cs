@@ -10,16 +10,27 @@ namespace PakistanStreetRacing
         [SerializeField] private float cruiseThrottle = 0.72f;
         [SerializeField] private float cornerBrake = 0.25f;
         [SerializeField] private float steeringSensitivity = 1.8f;
+        [SerializeField, Min(1f)] private float obstacleDetectionDistance = 9f;
+        [SerializeField, Min(0.1f)] private float obstacleDetectionRadius = 0.65f;
         [SerializeField] private bool loopPath = true;
         private ArcadeVehicleController vehicle;
         private int targetIndex;
 
         private void Awake() { vehicle = GetComponent<ArcadeVehicleController>(); }
+
         private void FixedUpdate()
         {
-            if (waypoints == null || waypoints.Length == 0 || waypoints[targetIndex] == null)
+            if (waypoints == null || waypoints.Length == 0 || targetIndex >= waypoints.Length || waypoints[targetIndex] == null)
             {
                 vehicle.ClearInputs();
+                return;
+            }
+
+            if (HasObstacleAhead())
+            {
+                vehicle.SetSteering(0f);
+                vehicle.SetThrottle(0f);
+                vehicle.SetBrake(1f);
                 return;
             }
 
@@ -33,7 +44,7 @@ namespace PakistanStreetRacing
                     if (loopPath) targetIndex = 0;
                     else { vehicle.ClearInputs(); enabled = false; return; }
                 }
-                if (waypoints[targetIndex] == null) return;
+                if (waypoints[targetIndex] == null) { vehicle.ClearInputs(); return; }
                 localTarget = transform.InverseTransformPoint(waypoints[targetIndex].position);
             }
 
@@ -43,6 +54,21 @@ namespace PakistanStreetRacing
             vehicle.SetSteering(steer);
             vehicle.SetThrottle(brake > 0f ? 0.35f : cruiseThrottle);
             vehicle.SetBrake(brake);
+        }
+
+        private bool HasObstacleAhead()
+        {
+            Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
+            RaycastHit[] hits = Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward, obstacleDetectionDistance);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider hitCollider = hits[i].collider;
+                if (hitCollider == null || hitCollider.transform.IsChildOf(transform) || transform.IsChildOf(hitCollider.transform))
+                    continue;
+                if (hitCollider.isTrigger) continue;
+                return true;
+            }
+            return false;
         }
 
         public void Configure(Transform[] route, bool shouldLoop = true)
