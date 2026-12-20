@@ -40,10 +40,10 @@ namespace PakistanStreetRacing
             {
                 // Slow down behind traffic instead of permanently stopping at any detected collider.
                 float slowFactor = obstacleSlowDistance > 0.01f
-                    ? Mathf.Clamp01(obstacleDistance / obstacleSlowDistance) : 0f;
+                    ? 1f - Mathf.Clamp01(obstacleDistance / obstacleSlowDistance) : 1f;
                 vehicle.SetSteering(obstacleSteering * obstacleAvoidanceStrength);
-                vehicle.SetThrottle(Mathf.Lerp(0f, obstacleCrawlThrottle, slowFactor));
-                vehicle.SetBrake(Mathf.Lerp(1f, obstacleBrakeStrength, slowFactor));
+                vehicle.SetThrottle(Mathf.Lerp(cruiseThrottle, obstacleCrawlThrottle, slowFactor));
+                vehicle.SetBrake(Mathf.Lerp(0f, obstacleBrakeStrength, slowFactor));
                 return;
             }
 
