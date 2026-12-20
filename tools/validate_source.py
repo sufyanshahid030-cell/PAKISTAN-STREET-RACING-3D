@@ -175,6 +175,13 @@ if android_builder.is_file():
         if token not in android_source:
             errors.append(f"Android build setup is missing: {token}")
 
+
+vehicle_path = root / "Assets/Scripts/Vehicle/ArcadeVehicleController.cs"
+if vehicle_path.is_file():
+    vehicle_source = vehicle_path.read_text(encoding="utf-8")
+    if "planarVelocity.sqrMagnitude > speedLimit * speedLimit" not in vehicle_source:
+        errors.append("vehicle controller does not enforce its configured planar speed limit")
+
 if errors:
     print("\n".join("ERROR: " + item for item in errors))
     sys.exit(1)
