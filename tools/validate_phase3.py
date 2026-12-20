@@ -35,7 +35,7 @@ if catalog_path.is_file():
 
 if selection_path.is_file():
     source = selection_path.read_text(encoding="utf-8")
-    for token in ("BuySelectedVehicle", "TrySpendCash", "PlayerPrefs.Save()", "ApplySelection", "SelectPaint"):
+    for token in ("BuySelectedVehicle", "TrySpendCash", "PlayerPrefs.Save()", "ApplySelection", "SelectPaint", "data.handling"):
         if token not in source:
             errors.append(f"garage ownership/paint persistence missing: {token}")
 
