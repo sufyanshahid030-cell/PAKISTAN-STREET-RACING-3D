@@ -38,5 +38,12 @@ This editor-side validator is committed and covered by static source checks. It 
 5. Run PSR > Android > Configure Android Build.
 6. Build ARM64 APK and install it on a physical Android device.
 
-## Exit criteria
-Phase 1 can be declared fully complete only when all static checks pass, Unity imports and compiles without errors, the generated prototype scene runs, and an APK is built, verified and installed on a physical Android device. Static checks cannot establish those runtime results.
+## Phase 1 exit criteria
+Phase 1 is the core foundation milestone, not the final release milestone. It can be accepted when:
+- All Phase 1 static checks pass.
+- Unity 6 imports the project and compiles every C# script with zero errors.
+- The generated prototype scene opens and runs in Play Mode.
+- The player car, keyboard controls, mobile touch controls, chase/cockpit camera switching, race checkpoints, HUD, pause, restart and results flow pass a basic smoke test.
+- Android build settings resolve to the required package ID, landscape orientation, API 29 minimum, ARM64 and IL2CPP.
+
+The final production APK must not be built as a Phase 1 exit requirement. The user has set the release gate after all seven remaining phases are complete. Final APK build, archive/manifest/DEX/signature verification and physical Android installation testing belong to Phase 7. Static checks do not prove Unity compilation or runtime behavior.
