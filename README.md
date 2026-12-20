@@ -19,7 +19,7 @@ An Android-first, offline-first 3D open-world street racing game project.
 ## Implemented source so far
 - Rigidbody-based arcade vehicle controller.
 - Mobile input bridge and hold controls for steering, throttle, brake, reverse and handbrake.
-- Chase/cockpit camera switching and chase-camera follow.
+- Chase/cockpit camera switching and chase-camera follow. The chase camera now adds a smooth speed-responsive field-of-view effect for a more cinematic high-speed feel.
 - Speed and race timer/status HUD components.
 - Race checkpoint gates, ordered checkpoint/lap progress for player and AI rivals, finish timing, pause/resume, restart and a race-results overlay.
 - Data-driven 90-entry vehicle catalog: Suzuki Mehran, Alto, Cultus, Swift, Wagon R, Ravi, Bolan, Toyota Corolla, Yaris, Hilux, Fortuner, Land Cruiser, Prado, Honda Civic, City, BR-V and more; plus 20 paint swatches.
