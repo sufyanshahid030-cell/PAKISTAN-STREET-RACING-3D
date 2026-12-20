@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Phase 1 foundation checks. Static checks only; Unity compilation is separate."""
+from pathlib import Path
+import json
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+errors = []
+version_file = ROOT / "ProjectSettings/ProjectVersion.txt"
+manifest_file = ROOT / "Packages/manifest.json"
+android_setup = ROOT / "Assets/Editor/AndroidBuildSetup.cs"
+builder = ROOT / "Assets/Editor/PrototypeSceneBuilder.cs"
+
+for path in (version_file, manifest_file, android_setup, builder):
+    if not path.is_file():
+        errors.append(f"missing foundation file: {path.relative_to(ROOT)}")
+
+if version_file.is_file() and "m_EditorVersion: 6000.0.38f1" not in version_file.read_text(encoding="utf-8"):
+    errors.append("Unity editor pin must remain 6000.0.38f1")
+
+if manifest_file.is_file():
+    try:
+        deps = json.loads(manifest_file.read_text(encoding="utf-8")).get("dependencies", {})
+        for package in ("com.unity.render-pipelines.universal", "com.unity.ugui"):
+            if package not in deps:
+                errors.append(f"required Unity package missing: {package}")
+    except (json.JSONDecodeError, OSError) as exc:
+        errors.append(f"invalid package manifest: {exc}")
+
+if android_setup.is_file():
+    source = android_setup.read_text(encoding="utf-8")
+    for token in ('com.sufyanshahid.psr3d', 'AndroidSdkVersions.AndroidApiLevel29',
+                  'AndroidArchitecture.ARM64', 'ScriptingImplementation.IL2CPP',
+                  'UIOrientation.LandscapeLeft', 'BuildTarget.Android',
+                  'Assets/Scenes/Prototype.unity', 'Builds/Android/PSR-Android-ARM64.apk'):
+        if token not in source:
+            errors.append(f"Android build foundation missing: {token}")
+
+if builder.is_file() and "Create Prototype Scene" not in builder.read_text(encoding="utf-8"):
+    errors.append("prototype scene generator menu is missing")
+
+if errors:
+    print("PHASE 1 FOUNDATION: FAILED")
+    for error in errors:
+        print(f"- {error}")
+    sys.exit(1)
+
+print("PHASE 1 FOUNDATION: STATIC CHECKS PASSED")
+print("Unity pin, URP/UGUI, prototype generator and Android ARM64/API 29 configuration are present.")
+print("This does not prove Unity compilation, scene generation, APK creation or device compatibility.")
