@@ -45,3 +45,5 @@ See docs/GAME_DESIGN.md and docs/ROADMAP.md.
 
 ### City lighting prototype
 The Pakistan city greybox builder now creates boulevard/cross-avenue lane markings and warm street lamps that switch on automatically during the night portion of the day/night cycle. These remain greybox visuals; final road materials, realistic buildings, skybox, vehicle headlights and weather are still planned.
+
+Traffic vehicles in the city blockout also receive automatic forward spot headlights for night driving. Lighting is a functional prototype and still needs in-Unity visual tuning on target Android hardware.
