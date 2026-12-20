@@ -27,7 +27,7 @@ After Unity creates the APK, run this on a machine with Android SDK Build Tools 
 python tools/verify_apk.py Builds/Android/PSR-Android-ARM64.apk
 ```
 
-The verifier checks ZIP CRC, manifest presence, DEX bytecode, and confirms each ARM64 library is a 64-bit little-endian AArch64 ELF, then checks package ID, minSdk and APK signature before printing a SHA-256 checksum. Unit tests cover valid and invalid ELF architecture headers. It fails closed if the Android SDK verification tools are unavailable. This is an artifact check, not gameplay/device QA.
+The verifier checks ZIP CRC, manifest presence, DEX bytecode, and confirms each ARM64 library is a 64-bit little-endian AArch64 ELF, then checks package ID, minSdk and APK signature before printing a SHA-256 checksum. Automated unit tests cover valid and invalid ELF architecture headers, APK archive structure, duplicate entries, root-level DEX placement, empty files, and streaming SHA-256. It fails closed if the Android SDK verification tools are unavailable. This is an artifact check, not gameplay/device QA.
 
 ## Current release gates
 - [x] Static source validators are part of GitHub Actions.
