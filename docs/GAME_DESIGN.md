@@ -36,7 +36,7 @@ A mobile-first, Pakistan-inspired open-world street racing game with responsive 
 Online modes are planned, not guaranteed to be operational in the zero-budget release. Keep networking behind an interface so the offline game never depends on a server.
 
 ## Content targets
-- 60+ cars, released progressively; each car needs handling data, collider setup, camera anchors, audio and LODs.
+- 90 car entries: 60 fictional performance/world cars plus 30 Pakistan-market Suzuki, Toyota and Honda models; each needs its own finished 3D asset, collider, camera anchors, audio and LODs.
 - 60+ paint/colour options for car and visual customization.
 - 7+ districts/areas as a long-term target, streamed or loaded additively.
 - 8 story chapters with missions, rival progression and unlock rewards.
@@ -45,7 +45,7 @@ Online modes are planned, not guaranteed to be operational in the zero-budget re
 ## Initial vertical slice
 - One drivable placeholder car.
 - One compact test road and environment.
-- A source catalog for 60 fictional vehicle entries and 20 paint swatches.
+- A source catalog for 90 vehicle entries (including 30 Pakistan-market Suzuki, Toyota and Honda models) and 20 paint swatches.
 - Prototype garage selection controls and two waypoint-driven AI rivals.
 - A separate Pakistan city greybox scene generator for early layout iteration.
 - Touch controls and speed display.
