@@ -21,6 +21,7 @@ namespace PakistanStreetRacing
         {
             selectedVehicleIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedKey, 0), 0, GarageCatalog.VehicleCount - 1);
             selectedPaintIndex = Mathf.Clamp(PlayerPrefs.GetInt(PaintKey, 0), 0, GarageCatalog.Paints.Length - 1);
+            if (carVisual == null) carVisual = GetComponent<ProceduralCarVisual>();
             ApplySelection();
         }
 
@@ -48,6 +49,7 @@ namespace PakistanStreetRacing
         {
             vehicleController = controller;
             paintRenderers = renderers;
+            if (carVisual == null) carVisual = GetComponent<ProceduralCarVisual>();
             ApplySelection();
         }
 
@@ -59,6 +61,8 @@ namespace PakistanStreetRacing
                 vehicleController.ApplyGarageStats(Mathf.Lerp(6500f, 14500f, data.acceleration),
                     Mathf.Lerp(140f, 330f, data.topSpeed));
             }
+            if (carVisual != null) carVisual.ApplyDefinition(SelectedVehicle, GarageCatalog.Paints[selectedPaintIndex]);
+            if (carVisual != null) paintRenderers = carVisual.GetPaintRenderers();
             ApplyPaint();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
         }
