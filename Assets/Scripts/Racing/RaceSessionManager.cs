@@ -47,8 +47,9 @@ namespace PakistanStreetRacing
             ResetRace();
         }
 
-        public void TryPassGate(int gateIndex)
+        public void TryPassGate(int gateIndex, Transform vehicleRoot)
         {
+            if (player != null && vehicleRoot != player) return;
             if (finished || gateIndex != nextGate) return;
             nextGate++;
             if (nextGate >= checkpointCount)
