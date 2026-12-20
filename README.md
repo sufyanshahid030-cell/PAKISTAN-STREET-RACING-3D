@@ -42,3 +42,6 @@ The repository contains an early Unity source prototype and an Editor scene gene
 Create a Unity 6 LTS 3D URP project, copy this repository's Assets folder into it, then follow docs/UNITY_SETUP.md. The generated scene is a greybox test scene, not final game art.
 
 See docs/GAME_DESIGN.md and docs/ROADMAP.md.
+
+### City lighting prototype
+The Pakistan city greybox builder now creates boulevard/cross-avenue lane markings and warm street lamps that switch on automatically during the night portion of the day/night cycle. These remain greybox visuals; final road materials, realistic buildings, skybox, vehicle headlights and weather are still planned.
