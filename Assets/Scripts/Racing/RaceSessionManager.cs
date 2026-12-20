@@ -201,7 +201,11 @@ namespace PakistanStreetRacing
                 }
             }
             for (int i = 0; i < registeredDrivers.Count; i++)
-                if (registeredDrivers[i] != null) registeredDrivers[i].enabled = raceStarted;
+                if (registeredDrivers[i] != null)
+                {
+                    registeredDrivers[i].ResetForRace();
+                    registeredDrivers[i].enabled = raceStarted;
+                }
             for (int i = registeredCompetitors.Count - 1; i >= 0; i--)
             {
                 Transform competitor = registeredCompetitors[i];
