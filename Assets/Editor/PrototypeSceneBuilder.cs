@@ -49,7 +49,7 @@ public static class PrototypeSceneBuilder
 
         GameObject raceObject = new GameObject("Race Session");
         RaceSessionManager race = raceObject.AddComponent<RaceSessionManager>();
-        race.Configure(3);
+        race.Configure(3, car.transform);
         CreateRaceGate("Checkpoint 1", 0, new Vector3(0f, 1.5f, 8f), race);
         CreateRaceGate("Checkpoint 2", 1, new Vector3(0f, 1.5f, 27f), race);
         CreateRaceGate("Finish Line", 2, new Vector3(0f, 1.5f, 45f), race);
@@ -111,6 +111,24 @@ public static class PrototypeSceneBuilder
 
         GameObject cameraButton = CreateButton(canvasObject.transform, "CAMERA", new Vector2(1f, 1f), new Vector2(-115f, -75f), new Vector2(175f, 65f));
         cameraButton.AddComponent<CameraToggleButton>().Configure(switcher);
+
+        GameObject pausePanel = new GameObject("Pause Panel", typeof(RectTransform), typeof(Image));
+        pausePanel.transform.SetParent(canvasObject.transform, false);
+        RectTransform pauseRect = pausePanel.GetComponent<RectTransform>();
+        pauseRect.anchorMin = new Vector2(0.5f, 0.5f);
+        pauseRect.anchorMax = new Vector2(0.5f, 0.5f);
+        pauseRect.pivot = new Vector2(0.5f, 0.5f);
+        pauseRect.anchoredPosition = Vector2.zero;
+        pauseRect.sizeDelta = new Vector2(560f, 390f);
+        pausePanel.GetComponent<Image>().color = new Color(0.025f, 0.045f, 0.075f, 0.96f);
+
+        CreateText(pausePanel.transform, "Pause Title", "RACE PAUSED", new Vector2(0.5f, 1f), new Vector2(0f, -65f), new Vector2(460f, 70f), 34, TextAnchor.MiddleCenter);
+        GameObject resumeObject = CreateButton(pausePanel.transform, "RESUME", new Vector2(0.5f, 0.5f), new Vector2(0f, 35f), new Vector2(330f, 70f));
+        GameObject restartObject = CreateButton(pausePanel.transform, "RESTART RACE", new Vector2(0.5f, 0.5f), new Vector2(0f, -65f), new Vector2(330f, 70f));
+        GameObject pauseObject = CreateButton(canvasObject.transform, "PAUSE", new Vector2(1f, 1f), new Vector2(-115f, -155f), new Vector2(175f, 65f));
+
+        RacePauseMenu pauseMenu = canvasObject.AddComponent<RacePauseMenu>();
+        pauseMenu.Configure(race, pausePanel, pauseObject.GetComponent<Button>(), resumeObject.GetComponent<Button>(), restartObject.GetComponent<Button>());
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/Prototype.unity");
