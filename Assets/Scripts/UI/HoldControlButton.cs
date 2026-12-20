@@ -4,7 +4,7 @@ namespace PakistanStreetRacing
 {
     public sealed class HoldControlButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
-        public enum Control { Left, Right, Throttle, Brake, Handbrake }
+        public enum Control { Left, Right, Throttle, Brake, Reverse, Handbrake }
         [SerializeField] private MobileVehicleInput input;
         [SerializeField] private Control control;
         public void Configure(MobileVehicleInput target, Control type) { input = target; control = type; }
@@ -17,6 +17,7 @@ namespace PakistanStreetRacing
                 case Control.Right: input.SetSteer(1f); break;
                 case Control.Throttle: input.SetThrottle(1f); break;
                 case Control.Brake: input.SetBrake(1f); break;
+                case Control.Reverse: input.SetThrottle(-1f); break;
                 case Control.Handbrake: input.SetHandbrake(1f); break;
             }
         }
@@ -29,7 +30,8 @@ namespace PakistanStreetRacing
             {
                 case Control.Left:
                 case Control.Right: input.SetSteer(0f); break;
-                case Control.Throttle: input.SetThrottle(0f); break;
+                case Control.Throttle:
+                case Control.Reverse: input.SetThrottle(0f); break;
                 case Control.Brake: input.SetBrake(0f); break;
                 case Control.Handbrake: input.SetHandbrake(0f); break;
             }
