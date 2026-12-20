@@ -28,3 +28,5 @@ jobs:
         run: python tools/validate_phase5.py
       - name: Validate Phase 6 racing modes
         run: python tools/validate_phase6.py
+      - name: Validate Phase 7 career and story
+        run: python tools/validate_phase7.py
