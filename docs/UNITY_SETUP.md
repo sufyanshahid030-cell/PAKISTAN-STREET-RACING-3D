@@ -40,3 +40,6 @@ The prototype source now includes an Ultra HDR post-processing preset and an in-
 5. Test Ultra HDR on the actual Android device. If frame rate or temperature is poor, use High or Balanced from the in-game GRAPHICS button.
 
 The Ultra HDR preset enables camera HDR, ACES tonemapping, color grading, bloom and vignette, with a 4x MSAA request and 60 FPS target. Actual HDR output depends on the phone display, GPU, Android graphics driver and URP Asset; the preset cannot force a non-HDR display to become HDR. The current car/world meshes are still procedural greybox assets, so post-processing alone does not make them final photorealistic art. Use Performance or Balanced on lower-end devices to avoid overheating and frame drops.
+
+### City blockout lighting
+Run **PSR → World → Create Pakistan City Blockout** to regenerate the greybox. It now includes simple road markings and warm street lamps controlled by the day/night cycle. The lamps are intentionally shadowless to keep the prototype mobile-friendly. This is a lighting prototype, not a finished city art pass.
