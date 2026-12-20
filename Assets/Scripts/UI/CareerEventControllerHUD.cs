@@ -1,0 +1,53 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PakistanStreetRacing
+{
+    public sealed class CareerEventControllerHUD : MonoBehaviour
+    {
+        [SerializeField] private CareerEventController career;
+        [SerializeField] private Text eventLabel;
+        [SerializeField] private Button startButton;
+
+        public void Configure(CareerEventController controller, Text label, Button start)
+        {
+            career = controller;
+            eventLabel = label;
+            startButton = start;
+            if (startButton != null) startButton.onClick.AddListener(StartEvent);
+            Refresh();
+        }
+
+        private void StartEvent()
+        {
+            if (career != null) career.StartNextEvent();
+        }
+
+        private void Update() => Refresh();
+
+        private void Refresh()
+        {
+            if (career == null) return;
+            if (eventLabel != null)
+            {
+                if (career.IsCareerComplete) eventLabel.text = career.Status;
+                else eventLabel.text = "CAREER " + (career.Current.chapter) + " | " +
+                    career.Current.title + " - " + career.Current.district + "\\n" +
+                    "REWARD Rs " + career.Current.cashReward.ToString("N0") +
+                    " | REP " + career.Current.reputationReward + "\\n" + career.Status;
+            }
+            if (startButton != null)
+            {
+                Text label = startButton.GetComponentInChildren<Text>();
+                if (label != null) label.text = career.IsCareerComplete ? "CAREER COMPLETE" :
+                    career.IsActive ? "EVENT ACTIVE" : "START CAREER EVENT";
+                startButton.interactable = !career.IsCareerComplete && !career.IsActive;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (startButton != null) startButton.onClick.RemoveListener(StartEvent);
+        }
+    }
+}
