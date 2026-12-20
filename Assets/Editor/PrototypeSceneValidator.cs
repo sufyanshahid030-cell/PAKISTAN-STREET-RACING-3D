@@ -46,29 +46,59 @@ public static class PrototypeSceneValidator
             Require<EventSystem>(roots, "event system");
             Require<GraphicRaycaster>(roots, "HUD graphic raycaster");
 
+            MobileVehicleInput mobileInput = Require<MobileVehicleInput>(roots, "mobile input");
             HoldControlButton[] controls = Find<HoldControlButton>(roots);
-            if (controls.Length < 7)
-                throw new InvalidOperationException("Expected seven mobile driving hold controls; found " + controls.Length + ".");
+            if (controls.Length != 7)
+                throw new InvalidOperationException("Expected exactly seven mobile driving hold controls; found " + controls.Length + ".");
+            System.Collections.Generic.HashSet<HoldControlButton.Control> assignedControls =
+                new System.Collections.Generic.HashSet<HoldControlButton.Control>();
+            foreach (HoldControlButton control in controls)
+            {
+                if (control.Input != mobileInput)
+                    throw new InvalidOperationException("A mobile hold control is not wired to the player input component: " + control.name);
+                if (!assignedControls.Add(control.AssignedControl))
+                    throw new InvalidOperationException("Duplicate mobile hold control: " + control.AssignedControl);
+            }
+            if (assignedControls.Count != 7)
+                throw new InvalidOperationException("One or more mobile driving controls are missing.");
 
+            RaceSessionManager race = Require<RaceSessionManager>(roots, "race session");
             RaceGate[] gates = Find<RaceGate>(roots);
             if (gates.Length != 3)
                 throw new InvalidOperationException("Expected three prototype race gates; found " + gates.Length + ".");
+            bool[] gateIndexes = new bool[3];
+            foreach (RaceGate gate in gates)
+            {
+                if (gate.Race != race || gate.GateIndex < 0 || gate.GateIndex >= gateIndexes.Length)
+                    throw new InvalidOperationException("Race gate has an invalid index or is bound to another race session: " + gate.name);
+                if (gateIndexes[gate.GateIndex])
+                    throw new InvalidOperationException("Duplicate race gate index: " + gate.GateIndex);
+                gateIndexes[gate.GateIndex] = true;
+                BoxCollider gateCollider = gate.GetComponent<BoxCollider>();
+                if (gateCollider == null || !gateCollider.isTrigger)
+                    throw new InvalidOperationException("Race gate must use a trigger BoxCollider: " + gate.name);
+            }
 
             Camera[] cameras = Find<Camera>(roots);
-            if (cameras.Length < 2)
-                throw new InvalidOperationException("Expected chase and cockpit cameras.");
+            if (cameras.Length != 2)
+                throw new InvalidOperationException("Prototype must contain exactly the chase and cockpit cameras.");
 
-            VehicleCameraSwitcher switcher = Find<VehicleCameraSwitcher>(roots)[0];
-            if (switcher == null)
-                throw new InvalidOperationException("Camera switcher reference is missing.");
+            VehicleCameraSwitcher switcher = Require<VehicleCameraSwitcher>(roots, "camera switcher");
+            if (switcher.ChaseCamera == null || switcher.CockpitCamera == null ||
+                switcher.ChaseCamera == switcher.CockpitCamera)
+                throw new InvalidOperationException("Camera switcher must reference distinct chase and cockpit cameras.");
+            if (switcher.ChaseCamera.GetComponent<AudioListener>() == null ||
+                switcher.CockpitCamera.GetComponent<AudioListener>() == null)
+                throw new InvalidOperationException("Both camera views must have an AudioListener for switching.");
 
-            RaceSessionManager race = Find<RaceSessionManager>(roots)[0];
-            if (race.PlayerTransform == null || race.CompetitorCount < 3)
-                throw new InvalidOperationException("Race session must bind the player and two AI competitors.");
+            if (race.PlayerTransform == null || race.CompetitorCount != 3)
+                throw new InvalidOperationException("Race session must bind exactly one player and two AI competitors.");
 
             PlayerProgression progression = Require<PlayerProgression>(roots, "player progression");
             if (progression == null)
                 throw new InvalidOperationException("Player progression component is missing.");
+            if (race.PlayerTransform.GetComponent<PlayerProgression>() != progression)
+                throw new InvalidOperationException("Race session player must reference the same progression component.");
 
             EditorSceneManager.SaveScene(scene);
             Debug.Log("PSR Phase 1 scene validation passed. Scene objects: " + count +
