@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Static Phase 8 multiplayer contract checks; does not provide or test a network backend."""
+from pathlib import Path
+import sys
+
+root = Path(__file__).resolve().parents[1]
+files = {
+    "session": root / "Assets/Scripts/Multiplayer/MultiplayerSessionCoordinator.cs",
+    "rules": root / "Assets/Scripts/Modes/RaceModeRules.cs",
+    "modes": root / "Assets/Scripts/Modes/GameModeCatalog.cs",
+}
+errors = []
+src = {}
+for key, path in files.items():
+    if not path.is_file():
+        errors.append(f"missing {key}: {path.relative_to(root)}")
+    else:
+        src[key] = path.read_text(encoding="utf-8")
+
+checks = {
+    "session": (
+        "MultiplayerSessionState", "MultiplayerRoomSettings", "IMultiplayerTransport",
+        "CreatePrivateRoom", "JoinRoom", "SetLocalReady", "TryStartRace",
+        "ApplyServerRoster", "AcceptServerResult", "serverVerified",
+        "verificationToken", "Only the room host", "Offline play remains available",
+        "State = MultiplayerSessionState.Racing"
+    ),
+    "rules": ("Network modes must not award offline career progress", "IsPlayableOffline"),
+    "modes": ("OnlineRace", "PrivateFriendMatch", "requiresNetwork")
+}
+for key, tokens in checks.items():
+    if key in src:
+        for token in tokens:
+            if token not in src[key]:
+                errors.append(f"{key} missing contract: {token}")
+
+if "session" in src:
+    if "players.Count < 2" not in src["session"]:
+        errors.append("race start must require at least two players")
+    if "if (!players[i].isReady)" not in src["session"]:
+        errors.append("race start must require all players ready")
+    if "result.playerId != localPlayerId" not in src["session"]:
+        errors.append("server result must belong to local player")
+
+if errors:
+    print("\n".join("ERROR: " + item for item in errors))
+    sys.exit(1)
+print("Phase 8 static checks passed: backend adapter contract, private room flow, ready/host gates, roster validation and verified-result guard.")
+print("Note: no networking provider is installed or connected; live multiplayer and Unity/Android tests remain outstanding.")
