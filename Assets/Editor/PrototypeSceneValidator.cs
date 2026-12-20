@@ -66,7 +66,7 @@ public static class PrototypeSceneValidator
             if (race.PlayerTransform == null || race.CompetitorCount < 3)
                 throw new InvalidOperationException("Race session must bind the player and two AI competitors.");
 
-            PlayerProgression progression = Find<PlayerProgression>(roots)[0];
+            PlayerProgression progression = Require<PlayerProgression>(roots, "player progression");
             if (progression == null)
                 throw new InvalidOperationException("Player progression component is missing.");
 
