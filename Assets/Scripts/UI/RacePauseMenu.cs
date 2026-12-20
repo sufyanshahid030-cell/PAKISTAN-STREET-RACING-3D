@@ -1,0 +1,65 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PakistanStreetRacing
+{
+    public sealed class RacePauseMenu : MonoBehaviour
+    {
+        [SerializeField] private RaceSessionManager race;
+        [SerializeField] private GameObject panel;
+        [SerializeField] private Button pauseButton;
+        [SerializeField] private Button resumeButton;
+        [SerializeField] private Button restartButton;
+        private bool isPaused;
+
+        public void Configure(RaceSessionManager session, GameObject menuPanel, Button pause, Button resume, Button restart)
+        {
+            race = session;
+            panel = menuPanel;
+            pauseButton = pause;
+            resumeButton = resume;
+            restartButton = restart;
+
+            if (pauseButton != null) pauseButton.onClick.AddListener(TogglePause);
+            if (resumeButton != null) resumeButton.onClick.AddListener(Resume);
+            if (restartButton != null) restartButton.onClick.AddListener(Restart);
+            if (panel != null) panel.SetActive(false);
+            SetPaused(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (isPaused) Time.timeScale = 1f;
+        }
+
+        public void TogglePause()
+        {
+            if (isPaused) Resume();
+            else Pause();
+        }
+
+        public void Pause()
+        {
+            if (race != null && race.IsFinished) return;
+            SetPaused(true);
+        }
+
+        public void Resume()
+        {
+            SetPaused(false);
+        }
+
+        public void Restart()
+        {
+            SetPaused(false);
+            if (race != null) race.ResetRace();
+        }
+
+        private void SetPaused(bool paused)
+        {
+            isPaused = paused;
+            Time.timeScale = paused ? 0f : 1f;
+            if (panel != null) panel.SetActive(paused);
+        }
+    }
+}
