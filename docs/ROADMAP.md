@@ -14,7 +14,7 @@
 - [x] Source: race timer and checkpoint progression HUD.
 - [ ] Unity compile and generated-scene play test.
 - [ ] Tune handling and test on Android device.
-- [ ] Pause/restart flow and complete race results screen.
+- [x] Source: pause/resume overlay and race restart with player reset.\n- [ ] Complete race results screen and Unity play-test.
 
 ## Phase 2 — Core game systems
 - [ ] Vehicle data/configuration and garage.
