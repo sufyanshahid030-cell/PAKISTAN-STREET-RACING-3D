@@ -21,6 +21,8 @@ public static class PrototypeSceneBuilder
         Light light = sun.AddComponent<Light>();
         light.type = LightType.Directional;
         light.intensity = 1.15f;
+        light.shadows = LightShadows.Soft;
+        light.shadowStrength = 0.92f;
         sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
 
         GameObject road = GameObject.CreatePrimitive(PrimitiveType.Cube);
