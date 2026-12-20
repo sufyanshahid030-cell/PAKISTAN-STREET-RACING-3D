@@ -9,10 +9,10 @@ catalog_path = root / "Assets/Scripts/Garage/GarageCatalog.cs"
 selection_path = root / "Assets/Scripts/Garage/GarageSelection.cs"
 visual_path = root / "Assets/Scripts/Garage/ProceduralCarVisual.cs"
 hud_path = root / "Assets/Scripts/Garage/GarageHUD.cs"
-upgrade_path = root / "Assets/Scripts/Garage/VehicleUpgradeSystem.cs"
+upgrade_path = root / "Assets/Scripts/Garage/VehicleUpgradeSystem.cs"\nbuilder_path = root / "Assets/Editor/PrototypeSceneBuilder.cs"
 errors = []
 
-for path in (catalog_path, selection_path, visual_path, hud_path, upgrade_path):
+for path in (catalog_path, selection_path, visual_path, hud_path, upgrade_path, builder_path):
     if not path.is_file():
         errors.append(f"missing garage source: {path.relative_to(root)}")
 
@@ -51,7 +51,7 @@ if selection_path.is_file():
     if "upgrades.ApplyTo(vehicleController, SelectedVehicle)" not in source:
         errors.append("garage selection does not apply persistent vehicle upgrades")
 
-if visual_path.is_file():
+if hud_path.is_file():\n    source = hud_path.read_text(encoding="utf-8")\n    for token in ("UpgradeEngine", "UpgradeHandling", "UpgradeBrakes", "GetUpgradeLevel"):\n        if token not in source:\n            errors.append(f"garage upgrade HUD action missing: {token}")\n\nif builder_path.is_file():\n    source = builder_path.read_text(encoding="utf-8")\n    for token in ("ENGINE UPGRADE", "HANDLING UPGRADE", "BRAKES UPGRADE", "garageHud.UpgradeEngine", "garageHud.UpgradeHandling", "garageHud.UpgradeBrakes"):\n        if token not in source:\n            errors.append(f"prototype garage HUD wiring missing: {token}")\n\nif visual_path.is_file():
     source = visual_path.read_text(encoding="utf-8")
     for token in ("ApplyDefinition", "CreateWheel", "Front Windshield", "Front Grille", "Pickup Bed"):
         if token not in source:
@@ -66,5 +66,5 @@ if hud_path.is_file():
 if errors:
     print("\\n".join("ERROR: " + item for item in errors))
     sys.exit(1)
-print("Phase 3 garage/catalog static checks passed: 90 entries, 20 paints, Suzuki/Toyota/Honda allocation and ownership flow.")
+print("Phase 3 garage/catalog static checks passed: 90 entries, 20 paints, Pakistani make allocation, ownership, upgrades and prototype HUD wiring.")
 print("Note: procedural silhouettes are prototypes; licensed detailed car models and Unity/device tests remain outstanding.")
