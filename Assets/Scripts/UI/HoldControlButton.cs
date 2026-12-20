@@ -7,6 +7,9 @@ namespace PakistanStreetRacing
         public enum Control { Left, Right, Throttle, Brake, Reverse, Handbrake, Nitro }
         [SerializeField] private MobileVehicleInput input;
         [SerializeField] private Control control;
+        public MobileVehicleInput Input => input;
+        public Control AssignedControl => control;
+
         public void Configure(MobileVehicleInput target, Control type) { input = target; control = type; }
         public void OnPointerDown(PointerEventData eventData)
         {
