@@ -8,12 +8,16 @@ namespace PakistanStreetRacing
         [SerializeField] private GarageSelection garage;
         [SerializeField] private Text vehicleText;
         [SerializeField] private Text paintText;
+        [SerializeField] private Text cashText;
+        [SerializeField] private Button buyButton;
 
-        public void Configure(GarageSelection selection, Text vehicleLabel, Text paintLabel)
+        public void Configure(GarageSelection selection, Text vehicleLabel, Text paintLabel, Text cashLabel = null, Button purchaseButton = null)
         {
             garage = selection;
             vehicleText = vehicleLabel;
             paintText = paintLabel;
+            cashText = cashLabel;
+            buyButton = purchaseButton;
             Refresh();
             if (garage != null) garage.SelectionChanged += OnSelectionChanged;
         }
@@ -26,17 +30,31 @@ namespace PakistanStreetRacing
         public void NextVehicle() { if (garage != null) garage.SelectNextVehicle(); }
         public void PreviousVehicle() { if (garage != null) garage.SelectPreviousVehicle(); }
         public void NextPaint() { if (garage != null) garage.SelectPaint(garage.SelectedPaintIndex + 1); }
+        public void BuySelected()
+        {
+            if (garage == null) return;
+            bool purchased = garage.BuySelectedVehicle();
+            if (!purchased) Debug.Log("Not enough cash to purchase this vehicle.");
+            Refresh();
+        }
 
         private void OnSelectionChanged(VehicleDefinition vehicle, int paintIndex) => Refresh();
+
         private void Refresh()
         {
             if (garage == null) return;
+            VehicleDefinition data = garage.SelectedVehicle;
+            bool owned = garage.SelectedVehicleOwned;
             if (vehicleText != null)
-            {
-                VehicleDefinition data = garage.SelectedVehicle;
-                vehicleText.text = data.displayName + "  |  " + data.className + "  |  " + (garage.SelectedVehicleIndex + 1) + "/" + GarageCatalog.VehicleCount;
-            }
+                vehicleText.text = data.displayName + " | " + data.className + " | " + (garage.SelectedVehicleIndex + 1) + "/" + GarageCatalog.VehicleCount + (owned ? " | OWNED" : " | LOCKED Rs " + data.unlockCost);
             if (paintText != null) paintText.text = "PAINT " + (garage.SelectedPaintIndex + 1) + "/20";
+            if (cashText != null) cashText.text = "CASH Rs " + garage.Cash;
+            if (buyButton != null)
+            {
+                buyButton.interactable = !owned && garage.Cash >= data.unlockCost;
+                Text label = buyButton.GetComponentInChildren<Text>();
+                if (label != null) label.text = owned ? "OWNED" : "BUY Rs " + data.unlockCost;
+            }
         }
     }
 }
