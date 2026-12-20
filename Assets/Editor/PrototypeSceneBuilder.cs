@@ -71,6 +71,11 @@ public static class PrototypeSceneBuilder
 
         race.RegisterCompetitor(CreateAIOpponent("AI Rival 1", new Vector3(-5f, 0.65f, -8f), new Color(0.72f, 0.12f, 0.08f), -5f));
         race.RegisterCompetitor(CreateAIOpponent("AI Rival 2", new Vector3(5f, 0.65f, -8f), new Color(0.82f, 0.62f, 0.08f), 5f));
+        
+        // Put timed stop-line signals on both AI lanes so the prototype exercises
+        // the same traffic-signal compliance used by waypoint-driven traffic.
+        CreateTrafficSignal("Left Lane Traffic Signal", -5f, 17f, 2f);
+        CreateTrafficSignal("Right Lane Traffic Signal", 5f, 35f, 8f);
 
         GameObject chaseObject = new GameObject("Chase Camera");
         Camera chase = chaseObject.AddComponent<Camera>();
@@ -406,6 +411,46 @@ public static class PrototypeSceneBuilder
         }
         driver.Configure(route, true);
         return opponent.transform;
+    }
+
+    private static void CreateTrafficSignal(string label, float laneX, float roadZ, float phaseOffset)
+    {
+        GameObject signal = new GameObject(label);
+        signal.transform.position = new Vector3(laneX, 0.85f, roadZ);
+
+        // The stop-line collider is intentionally solid so AI sphere casts can
+        // detect it; WaypointAIDriver excludes signal colliders from obstacle avoidance.
+        BoxCollider stopLine = signal.AddComponent<BoxCollider>();
+        stopLine.size = new Vector3(3.6f, 1.7f, 0.7f);
+
+        GameObject housing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        housing.name = "Signal Housing";
+        housing.transform.SetParent(signal.transform, false);
+        housing.transform.localPosition = new Vector3(0f, 1.65f, 0f);
+        housing.transform.localScale = new Vector3(0.48f, 1.25f, 0.35f);
+        SetColor(housing, new Color(0.035f, 0.04f, 0.045f));
+        Collider housingCollider = housing.GetComponent<Collider>();
+        if (housingCollider != null) Object.DestroyImmediate(housingCollider);
+
+        GameObject green = CreateSignalLamp(signal.transform, "Green Lamp", new Vector3(0f, 1.22f, 0.19f), new Color(0.1f, 0.95f, 0.25f));
+        GameObject yellow = CreateSignalLamp(signal.transform, "Yellow Lamp", new Vector3(0f, 1.65f, 0.19f), new Color(1f, 0.72f, 0.08f));
+        GameObject red = CreateSignalLamp(signal.transform, "Red Lamp", new Vector3(0f, 2.08f, 0.19f), new Color(1f, 0.08f, 0.06f));
+
+        TrafficSignalController controller = signal.AddComponent<TrafficSignalController>();
+        controller.Configure(10f, 2.5f, 9f, green, yellow, red, phaseOffset);
+    }
+
+    private static GameObject CreateSignalLamp(Transform parent, string label, Vector3 localPosition, Color color)
+    {
+        GameObject lamp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        lamp.name = label;
+        lamp.transform.SetParent(parent, false);
+        lamp.transform.localPosition = localPosition;
+        lamp.transform.localScale = Vector3.one * 0.27f;
+        SetColor(lamp, color);
+        Collider lampCollider = lamp.GetComponent<Collider>();
+        if (lampCollider != null) Object.DestroyImmediate(lampCollider);
+        return lamp;
     }
 
     private static void CreateRaceGate(string label, int index, Vector3 position, RaceSessionManager race)
