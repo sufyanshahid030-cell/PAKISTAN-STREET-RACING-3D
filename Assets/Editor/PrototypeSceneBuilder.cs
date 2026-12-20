@@ -181,12 +181,19 @@ public static class PrototypeSceneBuilder
         GameObject nextCarButton = CreateButton(canvasObject.transform, "CAR +", new Vector2(0f, 1f), new Vector2(280f, -155f), new Vector2(150f, 55f));
         GameObject paintButton = CreateButton(canvasObject.transform, "NEXT PAINT", new Vector2(0f, 1f), new Vector2(195f, -220f), new Vector2(190f, 55f));
         GameObject buyCarButton = CreateButton(canvasObject.transform, "BUY", new Vector2(0f, 1f), new Vector2(195f, -285f), new Vector2(190f, 55f));
+        Text garageUpgradeText = CreateText(canvasObject.transform, "Garage Upgrades", "UPGRADES  ENGINE 0/5  HANDLING 0/5  BRAKES 0/5", new Vector2(0f, 1f), new Vector2(250f, -335f), new Vector2(620f, 38f), 14, TextAnchor.MiddleLeft);
+        GameObject engineUpgradeButton = CreateButton(canvasObject.transform, "ENGINE UPGRADE", new Vector2(0f, 1f), new Vector2(110f, -390f), new Vector2(170f, 48f));
+        GameObject handlingUpgradeButton = CreateButton(canvasObject.transform, "HANDLING UPGRADE", new Vector2(0f, 1f), new Vector2(300f, -390f), new Vector2(180f, 48f));
+        GameObject brakesUpgradeButton = CreateButton(canvasObject.transform, "BRAKES UPGRADE", new Vector2(0f, 1f), new Vector2(495f, -390f), new Vector2(170f, 48f));
         GarageHUD garageHud = canvasObject.AddComponent<GarageHUD>();
-        garageHud.Configure(garage, garageVehicleText, garagePaintText, garageCashText, buyCarButton.GetComponent<Button>());
+        garageHud.Configure(garage, garageVehicleText, garagePaintText, garageCashText, buyCarButton.GetComponent<Button>(), garageUpgradeText);
         buyCarButton.GetComponent<Button>().onClick.AddListener(garageHud.BuySelected);
         previousCarButton.GetComponent<Button>().onClick.AddListener(garageHud.PreviousVehicle);
         nextCarButton.GetComponent<Button>().onClick.AddListener(garageHud.NextVehicle);
         paintButton.GetComponent<Button>().onClick.AddListener(garageHud.NextPaint);
+        engineUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeEngine);
+        handlingUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeHandling);
+        brakesUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeBrakes);
 
         Text timerText = CreateText(canvasObject.transform, "Race Timer", "00:00.00", new Vector2(0.5f, 1f), new Vector2(0f, -125f), new Vector2(260f, 45f), 24, TextAnchor.MiddleCenter);
         Text statusText = CreateText(canvasObject.transform, "Race Status", "RACE IN PROGRESS", new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(420f, 42f), 20, TextAnchor.MiddleCenter);
