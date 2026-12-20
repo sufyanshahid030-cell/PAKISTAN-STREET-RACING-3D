@@ -45,9 +45,14 @@ Online modes are planned, not guaranteed to be operational in the zero-budget re
 ## Initial vertical slice
 - One drivable placeholder car.
 - One compact test road and environment.
+- A source catalog for 60 fictional vehicle entries and 20 paint swatches.
+- Prototype garage selection controls and two waypoint-driven AI rivals.
+- A separate Pakistan city greybox scene generator for early layout iteration.
 - Touch controls and speed display.
 - Switchable chase/cockpit cameras.
 - Pause/restart and a short timed race loop.
+- Offline local progression data for cash, reputation, wins and chapter unlocks.
+- A data catalog for all 15 intended modes (mode gameplay remains staged).
 - Save/load smoke test.
 
 ## Performance and quality gates
