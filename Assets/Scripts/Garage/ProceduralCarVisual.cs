@@ -62,9 +62,13 @@ namespace PakistanStreetRacing
             paintParts.Clear();
 
             CreatePart("Lower Body", PrimitiveType.Cube, new Vector3(0f, 0.02f, 0f), new Vector3(width, 0.48f, length), bodyColor, true);
+            CreatePart("Front Bonnet", PrimitiveType.Cube, new Vector3(0f, 0.31f, length * 0.34f), new Vector3(width * 0.91f, 0.13f, length * 0.25f), bodyColor, true);
+            if (sedan || !hatch)
+                CreatePart("Rear Deck", PrimitiveType.Cube, new Vector3(0f, 0.31f, -length * 0.39f), new Vector3(width * 0.88f, 0.12f, length * 0.17f), bodyColor, true);
             CreatePart("Upper Cabin", PrimitiveType.Cube, new Vector3(0f, 0.48f, cabinZ), new Vector3(width * 0.78f, cabinHeight, length * cabinLength), bodyColor, true);
-            CreatePart("Front Windshield", PrimitiveType.Cube, new Vector3(0f, 0.72f, length * 0.16f), new Vector3(width * 0.70f, 0.025f, 0.48f), new Color(0.06f,0.13f,0.19f), false);
-            CreatePart("Rear Windshield", PrimitiveType.Cube, new Vector3(0f, 0.70f, -length * (hatch ? 0.30f : 0.36f)), new Vector3(width * 0.68f, 0.025f, 0.38f), new Color(0.06f,0.13f,0.19f), false);
+            CreatePart("Front Windshield", PrimitiveType.Cube, new Vector3(0f, 0.72f, length * 0.16f), new Vector3(width * 0.70f, 0.035f, 0.48f), new Color(0.06f,0.13f,0.19f), false);
+            CreatePart("Rear Windshield", PrimitiveType.Cube, new Vector3(0f, 0.70f, -length * (hatch ? 0.30f : 0.36f)), new Vector3(width * 0.68f, 0.035f, 0.38f), new Color(0.06f,0.13f,0.19f), false);
+            CreatePart("Roof Panel", PrimitiveType.Cube, new Vector3(0f, 0.48f + cabinHeight * 0.49f, cabinZ), new Vector3(width * 0.70f, 0.045f, length * cabinLength * 0.78f), bodyColor, true);
             CreatePart("Front Bumper", PrimitiveType.Cube, new Vector3(0f,-0.13f,length*0.49f), new Vector3(width*0.96f,0.18f,0.16f), new Color(0.11f,0.12f,0.14f), false);
             CreatePart("Rear Bumper", PrimitiveType.Cube, new Vector3(0f,-0.13f,-length*0.49f), new Vector3(width*0.96f,0.18f,0.16f), new Color(0.11f,0.12f,0.14f), false);
 
@@ -72,8 +76,13 @@ namespace PakistanStreetRacing
             {
                 float x = side * width * 0.5f;
                 CreatePart("Side Glass", PrimitiveType.Cube, new Vector3(x*0.79f,0.68f,cabinZ), new Vector3(0.025f,0.27f,length*cabinLength*0.72f), new Color(0.05f,0.12f,0.18f), false);
+                CreatePart("Window Pillar Front", PrimitiveType.Cube, new Vector3(x*0.79f,0.69f,cabinZ + length*cabinLength*0.34f), new Vector3(0.055f,0.31f,0.07f), bodyColor, true);
+                CreatePart("Window Pillar Rear", PrimitiveType.Cube, new Vector3(x*0.79f,0.69f,cabinZ - length*cabinLength*0.34f), new Vector3(0.055f,0.31f,0.07f), bodyColor, true);
+                CreatePart("Door Handle", PrimitiveType.Cube, new Vector3(x*0.91f,0.38f,cabinZ - 0.02f), new Vector3(0.035f,0.045f,0.16f), new Color(0.68f,0.70f,0.72f), false);
+                CreatePart("Side Skirt", PrimitiveType.Cube, new Vector3(x*0.91f,-0.17f,0f), new Vector3(0.10f,0.12f,length*0.55f), new Color(0.09f,0.10f,0.12f), false);
                 CreatePart("Side Mirror", PrimitiveType.Cube, new Vector3(side*width*0.48f,0.51f,length*0.13f), new Vector3(0.12f,0.09f,0.18f), new Color(0.08f,0.09f,0.10f), false);
                 CreatePart("Headlamp", PrimitiveType.Cube, new Vector3(side*width*0.34f,0.03f,length*0.49f), new Vector3(sport?0.40f:0.30f,0.13f,0.04f), new Color(0.92f,0.9f,0.72f), false);
+                CreatePart("Fog Lamp", PrimitiveType.Sphere, new Vector3(side*width*0.36f,-0.10f,length*0.495f), new Vector3(0.12f,0.10f,0.055f), new Color(0.95f,0.83f,0.48f), false);
                 CreatePart("Tail Lamp", PrimitiveType.Cube, new Vector3(side*width*0.35f,0.03f,-length*0.49f), new Vector3(0.28f,0.14f,0.04f), new Color(0.72f,0.035f,0.025f), false);
                 CreateWheel(new Vector3(side*width*0.51f,-0.20f,length*0.32f), sport);
                 CreateWheel(new Vector3(side*width*0.51f,-0.20f,-length*0.32f), sport);
@@ -81,6 +90,14 @@ namespace PakistanStreetRacing
 
             float grilleWidth = Has(name,"Mehran","Alto","Cultus") ? 0.34f : (sport ? 0.48f : 0.38f);
             CreatePart("Front Grille", PrimitiveType.Cube, new Vector3(0f,-0.01f,length*0.505f), new Vector3(width*grilleWidth,0.12f,0.045f), new Color(0.025f,0.03f,0.04f), false);
+            for (int bar = 0; bar < 3; bar++)
+                CreatePart("Grille Slat " + bar, PrimitiveType.Cube,
+                    new Vector3(0f,-0.055f + bar * 0.045f,length*0.512f),
+                    new Vector3(width*grilleWidth*0.88f,0.012f,0.018f), new Color(0.42f,0.45f,0.48f), false);
+            CreatePart("Front Number Plate", PrimitiveType.Cube, new Vector3(0f,-0.15f,length*0.515f),
+                new Vector3(0.38f,0.10f,0.025f), new Color(0.88f,0.88f,0.82f), false);
+            CreatePart("Rear Number Plate", PrimitiveType.Cube, new Vector3(0f,-0.12f,-length*0.515f),
+                new Vector3(0.38f,0.10f,0.025f), new Color(0.88f,0.88f,0.82f), false);
             if (sedan || sport)
                 CreatePart("Rear Lip Spoiler", PrimitiveType.Cube, new Vector3(0f,0.52f,-length*0.40f), new Vector3(width*0.72f,0.055f,0.18f), bodyColor, true);
             if (pickup)
@@ -91,6 +108,13 @@ namespace PakistanStreetRacing
             }
             if (van)
                 CreatePart("Van Roof", PrimitiveType.Cube, new Vector3(0f,0.94f,-0.02f), new Vector3(width*0.82f,0.08f,length*0.58f), bodyColor, true);
+            if (suv || pickup)
+            {
+                CreatePart("Roof Rail Left", PrimitiveType.Cube, new Vector3(-width*0.29f,0.48f+cabinHeight*0.55f,cabinZ),
+                    new Vector3(0.055f,0.06f,length*cabinLength*0.72f), new Color(0.12f,0.13f,0.15f), false);
+                CreatePart("Roof Rail Right", PrimitiveType.Cube, new Vector3(width*0.29f,0.48f+cabinHeight*0.55f,cabinZ),
+                    new Vector3(0.055f,0.06f,length*cabinLength*0.72f), new Color(0.12f,0.13f,0.15f), false);
+            }
 
             visualRoot.localPosition = Vector3.zero;
             visualRoot.localRotation = Quaternion.identity;
