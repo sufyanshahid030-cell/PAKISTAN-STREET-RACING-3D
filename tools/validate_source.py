@@ -120,7 +120,7 @@ if race_session_text and "registeredCompetitors" not in race_session_text:
     errors.append("race session does not preserve registered competitors on reset")
 
 if race_session_text:
-    for token in ("registeredDrivers", "driver.enabled = raceStarted", "registeredDrivers[i].ResetForRace()", "registeredDrivers[i].enabled = raceStarted"):
+    for token in ("registeredDrivers", "driver.enabled = raceStarted && !finished", "registeredDrivers[i].ResetForRace()", "registeredDrivers[i].enabled = raceStarted"):
         if token not in race_session_text:
             errors.append(f"AI countdown gating is missing: {token}")
 
