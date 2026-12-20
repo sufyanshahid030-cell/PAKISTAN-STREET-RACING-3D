@@ -51,6 +51,13 @@ namespace PakistanStreetRacing
             Save();
         }
 
+        public void AwardDrift(int cashReward, int reputationReward)
+        {
+            Cash = Mathf.Max(0, Cash + Mathf.Max(0, cashReward));
+            Reputation = Mathf.Max(0, Reputation + Mathf.Max(0, reputationReward));
+            Save();
+        }
+
         public bool TrySpendCash(int amount)
         {
             if (amount < 0 || Cash < amount) return false;
