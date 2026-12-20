@@ -67,6 +67,7 @@ namespace PakistanStreetRacing
     public interface IMultiplayerTransport
     {
         bool IsConnected { get; }
+        bool Connect(out string error);
         bool CreateRoom(MultiplayerRoomSettings settings, out string error);
         bool JoinRoom(string roomCode, out string error);
         bool SetReady(bool ready, out string error);
@@ -120,7 +121,7 @@ namespace PakistanStreetRacing
             string error;
             if (settings == null || !settings.IsValid(out error)) return Fail(settings == null ? "Room settings are missing." : error);
             State = MultiplayerSessionState.Hosting;
-            if (!transport.IsConnected || !transport.CreateRoom(settings, out error))
+            if ((!transport.IsConnected && !transport.Connect(out error)) || !transport.CreateRoom(settings, out error))
                 return Fail(string.IsNullOrEmpty(error) ? "Could not create room." : error);
             CurrentRoom = settings;
             IsHost = true;
@@ -138,7 +139,7 @@ namespace PakistanStreetRacing
             if (code.Length < 4 || code.Length > 12) return Fail("Enter a valid 4 to 12 character room code.");
             State = MultiplayerSessionState.Joining;
             string error = null;
-            if (!transport.IsConnected || !transport.JoinRoom(code, out error))
+            if ((!transport.IsConnected && !transport.Connect(out error)) || !transport.JoinRoom(code, out error))
                 return Fail(string.IsNullOrEmpty(error) ? "Could not join room." : error);
             IsHost = false;
             State = MultiplayerSessionState.InRoom;
