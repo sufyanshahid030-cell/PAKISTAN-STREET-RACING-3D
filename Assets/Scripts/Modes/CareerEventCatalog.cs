@@ -53,8 +53,8 @@ namespace PakistanStreetRacing
 
         public static CareerEventDefinition Get(int completedEvents)
         {
-            int index = completedEvents < 0 ? 0 : completedEvents;
-            if (index >= Events.Length) index = Events.Length - 1;
+            if (Events == null || Events.Length == 0 || completedEvents >= Events.Length) return null;
+            int index = (completedEvents < 0 ? 0 : completedEvents);
             return Events[index];
         }
 
