@@ -313,6 +313,16 @@ public static class PrototypeSceneBuilder
         policeProgressText.transform.SetParent(modesPanel.transform, false);
         policeStartButton.transform.SetParent(modesPanel.transform, false);
         dragText.transform.SetParent(modesPanel.transform, false);
+        // Keep the 15-mode catalogue in its own left column and separate playable
+        // prototype controls into a two-column grid on the right.
+        SetAnchoredRect(timeTrialStatus.transform, new Vector2(240f, 340f), new Vector2(420f, 44f));
+        SetAnchoredRect(timeTrialButton.transform, new Vector2(240f, 270f), new Vector2(270f, 56f));
+        SetAnchoredRect(parkingStatusText.transform, new Vector2(700f, 340f), new Vector2(420f, 44f));
+        SetAnchoredRect(parkingStartButton.transform, new Vector2(700f, 270f), new Vector2(270f, 56f));
+        SetAnchoredRect(policeStatusText.transform, new Vector2(240f, 135f), new Vector2(420f, 42f));
+        SetAnchoredRect(policeProgressText.transform, new Vector2(240f, 180f), new Vector2(420f, 34f));
+        SetAnchoredRect(policeStartButton.transform, new Vector2(240f, 75f), new Vector2(270f, 56f));
+        SetAnchoredRect(dragText.transform, new Vector2(700f, 135f), new Vector2(420f, 42f));
         CreateText(modesPanel.transform, "Modes Heading", "SELECT YOUR CHALLENGE", new Vector2(0.5f, 0.88f), Vector2.zero, new Vector2(900f, 70f), 28, TextAnchor.MiddleCenter);
         modesPanel.SetActive(false);
 
@@ -562,6 +572,19 @@ public static class PrototypeSceneBuilder
         trigger.isTrigger = true;
         trigger.size = new Vector3(18f, 5f, 1.5f);
         gate.AddComponent<RaceGate>().Configure(index, race);
+    }
+
+    private static void SetAnchoredRect(Transform target, Vector2 position, Vector2 size)
+    {
+        if (target == null) return;
+        RectTransform rect = target as RectTransform;
+        if (rect == null) rect = target.GetComponent<RectTransform>();
+        if (rect == null) return;
+        rect.anchorMin = new Vector2(0.5f, 0f);
+        rect.anchorMax = new Vector2(0.5f, 0f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
     }
 
     private static void CreateHoldButton(Transform parent, string label, Vector2 anchor, Vector2 position, Vector2 size, MobileVehicleInput input, HoldControlButton.Control control)
