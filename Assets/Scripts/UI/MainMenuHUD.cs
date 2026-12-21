@@ -13,6 +13,7 @@ namespace PakistanStreetRacing
         [SerializeField] private GameObject garagePanel;
         [SerializeField] private CanvasGroup canvasGroup;
         private bool menuOpen = true;
+        public GameObject GaragePanel => garagePanel;
 
         public void Configure(Transform player, RaceSessionManager race, GameObject garageScreen)
         {
