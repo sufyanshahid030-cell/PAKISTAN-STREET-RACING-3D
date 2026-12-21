@@ -81,7 +81,7 @@ namespace PakistanStreetRacing
             RectTransform rect = root.GetComponent<RectTransform>();
             rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
             rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
-            root.GetComponent<Image>().color = new Color(0.012f, 0.028f, 0.052f, 0.97f);
+            root.GetComponent<Image>().color = new Color(0.012f, 0.028f, 0.052f, 0.78f);
             canvasGroup = root.GetComponent<CanvasGroup>();
 
             Text brand = MakeText(root.transform, "PSR  /  PAKISTAN STREET RACING", 17, new Vector2(0.08f, 0.88f), new Vector2(0.58f, 0.96f), TextAnchor.MiddleLeft, new Color(0.35f, 0.9f, 1f));
