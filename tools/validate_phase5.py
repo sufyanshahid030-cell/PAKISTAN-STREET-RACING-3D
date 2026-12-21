@@ -40,6 +40,11 @@ if "driver" in sources:
         errors.append("expected one obstacle detection method")
     if "hitCollider.isTrigger" not in sources["driver"]:
         errors.append("AI obstacle detection must ignore trigger colliders")
+    for token in ("Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, direction",
+                  "hitCollider.isTrigger", "hitCollider.GetComponentInParent<TrafficSignalController>()",
+                  "sideHits[i].distance < nearest"):
+        if token not in sources["driver"]:
+            errors.append(f"AI side-clearance filtering missing: {token}")
     for token in ("GetTrafficSignalAhead", "signal.RequiresStop",
                   "hitCollider.GetComponentInParent<TrafficSignalController>()"):
         if token not in sources["driver"]:
