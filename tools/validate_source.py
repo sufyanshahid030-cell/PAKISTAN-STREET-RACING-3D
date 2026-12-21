@@ -96,7 +96,7 @@ if race_hud_path.is_file():
 race_session_path = root / "Assets/Scripts/Racing/RaceSessionManager.cs"
 if race_session_path.is_file():
     race_session = race_session_path.read_text(encoding="utf-8")
-    for token in ("countdownRemaining", "raceStarted", "if (!raceStarted", "CountdownRemaining", "countdownSeconds = float.IsNaN(countdownSeconds)", "countdownRemaining = Mathf.Clamp(countdownSeconds, 0f, 30f)", "float.IsInfinity(seconds) || seconds < 0f"):
+    for token in ("countdownRemaining", "raceStarted", "if (!raceStarted", "CountdownRemaining", "countdownSeconds = float.IsNaN(countdownSeconds)", "countdownRemaining = Mathf.Clamp(countdownSeconds, 0f, 30f)", "float.IsInfinity(seconds)", "seconds = Mathf.Clamp(seconds, 0f, 599999f)"):
         if token not in race_session:
             errors.append(f"race countdown is missing: {token}")
 
