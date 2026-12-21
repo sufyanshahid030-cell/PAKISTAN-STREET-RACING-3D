@@ -24,7 +24,7 @@ checks = {
                "reverseRecoveryTimer", "SetThrottle(-0.42f)", "ResetForRace",
                "laneChangeDistance", "currentLaneOffset", "targetLaneOffset", "laneChangeCooldownTimer",
                "laneReturnSpeed", "Vector3 laneTarget", "junctionPriority",
-               "SetJunctionPermission", "if (!junctionAllowed)"),
+               "SetJunctionPermission", "SetJunctionPriority", "if (!junctionAllowed)"),
     "spawner": ("SpawnTraffic", "ClearTraffic", "PooledVehicleCount",
                 "Range(1, 32)", "SetTrafficEnabled", "Configure"),
     "police": ("StartChase", "captureTimer", "escapeTimer",
@@ -72,7 +72,7 @@ else:
                   "CreateTrafficSignal(\"Right Lane Traffic Signal\"",
                   "TrafficSignalController", "CreateSignalLamp",
                   "CreateTrafficJunction", "Prototype Boulevard Junction",
-                  "TrafficJunctionController", "Police Cruiser 1",
+                  "TrafficJunctionController", "SetJunctionPriority(laneX < 0f ? 6 : 4)", "Police Cruiser 1",
                   "Police Cruiser 2", "policeChase.Configure"):
         if token not in builder:
             errors.append(f"prototype traffic-signal scene integration missing: {token}")
