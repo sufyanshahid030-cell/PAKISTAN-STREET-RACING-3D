@@ -84,6 +84,7 @@ if scene_validator.is_file():
         'Require<RacePauseMenu>',
         'Require<PoliceChaseController>',
         'policeArray.arraySize != 2',
+        'Each police vehicle needs a Rigidbody and vehicle controller',
         'control.Input != mobileInput',
         'control.AssignedControl',
         'gate.Race != race',
