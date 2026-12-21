@@ -183,19 +183,25 @@ namespace PakistanStreetRacing
             for (int i = 0; i < roster.Count; i++)
             {
                 if (roster[i] == null || string.IsNullOrWhiteSpace(roster[i].playerId) ||
-                    !ids.Add(roster[i].playerId)) return Fail("Server roster contains an invalid or duplicate player.");
+                    roster[i].playerId.Trim().Length > 64 ||
+                    string.IsNullOrWhiteSpace(roster[i].displayName) || roster[i].displayName.Trim().Length > 24 ||
+                    string.IsNullOrWhiteSpace(roster[i].vehicleId) || roster[i].vehicleId.Trim().Length > 64 ||
+                    roster[i].paintIndex < 0 || roster[i].paintIndex > 19 ||
+                    roster[i].pingMilliseconds < 0 || roster[i].pingMilliseconds > 9999 ||
+                    !ids.Add(roster[i].playerId.Trim()))
+                    return Fail("Server roster contains an invalid, duplicate or out-of-range player record.");
             }
             if (!ids.Contains(localPlayerId)) return Fail("Server roster does not contain the local player.");
             players.Clear();
             for (int i = 0; i < roster.Count; i++)
                 players.Add(new MultiplayerPlayerRecord
                 {
-                    playerId = roster[i].playerId,
-                    displayName = roster[i].displayName,
-                    vehicleId = roster[i].vehicleId,
-                    paintIndex = Mathf.Max(0, roster[i].paintIndex),
+                    playerId = roster[i].playerId.Trim(),
+                    displayName = roster[i].displayName.Trim(),
+                    vehicleId = roster[i].vehicleId.Trim(),
+                    paintIndex = roster[i].paintIndex,
                     isReady = roster[i].isReady,
-                    pingMilliseconds = Mathf.Max(0, roster[i].pingMilliseconds)
+                    pingMilliseconds = roster[i].pingMilliseconds
                 });
             return true;
         }
