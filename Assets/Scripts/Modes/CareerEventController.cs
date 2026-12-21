@@ -51,12 +51,20 @@ namespace PakistanStreetRacing
             bool wasActive = eventActive;
             eventActive = false;
             resultApplied = false;
-            if (wasActive && race != null) race.SetCareerRewardsEnabled(true);
+            if (wasActive && race != null)
+            {
+                race.SetCareerRewardsEnabled(true);
+                race.SetResultLabel("FREE RACE");
+            }
         }
 
         private void OnDisable()
         {
-            if (eventActive && race != null) race.SetCareerRewardsEnabled(true);
+            if (eventActive && race != null)
+            {
+                race.SetCareerRewardsEnabled(true);
+                race.SetResultLabel("FREE RACE");
+            }
             eventActive = false;
         }
     }
