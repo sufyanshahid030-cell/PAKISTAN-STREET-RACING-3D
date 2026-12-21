@@ -32,7 +32,8 @@ checks = {
                "interceptLookAheadSeconds", "predictedPlayerPosition",
                "speedLimitBrake", "updatedPlanarVelocity"),
     "junction": ("OnTriggerEnter", "OnTriggerExit", "JunctionPriority",
-                 "PromoteNext", "SetJunctionPermission", "zone.isTrigger", "isActiveAndEnabled"),
+                 "PromoteNext", "SetJunctionPermission", "zone.isTrigger", "isActiveAndEnabled",
+                 "overlapCounts", "overlaps--"),
     "signals": ("TrafficSignalState", "greenDuration", "yellowDuration",
                 "redDuration", "RequiresStop", "CycleDuration", "UpdateState"),
 }
