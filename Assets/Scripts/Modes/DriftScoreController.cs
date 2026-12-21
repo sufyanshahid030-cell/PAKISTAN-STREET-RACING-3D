@@ -23,15 +23,27 @@ namespace PakistanStreetRacing
         public bool IsDrifting { get; private set; }
         public int LastBankedScore { get; private set; }
 
+        private static float SafeFinite(float value, float fallback, float minimum, float maximum)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value)
+                ? fallback : Mathf.Clamp(value, minimum, maximum);
+        }
+
         private void Awake()
         {
+            minimumSpeedKph = SafeFinite(minimumSpeedKph, 28f, 5f, 500f);
+            minimumSlipAngle = SafeFinite(minimumSlipAngle, 12f, 1f, 80f);
+            maximumSlipAngle = SafeFinite(maximumSlipAngle, 68f, minimumSlipAngle, 89f);
+            pointsPerSecond = SafeFinite(pointsPerSecond, 100f, 0f, 10000f);
+            maximumMultiplier = SafeFinite(maximumMultiplier, 5f, 1f, 20f);
+            comboGraceSeconds = SafeFinite(comboGraceSeconds, 1.1f, 0.1f, 10f);
             body = GetComponent<Rigidbody>();
             progression = GetComponent<PlayerProgression>();
         }
 
         private void Update()
         {
-            Vector3 velocity = body.velocity;
+            Vector3 velocity = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
             float speed = velocity.magnitude * 3.6f;
             float slip = 0f;
             if (speed >= minimumSpeedKph && velocity.sqrMagnitude > 0.5f)
@@ -50,8 +62,8 @@ namespace PakistanStreetRacing
                 int gained = Mathf.FloorToInt(scoreBuffer);
                 if (gained > 0)
                 {
-                    TotalScore += gained;
-                    comboScore += gained;
+                    TotalScore = (int)Mathf.Min(int.MaxValue, (long)TotalScore + gained);
+                    comboScore = (int)Mathf.Min(int.MaxValue, (long)comboScore + gained);
                     scoreBuffer -= gained;
                 }
             }
