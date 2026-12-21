@@ -12,6 +12,7 @@ namespace PakistanStreetRacing
     public sealed class TrafficJunctionController : MonoBehaviour
     {
         private readonly List<WaypointAIDriver> waiting = new List<WaypointAIDriver>();
+        private readonly Dictionary<WaypointAIDriver, int> overlapCounts = new Dictionary<WaypointAIDriver, int>();
         private WaypointAIDriver activeVehicle;
 
         public int WaitingCount => waiting.Count;
@@ -31,7 +32,10 @@ namespace PakistanStreetRacing
             for (int i = waiting.Count - 1; i >= 0; i--)
             {
                 if (waiting[i] == null || !waiting[i].isActiveAndEnabled)
+                {
+                    if (waiting[i] != null) overlapCounts.Remove(waiting[i]);
                     waiting.RemoveAt(i);
+                }
             }
 
             if (activeVehicle == null) PromoteNext();
@@ -40,7 +44,12 @@ namespace PakistanStreetRacing
         private void OnTriggerEnter(Collider other)
         {
             WaypointAIDriver driver = other.GetComponentInParent<WaypointAIDriver>();
-            if (driver == null || driver == activeVehicle || waiting.Contains(driver)) return;
+            if (driver == null) return;
+
+            int overlaps;
+            overlapCounts.TryGetValue(driver, out overlaps);
+            overlapCounts[driver] = overlaps + 1;
+            if (overlaps > 0 || driver == activeVehicle || waiting.Contains(driver)) return;
 
             if (activeVehicle == null)
             {
@@ -57,6 +66,16 @@ namespace PakistanStreetRacing
         {
             WaypointAIDriver driver = other.GetComponentInParent<WaypointAIDriver>();
             if (driver == null) return;
+
+            int overlaps;
+            if (!overlapCounts.TryGetValue(driver, out overlaps)) return;
+            overlaps--;
+            if (overlaps > 0)
+            {
+                overlapCounts[driver] = overlaps;
+                return;
+            }
+            overlapCounts.Remove(driver);
 
             if (driver == activeVehicle)
             {
@@ -99,6 +118,7 @@ namespace PakistanStreetRacing
             for (int i = 0; i < waiting.Count; i++)
                 if (waiting[i] != null) waiting[i].SetJunctionPermission(true);
             waiting.Clear();
+            overlapCounts.Clear();
         }
     }
 }
