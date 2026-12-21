@@ -210,7 +210,7 @@ public static class PrototypeSceneBuilder
         garagePanelRect.anchorMax = Vector2.one;
         garagePanelRect.offsetMin = Vector2.zero;
         garagePanelRect.offsetMax = Vector2.zero;
-        garagePanel.GetComponent<Image>().color = new Color(0.012f, 0.025f, 0.045f, 0.98f);
+        garagePanel.GetComponent<Image>().color = new Color(0.012f, 0.025f, 0.045f, 0.82f);
         garageVehicleText.transform.SetParent(garagePanel.transform, false);
         garagePaintText.transform.SetParent(garagePanel.transform, false);
         garageCashText.transform.SetParent(garagePanel.transform, false);
