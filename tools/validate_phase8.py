@@ -29,7 +29,7 @@ checks = {
         "roster[i].pingMilliseconds > 9999", "finishingPosition <= 8",
         "!float.IsNaN(finishTimeSeconds)", "!float.IsInfinity(finishTimeSeconds)",
         "settings.roomCode = settings.roomCode.Trim()", "settings.trackId = settings.trackId.Trim()",
-        '"localVehicleId = \"pk-061\""', 'Mathf.Clamp(localPaintIndex, 0, 19)', 'safeName.Substring(0, 24)', 'safeVehicleId.Substring(0, 64)', 'vehicleId = safeVehicleId', 'paintIndex = Mathf.Clamp(localPaintIndex, 0, 19)'
+        'localVehicleId = "pk-061"', 'Mathf.Clamp(localPaintIndex, 0, 19)', 'safeName.Substring(0, 24)', 'safeVehicleId.Substring(0, 64)', 'vehicleId = safeVehicleId', 'paintIndex = Mathf.Clamp(localPaintIndex, 0, 19)'
     ),
     "rules": ("Network modes must not award offline career progress", "IsPlayableOffline"),
     "modes": ("OnlineRace", "PrivateFriendMatch", "requiresNetwork")
