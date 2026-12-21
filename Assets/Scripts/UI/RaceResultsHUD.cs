@@ -11,6 +11,8 @@ namespace PakistanStreetRacing
         [SerializeField] private Text resultText;
         [SerializeField] private Button raceAgainButton;
         private bool shown;
+        private bool pendingShow;
+        private float revealAt;
 
         public void Configure(RaceSessionManager session, PlayerProgression playerProgression, GameObject resultPanel, Text label, Button againButton)
         {
@@ -22,6 +24,7 @@ namespace PakistanStreetRacing
             if (panel != null) panel.SetActive(false);
             if (raceAgainButton != null) raceAgainButton.onClick.AddListener(RaceAgain);
             shown = false;
+            pendingShow = false;
         }
 
         private void Update()
@@ -29,14 +32,23 @@ namespace PakistanStreetRacing
             if (race == null) return;
             if (!race.IsFinished)
             {
-                if (shown)
+                if (shown || pendingShow)
                 {
                     shown = false;
+                    pendingShow = false;
                     if (panel != null) panel.SetActive(false);
                 }
                 return;
             }
             if (shown) return;
+            if (!pendingShow)
+            {
+                pendingShow = true;
+                revealAt = Time.unscaledTime + 0.1f;
+                return;
+            }
+            if (Time.unscaledTime < revealAt) return;
+            pendingShow = false;
             shown = true;
             if (panel != null) panel.SetActive(true);
             if (resultText != null)
@@ -56,6 +68,7 @@ namespace PakistanStreetRacing
         {
             if (race != null) race.ResetRace();
             shown = false;
+            pendingShow = false;
             if (panel != null) panel.SetActive(false);
         }
 
