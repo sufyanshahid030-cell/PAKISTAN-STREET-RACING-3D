@@ -76,8 +76,10 @@ namespace PakistanStreetRacing
 
         private void StepUp()
         {
-            int next = Mathf.Max((int)VisualQualityManager.QualityPreset.UltraHDR,
-                (int)qualityManager.CurrentPreset - 1);
+            int minimumPreset = qualityManager.SupportsUltraHDR
+                ? (int)VisualQualityManager.QualityPreset.UltraHDR
+                : (int)VisualQualityManager.QualityPreset.High;
+            int next = Mathf.Max(minimumPreset, (int)qualityManager.CurrentPreset - 1);
             if (next != (int)qualityManager.CurrentPreset)
                 qualityManager.ApplyPreset((VisualQualityManager.QualityPreset)next);
         }
