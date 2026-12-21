@@ -18,12 +18,22 @@ namespace PakistanStreetRacing
         public int laps = 3;
         public bool isPrivate = true;
 
+        public static bool IsValidRoomCode(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return false;
+            string code = value.Trim();
+            if (code.Length < 4 || code.Length > 12) return false;
+            for (int i = 0; i < code.Length; i++)
+                if (!char.IsLetterOrDigit(code[i]) && code[i] != '-') return false;
+            return true;
+        }
+
         public bool IsValid(out string error)
         {
-            if (string.IsNullOrWhiteSpace(roomCode) || roomCode.Trim().Length < 4 || roomCode.Trim().Length > 12)
-            { error = "Room code must be 4 to 12 characters."; return false; }
-            if (string.IsNullOrWhiteSpace(trackId))
-            { error = "A track must be selected."; return false; }
+            if (!IsValidRoomCode(roomCode))
+            { error = "Room code must be 4 to 12 letters, digits or hyphens."; return false; }
+            if (string.IsNullOrWhiteSpace(trackId) || trackId.Trim().Length > 64)
+            { error = "A valid track ID of 64 characters or fewer is required."; return false; }
             if (maxPlayers < 2 || maxPlayers > 8)
             { error = "Room size must be between 2 and 8 players."; return false; }
             if (laps < 1 || laps > 20)
@@ -123,7 +133,7 @@ namespace PakistanStreetRacing
                 return Fail("Online service is not configured. Offline play remains available.");
             string error;
             if (settings == null || !settings.IsValid(out error)) return Fail(settings == null ? "Room settings are missing." : error);
-            settings.roomCode = settings.roomCode.Trim();
+            settings.roomCode = settings.roomCode.Trim().ToUpperInvariant();
             settings.trackId = settings.trackId.Trim();
             State = MultiplayerSessionState.Hosting;
             if ((!transport.IsConnected && !transport.Connect(out error)) || !transport.CreateRoom(settings, out error))
@@ -140,8 +150,9 @@ namespace PakistanStreetRacing
         {
             if (!CanBeginSession() || transport == null)
                 return Fail("Online service is not configured. Offline play remains available.");
-            string code = (roomCode ?? string.Empty).Trim();
-            if (code.Length < 4 || code.Length > 12) return Fail("Enter a valid 4 to 12 character room code.");
+            string code = (roomCode ?? string.Empty).Trim().ToUpperInvariant();
+            if (!MultiplayerRoomSettings.IsValidRoomCode(code))
+                return Fail("Enter a 4 to 12 character room code using letters, digits or hyphens.");
             State = MultiplayerSessionState.Joining;
             string error = null;
             if ((!transport.IsConnected && !transport.Connect(out error)) || !transport.JoinRoom(code, out error))
