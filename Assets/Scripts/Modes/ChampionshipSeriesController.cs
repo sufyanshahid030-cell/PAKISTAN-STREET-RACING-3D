@@ -51,8 +51,8 @@ namespace PakistanStreetRacing
 
         public bool RecordEventResult(int finishingPosition, bool finishedRace)
         {
-            if (IsComplete || eventRecorded == null || currentEvent < 0 || currentEvent >= eventRecorded.Length)
-                return false;
+            if (IsComplete || eventRecorded == null || currentEvent < 0 || currentEvent >= eventRecorded.Length ||
+                eventRecorded[currentEvent]) return false;
             int points = finishedRace && finishingPosition > 0
                 ? (finishingPosition <= PositionPoints.Length ? PositionPoints[finishingPosition - 1] : 0)
                 : 0;
