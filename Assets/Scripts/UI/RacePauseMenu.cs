@@ -47,12 +47,12 @@ namespace PakistanStreetRacing
 
         private void OnApplicationFocus(bool hasFocus)
         {
-            if (!hasFocus && race != null && !race.IsFinished) Pause();
+            if (!hasFocus && Time.timeScale > 0.0001f && race != null && !race.IsFinished) Pause();
         }
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused && race != null && !race.IsFinished) Pause();
+            if (paused && Time.timeScale > 0.0001f && race != null && !race.IsFinished) Pause();
         }
 
         public void TogglePause()
