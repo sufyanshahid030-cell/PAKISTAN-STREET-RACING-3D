@@ -155,7 +155,7 @@ if time_trial_path.is_file():
 parking_path = root / "Assets/Scripts/Modes/ParkingChallengeController.cs"
 if parking_path.is_file():
     parking = parking_path.read_text(encoding="utf-8")
-    for token in ("maximumAngleError", "RewardClaimedKey", "PlayerPrefs.GetInt", "completed = false", "private void NormalizeSettings()", "holdSecondsRequired = Mathf.Max(0.1f, holdSecondsRequired)"):
+    for token in ("maximumAngleError", "RewardClaimedKey", "PlayerPrefs.GetInt", "completed = false", "private void NormalizeSettings()", "private static float SafeFinite", "holdSecondsRequired = SafeFinite(holdSecondsRequired, 2f, 0.1f, 120f)", "PARKING TARGET UNAVAILABLE"):
         if token not in parking:
             errors.append(f"parking challenge replay/alignment is missing: {token}")
 
