@@ -64,6 +64,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: forward obstacle detection with side-clearance checks and steering avoidance.
 - [x] Source: stuck detection and timed reverse recovery for blocked AI vehicles.
 - [x] Source: pooled traffic spawning, clear/reuse behaviour and a bounded runtime density control.
+- [x] Source: traffic pool discards old pooled instances when its configured vehicle prefab changes, preventing mixed vehicle reuse after runtime reconfiguration.
 - [x] Source: police pursuit start/reset, escape and capture timers, reward guard and empty-patrol safety checks.
 - [x] Source: police pursuit now aims at a short player-velocity intercept point and clamps planar speed with opposing-force control.
 - [x] Source: multi-unit police pursuit uses a direct lead unit and staggered supporting-unit approach offsets, with runtime acceleration and speed guards.
