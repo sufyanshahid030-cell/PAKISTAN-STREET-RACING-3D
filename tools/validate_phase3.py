@@ -78,6 +78,8 @@ if visual_path.is_file():
         errors.append("procedural car parts must use MaterialPropertyBlock for color changes")
     if "renderer.material" in source:
         errors.append("procedural car visuals must not instantiate per-part materials")
+    if "private static void DestroyObject" not in source or "DestroyImmediate(target)" not in source:
+        errors.append("procedural car visual rebuilds must safely remove generated objects in edit mode")
 
 if errors:
     print("\\n".join("ERROR: " + item for item in errors))
