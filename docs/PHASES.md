@@ -66,6 +66,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: pooled traffic spawning, clear/reuse behaviour and a bounded runtime density control.
 - [x] Source: police pursuit start/reset, escape and capture timers, reward guard and empty-patrol safety checks.
 - [x] Source: police pursuit now aims at a short player-velocity intercept point and clamps planar speed with opposing-force control.
+- [x] Source: multi-unit police pursuit uses a direct lead unit and staggered supporting-unit approach offsets, with runtime acceleration and speed guards.
 - [x] Source: Phase 5 static validation added to GitHub Actions.
 - [x] Source: timed green/yellow/red traffic signal controller with configurable phase lengths, visual lamp references and phase offset.
 - [x] Source: waypoint AI detects signal stop-line colliders and brakes for yellow/red while excluding signal colliders from generic obstacle avoidance.
