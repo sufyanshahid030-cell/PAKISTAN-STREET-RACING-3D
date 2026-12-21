@@ -26,7 +26,8 @@ checks = {
     "story_catalog": ("Chapters", "ValidateCatalog", "Chapters.Length != 8", "rivalName", "introLine", "outroLine", "eventType"),
     "career_controller": ("StartNextEvent", "CompleteCareerEvent", "SetCareerRewardsEnabled(false)", "resultApplied", "CancelEvent", "OnDisable"),
     "story_controller": ("StartChapter", "UnlockChapter", "AwardDrift", "StoryProgressKey", "OnDisable", "IntroLine", "OutroLine"),
-    "progression": ("Load()", "Save()", "TrySpendCash", "CompleteCareerEvent", "UnlockedChapter", "CompletedCareerEvents"),
+    "progression": ("Load()", "Save()", "TrySpendCash", "CompleteCareerEvent", "UnlockedChapter", "CompletedCareerEvents", "AddNonNegative",
+                    "long total", "Wins = AddNonNegative(Wins, 1)"),
     "career_hud": ("StartEvent", "START CAREER EVENT", "CareerEventController"),
     "story_hud": ("START STORY MISSION", "RIVAL:", "EVENT:", "StoryChapterController"),
 }
