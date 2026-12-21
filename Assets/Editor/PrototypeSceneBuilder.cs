@@ -287,7 +287,7 @@ public static class PrototypeSceneBuilder
         careerPanelRect.anchorMax = Vector2.one;
         careerPanelRect.offsetMin = Vector2.zero;
         careerPanelRect.offsetMax = Vector2.zero;
-        careerPanel.GetComponent<Image>().color = new Color(0.012f, 0.025f, 0.045f, 0.98f);
+        careerPanel.GetComponent<Image>().color = new Color(0.012f, 0.025f, 0.045f, 0.82f);
         storyChapterText.transform.SetParent(careerPanel.transform, false);
         storyStartButton.transform.SetParent(careerPanel.transform, false);
         careerEventText.transform.SetParent(careerPanel.transform, false);
@@ -302,7 +302,7 @@ public static class PrototypeSceneBuilder
         modesPanelRect.anchorMax = Vector2.one;
         modesPanelRect.offsetMin = Vector2.zero;
         modesPanelRect.offsetMax = Vector2.zero;
-        modesPanel.GetComponent<Image>().color = new Color(0.012f, 0.025f, 0.045f, 0.98f);
+        modesPanel.GetComponent<Image>().color = new Color(0.012f, 0.025f, 0.045f, 0.82f);
         championshipText.transform.SetParent(modesPanel.transform, false);
         championshipStartButton.transform.SetParent(modesPanel.transform, false);
         parkingStatusText.transform.SetParent(modesPanel.transform, false);
@@ -372,7 +372,7 @@ public static class PrototypeSceneBuilder
         settingsPanelRect.anchorMax = Vector2.one;
         settingsPanelRect.offsetMin = Vector2.zero;
         settingsPanelRect.offsetMax = Vector2.zero;
-        settingsPanel.GetComponent<Image>().color = new Color(0.012f, 0.025f, 0.045f, 0.98f);
+        settingsPanel.GetComponent<Image>().color = new Color(0.012f, 0.025f, 0.045f, 0.82f);
         CreateText(settingsPanel.transform, "Settings Heading", "GAME SETTINGS  /  GRAPHICS • WEATHER", new Vector2(0.5f, 0.82f), Vector2.zero, new Vector2(900f, 70f), 28, TextAnchor.MiddleCenter);
         settingsPanel.SetActive(false);
 
