@@ -11,6 +11,7 @@ namespace PakistanStreetRacing
 
         public void Configure(VisualQualityManager manager, Button button, Text label)
         {
+            if (cycleButton != null) cycleButton.onClick.RemoveListener(CycleQuality);
             qualityManager = manager;
             cycleButton = button;
             buttonLabel = label;
