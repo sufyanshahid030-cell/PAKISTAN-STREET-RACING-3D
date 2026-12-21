@@ -14,7 +14,7 @@ namespace PakistanStreetRacing
         public int CompletedChapters => completedChapters;
         public bool IsStarted => chapterStarted;
         public bool CanStart => !IsComplete && !chapterStarted && race != null && progression != null &&
-            race.CareerRewardsEnabled && progression.UnlockedChapter >= Current.chapter;
+            !race.IsRunning && race.CareerRewardsEnabled && progression.UnlockedChapter >= Current.chapter;
         public bool IsComplete => completedChapters >= StoryChapterCatalog.Chapters.Length;
         public StoryChapterDefinition Current => StoryChapterCatalog.Get(completedChapters);
         public string IntroLine => IsComplete ? "Your name is known across Pakistan." : Current.introLine;
@@ -36,7 +36,7 @@ namespace PakistanStreetRacing
         public bool StartChapter()
         {
             if (IsComplete || chapterStarted || race == null || progression == null ||
-                !race.CareerRewardsEnabled || progression.UnlockedChapter < Current.chapter)
+                race.IsRunning || !race.CareerRewardsEnabled || progression.UnlockedChapter < Current.chapter)
                 return false;
             chapterStarted = true;
             chapterRewarded = false;
