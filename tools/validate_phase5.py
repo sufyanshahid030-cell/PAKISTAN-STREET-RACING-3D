@@ -67,7 +67,9 @@ else:
     builder = builder_path.read_text(encoding="utf-8")
     for token in ("CreateTrafficSignal(\"Left Lane Traffic Signal\"",
                   "CreateTrafficSignal(\"Right Lane Traffic Signal\"",
-                  "TrafficSignalController", "CreateSignalLamp"):
+                  "TrafficSignalController", "CreateSignalLamp",
+                  "CreateTrafficJunction", "Prototype Boulevard Junction",
+                  "TrafficJunctionController"):
         if token not in builder:
             errors.append(f"prototype traffic-signal scene integration missing: {token}")
 
