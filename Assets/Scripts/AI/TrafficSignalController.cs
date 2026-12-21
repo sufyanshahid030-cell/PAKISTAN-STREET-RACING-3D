@@ -56,6 +56,9 @@ namespace PakistanStreetRacing
 
         private void UpdateState(bool force)
         {
+            greenDuration = Mathf.Max(1f, greenDuration);
+            yellowDuration = Mathf.Max(1f, yellowDuration);
+            redDuration = Mathf.Max(1f, redDuration);
             float cycle = CycleDuration;
             float time = Mathf.Repeat(elapsed, cycle);
             TrafficSignalState next = time < greenDuration ? TrafficSignalState.Green
