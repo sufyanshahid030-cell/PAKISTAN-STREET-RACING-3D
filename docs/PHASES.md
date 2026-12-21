@@ -37,7 +37,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: vehicle catalog handling rating now changes lateral and handbrake grip when a car is selected.
 - [x] Source: per-vehicle engine, handling and brake upgrade levels persist locally; upgrades spend progression cash and apply to the selected vehicle in the prototype scene. Invalid upgrade enum values and empty vehicle IDs are rejected.
 - [x] Source: garage paint changes use MaterialPropertyBlock to avoid repeatedly instantiating renderer materials; vehicle upgrade stats are applied once per selection. Procedural preview rebuilds now use edit-mode-safe destruction for generated parts and colliders. Procedural body parts, wheels and paint updates now use property blocks instead of per-part material instances. Upgrade buttons now display their price and disable when the vehicle is locked, cash is insufficient or the upgrade is maxed.
-- [x] Source: garage HUD exposes engine, handling and brake upgrade buttons with live level display; prototype scene builder wires all three purchase actions.
+- [x] Source: garage HUD exposes engine, handling and brake upgrade buttons with live level display; prototype scene builder wires all three purchase actions. Runtime reconfiguration also safely rebinds selection-change notifications without duplicate listeners.
 - [x] Source: make-based catalog queries and integrity checks for IDs, stats, prices and brand allocation.
 - [x] Source: procedural vehicle silhouettes adapt broadly to hatchback, sedan, SUV, van and pickup labels.
 - [x] Source: exterior blockout details expanded with bonnet/deck/roof panels, window pillars, door handles, side skirts, fog lamps, grille slats, number plates and SUV roof rails.
