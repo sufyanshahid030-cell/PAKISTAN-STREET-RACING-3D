@@ -84,17 +84,28 @@ namespace PakistanStreetRacing
 
         public void StartChase()
         {
-            if (player == null || finished || policeVehicles == null || policeBodies == null) return;
+            if (player == null || policeVehicles == null || policeBodies == null) return;
+            finished = false;
+            escaped = false;
+            rewarded = false;
             active = true;
             escapeTimer = 0f;
             captureTimer = 0f;
+            int activePolice = 0;
             for (int i = 0; i < policeVehicles.Length; i++)
             {
-                if (policeVehicles[i] == null) continue;
+                if (policeVehicles[i] == null || i >= policeBodies.Length || policeBodies[i] == null)
+                {
+                    if (policeVehicles[i] != null) policeVehicles[i].gameObject.SetActive(false);
+                    continue;
+                }
                 policeVehicles[i].SetPositionAndRotation(policeStartPositions[i], policeStartRotations[i]);
-                if (policeBodies[i] != null) { policeBodies[i].velocity = Vector3.zero; policeBodies[i].angularVelocity = Vector3.zero; }
+                policeBodies[i].velocity = Vector3.zero;
+                policeBodies[i].angularVelocity = Vector3.zero;
                 policeVehicles[i].gameObject.SetActive(true);
+                activePolice++;
             }
+            if (activePolice == 0) active = false;
         }
 
         private void FixedUpdate()
@@ -162,7 +173,11 @@ namespace PakistanStreetRacing
                 }
             }
 
-            if (!hasActivePolice) return;
+            if (!hasActivePolice)
+            {
+                active = false;
+                return;
+            }
             if (nearest >= escapeDistance) escapeTimer += Time.fixedDeltaTime;
             else escapeTimer = Mathf.Max(0f, escapeTimer - Time.fixedDeltaTime * 0.5f);
             if (nearest <= captureDistance) captureTimer += Time.fixedDeltaTime;
