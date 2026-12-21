@@ -43,6 +43,18 @@ public static class PrototypeSceneValidator
             Require<RaceResultsHUD>(roots, "race results HUD");
             Require<RacePauseMenu>(roots, "pause/restart menu");
             Require<GarageHUD>(roots, "garage HUD");
+            Require<GarageSelection>(roots, "garage selection");
+            Require<VehicleUpgradeSystem>(roots, "vehicle upgrade system");
+            Require<DriftScoreController>(roots, "drift scoring");
+            Require<NitroBoostController>(roots, "nitro boost");
+            Require<DragRaceController>(roots, "drag race controller");
+            Require<ParkingChallengeController>(roots, "parking challenge controller");
+            Require<TimeTrialController>(roots, "time trial controller");
+            Require<StoryChapterController>(roots, "story chapter controller");
+            Require<CareerEventController>(roots, "career event controller");
+            Require<CareerEventControllerHUD>(roots, "career event HUD");
+            Require<ChampionshipSeriesController>(roots, "championship series controller");
+            Require<ChampionshipHUD>(roots, "championship HUD");
             Require<EventSystem>(roots, "event system");
             Require<GraphicRaycaster>(roots, "HUD graphic raycaster");
 
