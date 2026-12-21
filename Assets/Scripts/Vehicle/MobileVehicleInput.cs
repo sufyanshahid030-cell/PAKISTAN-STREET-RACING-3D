@@ -7,22 +7,67 @@ namespace PakistanStreetRacing
         [SerializeField] private NitroBoostController nitro;
         private bool leftHeld;
         private bool rightHeld;
+        private bool inputSuppressed;
+
         private void Awake()
         {
             if (vehicle == null) vehicle = GetComponent<ArcadeVehicleController>();
             if (nitro == null) nitro = GetComponent<NitroBoostController>();
         }
-        public void SetSteer(float value) { if (vehicle != null) vehicle.SetSteering(value); }
-        public void SetLeftHeld(bool held) { leftHeld = held; RefreshSteering(); }
-        public void SetRightHeld(bool held) { rightHeld = held; RefreshSteering(); }
+
+        private static float SafeAxis(float value)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value) ? 0f : Mathf.Clamp(value, -1f, 1f);
+        }
+
+        public void SetSteer(float value)
+        {
+            if (inputSuppressed || vehicle == null) return;
+            leftHeld = false;
+            rightHeld = false;
+            vehicle.SetSteering(SafeAxis(value));
+        }
+
+        public void SetLeftHeld(bool held)
+        {
+            if (inputSuppressed) return;
+            leftHeld = held;
+            RefreshSteering();
+        }
+
+        public void SetRightHeld(bool held)
+        {
+            if (inputSuppressed) return;
+            rightHeld = held;
+            RefreshSteering();
+        }
+
         private void RefreshSteering()
         {
-            if (vehicle != null) vehicle.SetSteering(leftHeld == rightHeld ? 0f : leftHeld ? -1f : 1f);
+            if (vehicle != null && !inputSuppressed)
+                vehicle.SetSteering(leftHeld == rightHeld ? 0f : leftHeld ? -1f : 1f);
         }
-        public void SetThrottle(float value) { if (vehicle != null) vehicle.SetThrottle(value); }
-        public void SetBrake(float value) { if (vehicle != null) vehicle.SetBrake(value); }
-        public void SetHandbrake(float value) { if (vehicle != null) vehicle.SetHandbrake(value > 0.5f); }
-        public void SetNitro(float value) { if (nitro != null) nitro.SetBoost(value > 0.5f); }
+
+        public void SetThrottle(float value)
+        {
+            if (vehicle != null && !inputSuppressed) vehicle.SetThrottle(SafeAxis(value));
+        }
+
+        public void SetBrake(float value)
+        {
+            if (vehicle != null && !inputSuppressed) vehicle.SetBrake(SafeAxis(value));
+        }
+
+        public void SetHandbrake(float value)
+        {
+            if (vehicle != null && !inputSuppressed) vehicle.SetHandbrake(SafeAxis(value) > 0.5f);
+        }
+
+        public void SetNitro(float value)
+        {
+            if (nitro != null) nitro.SetBoost(!inputSuppressed && SafeAxis(value) > 0.5f);
+        }
+
         public void ReleaseAll()
         {
             leftHeld = false;
@@ -31,13 +76,19 @@ namespace PakistanStreetRacing
             if (nitro != null) nitro.SetBoost(false);
         }
 
-        private void OnDisable() { ReleaseAll(); }
+        private void OnDisable() { inputSuppressed = true; ReleaseAll(); }
+
+        private void OnEnable() { inputSuppressed = false; }
+
         private void OnApplicationFocus(bool hasFocus)
         {
+            inputSuppressed = !hasFocus;
             if (!hasFocus) ReleaseAll();
         }
+
         private void OnApplicationPause(bool paused)
         {
+            inputSuppressed = paused;
             if (paused) ReleaseAll();
         }
     }
