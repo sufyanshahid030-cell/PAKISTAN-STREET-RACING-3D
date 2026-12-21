@@ -68,6 +68,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: Phase 5 static validation added to GitHub Actions.
 - [x] Source: timed green/yellow/red traffic signal controller with configurable phase lengths, visual lamp references and phase offset.
 - [x] Source: waypoint AI detects signal stop-line colliders and brakes for yellow/red while excluding signal colliders from generic obstacle avoidance.
+- [x] Source: side-lane clearance uses non-alloc multi-hit queries and filters self-colliders, triggers and traffic-signal colliders before choosing an escape side.
 - [ ] Add production lane graphs, junction right-of-way, lane changes and varied civilian driving profiles.
 - [ ] Add police path planning, safe interception, pursuit escalation and robust collision/recovery behaviour.
 - [ ] Unity compile and play-test traffic flow, avoidance, deadlocks, police chase and pooled respawns; validate CPU/physics cost on Android.
