@@ -72,7 +72,8 @@ else:
                   "CreateTrafficSignal(\"Right Lane Traffic Signal\"",
                   "TrafficSignalController", "CreateSignalLamp",
                   "CreateTrafficJunction", "Prototype Boulevard Junction",
-                  "TrafficJunctionController"):
+                  "TrafficJunctionController", "Police Cruiser 1",
+                  "Police Cruiser 2", "policeChase.Configure"):
         if token not in builder:
             errors.append(f"prototype traffic-signal scene integration missing: {token}")
 
