@@ -25,7 +25,11 @@ checks = {
         "requestingReverseWhileMovingForward", "requestingForwardWhileMovingBackward",
         "body.AddForce(-planarVelocity.normalized", "aerodynamicDrag", "downforce",
         "rollingResistance", "highSpeedSteeringScale", "handbrakeGrip",
-        "planarVelocity.sqrMagnitude > speedLimit * speedLimit",
+        "planarVelocity.sqrMagnitude > speedLimit * speedLimit", "private static float SafeRange",
+        "acceleration = SafeRange(acceleration, 9500f, 1000f, 50000f)",
+        "maxSpeedKph = SafeRange(maxSpeedKph, 220f, 80f, 500f)",
+        "steerInput = SafeRange(value, 0f, -1f, 1f)",
+        "throttleInput = SafeRange(value, 0f, -1f, 1f)",
     ),
     "mobile": (
         "SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld",
