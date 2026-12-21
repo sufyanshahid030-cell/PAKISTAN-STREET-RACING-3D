@@ -46,7 +46,8 @@ namespace PakistanStreetRacing
                     car.name = "Traffic Vehicle " + (i + 1);
                     WaypointAIDriver driver = car.GetComponent<WaypointAIDriver>();
                     if (driver == null) driver = car.AddComponent<WaypointAIDriver>();
-                    spawned.Add(car);
+                    if (i < spawned.Count) spawned[i] = car;
+                    else spawned.Add(car);
                 }
                 car.transform.SetPositionAndRotation(spawnPosition, spawnRotation);
                 WaypointAIDriver ai = car.GetComponent<WaypointAIDriver>();
