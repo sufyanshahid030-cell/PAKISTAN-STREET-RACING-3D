@@ -120,6 +120,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: 24 career events across eight chapters, with Pakistan-inspired districts and cash/reputation rewards.
 - [x] Source: career event catalog integrity validation for count, chapter order, labels and non-negative rewards.
 - [x] Source: explicit career event start/finish flow, one-time completion application and reward isolation from generic race rewards.
+- [x] Source: career catalog lookup returns no next event after all 24 events are complete, instead of repeating the final event.
 - [x] Source: eight story chapters with objectives, rival names, intro/outro narrative lines, event types and chapter rewards.
 - [x] Source: story catalog integrity validation and persistent completed-chapter progress.
 - [x] Source: player cash, reputation and win counters use overflow-safe non-negative reward accumulation to avoid integer wraparound.
