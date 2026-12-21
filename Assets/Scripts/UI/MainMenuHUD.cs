@@ -18,8 +18,7 @@ namespace PakistanStreetRacing
             if (root != null) return;
             Build();
             SetSection("WELCOME TO PAKISTAN", "Own the streets. Build your garage. Race across Pakistan-inspired roads.\n\nFREE ROAM  •  CAREER  •  STORY  •  DRIFT  •  DRAG");
-            if (race != null) race.enabled = false;
-            Time.timeScale = 1f;
+            Time.timeScale = 0f;
         }
 
         private void Build()
