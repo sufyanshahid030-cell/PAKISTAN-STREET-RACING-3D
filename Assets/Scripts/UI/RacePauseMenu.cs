@@ -14,6 +14,9 @@ namespace PakistanStreetRacing
 
         public void Configure(RaceSessionManager session, GameObject menuPanel, Button pause, Button resume, Button restart)
         {
+            if (pauseButton != null) pauseButton.onClick.RemoveListener(TogglePause);
+            if (resumeButton != null) resumeButton.onClick.RemoveListener(Resume);
+            if (restartButton != null) restartButton.onClick.RemoveListener(Restart);
             race = session;
             panel = menuPanel;
             pauseButton = pause;
