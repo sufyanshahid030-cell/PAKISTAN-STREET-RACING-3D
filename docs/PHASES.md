@@ -111,6 +111,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: ordinary race completion grants its standard race reward without silently advancing the 24-event career ladder; only CareerEventController completes a career event.
 - [x] Source: drift combo scoring, drag launch/finish timing, time-trial target/best-time tracking, parking alignment/hold challenge and police chase prototype retained.
 - [x] Source: offline championship standings with position points, event completion and one-time series reward.
+- [x] Source: prototype scene now wires the 24-event career start flow and a five-event championship HUD that records the player's race position and safely releases the race reward lock.
 - [x] Source: Phase 6 static validation added to GitHub Actions.
 - [ ] Wire each ruleset to authored routes, checkpoint transforms, AI entrants, mode-specific scene setup and results screens.
 - [ ] Build complete challenge/event selection flow and validate race restart/pause/result UI across all modes.
@@ -122,7 +123,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 ## Phase 7 — Career & Story
 - [x] Source: 24 career events across eight chapters, with Pakistan-inspired districts and cash/reputation rewards.
 - [x] Source: career event catalog integrity validation for count, chapter order, labels and non-negative rewards.
-- [x] Source: explicit career event start/finish flow, one-time completion application and reward isolation from generic race rewards.
+- [x] Source: explicit career event start/finish flow, one-time completion application and reward isolation from generic race rewards; the prototype scene now includes its start button and controller HUD.
 - [x] Source: career catalog lookup returns no next event after all 24 events are complete, instead of repeating the final event.
 - [x] Source: eight story chapters with objectives, rival names, intro/outro narrative lines, event types and chapter rewards.
 - [x] Source: career events, story chapters and time trials cannot start while another special race mode owns the race reward lock, preventing overlapping race resets and duplicate rewards. Inactive controllers only release the lock they actually acquired, so disabling an idle mode cannot re-enable generic rewards during another active event.
