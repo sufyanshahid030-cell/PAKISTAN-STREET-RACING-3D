@@ -30,7 +30,10 @@ checks = {
     "governor": (
         "MobileFrameRateGovernor", "LastAverageFrameTimeMs", "slowFrameThresholdMs",
         "recoveryFrameThresholdMs", "StepDown", "StepUp", "automaticAdjustment",
-        "qualityManager.SupportsUltraHDR", "QualityPreset.High"
+        "qualityManager.SupportsUltraHDR", "QualityPreset.High",
+        "sampleIntervalSeconds = Mathf.Max(1f",
+        "recoveryFrameThresholdMs = Mathf.Clamp(recoveryFrameThresholdMs, 1f, slowFrameThresholdMs)",
+        "slowSamplesBeforeDowngrade = Mathf.Max(1, slowSamplesBeforeDowngrade)"
     ),
     "daynight": ("fullDayDurationSeconds = Mathf.Max(60f", "ApplyLighting", "BuildAmbientGradient"),
     "weather": ("WeatherPreset", "Mathf.Max(0f, rainRate)", "rainParticles.Stop", "RenderSettings.fog",
