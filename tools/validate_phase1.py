@@ -13,9 +13,10 @@ builder = ROOT / "Assets/Editor/PrototypeSceneBuilder.cs"
 scene_validator = ROOT / "Assets/Editor/PrototypeSceneValidator.cs"
 pause_menu = ROOT / "Assets/Scripts/UI/RacePauseMenu.cs"
 safe_area = ROOT / "Assets/Scripts/UI/SafeAreaFitter.cs"
+hold_control = ROOT / "Assets/Scripts/UI/HoldControlButton.cs"
 main_menu = ROOT / "Assets/Scripts/UI/MainMenuHUD.cs"
 
-for path in (version_file, manifest_file, android_setup, builder, scene_validator, main_menu, pause_menu, safe_area):
+for path in (version_file, manifest_file, android_setup, builder, scene_validator, main_menu, pause_menu, safe_area, hold_control):
     if not path.is_file():
         errors.append(f"missing foundation file: {path.relative_to(ROOT)}")
 
@@ -177,6 +178,12 @@ if safe_area.is_file():
     for token in ("Screen.safeArea", "rectTransform.anchorMin", "rectTransform.anchorMax", "lastWidth", "lastHeight"):
         if token not in source:
             errors.append(f"Android safe-area support missing: {token}")
+
+if hold_control.is_file():
+    source = hold_control.read_text(encoding="utf-8")
+    for token in ("private void OnDisable() { Release(); }", "Release();\n            input = target;", "public void OnPointerExit(PointerEventData eventData) { Release(); }"):
+        if token not in source:
+            errors.append(f"mobile touch release safety missing: {token}")
 
 if errors:
     print("PHASE 1 FOUNDATION: FAILED")
