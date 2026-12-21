@@ -61,6 +61,7 @@ if builder.is_file():
         "mainMenu.OpenMenu()",
         "GameObject settingsPanel = new GameObject(\"Settings Screen\"",
         "settingsPanel.SetActive(false)",
+        "new Color(0.012f, 0.025f, 0.045f, 0.82f)",
         "GameObject careerPanel = new GameObject(\"Career and Story Screen\"",
         "storyChapterText.transform.SetParent(careerPanel.transform, false)",
         "careerPanel.SetActive(false)",
@@ -83,7 +84,8 @@ if builder.is_file():
 
 if main_menu.is_file():
     source = main_menu.read_text(encoding="utf-8")
-    for token in ('"LegacyRuntime.ttf"', "text.raycastTarget = false", "qualitySettings.CycleQuality()", "weatherSettings.CycleWeather()", "ReturnFromGarage", "ReturnFromCareer", "ReturnFromModes", "ReturnFromSettings", "private void OnDestroy()", "if (menuOpen) Time.timeScale = 1f"):
+    for token in ('"LegacyRuntime.ttf"', "text.raycastTarget = false", "qualitySettings.CycleQuality()", "weatherSettings.CycleWeather()", "ReturnFromGarage", "ReturnFromCareer", "ReturnFromModes", "ReturnFromSettings", "private void OnDestroy()", "if (menuOpen) Time.timeScale = 1f",
+        "new Color(0.012f, 0.028f, 0.052f, 0.78f)"):
         if token not in source:
             errors.append(f"main menu UI contract missing: {token}")
 
