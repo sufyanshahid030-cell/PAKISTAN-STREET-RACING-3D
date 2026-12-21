@@ -127,6 +127,13 @@ public static class PrototypeSceneValidator
                 policeArray.GetArrayElementAtIndex(0).objectReferenceValue == null ||
                 policeArray.GetArrayElementAtIndex(1).objectReferenceValue == null)
                 throw new InvalidOperationException("Police chase must bind two police vehicles.");
+            for (int i = 0; i < 2; i++)
+            {
+                Transform policeVehicle = policeArray.GetArrayElementAtIndex(i).objectReferenceValue as Transform;
+                if (policeVehicle == null || policeVehicle.GetComponent<Rigidbody>() == null ||
+                    policeVehicle.GetComponent<ArcadeVehicleController>() == null)
+                    throw new InvalidOperationException("Each police vehicle needs a Rigidbody and vehicle controller.");
+            }
             PlayerProgression progression = Require<PlayerProgression>(roots, "player progression");
             if (progression == null)
                 throw new InvalidOperationException("Player progression component is missing.");
