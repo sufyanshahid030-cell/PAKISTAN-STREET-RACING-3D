@@ -42,6 +42,10 @@ if selection_path.is_file():
             errors.append(f"garage ownership/paint persistence missing: {token}")
     if "upgrades.ApplyTo(vehicleController, SelectedVehicle)" not in source:
         errors.append("garage selection does not apply persistent vehicle upgrades")
+    if "MaterialPropertyBlock" not in source or "target.SetPropertyBlock(paintBlock)" not in source:
+        errors.append("garage paint updates should use property blocks rather than instantiate renderer materials")
+    if "target.materials" in source:
+        errors.append("garage paint updates must not instantiate renderer materials repeatedly")
 
 if upgrade_path.is_file():
     source = upgrade_path.read_text(encoding="utf-8")
