@@ -15,8 +15,9 @@ pause_menu = ROOT / "Assets/Scripts/UI/RacePauseMenu.cs"
 safe_area = ROOT / "Assets/Scripts/UI/SafeAreaFitter.cs"
 hold_control = ROOT / "Assets/Scripts/UI/HoldControlButton.cs"
 main_menu = ROOT / "Assets/Scripts/UI/MainMenuHUD.cs"
+mode_catalog = ROOT / "Assets/Scripts/Modes/GameModeCatalog.cs"
 
-for path in (version_file, manifest_file, android_setup, builder, scene_validator, main_menu, pause_menu, safe_area, hold_control):
+for path in (version_file, manifest_file, android_setup, builder, scene_validator, main_menu, pause_menu, safe_area, hold_control, mode_catalog):
     if not path.is_file():
         errors.append(f"missing foundation file: {path.relative_to(ROOT)}")
 
@@ -100,9 +101,17 @@ if pause_menu.is_file():
 if main_menu.is_file():
     source = main_menu.read_text(encoding="utf-8")
     for token in ('"LegacyRuntime.ttf"', "text.raycastTarget = false", "qualitySettings.CycleQuality()", "qualitySettings.ResetAutomatic()", "weatherSettings.CycleWeather()", "ReturnFromGarage", "ReturnFromCareer", "ReturnFromModes", "ReturnFromSettings", "private void OnDestroy()", "if (menuOpen) Time.timeScale = 1f",
-        "new Color(0.012f, 0.028f, 0.052f, 0.78f)", "Input.GetKeyDown(KeyCode.Escape)", "ReturnFromGarage()", "ReturnFromCareer()", "ReturnFromModes()", "ReturnFromSettings()", "BuildModeCatalog()", "ALL 15 GAME MODES", "ONLINE SERVICE REQUIRED", "CAREER PROTOTYPE", "STORY PROTOTYPE", "WORLD PROTOTYPE", "RACE PROTOTYPE", "PROTOTYPE READY", "IN DEVELOPMENT", "GetAvailabilityLabel(mode.mode)"):
+        "new Color(0.012f, 0.028f, 0.052f, 0.78f)", "Input.GetKeyDown(KeyCode.Escape)", "ReturnFromGarage()", "ReturnFromCareer()", "ReturnFromModes()", "ReturnFromSettings()", "BuildModeCatalog()", "ALL 15 GAME MODES", "GetAvailabilityLabel(mode.mode)"):
         if token not in source:
             errors.append(f"main menu UI contract missing: {token}")
+
+if mode_catalog.is_file():
+    source = mode_catalog.read_text(encoding="utf-8")
+    for token in ("GetAvailabilityLabel", "ONLINE SERVICE REQUIRED", "CAREER PROTOTYPE",
+                  "STORY PROTOTYPE", "WORLD PROTOTYPE", "RACE PROTOTYPE",
+                  "PROTOTYPE READY", "IN DEVELOPMENT"):
+        if token not in source:
+            errors.append(f"game mode availability contract missing: {token}")
 
 if scene_validator.is_file():
     source = scene_validator.read_text(encoding="utf-8")
