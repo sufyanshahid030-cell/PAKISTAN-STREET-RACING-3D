@@ -91,6 +91,7 @@ namespace PakistanStreetRacing
         public void Configure(int checkpoints, Transform playerTransform = null, int laps = 1)
         {
             careerRewardsEnabled = true;
+            ResultLabel = "FREE RACE";
             checkpointCount = Mathf.Max(1, checkpoints);
             totalLaps = Mathf.Max(1, laps);
             countdownSeconds = float.IsNaN(countdownSeconds) || float.IsInfinity(countdownSeconds)
@@ -223,7 +224,6 @@ namespace PakistanStreetRacing
             finished = false;
             rewardGranted = false;
             Status = raceStarted ? "RACE IN PROGRESS" : "GET READY";
-            ResultLabel = "FREE RACE";
             competitors.Clear();
             if (player != null)
             {
