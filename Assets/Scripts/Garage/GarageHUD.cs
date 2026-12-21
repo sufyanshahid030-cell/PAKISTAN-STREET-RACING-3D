@@ -11,6 +11,9 @@ namespace PakistanStreetRacing
         [SerializeField] private Text cashText;
         [SerializeField] private Button buyButton;
         [SerializeField] private Text upgradeText;
+        [SerializeField] private Button engineUpgradeButton;
+        [SerializeField] private Button handlingUpgradeButton;
+        [SerializeField] private Button brakesUpgradeButton;
 
         public void Configure(GarageSelection selection, Text vehicleLabel, Text paintLabel, Text cashLabel = null, Button purchaseButton = null, Text upgradesLabel = null)
         {
@@ -20,6 +23,14 @@ namespace PakistanStreetRacing
             cashText = cashLabel;
             buyButton = purchaseButton;
             upgradeText = upgradesLabel;
+            Refresh();
+        }
+
+        public void BindUpgradeButtons(Button engine, Button handling, Button brakes)
+        {
+            engineUpgradeButton = engine;
+            handlingUpgradeButton = handling;
+            brakesUpgradeButton = brakes;
             Refresh();
         }
 
@@ -80,6 +91,19 @@ namespace PakistanStreetRacing
                     ? "UPGRADES  ENGINE " + garage.GetUpgradeLevel(UpgradeType.Engine) + "/5  HANDLING " + garage.GetUpgradeLevel(UpgradeType.Handling) + "/5  BRAKES " + garage.GetUpgradeLevel(UpgradeType.Brakes) + "/5"
                     : "BUY VEHICLE TO UNLOCK UPGRADES";
             }
+            RefreshUpgradeButton(engineUpgradeButton, UpgradeType.Engine, owned, "ENGINE");
+            RefreshUpgradeButton(handlingUpgradeButton, UpgradeType.Handling, owned, "HANDLING");
+            RefreshUpgradeButton(brakesUpgradeButton, UpgradeType.Brakes, owned, "BRAKES");
+        }
+
+        private void RefreshUpgradeButton(Button button, UpgradeType type, bool owned, string label)
+        {
+            if (button == null) return;
+            int cost = garage.GetUpgradeCost(type);
+            button.interactable = owned && cost > 0 && garage.Cash >= cost;
+            Text buttonLabel = button.GetComponentInChildren<Text>();
+            if (buttonLabel != null)
+                buttonLabel.text = !owned ? label + " LOCKED" : cost <= 0 ? label + " MAX" : label + " Rs " + cost;
         }
     }
 }
