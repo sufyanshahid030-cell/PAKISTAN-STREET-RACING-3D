@@ -141,6 +141,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: Android startup preset selection based on reported graphics memory, system RAM and processor count.
 - [x] Source: player-selected graphics preset persists locally across launches, with a reset action to return to automatic device-based selection.
 - [x] Source: runtime frame-time governor with sustained slow-frame downgrade and stable-frame recovery; no third-party package required.
+- [x] Source: adaptive quality recovery stops at High on devices that cannot support Ultra HDR, avoiding repeated failed upgrade attempts.
 - [x] Source: day/night cycle guards invalid duration values.
 - [x] Source: weather controller clamps particle emission and controls rain/fog state.
 - [x] Source: Phase 9 static validation added to GitHub Actions.
