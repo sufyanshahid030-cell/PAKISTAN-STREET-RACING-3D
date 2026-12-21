@@ -45,7 +45,7 @@ namespace PakistanStreetRacing
                     return (QualityPreset)saved;
             }
             if (!autoSelectMobilePreset || Application.isEditor || Application.platform != RuntimePlatform.Android)
-                return startupPreset;
+                return System.Enum.IsDefined(typeof(QualityPreset), startupPreset) ? startupPreset : QualityPreset.High;
             int memory = SystemInfo.graphicsMemorySize;
             int ram = SystemInfo.systemMemorySize;
             if (memory >= ultraMinimumGraphicsMemoryMb && ram >= 6000 && SystemInfo.processorCount >= 8)
@@ -84,6 +84,8 @@ namespace PakistanStreetRacing
 
         public void ApplyPreset(QualityPreset preset)
         {
+            if (!System.Enum.IsDefined(typeof(QualityPreset), preset))
+                preset = QualityPreset.High;
             if (preset == QualityPreset.UltraHDR && !SupportsUltraHDR)
                 preset = QualityPreset.High;
 
