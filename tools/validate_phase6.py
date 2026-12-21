@@ -30,12 +30,12 @@ checks = {
               "Enum.IsDefined(typeof(GameMode), rules.mode)", "Enum.IsDefined(typeof(GameMode), mode)",
               "Unknown game mode."),
     "championship": ("PositionPoints", "RecordEventResult", "EventsCompleted", "BestSeriesKey", "AwardRace", "private void Awake()", "eventsRequired = Mathf.Clamp(eventsRequired, 2, 20)", "completionCashReward = Mathf.Max(0, completionCashReward)", "completionReputationReward = Mathf.Max(0, completionReputationReward)"),
-    "race": ("TryPassGate", "GetRacePosition", "ResetRace", "FormatTime", "rewardGranted", "progression.AwardRace(500, 25)"),
+    "race": ("TryPassGate", "GetRacePosition", "ResetRace", "FormatTime", "rewardGranted", "progression.AwardRace(500, 25)", "countdownSeconds = float.IsNaN(countdownSeconds)", "countdownRemaining = Mathf.Clamp(countdownSeconds, 0f, 30f)", "float.IsInfinity(seconds) || seconds < 0f"),
     "gate": ("OnTriggerEnter", "TryPassGate", "GetComponentInParent"),
     "drift": ("minimumSlipAngle", "maximumSlipAngle", "BankCombo", "CurrentMultiplier"),
     "drag": ("minimumLaunchSpeedKph", "finishLineZ", "ResetRun", "rewarded"),
-    "trial": ("StartTrial", "BestTimeKey", "SetCareerRewardsEnabled", "ResetTrial"),
-    "parking": ("parkingRadius", "maximumAngleError", "holdSecondsRequired", "ResetChallenge"),
+    "trial": ("StartTrial", "BestTimeKey", "SetCareerRewardsEnabled", "ResetTrial", "float.IsNaN(target)", "Mathf.Clamp(target, 10f, 3600f)", "float.IsInfinity(bestTime) || bestTime < 0f"),
+    "parking": ("parkingRadius", "maximumAngleError", "holdSecondsRequired", "ResetChallenge", "private void NormalizeSettings()", "holdSecondsRequired = Mathf.Max(0.1f, holdSecondsRequired)", "Mathf.Max(0.1f, holdSecondsRequired)"),
     "police": ("StartChase", "escapeTimer", "captureTimer", "ResetChase"),
 }
 for key, tokens in checks.items():
