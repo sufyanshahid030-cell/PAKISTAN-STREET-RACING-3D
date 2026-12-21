@@ -23,11 +23,13 @@ checks = {
         "UltraHDR", "Balanced", "Performance", "ResolveStartupPreset",
         "graphicsMemorySize", "systemMemorySize", "Application.targetFrameRate",
         "QualitySettings.shadowDistance", "camera.allowHDR", "renderPostProcessing",
-        "QualityPresetKey", "PlayerPrefs.SetInt(QualityPresetKey", "ResetToAutomaticPreset"
+        "QualityPresetKey", "PlayerPrefs.SetInt(QualityPresetKey", "ResetToAutomaticPreset",
+        "SupportsUltraHDR"
     ),
     "governor": (
         "MobileFrameRateGovernor", "LastAverageFrameTimeMs", "slowFrameThresholdMs",
-        "recoveryFrameThresholdMs", "StepDown", "StepUp", "automaticAdjustment"
+        "recoveryFrameThresholdMs", "StepDown", "StepUp", "automaticAdjustment",
+        "qualityManager.SupportsUltraHDR", "QualityPreset.High"
     ),
     "daynight": ("fullDayDurationSeconds = Mathf.Max(60f", "ApplyLighting", "BuildAmbientGradient"),
     "weather": ("WeatherPreset", "Mathf.Max(0f, rainRate)", "rainParticles.Stop", "RenderSettings.fog")
