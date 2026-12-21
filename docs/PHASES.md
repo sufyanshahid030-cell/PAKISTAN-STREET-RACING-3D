@@ -90,6 +90,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: offline mode filtering and catalog integrity checks.
 - [x] Source: reusable rulesets for circuit, street race, quick race, time trial, drag, drift, parking, police chase and driving challenges.
 - [x] Source: ruleset validation for laps, checkpoint counts, solo challenge constraints and network reward isolation.
+- [x] Source: ruleset validation rejects undefined enum values rather than silently treating unknown modes as valid.
 - [x] Source: checkpoint/lap race session with registered entrants only, countdown, race positions, finish handling and guarded career reward.
 - [x] Source: drift combo scoring, drag launch/finish timing, time-trial target/best-time tracking, parking alignment/hold challenge and police chase prototype retained.
 - [x] Source: offline championship standings with position points, event completion and one-time series reward.
