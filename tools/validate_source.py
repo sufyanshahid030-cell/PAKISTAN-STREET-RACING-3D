@@ -200,7 +200,7 @@ if speed_camera_path.is_file():
 vehicle_path = root / "Assets/Scripts/Vehicle/ArcadeVehicleController.cs"
 if vehicle_path.is_file():
     vehicle_source = vehicle_path.read_text(encoding="utf-8")
-    for token in ("aerodynamicDrag", "downforce", "highSpeedSteeringScale",
+    for token in ("private static float SafeRange", "steerInput = SafeRange(value, 0f, -1f, 1f)", "throttleInput = SafeRange(value, 0f, -1f, 1f)", "aerodynamicDrag", "downforce", "highSpeedSteeringScale",
                   "rollingResistance", "body.AddForce(Vector3.down * (aeroSpeed * aeroSpeed * downforce)",
                   "Mathf.Lerp(1f, highSpeedSteeringScale, NormalizedSpeed)"):
         if token not in vehicle_source:
