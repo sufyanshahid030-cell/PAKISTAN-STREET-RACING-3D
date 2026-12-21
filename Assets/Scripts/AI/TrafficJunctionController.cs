@@ -1,0 +1,90 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PakistanStreetRacing
+{
+    /// <summary>
+    /// Place on a trigger volume covering a junction conflict area.
+    /// Grants one AI vehicle at a time; higher configured lane priority wins,
+    /// with arrival order breaking ties.
+    /// </summary>
+    [RequireComponent(typeof(Collider))]
+    public sealed class TrafficJunctionController : MonoBehaviour
+    {
+        private readonly List<WaypointAIDriver> waiting = new List<WaypointAIDriver>();
+        private WaypointAIDriver activeVehicle;
+
+        public int WaitingCount => waiting.Count;
+        public bool IsOccupied => activeVehicle != null;
+
+        private void Awake()
+        {
+            Collider zone = GetComponent<Collider>();
+            if (zone != null) zone.isTrigger = true;
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            WaypointAIDriver driver = other.GetComponentInParent<WaypointAIDriver>();
+            if (driver == null || driver == activeVehicle || waiting.Contains(driver)) return;
+
+            if (activeVehicle == null)
+            {
+                activeVehicle = driver;
+                driver.SetJunctionPermission(true);
+                return;
+            }
+
+            waiting.Add(driver);
+            driver.SetJunctionPermission(false);
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            WaypointAIDriver driver = other.GetComponentInParent<WaypointAIDriver>();
+            if (driver == null) return;
+
+            if (driver == activeVehicle)
+            {
+                driver.SetJunctionPermission(true);
+                activeVehicle = null;
+                PromoteNext();
+            }
+            else
+            {
+                waiting.Remove(driver);
+                driver.SetJunctionPermission(true);
+            }
+        }
+
+        private void PromoteNext()
+        {
+            int bestIndex = -1;
+            int bestPriority = int.MinValue;
+            for (int i = 0; i < waiting.Count; i++)
+            {
+                WaypointAIDriver candidate = waiting[i];
+                if (candidate == null) continue;
+                if (candidate.JunctionPriority > bestPriority)
+                {
+                    bestPriority = candidate.JunctionPriority;
+                    bestIndex = i;
+                }
+            }
+
+            if (bestIndex < 0) return;
+            activeVehicle = waiting[bestIndex];
+            waiting.RemoveAt(bestIndex);
+            activeVehicle.SetJunctionPermission(true);
+        }
+
+        private void OnDisable()
+        {
+            if (activeVehicle != null) activeVehicle.SetJunctionPermission(true);
+            activeVehicle = null;
+            for (int i = 0; i < waiting.Count; i++)
+                if (waiting[i] != null) waiting[i].SetJunctionPermission(true);
+            waiting.Clear();
+        }
+    }
+}
