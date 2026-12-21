@@ -25,7 +25,7 @@ checks = {
         "QualitySettings.shadowDistance", "camera.allowHDR", "renderPostProcessing",
         "QualityPresetKey", "PlayerPrefs.SetInt(QualityPresetKey", "ResetToAutomaticPreset",
         "SupportsUltraHDR", "System.Enum.IsDefined(typeof(QualityPreset), preset)",
-        "System.Enum.IsDefined(typeof(QualityPreset), startupPreset)"
+        "System.Enum.IsDefined(typeof(QualityPreset), startupPreset)", "runtimeProfile", "ultraMinimumGraphicsMemoryMb = Mathf.Clamp(ultraMinimumGraphicsMemoryMb, 1024, 32768)", "private void OnDestroy()", "Destroy(runtimeProfile)"
     ),
     "governor": (
         "MobileFrameRateGovernor", "LastAverageFrameTimeMs", "slowFrameThresholdMs",
@@ -35,10 +35,10 @@ checks = {
         "recoveryFrameThresholdMs = Mathf.Clamp(recoveryFrameThresholdMs, 1f, slowFrameThresholdMs)",
         "slowSamplesBeforeDowngrade = Mathf.Max(1, slowSamplesBeforeDowngrade)"
     ),
-    "daynight": ("fullDayDurationSeconds = Mathf.Max(60f", "ApplyLighting", "BuildAmbientGradient"),
+    "daynight": ("fullDayDurationSeconds = Mathf.Max(60f", "ApplyLighting", "BuildAmbientGradient", "private static float SafeFinite", "SafeFinite(normalizedTime, timeOfDay)"),
     "weather": ("WeatherPreset", "Mathf.Max(0f, rainRate)", "rainParticles.Stop", "RenderSettings.fog",
                 "System.Enum.IsDefined(typeof(WeatherPreset), next)", "private void OnDisable()",
-                "RenderSettings.fog = false", "ParticleSystemStopBehavior.StopEmittingAndClear")
+                "RenderSettings.fog = false", "ParticleSystemStopBehavior.StopEmittingAndClear", "private static float SafeRainRate", "Mathf.Clamp(value, 0f, 10000f)")
 }
 for key, tokens in checks.items():
     if key in src:
