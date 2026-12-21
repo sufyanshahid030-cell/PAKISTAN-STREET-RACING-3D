@@ -24,7 +24,9 @@ checks = {
         "ApplyServerRoster", "AcceptServerResult", "serverVerified",
         "verificationToken", "Only the room host", "Offline play remains available",
         "State = MultiplayerSessionState.Racing", "int maximumPlayers = CurrentRoom != null ? CurrentRoom.maxPlayers : 8",
-        "ids.Contains(localPlayerId)", "finishingPosition <= 8",
+        "ids.Contains(localPlayerId)", "roster[i].displayName.Trim().Length > 24",
+        "roster[i].vehicleId.Trim().Length > 64", "roster[i].paintIndex > 19",
+        "roster[i].pingMilliseconds > 9999", "finishingPosition <= 8",
         "!float.IsNaN(finishTimeSeconds)", "!float.IsInfinity(finishTimeSeconds)",
         "settings.roomCode = settings.roomCode.Trim()", "settings.trackId = settings.trackId.Trim()"
     ),
