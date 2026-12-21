@@ -30,7 +30,7 @@ checks = {
               "Enum.IsDefined(typeof(GameMode), rules.mode)", "Enum.IsDefined(typeof(GameMode), mode)",
               "Unknown game mode."),
     "championship": ("PositionPoints", "RecordEventResult", "EventsCompleted", "BestSeriesKey", "AwardRace"),
-    "race": ("TryPassGate", "GetRacePosition", "ResetRace", "FormatTime", "rewardGranted"),
+    "race": ("TryPassGate", "GetRacePosition", "ResetRace", "FormatTime", "rewardGranted", "progression.AwardRace(500, 25)"),
     "gate": ("OnTriggerEnter", "TryPassGate", "GetComponentInParent"),
     "drift": ("minimumSlipAngle", "maximumSlipAngle", "BankCombo", "CurrentMultiplier"),
     "drag": ("minimumLaunchSpeedKph", "finishLineZ", "ResetRun", "rewarded"),
