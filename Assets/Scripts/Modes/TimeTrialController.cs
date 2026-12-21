@@ -64,18 +64,19 @@ namespace PakistanStreetRacing
 
         private void OnDisable()
         {
-            // A disabled trial must not leave career rewards suppressed for later races.
+            // Only the mode that acquired the reward lock may release it.
+            if (active && race != null) race.SetCareerRewardsEnabled(true);
             active = false;
-            if (race != null) race.SetCareerRewardsEnabled(true);
         }
 
         public void ResetTrial()
         {
+            bool wasActive = active;
             active = false;
             completed = false;
             passed = false;
             resultTime = 0f;
-            if (race != null) race.SetCareerRewardsEnabled(true);
+            if (wasActive && race != null) race.SetCareerRewardsEnabled(true);
         }
     }
 }
