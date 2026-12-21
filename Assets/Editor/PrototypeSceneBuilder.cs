@@ -294,6 +294,27 @@ public static class PrototypeSceneBuilder
         CreateText(careerPanel.transform, "Career Heading", "CAREER  /  STORY CAMPAIGN", new Vector2(0.5f, 0.88f), Vector2.zero, new Vector2(900f, 70f), 28, TextAnchor.MiddleCenter);
         careerPanel.SetActive(false);
 
+        GameObject modesPanel = new GameObject("Game Modes Screen", typeof(RectTransform), typeof(Image));
+        modesPanel.transform.SetParent(canvasObject.transform, false);
+        RectTransform modesPanelRect = modesPanel.GetComponent<RectTransform>();
+        modesPanelRect.anchorMin = Vector2.zero;
+        modesPanelRect.anchorMax = Vector2.one;
+        modesPanelRect.offsetMin = Vector2.zero;
+        modesPanelRect.offsetMax = Vector2.zero;
+        modesPanel.GetComponent<Image>().color = new Color(0.012f, 0.025f, 0.045f, 0.98f);
+        championshipText.transform.SetParent(modesPanel.transform, false);
+        championshipStartButton.transform.SetParent(modesPanel.transform, false);
+        parkingStatusText.transform.SetParent(modesPanel.transform, false);
+        parkingStartButton.transform.SetParent(modesPanel.transform, false);
+        timeTrialStatus.transform.SetParent(modesPanel.transform, false);
+        timeTrialButton.transform.SetParent(modesPanel.transform, false);
+        policeStatusText.transform.SetParent(modesPanel.transform, false);
+        policeProgressText.transform.SetParent(modesPanel.transform, false);
+        policeStartButton.transform.SetParent(modesPanel.transform, false);
+        dragText.transform.SetParent(modesPanel.transform, false);
+        CreateText(modesPanel.transform, "Modes Heading", "SELECT YOUR CHALLENGE", new Vector2(0.5f, 0.88f), Vector2.zero, new Vector2(900f, 70f), 28, TextAnchor.MiddleCenter);
+        modesPanel.SetActive(false);
+
         GameObject resultsPanel = new GameObject("Race Results Panel", typeof(RectTransform), typeof(Image));
         resultsPanel.transform.SetParent(canvasObject.transform, false);
         RectTransform resultsRect = resultsPanel.GetComponent<RectTransform>();
@@ -355,7 +376,7 @@ public static class PrototypeSceneBuilder
         settingsPanel.SetActive(false);
 
         MainMenuHUD mainMenu = canvasObject.AddComponent<MainMenuHUD>();
-        mainMenu.Configure(car.transform, race, garagePanel, careerPanel, settingsPanel, qualityHud, weatherHud);
+        mainMenu.Configure(car.transform, race, garagePanel, careerPanel, settingsPanel, modesPanel, qualityHud, weatherHud);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/Prototype.unity");
