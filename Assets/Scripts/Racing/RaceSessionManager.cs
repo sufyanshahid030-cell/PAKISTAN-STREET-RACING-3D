@@ -54,6 +54,10 @@ namespace PakistanStreetRacing
 
         private void Awake()
         {
+            checkpointCount = Mathf.Max(1, checkpointCount);
+            totalLaps = Mathf.Max(1, totalLaps);
+            countdownSeconds = float.IsNaN(countdownSeconds) || float.IsInfinity(countdownSeconds)
+                ? 3f : Mathf.Clamp(countdownSeconds, 0f, 30f);
             if (player != null) progression = player.GetComponent<PlayerProgression>();
         }
 
@@ -84,6 +88,8 @@ namespace PakistanStreetRacing
         {
             checkpointCount = Mathf.Max(1, checkpoints);
             totalLaps = Mathf.Max(1, laps);
+            countdownSeconds = float.IsNaN(countdownSeconds) || float.IsInfinity(countdownSeconds)
+                ? 3f : Mathf.Clamp(countdownSeconds, 0f, 30f);
             player = playerTransform;
             progression = player != null ? player.GetComponent<PlayerProgression>() : null;
             competitors.Clear();
@@ -195,7 +201,7 @@ namespace PakistanStreetRacing
         public void ResetRace()
         {
             elapsed = 0f;
-            countdownRemaining = countdownSeconds;
+            countdownRemaining = Mathf.Clamp(countdownSeconds, 0f, 30f);
             raceStarted = countdownSeconds <= 0f;
             nextGate = 0;
             currentLap = 1;
@@ -234,6 +240,7 @@ namespace PakistanStreetRacing
 
         public static string FormatTime(float seconds)
         {
+            if (float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds < 0f) seconds = 0f;
             int minutes = Mathf.FloorToInt(seconds / 60f);
             float remainder = seconds - minutes * 60f;
             return minutes.ToString("00") + ":" + remainder.ToString("00.00");
