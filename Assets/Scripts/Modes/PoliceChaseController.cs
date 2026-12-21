@@ -36,10 +36,37 @@ namespace PakistanStreetRacing
         public float EscapeProgress => Mathf.Clamp01(escapeTimer / Mathf.Max(0.1f, escapeHoldSeconds));
         public string Status => !active ? "POLICE CHASE READY" : !finished ? "POLICE PURSUIT - ESCAPE!" : escaped ? "YOU ESCAPED THE POLICE" : "BUSTED! CHASE OVER";
 
+        private void Awake() { NormalizeSettings(); }
+
+        private void NormalizeSettings()
+        {
+            captureDistance = Mathf.Max(0.5f, captureDistance);
+            escapeDistance = Mathf.Max(captureDistance + 1f, escapeDistance);
+            escapeHoldSeconds = float.IsNaN(escapeHoldSeconds) || float.IsInfinity(escapeHoldSeconds)
+                ? 8f : Mathf.Clamp(escapeHoldSeconds, 0.1f, 300f);
+            captureHoldSeconds = float.IsNaN(captureHoldSeconds) || float.IsInfinity(captureHoldSeconds)
+                ? 3f : Mathf.Clamp(captureHoldSeconds, 0.1f, 120f);
+            policeAcceleration = Mathf.Max(0f, policeAcceleration);
+            policeMaxSpeed = Mathf.Max(1f, policeMaxSpeed);
+            steeringRate = Mathf.Max(1f, steeringRate);
+            interceptLookAheadSeconds = Mathf.Clamp(interceptLookAheadSeconds, 0f, 5f);
+            speedLimitBrake = Mathf.Max(0f, speedLimitBrake);
+            formationSideSpacing = Mathf.Max(0f, formationSideSpacing);
+            formationRearSpacing = Mathf.Max(0f, formationRearSpacing);
+            escapeCashReward = Mathf.Max(0, escapeCashReward);
+            escapeReputationReward = Mathf.Max(0, escapeReputationReward);
+        }
+
         public void Configure(Transform target, Transform[] police)
         {
+            NormalizeSettings();
+            active = false;
+            finished = false;
+            escaped = false;
+            rewarded = false;
+            escapeTimer = 0f;
+            captureTimer = 0f;
             player = target;
-            policeVehicles = police;
             progression = target != null ? target.GetComponent<PlayerProgression>() : null;
             policeBodies = new Rigidbody[policeVehicles != null ? policeVehicles.Length : 0];
             policeStartPositions = new Vector3[policeBodies.Length];
