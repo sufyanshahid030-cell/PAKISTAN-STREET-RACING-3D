@@ -66,7 +66,11 @@ namespace PakistanStreetRacing
 
         public void RaceAgain()
         {
-            if (race != null) race.ResetRace();
+            if (race != null)
+            {
+                if (race.CareerRewardsEnabled) race.SetResultLabel("FREE RACE");
+                race.ResetRace();
+            }
             shown = false;
             pendingShow = false;
             if (panel != null) panel.SetActive(false);
