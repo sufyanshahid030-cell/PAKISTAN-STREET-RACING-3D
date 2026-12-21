@@ -26,7 +26,7 @@ namespace PakistanStreetRacing
 
         public bool StartNextEvent()
         {
-            if (race == null || progression == null || eventActive || IsCareerComplete) return false;
+            if (race == null || progression == null || eventActive || IsCareerComplete || !race.CareerRewardsEnabled) return false;
             eventActive = true;
             resultApplied = false;
             race.SetCareerRewardsEnabled(false);
