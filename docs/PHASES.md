@@ -96,6 +96,9 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: offline mode eligibility also rejects undefined enum values instead of treating them as offline-playable.
 - [x] Source: checkpoint/lap race session with registered entrants only, countdown, race positions, finish handling and guarded career reward.
 - [x] Source: AI rivals are disabled immediately when their final checkpoint/lap is completed, preventing finished cars from continuing to interfere with the race.
+- [x] Source: race countdown and formatted finish times are bounded against invalid values.
+- [x] Source: time-trial targets and saved records are validated; parking alignment/hold thresholds are normalized to safe minimums.
+- [x] Source: police chase configuration is normalized and reconfiguration resets stale chase state.
 - [x] Source: ordinary race completion grants its standard race reward without silently advancing the 24-event career ladder; only CareerEventController completes a career event.
 - [x] Source: drift combo scoring, drag launch/finish timing, time-trial target/best-time tracking, parking alignment/hold challenge and police chase prototype retained.
 - [x] Source: offline championship standings with position points, event completion and one-time series reward.
