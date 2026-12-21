@@ -21,14 +21,25 @@ namespace PakistanStreetRacing
         public bool IsActive => active;
         public bool IsCompleted => completed;
         public float Elapsed => elapsed;
-        public float HoldProgress => Mathf.Clamp01(holdTime / holdSecondsRequired);
+        public float HoldProgress => Mathf.Clamp01(holdTime / Mathf.Max(0.1f, holdSecondsRequired));
         public string Status => completed ? "PARKING COMPLETE!" : !active ? "READY TO PARK" :
             Vector3.Distance(vehicle.position, parkingTarget.position) > parkingRadius ? "MOVE INTO THE PARKING BAY" :
             Quaternion.Angle(vehicle.rotation, parkingTarget.rotation) > maximumAngleError ? "ALIGN THE CAR WITH THE BAY" :
             driving.SpeedKph > maximumSpeedKph ? "SLOW DOWN AND STOP" : "HOLD POSITION...";
 
+        private void Awake() { NormalizeSettings(); }
+
+        private void NormalizeSettings()
+        {
+            parkingRadius = Mathf.Max(0.1f, parkingRadius);
+            maximumSpeedKph = Mathf.Max(0f, maximumSpeedKph);
+            maximumAngleError = Mathf.Clamp(maximumAngleError, 1f, 90f);
+            holdSecondsRequired = Mathf.Max(0.1f, holdSecondsRequired);
+        }
+
         public void Configure(Transform player, Transform target)
         {
+            NormalizeSettings();
             vehicle = player;
             parkingTarget = target;
             driving = player != null ? player.GetComponent<ArcadeVehicleController>() : null;
