@@ -106,6 +106,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: race countdown and formatted finish times are bounded against invalid values.
 - [x] Source: competitors tied on the same checkpoint are ordered by their checkpoint arrival time, while finished racers retain finish-time ordering.
 - [x] Source: time-trial targets and saved records are validated; parking alignment/hold thresholds are normalized to safe minimums.
+- [x] Source: drift scoring uses ground-plane speed and saturating score totals; drag race line/reward settings are bounded; parking HUD status handles a lost vehicle or target safely.
 - [x] Source: police chase configuration is normalized and reconfiguration resets stale chase state.
 - [x] Source: ordinary race completion grants its standard race reward without silently advancing the 24-event career ladder; only CareerEventController completes a career event.
 - [x] Source: drift combo scoring, drag launch/finish timing, time-trial target/best-time tracking, parking alignment/hold challenge and police chase prototype retained.
