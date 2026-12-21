@@ -37,7 +37,8 @@ checks = {
     ),
     "daynight": ("fullDayDurationSeconds = Mathf.Max(60f", "ApplyLighting", "BuildAmbientGradient"),
     "weather": ("WeatherPreset", "Mathf.Max(0f, rainRate)", "rainParticles.Stop", "RenderSettings.fog",
-                "System.Enum.IsDefined(typeof(WeatherPreset), next)")
+                "System.Enum.IsDefined(typeof(WeatherPreset), next)", "private void OnDisable()",
+                "RenderSettings.fog = false", "ParticleSystemStopBehavior.StopEmittingAndClear")
 }
 for key, tokens in checks.items():
     if key in src:
