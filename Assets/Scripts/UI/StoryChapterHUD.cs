@@ -11,6 +11,7 @@ namespace PakistanStreetRacing
 
         public void Configure(StoryChapterController controller, Text label, Button start)
         {
+            if (startButton != null) startButton.onClick.RemoveListener(StartChapter);
             story = controller;
             chapterLabel = label;
             startButton = start;
