@@ -69,6 +69,11 @@ namespace PakistanStreetRacing
             Time.timeScale = 0f;
         }
 
+        private void OnDestroy()
+        {
+            if (menuOpen) Time.timeScale = 1f;
+        }
+
         private void Build()
         {
             root = new GameObject("PSR Main Menu", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
