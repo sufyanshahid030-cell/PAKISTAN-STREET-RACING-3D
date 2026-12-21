@@ -167,22 +167,29 @@ namespace PakistanStreetRacing
         {
             if (State != MultiplayerSessionState.InRoom || transport == null) return false;
             string error;
-            if (!transport.SetReady(ready, out error)) return Fail(error);
+            if (!transport.SetReady(ready, out error)) return RecoverableError(error);
             MultiplayerPlayerRecord local = FindLocalPlayer();
             if (local != null) local.isReady = ready;
+            ClearError();
             return true;
         }
 
         public bool TryStartRace()
         {
-            if (State != MultiplayerSessionState.InRoom || !IsHost || transport == null)
-                return Fail("Only the room host can start a multiplayer race.");
-            if (players.Count < 2) return Fail("At least two confirmed players are required.");
+            if (State != MultiplayerSessionState.InRoom || transport == null)
+                return Fail("No active multiplayer room is available.");
+            if (!IsHost) return RecoverableError("Only the room host can start a multiplayer race.");
+            if (players.Count < 2) return RecoverableError("At least two confirmed players are required.");
             for (int i = 0; i < players.Count; i++)
-                if (!players[i].isReady) return Fail("Every player must be ready before the race starts.");
+                if (!players[i].isReady) return RecoverableError("Every player must be ready before the race starts.");
             State = MultiplayerSessionState.StartingRace;
             string error;
-            if (!transport.StartRace(out error)) return Fail(string.IsNullOrEmpty(error) ? "Server rejected race start." : error);
+            if (!transport.StartRace(out error))
+            {
+                State = MultiplayerSessionState.InRoom;
+                return RecoverableError(string.IsNullOrEmpty(error) ? "Server rejected race start." : error);
+            }
+            ClearError();
             State = MultiplayerSessionState.Racing;
             return true;
         }
@@ -267,6 +274,12 @@ namespace PakistanStreetRacing
             for (int i = 0; i < players.Count; i++)
                 if (players[i].playerId == localPlayerId) return players[i];
             return null;
+        }
+
+        private bool RecoverableError(string message)
+        {
+            LastError = string.IsNullOrEmpty(message) ? "Multiplayer operation could not be completed." : message;
+            return false;
         }
 
         private bool Fail(string message)
