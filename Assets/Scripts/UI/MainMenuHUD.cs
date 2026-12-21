@@ -64,6 +64,18 @@ namespace PakistanStreetRacing
             SetSection("WELCOME TO PAKISTAN", "Own the streets. Build your garage. Race across Pakistan-inspired roads.\n\nFREE ROAM  •  CAREER  •  STORY  •  DRIFT  •  DRAG");
         }
 
+        private void Update()
+        {
+            // Android hardware Back is commonly surfaced by Unity as Escape.
+            if (!Input.GetKeyDown(KeyCode.Escape)) return;
+            if (garagePanel != null && garagePanel.activeSelf) ReturnFromGarage();
+            else if (careerPanel != null && careerPanel.activeSelf) ReturnFromCareer();
+            else if (modesPanel != null && modesPanel.activeSelf) ReturnFromModes();
+            else if (settingsPanel != null && settingsPanel.activeSelf) ReturnFromSettings();
+            else if (menuOpen) CloseMenu();
+            else OpenMenu();
+        }
+
         private void Start()
         {
             Time.timeScale = 0f;
