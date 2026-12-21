@@ -18,6 +18,8 @@ namespace PakistanStreetRacing
         [SerializeField, Min(1024)] private int ultraMinimumGraphicsMemoryMb = 4096;
 
         private VolumeProfile runtimeProfile;
+        private VolumeProfile previousSharedProfile;
+        private bool ownsGlobalVolume;
         public QualityPreset CurrentPreset { get; private set; }
 
         public bool SupportsUltraHDR => allowUltraHDR &&
@@ -34,12 +36,16 @@ namespace PakistanStreetRacing
         {
             ultraMinimumGraphicsMemoryMb = Mathf.Clamp(ultraMinimumGraphicsMemoryMb, 1024, 32768);
             if (globalVolume == null)
+            {
                 globalVolume = CreatePostProcessingVolume();
+                ownsGlobalVolume = true;
+            }
             else if (runtimeProfile == null)
             {
-                if (globalVolume.sharedProfile != null)
+                previousSharedProfile = globalVolume.sharedProfile;
+                if (previousSharedProfile != null)
                 {
-                    VolumeProfile sourceProfile = globalVolume.sharedProfile;
+                    VolumeProfile sourceProfile = previousSharedProfile;
                     runtimeProfile = Instantiate(sourceProfile);
                     runtimeProfile.name = sourceProfile.name + " (PSR Runtime)";
                 }
@@ -239,10 +245,14 @@ namespace PakistanStreetRacing
 
         private void OnDestroy()
         {
-            if (runtimeProfile == null) return;
-            if (Application.isPlaying) Destroy(runtimeProfile);
-            else DestroyImmediate(runtimeProfile);
-            runtimeProfile = null;
+            if (!ownsGlobalVolume && globalVolume != null)
+                globalVolume.sharedProfile = previousSharedProfile;
+            if (runtimeProfile != null)
+            {
+                if (Application.isPlaying) Destroy(runtimeProfile);
+                else DestroyImmediate(runtimeProfile);
+                runtimeProfile = null;
+            }
         }
     }
 }
