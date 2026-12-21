@@ -29,6 +29,10 @@ namespace PakistanStreetRacing
         private float laneChangeCooldownTimer;
         private Vector3 lastPosition;
         [SerializeField] private bool loopPath = true;
+        [SerializeField, Range(0, 10)] private int junctionPriority = 5;
+        private bool junctionAllowed = true;
+        public int JunctionPriority => junctionPriority;
+        public void SetJunctionPermission(bool allowed) { junctionAllowed = allowed; }
         private ArcadeVehicleController vehicle;
         private int targetIndex;
         private Vector3 spawnPosition;
@@ -46,6 +50,13 @@ namespace PakistanStreetRacing
         {
             if (vehicle == null) vehicle = GetComponent<ArcadeVehicleController>();
             if (vehicle == null) return;
+            if (!junctionAllowed)
+            {
+                vehicle.SetSteering(0f);
+                vehicle.SetThrottle(0f);
+                vehicle.SetBrake(1f);
+                return;
+            }
             if (!TrySelectWaypoint())
             {
                 vehicle.ClearInputs();
@@ -237,6 +248,7 @@ namespace PakistanStreetRacing
             reverseRecoveryTimer = 0f;
             currentLaneOffset = 0f;
             laneChangeCooldownTimer = 0f;
+            junctionAllowed = true;
             lastPosition = spawnPosition;
             transform.SetPositionAndRotation(spawnPosition, spawnRotation);
             Rigidbody body = GetComponent<Rigidbody>();
