@@ -11,6 +11,7 @@ namespace PakistanStreetRacing
 
         public void Configure(ParkingChallengeController controller, Text status, Button start)
         {
+            if (startButton != null) startButton.onClick.RemoveListener(StartChallenge);
             challenge = controller;
             statusText = status;
             startButton = start;
