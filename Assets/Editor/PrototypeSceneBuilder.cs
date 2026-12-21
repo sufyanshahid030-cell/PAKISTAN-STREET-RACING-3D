@@ -194,6 +194,7 @@ public static class PrototypeSceneBuilder
         GameObject brakesUpgradeButton = CreateButton(canvasObject.transform, "BRAKES UPGRADE", new Vector2(0f, 1f), new Vector2(495f, -390f), new Vector2(170f, 48f));
         GarageHUD garageHud = canvasObject.AddComponent<GarageHUD>();
         garageHud.Configure(garage, garageVehicleText, garagePaintText, garageCashText, buyCarButton.GetComponent<Button>(), garageUpgradeText);
+        garageHud.BindUpgradeButtons(engineUpgradeButton.GetComponent<Button>(), handlingUpgradeButton.GetComponent<Button>(), brakesUpgradeButton.GetComponent<Button>());
         buyCarButton.GetComponent<Button>().onClick.AddListener(garageHud.BuySelected);
         previousCarButton.GetComponent<Button>().onClick.AddListener(garageHud.PreviousVehicle);
         nextCarButton.GetComponent<Button>().onClick.AddListener(garageHud.NextVehicle);
