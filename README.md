@@ -16,7 +16,7 @@ An Android-first, offline-first 3D open-world street racing game project.
 - 8 story chapters, progression, garage, events and rewards.
 - Touch-first driving controls and accessibility settings.
 - Premium dark-cinematic Unity front-end menu with Play, Garage, Career, Game Modes and Settings sections, cyan/gold accents and a paused-to-play transition.
-- Dedicated interactive Garage, Career/Story and Settings screens are wired into the prototype menu; garage supports the existing car/paint/purchase/upgrade controls, career/story exposes the existing event launch controls, and settings cycles graphics quality and weather.
+- Dedicated interactive Garage, Career/Story and Settings screens are wired into the prototype menu; garage supports the existing car/paint/purchase/upgrade controls, career/story exposes the existing event launch controls, and settings cycles graphics quality, restores device-automatic graphics selection, and cycles weather.
 - A dedicated Game Modes screen groups the existing championship, parking, time-trial and police-chase launch controls; the in-race pause panel can return to the main menu.
 - The Game Modes screen lists all 15 catalogued modes and distinguishes prototype-ready launch controls, modes still in development, and online modes that require a configured service. Menu screens use translucent overlays so the vehicle and world remain visible; Android Back returns through submenus.
 
