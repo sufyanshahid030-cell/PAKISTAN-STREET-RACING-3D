@@ -38,7 +38,7 @@ namespace PakistanStreetRacing
             {
                 Text label = startButton.GetComponentInChildren<Text>();
                 if (label != null) label.text = trial.IsActive ? "TRIAL RUNNING" : trial.IsCompleted ? "RETRY TIME TRIAL" : "START TIME TRIAL";
-                startButton.interactable = !trial.IsActive;
+                startButton.interactable = trial.CanStart;
             }
         }
     }
