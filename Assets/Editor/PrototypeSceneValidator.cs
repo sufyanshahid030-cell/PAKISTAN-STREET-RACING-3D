@@ -62,6 +62,15 @@ public static class PrototypeSceneValidator
             if (assignedControls.Count != 7)
                 throw new InvalidOperationException("One or more mobile driving controls are missing.");
 
+            WaypointAIDriver[] aiDrivers = Find<WaypointAIDriver>(roots);
+            if (aiDrivers.Length != 2)
+                throw new InvalidOperationException("Expected two enabled waypoint AI rivals; found " + aiDrivers.Length + ".");
+            foreach (WaypointAIDriver driver in aiDrivers)
+            {
+                if (!driver.enabled || driver.GetComponent<ArcadeVehicleController>() == null ||
+                    driver.GetComponent<Rigidbody>() == null)
+                    throw new InvalidOperationException("AI rival must have an enabled waypoint driver, vehicle controller and Rigidbody: " + driver.name);
+            }
             TrafficJunctionController[] junctions = Find<TrafficJunctionController>(roots);
             if (junctions.Length != 1)
                 throw new InvalidOperationException("Expected one prototype junction reservation zone; found " + junctions.Length + ".");
