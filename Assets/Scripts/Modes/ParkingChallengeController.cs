@@ -22,19 +22,33 @@ namespace PakistanStreetRacing
         public bool IsCompleted => completed;
         public float Elapsed => elapsed;
         public float HoldProgress => Mathf.Clamp01(holdTime / Mathf.Max(0.1f, holdSecondsRequired));
-        public string Status => completed ? "PARKING COMPLETE!" : !active ? "READY TO PARK" :
-            Vector3.Distance(vehicle.position, parkingTarget.position) > parkingRadius ? "MOVE INTO THE PARKING BAY" :
-            Quaternion.Angle(vehicle.rotation, parkingTarget.rotation) > maximumAngleError ? "ALIGN THE CAR WITH THE BAY" :
-            driving.SpeedKph > maximumSpeedKph ? "SLOW DOWN AND STOP" : "HOLD POSITION...";
+        public string Status
+        {
+            get
+            {
+                if (completed) return "PARKING COMPLETE!";
+                if (!active) return "READY TO PARK";
+                if (vehicle == null || parkingTarget == null || driving == null) return "PARKING TARGET UNAVAILABLE";
+                if (Vector3.Distance(vehicle.position, parkingTarget.position) > parkingRadius) return "MOVE INTO THE PARKING BAY";
+                if (Quaternion.Angle(vehicle.rotation, parkingTarget.rotation) > maximumAngleError) return "ALIGN THE CAR WITH THE BAY";
+                return driving.SpeedKph > maximumSpeedKph ? "SLOW DOWN AND STOP" : "HOLD POSITION...";
+            }
+        }
 
         private void Awake() { NormalizeSettings(); }
 
+        private static float SafeFinite(float value, float fallback, float minimum, float maximum)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value)
+                ? fallback : Mathf.Clamp(value, minimum, maximum);
+        }
+
         private void NormalizeSettings()
         {
-            parkingRadius = Mathf.Max(0.1f, parkingRadius);
-            maximumSpeedKph = Mathf.Max(0f, maximumSpeedKph);
-            maximumAngleError = Mathf.Clamp(maximumAngleError, 1f, 90f);
-            holdSecondsRequired = Mathf.Max(0.1f, holdSecondsRequired);
+            parkingRadius = SafeFinite(parkingRadius, 2.8f, 0.1f, 50f);
+            maximumSpeedKph = SafeFinite(maximumSpeedKph, 2f, 0f, 50f);
+            maximumAngleError = SafeFinite(maximumAngleError, 18f, 1f, 90f);
+            holdSecondsRequired = SafeFinite(holdSecondsRequired, 2f, 0.1f, 120f);
         }
 
         public void Configure(Transform player, Transform target)
