@@ -111,7 +111,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: ordinary race completion grants its standard race reward without silently advancing the 24-event career ladder; only CareerEventController completes a career event.
 - [x] Source: drift combo scoring, drag launch/finish timing, time-trial target/best-time tracking, parking alignment/hold challenge and police chase prototype retained.
 - [x] Source: offline championship standings with position points, event completion and one-time series reward.
-- [x] Source: prototype scene now wires the 24-event career start flow and a five-event championship HUD that records the player's race position and safely releases the race reward lock. Race results now show the actual career, story, time-trial or championship context instead of a generic career-complete label.
+- [x] Source: prototype scene now wires the 24-event career start flow and a five-event championship HUD that records the player's race position and safely releases the race reward lock. Championship results are guarded against duplicate submissions. Race results now show the actual career, story, time-trial or championship context instead of a generic career-complete label.
 - [x] Source: Phase 6 static validation added to GitHub Actions.
 - [ ] Wire each ruleset to authored routes, checkpoint transforms, AI entrants, mode-specific scene setup and results screens.
 - [ ] Build complete challenge/event selection flow and validate race restart/pause/result UI across all modes.
