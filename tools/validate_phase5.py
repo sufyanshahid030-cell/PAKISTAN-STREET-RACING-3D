@@ -42,7 +42,7 @@ checks = {
                "predictedPlayerPosition += player.right", "policeMaxSpeed = Mathf.Max(1f, policeMaxSpeed)",
                "private void NormalizeSettings()", "escapeDistance = Mathf.Max(captureDistance + 1f, escapeDistance)",
                "interceptLookAheadSeconds = Mathf.Clamp(interceptLookAheadSeconds, 0f, 5f)",
-               "policeVehicles = police ?? new Transform[0]", "finished = false", "rewarded = false",
+               "policeVehicles = police ?? new Transform[0]", "finished = false", "rewarded = false", "policeBodies = new Rigidbody[policeVehicles != null ? policeVehicles.Length : 0]",
                "int activePolice = 0", "if (activePolice == 0) active = false",
                "if (!hasActivePolice)", "active = false;"),
     "junction": ("OnTriggerEnter", "OnTriggerExit", "JunctionPriority",
