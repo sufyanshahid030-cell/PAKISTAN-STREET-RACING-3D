@@ -24,7 +24,7 @@ namespace PakistanStreetRacing
             if (weatherButton != null) weatherButton.onClick.RemoveListener(CycleWeather);
         }
 
-        private void CycleWeather()
+        public void CycleWeather()
         {
             if (weather != null) weather.CyclePreset();
             Refresh();
