@@ -35,7 +35,8 @@ checks = {
                "predictedPlayerPosition += player.right", "policeMaxSpeed = Mathf.Max(1f, policeMaxSpeed)"),
     "junction": ("OnTriggerEnter", "OnTriggerExit", "JunctionPriority",
                  "PromoteNext", "SetJunctionPermission", "zone.isTrigger", "isActiveAndEnabled",
-                 "overlapCounts", "overlaps--"),
+                 "overlapCounts", "overlaps--", "priorityClaimWindow",
+                 "claimTimer = priorityClaimWindow"),
     "signals": ("TrafficSignalState", "greenDuration", "yellowDuration",
                 "redDuration", "RequiresStop", "CycleDuration", "UpdateState"),
 }
