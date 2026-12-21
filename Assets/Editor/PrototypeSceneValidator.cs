@@ -120,6 +120,13 @@ public static class PrototypeSceneValidator
             if (race.PlayerTransform == null || race.CompetitorCount != 3)
                 throw new InvalidOperationException("Race session must bind exactly one player and two AI competitors.");
 
+            PoliceChaseController policeChase = Require<PoliceChaseController>(roots, "police chase controller");
+            SerializedObject policeSerialized = new SerializedObject(policeChase);
+            SerializedProperty policeArray = policeSerialized.FindProperty("policeVehicles");
+            if (policeArray == null || policeArray.arraySize != 2 ||
+                policeArray.GetArrayElementAtIndex(0).objectReferenceValue == null ||
+                policeArray.GetArrayElementAtIndex(1).objectReferenceValue == null)
+                throw new InvalidOperationException("Police chase must bind two police vehicles.");
             PlayerProgression progression = Require<PlayerProgression>(roots, "player progression");
             if (progression == null)
                 throw new InvalidOperationException("Player progression component is missing.");
