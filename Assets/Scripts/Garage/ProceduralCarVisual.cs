@@ -41,7 +41,7 @@ namespace PakistanStreetRacing
 
         private void Build(VehicleDefinition definition)
         {
-            if (visualRoot != null) Destroy(visualRoot.gameObject);
+            if (visualRoot != null) DestroyObject(visualRoot.gameObject);
             string name = definition == null ? "Street" : definition.displayName;
             string type = definition == null ? "Street" : definition.className;
             builtStyle = name + "|" + type;
@@ -140,8 +140,15 @@ namespace PakistanStreetRacing
             Renderer renderer = wheel.GetComponent<Renderer>();
             SetRendererColor(renderer, new Color(0.025f,0.03f,0.04f));
             Collider collider = wheel.GetComponent<Collider>();
-            if (collider != null) Destroy(collider);
+            if (collider != null) DestroyObject(collider);
             CreatePart("Wheel Hub", PrimitiveType.Cylinder, position + new Vector3(Mathf.Sign(position.x)*0.09f,0f,0f), new Vector3(0.30f,0.17f,0.30f), new Color(0.48f,0.5f,0.53f), false);
+        }
+
+        private static void DestroyObject(UnityEngine.Object target)
+        {
+            if (target == null) return;
+            if (Application.isPlaying) Destroy(target);
+            else DestroyImmediate(target);
         }
 
         private void SetRendererColor(Renderer renderer, Color color)
@@ -165,7 +172,7 @@ namespace PakistanStreetRacing
             SetRendererColor(renderer, color);
             if (paintable) paintParts.Add(renderer);
             Collider collider = part.GetComponent<Collider>();
-            if (collider != null) Destroy(collider);
+            if (collider != null) DestroyObject(collider);
         }
     }
 }
