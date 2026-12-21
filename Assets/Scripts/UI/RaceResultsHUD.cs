@@ -16,6 +16,7 @@ namespace PakistanStreetRacing
 
         public void Configure(RaceSessionManager session, PlayerProgression playerProgression, GameObject resultPanel, Text label, Button againButton)
         {
+            if (raceAgainButton != null) raceAgainButton.onClick.RemoveListener(RaceAgain);
             race = session;
             progression = playerProgression;
             panel = resultPanel;
