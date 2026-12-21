@@ -16,10 +16,25 @@ namespace PakistanStreetRacing
         public float Charge01 => charge;
         public bool IsBoosting { get; private set; }
 
-        private void Awake() { body = GetComponent<Rigidbody>(); }
+        private static float SafeFinite(float value, float fallback, float minimum, float maximum)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value)
+                ? fallback : Mathf.Clamp(value, minimum, maximum);
+        }
+
+        private void Awake()
+        {
+            boostForce = SafeFinite(boostForce, 4200f, 1f, 50000f);
+            capacitySeconds = SafeFinite(capacitySeconds, 5f, 1f, 120f);
+            rechargePerSecond = SafeFinite(rechargePerSecond, 0.65f, 0.1f, 10f);
+            minimumSpeedKph = SafeFinite(minimumSpeedKph, 12f, 0f, 300f);
+            body = GetComponent<Rigidbody>();
+            charge = SafeFinite(charge, 1f, 0f, 1f);
+        }
 
         private void FixedUpdate()
         {
+            if (body == null) return;
             // Nitro activation is based on road speed, not vertical jump/fall velocity.
             float roadSpeedKph = Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
             bool canBoost = requested && charge > 0f && roadSpeedKph >= minimumSpeedKph;
@@ -36,5 +51,11 @@ namespace PakistanStreetRacing
         }
 
         public void SetBoost(bool active) { requested = active; }
+
+        private void OnDisable()
+        {
+            requested = false;
+            IsBoosting = false;
+        }
     }
 }
