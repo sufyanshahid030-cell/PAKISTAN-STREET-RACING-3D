@@ -25,10 +25,15 @@ namespace PakistanStreetRacing
             Apply((WeatherPreset)(((int)preset + 1) % 3));
         }
 
+        private static float SafeRainRate(float value)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value) ? 650f : Mathf.Clamp(value, 0f, 10000f);
+        }
+
         public void Apply(WeatherPreset next)
         {
             preset = System.Enum.IsDefined(typeof(WeatherPreset), next) ? next : WeatherPreset.Clear;
-            rainRate = Mathf.Max(0f, rainRate);
+            rainRate = SafeRainRate(rainRate);
             RenderSettings.fog = preset == WeatherPreset.DenseFog;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = preset == WeatherPreset.DenseFog
