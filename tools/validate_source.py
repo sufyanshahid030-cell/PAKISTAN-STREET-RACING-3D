@@ -127,6 +127,8 @@ if results_hud_path.is_file():
         errors.append("race results panel must hide and reset when a new race or mode starts")
     if "pendingShow = true" not in results_hud or "Time.unscaledTime + 0.1f" not in results_hud:
         errors.append("race results must allow event reward controllers to update before showing totals")
+    if "race.CareerRewardsEnabled" not in results_hud or 'race.SetResultLabel("FREE RACE")' not in results_hud:
+        errors.append("race results restart must preserve active special modes and clear completed mode labels")
 
 position_hud_path = root / "Assets/Scripts/UI/RacePositionHUD.cs"
 if position_hud_path.is_file():
