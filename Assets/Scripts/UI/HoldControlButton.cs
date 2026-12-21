@@ -10,7 +10,14 @@ namespace PakistanStreetRacing
         public MobileVehicleInput Input => input;
         public Control AssignedControl => control;
 
-        public void Configure(MobileVehicleInput target, Control type) { input = target; control = type; }
+        public void Configure(MobileVehicleInput target, Control type)
+        {
+            Release();
+            input = target;
+            control = type;
+        }
+
+        private void OnDisable() { Release(); }
         public void OnPointerDown(PointerEventData eventData)
         {
             if (input == null) return;
