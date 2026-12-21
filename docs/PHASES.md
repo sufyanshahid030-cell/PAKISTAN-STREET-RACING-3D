@@ -127,6 +127,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: transport adapter contract for a future authenticated networking provider; no provider is bundled.
 - [x] Source: host-only race start, minimum-player and all-ready gates.
 - [x] Source: server roster validation for player IDs, duplicates and room capacity.
+- [x] Source: joined clients can validate server rosters without locally-created room settings, and every accepted roster must include the local player identity.
 - [x] Source: online result acceptance requires server verification fields and a matching local player ID; no client-side online rewards are granted.
 - [x] Source: Phase 8 static validation added to GitHub Actions.
 - [ ] Integrate a sustainable, free-tier-compatible multiplayer service with authentication, matchmaking, relay/transport, room persistence and abuse protection.
