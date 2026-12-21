@@ -38,7 +38,8 @@ namespace PakistanStreetRacing
 
         public static bool IsPlayableOffline(GameMode mode)
         {
-            return mode != GameMode.OnlineRace && mode != GameMode.PrivateFriendMatch;
+            return Enum.IsDefined(typeof(GameMode), mode) &&
+                mode != GameMode.OnlineRace && mode != GameMode.PrivateFriendMatch;
         }
 
         public static bool Validate(RaceModeRuleset rules, out string error)
