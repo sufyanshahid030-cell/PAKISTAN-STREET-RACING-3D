@@ -111,6 +111,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: explicit career event start/finish flow, one-time completion application and reward isolation from generic race rewards.
 - [x] Source: eight story chapters with objectives, rival names, intro/outro narrative lines, event types and chapter rewards.
 - [x] Source: story catalog integrity validation and persistent completed-chapter progress.
+- [x] Source: player cash, reputation and win counters use overflow-safe non-negative reward accumulation to avoid integer wraparound.
 - [x] Source: story mission start gating, chapter unlock synchronization, one-time mission rewards and safe reward-state restoration on disable.
 - [x] Source: career and story HUD controls display mission briefing, rival and event type.
 - [x] Source: Phase 7 static validation added to GitHub Actions.
