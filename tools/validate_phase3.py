@@ -45,7 +45,7 @@ if selection_path.is_file():
 
 if upgrade_path.is_file():
     source = upgrade_path.read_text(encoding="utf-8")
-    for token in ("TryUpgrade", "EngineLevel", "HandlingLevel", "BrakesLevel", "PlayerPrefs.Save()", "ApplyTo", "UpgradeType"):
+    for token in ("TryUpgrade", "EngineLevel", "HandlingLevel", "BrakesLevel", "PlayerPrefs.Save()", "ApplyTo", "UpgradeType", "System.Enum.IsDefined(typeof(UpgradeType), type)", "string.IsNullOrWhiteSpace(vehicleId)"):
         if token not in source:
             errors.append(f"vehicle upgrade contract missing: {token}")
 
