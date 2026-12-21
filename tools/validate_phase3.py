@@ -74,6 +74,10 @@ if visual_path.is_file():
     for token in ("ApplyDefinition", "CreateWheel", "Front Windshield", "Front Bonnet", "Rear Deck", "Roof Panel", "Door Handle", "Fog Lamp", "Grille Slat", "Front Number Plate", "Roof Rail Left", "Pickup Bed"):
         if token not in source:
             errors.append(f"procedural vehicle visual feature missing: {token}")
+    if "MaterialPropertyBlock" not in source or "renderer.SetPropertyBlock(colorBlock)" not in source:
+        errors.append("procedural car parts must use MaterialPropertyBlock for color changes")
+    if "renderer.material" in source:
+        errors.append("procedural car visuals must not instantiate per-part materials")
 
 if errors:
     print("\\n".join("ERROR: " + item for item in errors))
