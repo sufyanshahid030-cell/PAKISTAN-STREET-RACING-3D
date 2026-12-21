@@ -11,6 +11,7 @@ namespace PakistanStreetRacing
 
         public void Configure(CareerEventController controller, Text label, Button start)
         {
+            if (startButton != null) startButton.onClick.RemoveListener(StartEvent);
             career = controller;
             eventLabel = label;
             startButton = start;
