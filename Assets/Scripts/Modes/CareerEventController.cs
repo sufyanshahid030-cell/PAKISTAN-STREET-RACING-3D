@@ -11,6 +11,8 @@ namespace PakistanStreetRacing
         private bool resultApplied;
 
         public bool IsActive => eventActive;
+        public bool CanStart => race != null && progression != null && !eventActive &&
+            !IsCareerComplete && race.CareerRewardsEnabled;
         public bool IsCareerComplete => progression != null && CareerEventCatalog.IsComplete(progression.CompletedCareerEvents);
         public CareerEventDefinition Current => progression != null ? progression.NextCareerEvent : CareerEventCatalog.Get(0);
         public string Status => IsCareerComplete ? "CAREER COMPLETE - NATIONAL LEGEND" :
