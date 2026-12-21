@@ -66,7 +66,11 @@ namespace PakistanStreetRacing
 
         private void OnDisable()
         {
-            if (awaitingResult && race != null) race.SetCareerRewardsEnabled(true);
+            if (awaitingResult && race != null)
+            {
+                race.SetCareerRewardsEnabled(true);
+                race.SetResultLabel("FREE RACE");
+            }
             awaitingResult = false;
         }
 
