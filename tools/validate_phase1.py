@@ -85,7 +85,7 @@ if builder.is_file():
 if main_menu.is_file():
     source = main_menu.read_text(encoding="utf-8")
     for token in ('"LegacyRuntime.ttf"', "text.raycastTarget = false", "qualitySettings.CycleQuality()", "weatherSettings.CycleWeather()", "ReturnFromGarage", "ReturnFromCareer", "ReturnFromModes", "ReturnFromSettings", "private void OnDestroy()", "if (menuOpen) Time.timeScale = 1f",
-        "new Color(0.012f, 0.028f, 0.052f, 0.78f)", "Input.GetKeyDown(KeyCode.Escape)", "ReturnFromGarage()", "ReturnFromCareer()", "ReturnFromModes()", "ReturnFromSettings()"):
+        "new Color(0.012f, 0.028f, 0.052f, 0.78f)", "Input.GetKeyDown(KeyCode.Escape)", "ReturnFromGarage()", "ReturnFromCareer()", "ReturnFromModes()", "ReturnFromSettings()", "BuildModeCatalog()", "ALL 15 GAME MODES", "ONLINE SERVICE", "PROTOTYPE READY", "IN DEVELOPMENT"):
         if token not in source:
             errors.append(f"main menu UI contract missing: {token}")
 
