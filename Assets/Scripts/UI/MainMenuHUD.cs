@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using System.Text;
 
 namespace PakistanStreetRacing
 {
@@ -37,6 +38,7 @@ namespace PakistanStreetRacing
             if (settingsPanel != null) settingsPanel.SetActive(false);
             if (modesPanel != null) modesPanel.SetActive(false);
             Build();
+            BuildModeCatalog();
             if (garagePanel != null)
             {
                 Button back = MakeButton(garagePanel.transform, "BACK TO MENU", new Vector2(0.72f, 0.08f), new Vector2(0.94f, 0.16f), true);
@@ -124,6 +126,26 @@ namespace PakistanStreetRacing
             }
             Button close = MakeButton(root.transform, "START DRIVING", new Vector2(0.70f, 0.12f), new Vector2(0.94f, 0.21f), true);
             close.onClick.AddListener(CloseMenu);
+        }
+
+        private void BuildModeCatalog()
+        {
+            if (modesPanel == null) return;
+            StringBuilder summary = new StringBuilder("ALL 15 GAME MODES\\n");
+            for (int i = 0; i < GameModeCatalog.All.Length; i++)
+            {
+                GameModeInfo mode = GameModeCatalog.All[i];
+                bool playablePrototype = mode.mode == GameMode.Parking ||
+                    mode.mode == GameMode.TimeTrial || mode.mode == GameMode.PoliceChase ||
+                    mode.mode == GameMode.Championship;
+                string state = mode.requiresNetwork ? "ONLINE SERVICE" :
+                    playablePrototype ? "PROTOTYPE READY" : "IN DEVELOPMENT";
+                summary.Append("• ").Append(mode.title).Append("  —  ").Append(state).Append('\\n');
+            }
+            Text catalog = MakeText(modesPanel.transform, summary.ToString(), 13,
+                new Vector2(0.035f, 0.22f), new Vector2(0.44f, 0.78f),
+                TextAnchor.UpperLeft, new Color(0.82f, 0.9f, 0.96f));
+            catalog.fontStyle = FontStyle.Normal;
         }
 
         private void SelectSection(int index, string description)
