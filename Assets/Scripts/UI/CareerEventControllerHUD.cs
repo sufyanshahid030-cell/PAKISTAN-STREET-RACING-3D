@@ -41,7 +41,7 @@ namespace PakistanStreetRacing
                 Text label = startButton.GetComponentInChildren<Text>();
                 if (label != null) label.text = career.IsCareerComplete ? "CAREER COMPLETE" :
                     career.IsActive ? "EVENT ACTIVE" : "START CAREER EVENT";
-                startButton.interactable = !career.IsCareerComplete && !career.IsActive;
+                startButton.interactable = career.CanStart;
             }
         }
 
