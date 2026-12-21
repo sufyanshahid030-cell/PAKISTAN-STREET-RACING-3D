@@ -42,26 +42,32 @@ namespace PakistanStreetRacing
         private readonly RaycastHit[] obstacleHits = new RaycastHit[12];
         private readonly RaycastHit[] sideHits = new RaycastHit[12];
 
+        private static float SafeFinite(float value, float fallback, float minimum, float maximum)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value)
+                ? fallback : Mathf.Clamp(value, minimum, maximum);
+        }
+
         private void Awake()
         {
             // Inspector and runtime overrides can bypass attribute ranges; normalize before physics starts.
-            reachDistance = Mathf.Max(0.5f, reachDistance);
-            cruiseThrottle = Mathf.Clamp(cruiseThrottle, 0f, 1f);
-            cornerBrake = Mathf.Clamp01(cornerBrake);
-            steeringSensitivity = Mathf.Clamp(steeringSensitivity, 0.1f, 5f);
-            obstacleCrawlThrottle = Mathf.Clamp(obstacleCrawlThrottle, 0.05f, 1f);
-            obstacleBrakeStrength = Mathf.Clamp01(obstacleBrakeStrength);
-            obstacleAvoidanceStrength = Mathf.Clamp01(obstacleAvoidanceStrength);
-            obstacleSlowDistance = Mathf.Max(0.5f, obstacleSlowDistance);
-            laneChangeDistance = Mathf.Max(0f, laneChangeDistance);
-            laneChangeSpeed = Mathf.Max(0.1f, laneChangeSpeed);
-            laneReturnSpeed = Mathf.Max(0.1f, laneReturnSpeed);
-            laneChangeCooldown = Mathf.Max(0f, laneChangeCooldown);
-            obstacleDetectionDistance = Mathf.Max(1f, obstacleDetectionDistance);
-            obstacleDetectionRadius = Mathf.Max(0.1f, obstacleDetectionRadius);
-            stuckSpeedThreshold = Mathf.Max(0.1f, stuckSpeedThreshold);
-            stuckRecoveryDelay = Mathf.Max(0.5f, stuckRecoveryDelay);
-            reverseRecoveryDuration = Mathf.Max(0.5f, reverseRecoveryDuration);
+            reachDistance = SafeFinite(reachDistance, 7f, 0.5f, 100f);
+            cruiseThrottle = SafeFinite(cruiseThrottle, 0.72f, 0f, 1f);
+            cornerBrake = SafeFinite(cornerBrake, 0.25f, 0f, 1f);
+            steeringSensitivity = SafeFinite(steeringSensitivity, 1.8f, 0.1f, 5f);
+            obstacleCrawlThrottle = SafeFinite(obstacleCrawlThrottle, 0.28f, 0.05f, 1f);
+            obstacleBrakeStrength = SafeFinite(obstacleBrakeStrength, 0.55f, 0f, 1f);
+            obstacleAvoidanceStrength = SafeFinite(obstacleAvoidanceStrength, 0.7f, 0f, 1f);
+            obstacleSlowDistance = SafeFinite(obstacleSlowDistance, 6f, 0.5f, 100f);
+            laneChangeDistance = SafeFinite(laneChangeDistance, 2.4f, 0f, 20f);
+            laneChangeSpeed = SafeFinite(laneChangeSpeed, 2.8f, 0.1f, 20f);
+            laneReturnSpeed = SafeFinite(laneReturnSpeed, 1.4f, 0.1f, 20f);
+            laneChangeCooldown = SafeFinite(laneChangeCooldown, 1.2f, 0f, 30f);
+            obstacleDetectionDistance = SafeFinite(obstacleDetectionDistance, 9f, 1f, 100f);
+            obstacleDetectionRadius = SafeFinite(obstacleDetectionRadius, 0.65f, 0.1f, 5f);
+            stuckSpeedThreshold = SafeFinite(stuckSpeedThreshold, 1.2f, 0.1f, 20f);
+            stuckRecoveryDelay = SafeFinite(stuckRecoveryDelay, 3f, 0.5f, 60f);
+            reverseRecoveryDuration = SafeFinite(reverseRecoveryDuration, 1.1f, 0.5f, 15f);
             junctionPriority = Mathf.Clamp(junctionPriority, 0, 10);
             vehicle = GetComponent<ArcadeVehicleController>();
             lastPosition = transform.position;
