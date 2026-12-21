@@ -17,7 +17,9 @@ namespace PakistanStreetRacing
 
         public void Configure(GarageSelection selection, Text vehicleLabel, Text paintLabel, Text cashLabel = null, Button purchaseButton = null, Text upgradesLabel = null)
         {
+            if (isActiveAndEnabled && garage != null) garage.SelectionChanged -= OnSelectionChanged;
             garage = selection;
+            if (isActiveAndEnabled && garage != null) garage.SelectionChanged += OnSelectionChanged;
             vehicleText = vehicleLabel;
             paintText = paintLabel;
             cashText = cashLabel;
