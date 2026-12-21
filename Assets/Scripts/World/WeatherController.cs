@@ -48,6 +48,13 @@ namespace PakistanStreetRacing
             }
         }
 
+        private void OnDisable()
+        {
+            RenderSettings.fog = false;
+            if (rainParticles != null)
+                rainParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
         private void LateUpdate()
         {
             if (player != null && rainParticles != null)
