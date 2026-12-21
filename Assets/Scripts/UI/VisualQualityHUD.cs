@@ -26,6 +26,15 @@ namespace PakistanStreetRacing
             Refresh();
         }
 
+        public void ResetAutomatic()
+        {
+            if (qualityManager == null) return;
+            qualityManager.ResetToAutomaticPreset();
+            Refresh();
+        }
+
+        public string CurrentQualityLabel => qualityManager == null ? "UNAVAILABLE" : qualityManager.GetPresetLabel();
+
         private void Refresh()
         {
             if (buttonLabel != null && qualityManager != null)
