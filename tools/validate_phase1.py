@@ -82,6 +82,8 @@ if scene_validator.is_file():
         'Require<GarageHUD>',
         'Require<GraphicRaycaster>',
         'Require<RacePauseMenu>',
+        'Require<PoliceChaseController>',
+        'policeArray.arraySize != 2',
         'control.Input != mobileInput',
         'control.AssignedControl',
         'gate.Race != race',
