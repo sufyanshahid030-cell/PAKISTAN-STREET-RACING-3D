@@ -71,6 +71,9 @@ public static class PrototypeSceneValidator
                     driver.GetComponent<Rigidbody>() == null)
                     throw new InvalidOperationException("AI rival must have an enabled waypoint driver, vehicle controller and Rigidbody: " + driver.name);
             }
+            if (!((aiDrivers[0].JunctionPriority == 6 && aiDrivers[1].JunctionPriority == 4) ||
+                  (aiDrivers[0].JunctionPriority == 4 && aiDrivers[1].JunctionPriority == 6)))
+                throw new InvalidOperationException("Prototype AI rivals must have distinct 6/4 junction priorities.");
             TrafficJunctionController[] junctions = Find<TrafficJunctionController>(roots);
             if (junctions.Length != 1)
                 throw new InvalidOperationException("Expected one prototype junction reservation zone; found " + junctions.Length + ".");
