@@ -138,7 +138,7 @@ namespace PakistanStreetRacing
             {
                 GameModeInfo mode = GameModeCatalog.All[i];
                 string state = GameModeCatalog.GetAvailabilityLabel(mode.mode);
-                summary.Append("• ").Append(mode.title).Append("  —  ").Append(state).Append('\\n');
+                summary.Append("• ").Append(mode.title).Append("  —  ").Append(state).Append('\n');
             }
             Text catalog = MakeText(modesPanel.transform, summary.ToString(), 13,
                 new Vector2(0.035f, 0.22f), new Vector2(0.44f, 0.78f),
