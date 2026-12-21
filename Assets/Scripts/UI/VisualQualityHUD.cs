@@ -19,7 +19,7 @@ namespace PakistanStreetRacing
             Refresh();
         }
 
-        private void CycleQuality()
+        public void CycleQuality()
         {
             if (qualityManager == null) return;
             qualityManager.CyclePreset();
