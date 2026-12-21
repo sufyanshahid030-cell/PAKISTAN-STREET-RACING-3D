@@ -15,6 +15,9 @@ namespace PakistanStreetRacing
         [SerializeField] private VehicleUpgradeSystem upgrades;
         [SerializeField] private int selectedVehicleIndex;
         [SerializeField] private int selectedPaintIndex;
+        private MaterialPropertyBlock paintBlock;
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
         public event Action<VehicleDefinition, int> SelectionChanged;
         public VehicleDefinition SelectedVehicle => GarageCatalog.GetVehicle(selectedVehicleIndex);
         public int SelectedPaintIndex => selectedPaintIndex;
@@ -24,6 +27,7 @@ namespace PakistanStreetRacing
 
         private void Awake()
         {
+            paintBlock = new MaterialPropertyBlock();
             selectedVehicleIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedKey, 60), 0, GarageCatalog.VehicleCount - 1);
             selectedPaintIndex = Mathf.Clamp(PlayerPrefs.GetInt(PaintKey, 0), 0, GarageCatalog.Paints.Length - 1);
             if (carVisual == null) carVisual = GetComponent<ProceduralCarVisual>();
@@ -114,14 +118,10 @@ namespace PakistanStreetRacing
 
         private void ApplySelection()
         {
-            if (vehicleController != null)
-            {
-                VehicleDefinition data = SelectedVehicle;
-                vehicleController.ApplyGarageStats(Mathf.Lerp(6500f, 14500f, data.acceleration),
-                    Mathf.Lerp(140f, 330f, data.topSpeed), data.handling);
-            }
             if (upgrades != null) upgrades.ApplyTo(vehicleController, SelectedVehicle);
-            else if (vehicleController != null) vehicleController.ApplyGarageStats(Mathf.Lerp(6500f, 14500f, SelectedVehicle.acceleration), Mathf.Lerp(140f, 330f, SelectedVehicle.topSpeed), SelectedVehicle.handling);
+            else if (vehicleController != null)
+                vehicleController.ApplyGarageStats(Mathf.Lerp(6500f, 14500f, SelectedVehicle.acceleration),
+                    Mathf.Lerp(140f, 330f, SelectedVehicle.topSpeed), SelectedVehicle.handling);
             if (carVisual != null) carVisual.ApplyDefinition(SelectedVehicle, GarageCatalog.Paints[selectedPaintIndex]);
             if (carVisual != null) paintRenderers = carVisual.GetPaintRenderers();
             ApplyPaint();
@@ -133,11 +133,14 @@ namespace PakistanStreetRacing
             if (paintRenderers == null) return;
             Color color = GarageCatalog.Paints[selectedPaintIndex];
             if (carVisual != null) carVisual.SetPaint(color);
+            if (paintBlock == null) paintBlock = new MaterialPropertyBlock();
             foreach (Renderer target in paintRenderers)
             {
                 if (target == null) continue;
-                foreach (Material material in target.materials)
-                    if (material != null && material.HasProperty("_Color")) material.color = color;
+                target.GetPropertyBlock(paintBlock);
+                paintBlock.SetColor(BaseColorId, color);
+                paintBlock.SetColor(LegacyColorId, color);
+                target.SetPropertyBlock(paintBlock);
             }
         }
     }
