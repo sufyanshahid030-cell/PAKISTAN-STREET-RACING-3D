@@ -83,6 +83,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: waypoint AI performs temporary smooth lane shifts around obstacles, applies a cooldown and returns toward its route lane after clearing.
 - [x] Source: junction trigger controller serializes AI entry, applies configurable lane priority and releases the next waiting vehicle on exit.
 - [x] Source: junction reservations count overlapping vehicle colliders, preventing a multi-collider car from releasing its slot before fully clearing the conflict zone; inactive drivers are cleaned up.
+- [x] Source: junction arbitration opens a fresh short priority-claim window whenever a vehicle clears or becomes inactive, so simultaneous arrivals are ranked before the next reservation.
 - [x] Source: a short configurable arbitration window collects near-simultaneous arrivals before selecting the highest-priority waiting vehicle.
 - [x] Source: prototype AI rivals receive distinct configurable junction priorities so the arbitration queue can exercise priority ordering.
 - [x] Source: waypoint AI, police pursuit, traffic-signal durations and junction claim windows now reject non-finite tuning values and clamp extreme ranges before gameplay.
