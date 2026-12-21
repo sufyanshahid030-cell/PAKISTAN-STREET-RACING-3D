@@ -27,7 +27,7 @@ namespace PakistanStreetRacing
 
         public void Apply(WeatherPreset next)
         {
-            preset = next;
+            preset = System.Enum.IsDefined(typeof(WeatherPreset), next) ? next : WeatherPreset.Clear;
             rainRate = Mathf.Max(0f, rainRate);
             RenderSettings.fog = preset == WeatherPreset.DenseFog;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
