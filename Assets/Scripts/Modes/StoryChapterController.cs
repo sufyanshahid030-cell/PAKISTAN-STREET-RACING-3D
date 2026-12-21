@@ -59,15 +59,16 @@ namespace PakistanStreetRacing
 
         private void OnDisable()
         {
+            if (chapterStarted && race != null) race.SetCareerRewardsEnabled(true);
             chapterStarted = false;
-            if (race != null) race.SetCareerRewardsEnabled(true);
         }
 
         public void ResetCurrentChapter()
         {
+            bool wasStarted = chapterStarted;
             chapterStarted = false;
             chapterRewarded = false;
-            if (race != null) race.SetCareerRewardsEnabled(true);
+            if (wasStarted && race != null) race.SetCareerRewardsEnabled(true);
         }
     }
 }
