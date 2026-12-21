@@ -11,6 +11,7 @@ namespace PakistanStreetRacing
 
         public void Configure(TimeTrialController controller, Text label, Button button)
         {
+            if (startButton != null) startButton.onClick.RemoveListener(StartTrial);
             trial = controller;
             statusText = label;
             startButton = button;
