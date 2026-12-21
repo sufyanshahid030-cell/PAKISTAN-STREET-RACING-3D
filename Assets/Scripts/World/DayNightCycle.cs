@@ -12,9 +12,15 @@ namespace PakistanStreetRacing
         [SerializeField] private AnimationCurve sunIntensity = AnimationCurve.EaseInOut(0f, 0.05f, 1f, 0.05f);
         public float TimeOfDay => timeOfDay;
 
+        private static float SafeFinite(float value, float fallback)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
+        }
+
         private void Awake()
         {
-            fullDayDurationSeconds = Mathf.Max(60f, fullDayDurationSeconds);
+            fullDayDurationSeconds = Mathf.Max(60f, SafeFinite(fullDayDurationSeconds, 900f));
+            timeOfDay = Mathf.Repeat(SafeFinite(timeOfDay, 0.32f), 1f);
             ambientColor = BuildAmbientGradient();
             sunColor = BuildSunGradient();
             sunIntensity = new AnimationCurve(
@@ -25,14 +31,14 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
-            fullDayDurationSeconds = Mathf.Max(60f, fullDayDurationSeconds);
-            timeOfDay = Mathf.Repeat(timeOfDay + Time.deltaTime / fullDayDurationSeconds, 1f);
+            fullDayDurationSeconds = Mathf.Max(60f, SafeFinite(fullDayDurationSeconds, 900f));
+            timeOfDay = Mathf.Repeat(SafeFinite(timeOfDay, 0.32f) + Time.deltaTime / fullDayDurationSeconds, 1f);
             ApplyLighting();
         }
 
         public void SetTime(float normalizedTime)
         {
-            timeOfDay = Mathf.Repeat(normalizedTime, 1f);
+            timeOfDay = Mathf.Repeat(SafeFinite(normalizedTime, timeOfDay), 1f);
             ApplyLighting();
         }
 
@@ -81,7 +87,7 @@ namespace PakistanStreetRacing
         public void Configure(Light directionalLight, float dayDuration)
         {
             sun = directionalLight;
-            fullDayDurationSeconds = Mathf.Max(60f, dayDuration);
+            fullDayDurationSeconds = Mathf.Max(60f, SafeFinite(dayDuration, 900f));
             ApplyLighting();
         }
     }
