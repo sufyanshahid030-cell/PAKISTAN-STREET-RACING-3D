@@ -23,7 +23,7 @@ checks = {
     "driver": ("GetObstacleDistance", "GetSideClearance", "stuckTimer",
                "reverseRecoveryTimer", "SetThrottle(-0.42f)", "ResetForRace",
                "laneChangeDistance", "currentLaneOffset", "targetLaneOffset", "laneChangeCooldownTimer",
-               "laneReturnSpeed", "Vector3 laneTarget", "junctionPriority",
+               "laneReturnSpeed", "Vector3 laneTarget", "laneShiftSteer", "avoidanceSteer", "junctionPriority",
                "SetJunctionPermission", "SetJunctionPriority", "if (!junctionAllowed)"),
     "spawner": ("SpawnTraffic", "ClearTraffic", "PooledVehicleCount",
                 "Range(1, 32)", "SetTrafficEnabled", "Configure"),
