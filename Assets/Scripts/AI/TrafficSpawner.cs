@@ -15,6 +15,13 @@ namespace PakistanStreetRacing
         private int activeCount;
         private GameObject pooledPrefab;
 
+        private void Awake()
+        {
+            vehicleCount = Mathf.Clamp(vehicleCount, 1, 32);
+            spawnSpacing = float.IsNaN(spawnSpacing) || float.IsInfinity(spawnSpacing)
+                ? 18f : Mathf.Clamp(spawnSpacing, 2f, 100f);
+        }
+
         private void Start()
         {
             if (spawnOnStart) SpawnTraffic();
@@ -71,6 +78,8 @@ namespace PakistanStreetRacing
             pooledPrefab = prefab;
             route = waypoints;
             vehicleCount = Mathf.Clamp(count, 1, 32);
+            spawnSpacing = float.IsNaN(spawnSpacing) || float.IsInfinity(spawnSpacing)
+                ? 18f : Mathf.Clamp(spawnSpacing, 2f, 100f);
             loopRoute = loop;
         }
 
