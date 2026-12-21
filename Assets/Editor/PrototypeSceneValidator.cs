@@ -76,6 +76,7 @@ public static class PrototypeSceneValidator
             Require<ChampionshipHUD>(roots, "championship HUD");
             Require<EventSystem>(roots, "event system");
             Require<GraphicRaycaster>(roots, "HUD graphic raycaster");
+            Require<SafeAreaFitter>(roots, "Android HUD safe-area fitter");
 
             MobileVehicleInput mobileInput = Require<MobileVehicleInput>(roots, "mobile input");
             HoldControlButton[] controls = Find<HoldControlButton>(roots);
