@@ -137,6 +137,9 @@ namespace PakistanStreetRacing
             {
                 progress.finished = true;
                 progress.finishTime = elapsed;
+                // A finished AI rival must stop driving and cannot keep disturbing the race.
+                WaypointAIDriver finishedDriver = vehicleRoot.GetComponent<WaypointAIDriver>();
+                if (finishedDriver != null) finishedDriver.enabled = false;
                 if (vehicleRoot == player)
                 {
                     finished = true;
