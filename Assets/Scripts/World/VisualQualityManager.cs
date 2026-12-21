@@ -35,11 +35,15 @@ namespace PakistanStreetRacing
             ultraMinimumGraphicsMemoryMb = Mathf.Clamp(ultraMinimumGraphicsMemoryMb, 1024, 32768);
             if (globalVolume == null)
                 globalVolume = CreatePostProcessingVolume();
-            else if (runtimeProfile == null && globalVolume.sharedProfile != null)
+            else if (runtimeProfile == null)
             {
-                VolumeProfile sourceProfile = globalVolume.sharedProfile;
-                runtimeProfile = Instantiate(sourceProfile);
-                runtimeProfile.name = sourceProfile.name + " (PSR Runtime)";
+                if (globalVolume.sharedProfile != null)
+                {
+                    VolumeProfile sourceProfile = globalVolume.sharedProfile;
+                    runtimeProfile = Instantiate(sourceProfile);
+                    runtimeProfile.name = sourceProfile.name + " (PSR Runtime)";
+                }
+                else runtimeProfile = CreateDefaultProfile();
                 globalVolume.sharedProfile = runtimeProfile;
             }
             ApplyPreset(ResolveStartupPreset());
@@ -197,6 +201,12 @@ namespace PakistanStreetRacing
             Volume volume = volumeObject.AddComponent<Volume>();
             volume.isGlobal = true;
             volume.priority = 10f;
+            volume.sharedProfile = CreateDefaultProfile();
+            return volume;
+        }
+
+        private VolumeProfile CreateDefaultProfile()
+        {
             VolumeProfile profile = ScriptableObject.CreateInstance<VolumeProfile>();
             runtimeProfile = profile;
 
@@ -224,9 +234,7 @@ namespace PakistanStreetRacing
             WhiteBalance whiteBalance = profile.Add<WhiteBalance>(true);
             whiteBalance.temperature.overrideState = true;
             whiteBalance.temperature.value = 4f;
-
-            volume.sharedProfile = profile;
-            return volume;
+            return profile;
         }
 
         private void OnDestroy()
