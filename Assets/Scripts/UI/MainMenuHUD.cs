@@ -10,13 +10,21 @@ namespace PakistanStreetRacing
         [SerializeField] private Text sectionTitle;
         [SerializeField] private Text sectionDescription;
         [SerializeField] private Button playButton;
+        [SerializeField] private GameObject garagePanel;
         [SerializeField] private CanvasGroup canvasGroup;
         private bool menuOpen = true;
 
-        public void Configure(Transform player, RaceSessionManager race)
+        public void Configure(Transform player, RaceSessionManager race, GameObject garageScreen)
         {
             if (root != null) return;
+            garagePanel = garageScreen;
+            if (garagePanel != null) garagePanel.SetActive(false);
             Build();
+            if (garagePanel != null)
+            {
+                Button back = MakeButton(garagePanel.transform, "BACK TO MENU", new Vector2(0.72f, 0.08f), new Vector2(0.94f, 0.16f), true);
+                back.onClick.AddListener(ReturnFromGarage);
+            }
             SetSection("WELCOME TO PAKISTAN", "Own the streets. Build your garage. Race across Pakistan-inspired roads.\n\nFREE ROAM  •  CAREER  •  STORY  •  DRIFT  •  DRAG");
         }
 
@@ -69,12 +77,23 @@ namespace PakistanStreetRacing
         {
             SetSection(index == 0 ? "READY TO RACE" : index == 1 ? "YOUR GARAGE" : index == 2 ? "CAREER & STORY" : index == 3 ? "CHOOSE YOUR MODE" : "SETTINGS", description);
             if (index == 0) CloseMenu();
+            else if (index == 1 && garagePanel != null)
+            {
+                root.SetActive(false);
+                garagePanel.SetActive(true);
+            }
         }
 
         private void SetSection(string title, string description)
         {
             if (sectionTitle != null) sectionTitle.text = title;
             if (sectionDescription != null) sectionDescription.text = description;
+        }
+
+        public void ReturnFromGarage()
+        {
+            if (garagePanel != null) garagePanel.SetActive(false);
+            OpenMenu();
         }
 
         public void OpenMenu()
