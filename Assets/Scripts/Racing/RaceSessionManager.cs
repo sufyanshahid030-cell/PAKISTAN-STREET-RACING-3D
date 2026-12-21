@@ -11,6 +11,7 @@ namespace PakistanStreetRacing
             public int lap = 1;
             public bool finished;
             public float finishTime;
+            public float lastCheckpointTime;
         }
 
         [SerializeField, Min(1)] private int checkpointCount = 2;
@@ -132,6 +133,7 @@ namespace PakistanStreetRacing
             if (progress.finished || gateIndex != progress.nextGate) return;
 
             progress.nextGate++;
+            progress.lastCheckpointTime = Mathf.Max(0.0001f, elapsed);
             if (vehicleRoot == player)
             {
                 nextGate = progress.nextGate;
@@ -191,8 +193,11 @@ namespace PakistanStreetRacing
                     (other.lap - 1) * checkpointCount + other.nextGate;
                 if (otherProgress > ownProgress ||
                     (otherProgress == ownProgress && other.finished && !own.finished) ||
-                    (otherProgress == ownProgress && other.finished == own.finished &&
-                     other.finishTime > 0f && own.finishTime > 0f && other.finishTime < own.finishTime))
+                    (otherProgress == ownProgress && other.finished && own.finished &&
+                     other.finishTime > 0f && own.finishTime > 0f && other.finishTime < own.finishTime) ||
+                    (otherProgress == ownProgress && !other.finished && !own.finished &&
+                     other.lastCheckpointTime > 0f && own.lastCheckpointTime > 0f &&
+                     other.lastCheckpointTime < own.lastCheckpointTime))
                     position++;
             }
             return position;
