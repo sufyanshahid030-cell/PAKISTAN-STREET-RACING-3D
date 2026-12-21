@@ -11,6 +11,7 @@ namespace PakistanStreetRacing
 
         public void Configure(WeatherController controller, Button button, Text label)
         {
+            if (weatherButton != null) weatherButton.onClick.RemoveListener(CycleWeather);
             weather = controller;
             weatherButton = button;
             weatherLabel = label;
