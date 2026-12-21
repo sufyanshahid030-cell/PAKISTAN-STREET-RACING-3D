@@ -7,7 +7,7 @@ Run from the project root:
 python tools/final_preflight.py
 ```
 
-The preflight runs source validators for Phases 1 and 3–9, checks the pinned Unity/package versions and Android build configuration, and reports release blockers separately from source failures. A successful preflight is **not** a Unity compile or an APK.
+The preflight runs source validators for Phases 1–9, checks the pinned Unity/package versions and Android build configuration, and reports release blockers separately from source failures. A successful preflight is **not** a Unity compile or an APK.
 
 ## Unity batch build command
 
