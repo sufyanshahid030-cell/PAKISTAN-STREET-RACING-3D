@@ -72,6 +72,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: side-lane clearance uses non-alloc multi-hit queries and filters self-colliders, triggers and traffic-signal colliders before choosing an escape side.
 - [x] Source: waypoint AI performs temporary smooth lane shifts around obstacles, applies a cooldown and returns toward its route lane after clearing.
 - [x] Source: junction trigger controller serializes AI entry, applies configurable lane priority and releases the next waiting vehicle on exit.
+- [x] Source: junction reservations count overlapping vehicle colliders, preventing a multi-collider car from releasing its slot before fully clearing the conflict zone; inactive drivers are cleaned up.
 - [ ] Add production lane graphs, junction right-of-way, lane changes and varied civilian driving profiles.
 - [ ] Add police path planning, safe interception, pursuit escalation and robust collision/recovery behaviour.
 - [ ] Unity compile and play-test traffic flow, avoidance, deadlocks, police chase and pooled respawns; validate CPU/physics cost on Android.
