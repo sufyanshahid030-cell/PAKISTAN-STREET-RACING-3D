@@ -33,6 +33,7 @@ namespace PakistanStreetRacing
         [SerializeField, Range(0, 10)] private int junctionPriority = 5;
         private bool junctionAllowed = true;
         public int JunctionPriority => junctionPriority;
+        public void SetJunctionPriority(int priority) { junctionPriority = Mathf.Clamp(priority, 0, 10); }
         public void SetJunctionPermission(bool allowed) { junctionAllowed = allowed; }
         private ArcadeVehicleController vehicle;
         private int targetIndex;
