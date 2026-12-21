@@ -97,6 +97,7 @@ if scene_validator.is_file():
         'Require<EventSystem>',
         'WaypointAIDriver[] aiDrivers',
         'Expected two enabled waypoint AI rivals',
+        'distinct 6/4 junction priorities',
         'TrafficJunctionController[] junctions',
         'Expected one prototype junction reservation zone',
         'controls.Length != 7',
