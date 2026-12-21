@@ -41,7 +41,8 @@ checks = {
                  "claimTimer = priorityClaimWindow"),
     "signals": ("TrafficSignalState", "greenDuration", "yellowDuration",
                 "redDuration", "RequiresStop", "CycleDuration", "UpdateState",
-                "Mathf.Max(1f, greenDuration)"),
+                "Mathf.Max(1f, greenDuration)", "Mathf.Max(1f, yellowDuration)",
+                "Mathf.Max(1f, redDuration)"),
 }
 for key, tokens in checks.items():
     if key not in sources:
