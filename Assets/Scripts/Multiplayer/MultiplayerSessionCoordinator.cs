@@ -173,14 +173,16 @@ namespace PakistanStreetRacing
 
         public bool ApplyServerRoster(IList<MultiplayerPlayerRecord> roster)
         {
-            if (State != MultiplayerSessionState.InRoom || roster == null || CurrentRoom == null) return false;
-            if (roster.Count < 1 || roster.Count > CurrentRoom.maxPlayers) return Fail("Server roster size is invalid.");
+            if (State != MultiplayerSessionState.InRoom || roster == null) return false;
+            int maximumPlayers = CurrentRoom != null ? CurrentRoom.maxPlayers : 8;
+            if (roster.Count < 1 || roster.Count > maximumPlayers) return Fail("Server roster size is invalid.");
             HashSet<string> ids = new HashSet<string>();
             for (int i = 0; i < roster.Count; i++)
             {
                 if (roster[i] == null || string.IsNullOrWhiteSpace(roster[i].playerId) ||
                     !ids.Add(roster[i].playerId)) return Fail("Server roster contains an invalid or duplicate player.");
             }
+            if (!ids.Contains(localPlayerId)) return Fail("Server roster does not contain the local player.");
             players.Clear();
             for (int i = 0; i < roster.Count; i++)
                 players.Add(new MultiplayerPlayerRecord
