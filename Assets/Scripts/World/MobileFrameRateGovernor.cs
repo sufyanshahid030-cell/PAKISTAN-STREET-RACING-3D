@@ -23,6 +23,11 @@ namespace PakistanStreetRacing
 
         private void Awake()
         {
+            sampleIntervalSeconds = Mathf.Max(1f, sampleIntervalSeconds);
+            slowFrameThresholdMs = Mathf.Max(1f, slowFrameThresholdMs);
+            recoveryFrameThresholdMs = Mathf.Clamp(recoveryFrameThresholdMs, 1f, slowFrameThresholdMs);
+            slowSamplesBeforeDowngrade = Mathf.Max(1, slowSamplesBeforeDowngrade);
+            goodSamplesBeforeUpgrade = Mathf.Max(1, goodSamplesBeforeUpgrade);
             if (qualityManager == null) qualityManager = GetComponent<VisualQualityManager>();
         }
 
