@@ -11,20 +11,29 @@ namespace PakistanStreetRacing
         [SerializeField] private Text sectionDescription;
         [SerializeField] private Button playButton;
         [SerializeField] private GameObject garagePanel;
+        [SerializeField] private GameObject careerPanel;
         [SerializeField] private CanvasGroup canvasGroup;
         private bool menuOpen = true;
         public GameObject GaragePanel => garagePanel;
+        public GameObject CareerPanel => careerPanel;
 
-        public void Configure(Transform player, RaceSessionManager race, GameObject garageScreen)
+        public void Configure(Transform player, RaceSessionManager race, GameObject garageScreen, GameObject careerScreen)
         {
             if (root != null) return;
             garagePanel = garageScreen;
+            careerPanel = careerScreen;
             if (garagePanel != null) garagePanel.SetActive(false);
+            if (careerPanel != null) careerPanel.SetActive(false);
             Build();
             if (garagePanel != null)
             {
                 Button back = MakeButton(garagePanel.transform, "BACK TO MENU", new Vector2(0.72f, 0.08f), new Vector2(0.94f, 0.16f), true);
                 back.onClick.AddListener(ReturnFromGarage);
+            }
+            if (careerPanel != null)
+            {
+                Button back = MakeButton(careerPanel.transform, "BACK TO MENU", new Vector2(0.72f, 0.08f), new Vector2(0.94f, 0.16f), true);
+                back.onClick.AddListener(ReturnFromCareer);
             }
             SetSection("WELCOME TO PAKISTAN", "Own the streets. Build your garage. Race across Pakistan-inspired roads.\n\nFREE ROAM  •  CAREER  •  STORY  •  DRIFT  •  DRAG");
         }
@@ -83,6 +92,11 @@ namespace PakistanStreetRacing
                 root.SetActive(false);
                 garagePanel.SetActive(true);
             }
+            else if (index == 2 && careerPanel != null)
+            {
+                root.SetActive(false);
+                careerPanel.SetActive(true);
+            }
         }
 
         private void SetSection(string title, string description)
@@ -94,6 +108,12 @@ namespace PakistanStreetRacing
         public void ReturnFromGarage()
         {
             if (garagePanel != null) garagePanel.SetActive(false);
+            OpenMenu();
+        }
+
+        public void ReturnFromCareer()
+        {
+            if (careerPanel != null) careerPanel.SetActive(false);
             OpenMenu();
         }
 
