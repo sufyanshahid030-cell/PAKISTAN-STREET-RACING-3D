@@ -69,6 +69,7 @@ else:
 validators = [
     "tools/validate_source.py",
     "tools/validate_phase1.py",
+    "tools/validate_phase2.py",
     "tools/validate_phase3.py",
     "tools/validate_phase4.py",
     "tools/validate_phase5.py",
