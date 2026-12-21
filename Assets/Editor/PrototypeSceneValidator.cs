@@ -42,7 +42,11 @@ public static class PrototypeSceneValidator
             Require<RaceHUD>(roots, "race HUD");
             Require<RaceResultsHUD>(roots, "race results HUD");
             Require<RacePauseMenu>(roots, "pause/restart menu");
-            Require<MainMenuHUD>(roots, "premium main menu HUD");
+            MainMenuHUD mainMenu = Require<MainMenuHUD>(roots, "premium main menu HUD");
+            if (mainMenu.GaragePanel == null || mainMenu.GaragePanel.activeSelf)
+                throw new InvalidOperationException("Main menu must bind a separate garage screen that starts hidden.");
+            if (mainMenu.GaragePanel.GetComponentsInChildren<Button>(true).Length < 8)
+                throw new InvalidOperationException("Garage screen is missing vehicle, paint, purchase, upgrade or return controls.");
             Require<GarageHUD>(roots, "garage HUD");
             Require<GarageSelection>(roots, "garage selection");
             Require<VehicleUpgradeSystem>(roots, "vehicle upgrade system");
