@@ -57,7 +57,7 @@ if hud_path.is_file():
     source = hud_path.read_text(encoding="utf-8")
     for token in ("UpgradeEngine", "UpgradeHandling", "UpgradeBrakes", "GetUpgradeLevel",
                   "NextVehicle", "PreviousVehicle", "NextPaint", "BuySelected", "SelectionChanged",
-                  "BindUpgradeButtons", "RefreshUpgradeButton", "button.interactable = owned && cost > 0 && garage.Cash >= cost"):
+                  "BindUpgradeButtons", "if (isActiveAndEnabled && garage != null) garage.SelectionChanged -= OnSelectionChanged", "if (isActiveAndEnabled && garage != null) garage.SelectionChanged += OnSelectionChanged", "RefreshUpgradeButton", "button.interactable = owned && cost > 0 && garage.Cash >= cost"):
         if token not in source:
             errors.append(f"garage HUD action missing: {token}")
 
