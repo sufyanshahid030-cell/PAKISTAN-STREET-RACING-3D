@@ -10,7 +10,6 @@ namespace PakistanStreetRacing
         [SerializeField] private float lookAhead = 5f;
         [SerializeField, Min(0.05f)] private float collisionRadius = 0.28f;
         [SerializeField, Min(0f)] private float collisionPadding = 0.18f;
-        [SerializeField, Min(0.25f)] private float minimumCollisionDistance = 1.5f;
         [SerializeField] private LayerMask collisionMask = ~0;
         private static readonly RaycastHit[] CollisionHits = new RaycastHit[16];
         public void SetTarget(Transform newTarget) => target = newTarget;
@@ -32,7 +31,6 @@ namespace PakistanStreetRacing
             lookAhead = SafeFinite(lookAhead, 5f, 0f, 100f);
             collisionRadius = SafeFinite(collisionRadius, 0.28f, 0.05f, 2f);
             collisionPadding = SafeFinite(collisionPadding, 0.18f, 0f, 2f);
-            minimumCollisionDistance = SafeFinite(minimumCollisionDistance, 1.5f, 0.25f, 10f);
         }
 
         private void LateUpdate()
@@ -58,8 +56,7 @@ namespace PakistanStreetRacing
                 }
                 if (nearestDistance < cameraDistance)
                 {
-                    float safeDistance = Mathf.Max(minimumCollisionDistance,
-                        nearestDistance - collisionPadding);
+                    float safeDistance = Mathf.Max(0.1f, nearestDistance - collisionPadding);
                     desiredPosition = castOrigin + castDirection * Mathf.Min(safeDistance, cameraDistance);
                 }
             }
