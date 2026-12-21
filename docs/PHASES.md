@@ -144,6 +144,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: server roster validation for player IDs, duplicates and room capacity.
 - [x] Source: joined clients can validate server rosters without locally-created room settings, and every accepted roster must include the local player identity.
 - [x] Source: room codes and track IDs are trimmed before transport calls; verified results reject positions outside the 8-player room limit and non-finite finish times.
+- [x] Source: room codes accept only 4–12 letters, digits or hyphens and are normalized to uppercase; track IDs are trimmed and bounded.
 - [x] Source: server roster records validate and trim player IDs, display names and vehicle IDs, and enforce paint-index and ping bounds before exposing them to UI/gameplay.
 - [x] Source: online result acceptance requires server verification fields and a matching local player ID; no client-side online rewards are granted.
 - [x] Source: Phase 8 static validation added to GitHub Actions.
