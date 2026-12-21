@@ -12,6 +12,7 @@ namespace PakistanStreetRacing
 
         public void Configure(PoliceChaseController controller, Text status, Text progress, Button start)
         {
+            if (startButton != null) startButton.onClick.RemoveListener(StartOrReset);
             chase = controller;
             statusLabel = status;
             progressLabel = progress;
