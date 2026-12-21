@@ -36,6 +36,7 @@ namespace PakistanStreetRacing
         public float ElapsedSeconds => elapsed;
         public float CountdownRemaining => countdownRemaining;
         public bool HasStarted => raceStarted;
+        public bool IsRunning => raceStarted && !finished;
         public int NextGate => nextGate;
         public int CurrentLap => currentLap;
         public int TotalLaps => totalLaps;
