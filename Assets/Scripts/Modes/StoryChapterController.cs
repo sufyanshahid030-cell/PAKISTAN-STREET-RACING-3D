@@ -62,7 +62,11 @@ namespace PakistanStreetRacing
 
         private void OnDisable()
         {
-            if (chapterStarted && race != null) race.SetCareerRewardsEnabled(true);
+            if (chapterStarted && race != null)
+            {
+                race.SetCareerRewardsEnabled(true);
+                race.SetResultLabel("FREE RACE");
+            }
             chapterStarted = false;
         }
 
@@ -71,7 +75,11 @@ namespace PakistanStreetRacing
             bool wasStarted = chapterStarted;
             chapterStarted = false;
             chapterRewarded = false;
-            if (wasStarted && race != null) race.SetCareerRewardsEnabled(true);
+            if (wasStarted && race != null)
+            {
+                race.SetCareerRewardsEnabled(true);
+                race.SetResultLabel("FREE RACE");
+            }
         }
     }
 }
