@@ -11,6 +11,7 @@ namespace PakistanStreetRacing
 
         public void Configure(VehicleHeadlightController target, Button button, Text buttonLabel)
         {
+            if (toggleButton != null) toggleButton.onClick.RemoveListener(Toggle);
             controller = target;
             toggleButton = button;
             label = buttonLabel;
