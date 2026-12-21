@@ -15,6 +15,7 @@ An Android-first, offline-first 3D open-world street racing game project.
 - Multiple Pakistan-inspired districts, traffic, day/night and weather.
 - 8 story chapters, progression, garage, events and rewards.
 - Touch-first driving controls and accessibility settings.
+- Premium dark-cinematic Unity front-end menu with Play, Garage, Career, Game Modes and Settings sections, cyan/gold accents and a paused-to-play transition.
 
 ## Implemented source so far
 - Rigidbody-based arcade vehicle controller.
