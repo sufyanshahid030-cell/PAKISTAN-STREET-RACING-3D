@@ -240,7 +240,8 @@ namespace PakistanStreetRacing
 
         public static string FormatTime(float seconds)
         {
-            if (float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds < 0f) seconds = 0f;
+            if (float.IsNaN(seconds) || float.IsInfinity(seconds)) seconds = 0f;
+            seconds = Mathf.Clamp(seconds, 0f, 599999f);
             int minutes = Mathf.FloorToInt(seconds / 60f);
             float remainder = seconds - minutes * 60f;
             return minutes.ToString("00") + ":" + remainder.ToString("00.00");
