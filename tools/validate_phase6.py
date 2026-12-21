@@ -50,6 +50,8 @@ if "championship" in src and "finishingPosition <= PositionPoints.Length" not in
     errors.append("championship position scoring must safely bound the points table")
 if "race" in src and "competitors.TryGetValue(vehicleRoot, out progress)" not in src["race"]:
     errors.append("race gates must only advance registered entrants")
+if "race" in src and "progression.CompleteCareerEvent()" in src["race"]:
+    errors.append("ordinary race completion must not silently advance the career event ladder")
 
 if errors:
     print("\\n".join("ERROR: " + item for item in errors))
