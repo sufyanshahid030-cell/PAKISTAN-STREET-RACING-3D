@@ -412,6 +412,7 @@ public static class PrototypeSceneBuilder
             route[i] = waypoint.transform;
         }
         driver.Configure(route, true);
+        driver.SetJunctionPriority(laneX < 0f ? 6 : 4);
         return opponent.transform;
     }
 
