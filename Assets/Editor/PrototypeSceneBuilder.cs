@@ -377,6 +377,12 @@ public static class PrototypeSceneBuilder
 
         MainMenuHUD mainMenu = canvasObject.AddComponent<MainMenuHUD>();
         mainMenu.Configure(car.transform, race, garagePanel, careerPanel, settingsPanel, modesPanel, qualityHud, weatherHud);
+        GameObject pauseMainMenuButton = CreateButton(pausePanel.transform, "MAIN MENU", new Vector2(0.5f, 0.5f), new Vector2(0f, -155f), new Vector2(330f, 58f));
+        pauseMainMenuButton.GetComponent<Button>().onClick.AddListener(() =>
+        {
+            pauseMenu.Resume();
+            mainMenu.OpenMenu();
+        });
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/Prototype.unity");
