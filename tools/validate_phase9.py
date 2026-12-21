@@ -22,7 +22,8 @@ checks = {
     "quality": (
         "UltraHDR", "Balanced", "Performance", "ResolveStartupPreset",
         "graphicsMemorySize", "systemMemorySize", "Application.targetFrameRate",
-        "QualitySettings.shadowDistance", "camera.allowHDR", "renderPostProcessing"
+        "QualitySettings.shadowDistance", "camera.allowHDR", "renderPostProcessing",
+        "QualityPresetKey", "PlayerPrefs.SetInt(QualityPresetKey", "ResetToAutomaticPreset"
     ),
     "governor": (
         "MobileFrameRateGovernor", "LastAverageFrameTimeMs", "slowFrameThresholdMs",
