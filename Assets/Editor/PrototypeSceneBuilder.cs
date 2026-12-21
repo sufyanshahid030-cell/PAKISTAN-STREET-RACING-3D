@@ -118,6 +118,7 @@ public static class PrototypeSceneBuilder
         eventSystem.AddComponent<StandaloneInputModule>();
 
         GameObject canvasObject = new GameObject("Driving HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasObject.AddComponent<SafeAreaFitter>();
         Canvas canvas = canvasObject.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
