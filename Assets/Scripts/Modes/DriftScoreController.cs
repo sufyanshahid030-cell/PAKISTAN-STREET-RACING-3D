@@ -76,6 +76,11 @@ namespace PakistanStreetRacing
             }
         }
 
+        private void OnDisable()
+        {
+            if (IsDrifting) BankCombo();
+        }
+
         private void BankCombo()
         {
             IsDrifting = false;
