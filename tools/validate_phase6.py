@@ -30,6 +30,7 @@ checks = {
     "rules": ("RaceModeRuleset", "GameMode.Circuit", "GameMode.TimeTrial", "IsPlayableOffline", "Validate",
               "Enum.IsDefined(typeof(GameMode), rules.mode)", "Enum.IsDefined(typeof(GameMode), mode)",
               "Unknown game mode."),
+    "championship_hud": ("StartNextEvent", "RecordEventResult", "race.ResetRace()", "race.CareerRewardsEnabled", "race.IsRunning", "OnDisable", "startButton.onClick.RemoveListener"),
     "championship": ("PositionPoints", "RecordEventResult", "EventsCompleted", "BestSeriesKey", "AwardRace", "private void Awake()", "eventsRequired = Mathf.Clamp(eventsRequired, 2, 20)", "completionCashReward = Mathf.Max(0, completionCashReward)", "completionReputationReward = Mathf.Max(0, completionReputationReward)"),
     "race": ("TryPassGate", "GetRacePosition", "ResetRace", "FormatTime", "rewardGranted", "progression.AwardRace(500, 25)", "countdownSeconds = float.IsNaN(countdownSeconds)", "countdownRemaining = Mathf.Clamp(countdownSeconds, 0f, 30f)", "public bool CareerRewardsEnabled => careerRewardsEnabled", "public bool IsRunning => raceStarted && !finished", "float.IsInfinity(seconds)", "seconds = Mathf.Clamp(seconds, 0f, 599999f)", "lastCheckpointTime = Mathf.Max(0.0001f, elapsed)", "other.lastCheckpointTime < own.lastCheckpointTime"),
     "gate": ("OnTriggerEnter", "TryPassGate", "GetComponentInParent"),
