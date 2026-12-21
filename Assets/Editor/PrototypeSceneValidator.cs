@@ -155,6 +155,22 @@ public static class PrototypeSceneValidator
             if (race.PlayerTransform.GetComponent<PlayerProgression>() != progression)
                 throw new InvalidOperationException("Race session player must reference the same progression component.");
 
+            CareerEventController career = Require<CareerEventController>(roots, "career event controller");
+            RequireReference(career, "race", race, "career race session");
+            RequireReference(career, "progression", progression, "career progression");
+            CareerEventControllerHUD careerHud = Require<CareerEventControllerHUD>(roots, "career event HUD");
+            RequireAssignedReference(careerHud, "career", "career HUD controller");
+            RequireAssignedReference(careerHud, "eventLabel", "career HUD label");
+            RequireAssignedReference(careerHud, "startButton", "career start button");
+
+            ChampionshipSeriesController championship = Require<ChampionshipSeriesController>(roots, "championship series controller");
+            RequireReference(championship, "progression", progression, "championship progression");
+            ChampionshipHUD championshipHud = Require<ChampionshipHUD>(roots, "championship HUD");
+            RequireReference(championshipHud, "championship", championship, "championship HUD series");
+            RequireReference(championshipHud, "race", race, "championship HUD race session");
+            RequireAssignedReference(championshipHud, "statusText", "championship HUD label");
+            RequireAssignedReference(championshipHud, "startButton", "championship start button");
+
             EditorSceneManager.SaveScene(scene);
             Debug.Log("PSR Phase 1 scene validation passed. Scene objects: " + count +
                 ", cameras: " + cameras.Length + ", race gates: " + gates.Length +
@@ -165,6 +181,22 @@ public static class PrototypeSceneValidator
             Debug.LogError("PSR Phase 1 scene validation failed: " + exception);
             throw;
         }
+    }
+
+    private static void RequireReference(Component target, string propertyName, UnityEngine.Object expected, string label)
+    {
+        SerializedObject serialized = new SerializedObject(target);
+        SerializedProperty property = serialized.FindProperty(propertyName);
+        if (property == null || property.objectReferenceValue != expected)
+            throw new InvalidOperationException("Prototype scene has an invalid " + label + " reference.");
+    }
+
+    private static void RequireAssignedReference(Component target, string propertyName, string label)
+    {
+        SerializedObject serialized = new SerializedObject(target);
+        SerializedProperty property = serialized.FindProperty(propertyName);
+        if (property == null || property.objectReferenceValue == null)
+            throw new InvalidOperationException("Prototype scene is missing the " + label + " reference.");
     }
 
     private static T Require<T>(GameObject[] roots, string label) where T : Component
