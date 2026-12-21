@@ -24,8 +24,25 @@ namespace PakistanStreetRacing
         // Speed shown to the player and used for steering is ground-plane speed; jumps must not inflate it.
         public float SpeedKph => body == null ? 0f : Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
         public float NormalizedSpeed => Mathf.Clamp01(SpeedKph / Mathf.Max(1f, maxSpeedKph));
+        private static float SafeRange(float value, float fallback, float minimum, float maximum)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value)
+                ? fallback : Mathf.Clamp(value, minimum, maximum);
+        }
+
         private void Awake()
         {
+            acceleration = SafeRange(acceleration, 9500f, 1000f, 50000f);
+            reverseAcceleration = SafeRange(reverseAcceleration, 5000f, 500f, 30000f);
+            brakeStrength = SafeRange(brakeStrength, 11000f, 1000f, 60000f);
+            maxSpeedKph = SafeRange(maxSpeedKph, 220f, 80f, 500f);
+            steeringDegreesPerSecond = SafeRange(steeringDegreesPerSecond, 95f, 10f, 240f);
+            lateralGrip = SafeRange(lateralGrip, 7f, 1f, 20f);
+            handbrakeGrip = SafeRange(handbrakeGrip, 2.2f, 0.5f, 10f);
+            aerodynamicDrag = SafeRange(aerodynamicDrag, 0.018f, 0f, 1f);
+            downforce = SafeRange(downforce, 0.8f, 0f, 10f);
+            highSpeedSteeringScale = SafeRange(highSpeedSteeringScale, 0.62f, 0.1f, 1f);
+            rollingResistance = SafeRange(rollingResistance, 0.8f, 0f, 20f);
             body = GetComponent<Rigidbody>();
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
@@ -95,15 +112,16 @@ namespace PakistanStreetRacing
         }
         public void ApplyGarageStats(float newAcceleration, float newMaxSpeedKph, float normalizedHandling, float newBrakeStrength = 11000f)
         {
-            acceleration = Mathf.Max(1000f, newAcceleration);
-            maxSpeedKph = Mathf.Max(80f, newMaxSpeedKph);
-            lateralGrip = Mathf.Lerp(4.5f, 11f, Mathf.Clamp01(normalizedHandling));
-            handbrakeGrip = Mathf.Lerp(1.4f, 3.2f, Mathf.Clamp01(normalizedHandling));
-            brakeStrength = Mathf.Max(1000f, newBrakeStrength);
+            acceleration = SafeRange(newAcceleration, 9500f, 1000f, 50000f);
+            maxSpeedKph = SafeRange(newMaxSpeedKph, 220f, 80f, 500f);
+            float handling = SafeRange(normalizedHandling, 0.5f, 0f, 1f);
+            lateralGrip = Mathf.Lerp(4.5f, 11f, handling);
+            handbrakeGrip = Mathf.Lerp(1.4f, 3.2f, handling);
+            brakeStrength = SafeRange(newBrakeStrength, 11000f, 1000f, 60000f);
         }
-        public void SetSteering(float value) => steerInput = Mathf.Clamp(value, -1f, 1f);
-        public void SetThrottle(float value) => throttleInput = Mathf.Clamp(value, -1f, 1f);
-        public void SetBrake(float value) => brakeInput = Mathf.Clamp01(value);
+        public void SetSteering(float value) => steerInput = SafeRange(value, 0f, -1f, 1f);
+        public void SetThrottle(float value) => throttleInput = SafeRange(value, 0f, -1f, 1f);
+        public void SetBrake(float value) => brakeInput = SafeRange(value, 0f, 0f, 1f);
         public void SetHandbrake(bool pressed) => handbrake = pressed;
         public void ClearInputs() { steerInput = 0f; throttleInput = 0f; brakeInput = 0f; handbrake = false; }
     }
