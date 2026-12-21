@@ -203,6 +203,28 @@ public static class PrototypeSceneBuilder
         handlingUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeHandling);
         brakesUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeBrakes);
 
+        GameObject garagePanel = new GameObject("Garage Screen", typeof(RectTransform), typeof(Image));
+        garagePanel.transform.SetParent(canvasObject.transform, false);
+        RectTransform garagePanelRect = garagePanel.GetComponent<RectTransform>();
+        garagePanelRect.anchorMin = Vector2.zero;
+        garagePanelRect.anchorMax = Vector2.one;
+        garagePanelRect.offsetMin = Vector2.zero;
+        garagePanelRect.offsetMax = Vector2.zero;
+        garagePanel.GetComponent<Image>().color = new Color(0.012f, 0.025f, 0.045f, 0.98f);
+        garageVehicleText.transform.SetParent(garagePanel.transform, false);
+        garagePaintText.transform.SetParent(garagePanel.transform, false);
+        garageCashText.transform.SetParent(garagePanel.transform, false);
+        previousCarButton.transform.SetParent(garagePanel.transform, false);
+        nextCarButton.transform.SetParent(garagePanel.transform, false);
+        paintButton.transform.SetParent(garagePanel.transform, false);
+        buyCarButton.transform.SetParent(garagePanel.transform, false);
+        garageUpgradeText.transform.SetParent(garagePanel.transform, false);
+        engineUpgradeButton.transform.SetParent(garagePanel.transform, false);
+        handlingUpgradeButton.transform.SetParent(garagePanel.transform, false);
+        brakesUpgradeButton.transform.SetParent(garagePanel.transform, false);
+        CreateText(garagePanel.transform, "Garage Heading", "YOUR GARAGE  /  SELECT • CUSTOMIZE • UPGRADE", new Vector2(0.5f, 0.88f), Vector2.zero, new Vector2(900f, 70f), 28, TextAnchor.MiddleCenter);
+        garagePanel.SetActive(false);
+
         Text timerText = CreateText(canvasObject.transform, "Race Timer", "00:00.00", new Vector2(0.5f, 1f), new Vector2(0f, -125f), new Vector2(260f, 45f), 24, TextAnchor.MiddleCenter);
         Text statusText = CreateText(canvasObject.transform, "Race Status", "RACE IN PROGRESS", new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(420f, 42f), 20, TextAnchor.MiddleCenter);
         RaceHUD raceHud = canvasObject.AddComponent<RaceHUD>();
@@ -307,7 +329,7 @@ public static class PrototypeSceneBuilder
         pauseMenu.Configure(race, pausePanel, pauseObject.GetComponent<Button>(), resumeObject.GetComponent<Button>(), restartObject.GetComponent<Button>());
 
         MainMenuHUD mainMenu = canvasObject.AddComponent<MainMenuHUD>();
-        mainMenu.Configure(car.transform, race);
+        mainMenu.Configure(car.transform, race, garagePanel);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/Prototype.unity");
