@@ -14,6 +14,10 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float obstacleBrakeStrength = 0.55f;
         [SerializeField, Range(0f, 1f)] private float obstacleAvoidanceStrength = 0.7f;
         [SerializeField, Min(0f)] private float obstacleSlowDistance = 6f;
+        [SerializeField, Min(0f)] private float laneChangeDistance = 2.4f;
+        [SerializeField, Min(0.1f)] private float laneChangeSpeed = 2.8f;
+        [SerializeField, Min(0.1f)] private float laneReturnSpeed = 1.4f;
+        [SerializeField, Min(0f)] private float laneChangeCooldown = 1.2f;
         [SerializeField, Min(1f)] private float obstacleDetectionDistance = 9f;
         [SerializeField, Min(0.1f)] private float obstacleDetectionRadius = 0.65f;
         [SerializeField, Min(1f)] private float stuckSpeedThreshold = 1.2f;
@@ -21,6 +25,8 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0.5f)] private float reverseRecoveryDuration = 1.1f;
         private float stuckTimer;
         private float reverseRecoveryTimer;
+        private float currentLaneOffset;
+        private float laneChangeCooldownTimer;
         private Vector3 lastPosition;
         [SerializeField] private bool loopPath = true;
         private ArcadeVehicleController vehicle;
@@ -73,6 +79,7 @@ namespace PakistanStreetRacing
                 return;
             }
 
+            laneChangeCooldownTimer = Mathf.Max(0f, laneChangeCooldownTimer - Time.fixedDeltaTime);
             TrafficSignalController signal = GetTrafficSignalAhead();
             if (signal != null && signal.RequiresStop)
             {
@@ -86,6 +93,13 @@ namespace PakistanStreetRacing
             float obstacleDistance = GetObstacleDistance(out obstacleSteering);
             if (obstacleDistance >= 0f)
             {
+                // Commit to the clearer adjacent lane briefly, then return smoothly.
+                if (laneChangeCooldownTimer <= 0f && Mathf.Abs(obstacleSteering) > 0.01f)
+                {
+                    currentLaneOffset = Mathf.MoveTowards(currentLaneOffset,
+                        obstacleSteering * laneChangeDistance, laneChangeSpeed * Time.fixedDeltaTime);
+                    laneChangeCooldownTimer = laneChangeCooldown;
+                }
                 // Slow down behind traffic instead of permanently stopping at any detected collider.
                 float slowFactor = obstacleSlowDistance > 0.01f
                     ? 1f - Mathf.Clamp01(obstacleDistance / obstacleSlowDistance) : 1f;
@@ -95,7 +109,10 @@ namespace PakistanStreetRacing
                 return;
             }
 
-            Vector3 localTarget = transform.InverseTransformPoint(waypoints[targetIndex].position);
+            currentLaneOffset = Mathf.MoveTowards(currentLaneOffset, 0f,
+                laneReturnSpeed * Time.fixedDeltaTime);
+            Vector3 laneTarget = waypoints[targetIndex].position + transform.right * currentLaneOffset;
+            Vector3 localTarget = transform.InverseTransformPoint(laneTarget);
             float distance = localTarget.magnitude;
             if (distance <= reachDistance)
             {
@@ -106,7 +123,8 @@ namespace PakistanStreetRacing
                     enabled = false;
                     return;
                 }
-                localTarget = transform.InverseTransformPoint(waypoints[targetIndex].position);
+                laneTarget = waypoints[targetIndex].position + transform.right * currentLaneOffset;
+                localTarget = transform.InverseTransformPoint(laneTarget);
             }
 
             float angle = Mathf.Atan2(localTarget.x, Mathf.Max(0.1f, localTarget.z)) * Mathf.Rad2Deg;
@@ -217,6 +235,8 @@ namespace PakistanStreetRacing
             targetIndex = 0;
             stuckTimer = 0f;
             reverseRecoveryTimer = 0f;
+            currentLaneOffset = 0f;
+            laneChangeCooldownTimer = 0f;
             lastPosition = spawnPosition;
             transform.SetPositionAndRotation(spawnPosition, spawnRotation);
             Rigidbody body = GetComponent<Rigidbody>();
@@ -235,6 +255,8 @@ namespace PakistanStreetRacing
             targetIndex = 0;
             stuckTimer = 0f;
             reverseRecoveryTimer = 0f;
+            currentLaneOffset = 0f;
+            laneChangeCooldownTimer = 0f;
             lastPosition = transform.position;
             spawnPosition = transform.position;
             spawnRotation = transform.rotation;
