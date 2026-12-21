@@ -172,6 +172,12 @@ if scene_validator.is_file():
         if token not in source:
             errors.append(f"prototype scene acceptance validator missing check: {token}")
 
+if safe_area.is_file():
+    source = safe_area.read_text(encoding="utf-8")
+    for token in ("Screen.safeArea", "rectTransform.anchorMin", "rectTransform.anchorMax", "lastWidth", "lastHeight"):
+        if token not in source:
+            errors.append(f"Android safe-area support missing: {token}")
+
 if errors:
     print("PHASE 1 FOUNDATION: FAILED")
     for error in errors:
@@ -181,9 +187,3 @@ if errors:
 print("PHASE 1 FOUNDATION: STATIC CHECKS PASSED")
 print("Unity pin, URP/UGUI, prototype generator and Android ARM64/API 29 configuration are present.")
 print("This does not prove Unity compilation, scene generation, APK creation or device compatibility.")
-
-if safe_area.is_file():
-    source = safe_area.read_text(encoding="utf-8")
-    for token in ("Screen.safeArea", "rectTransform.anchorMin", "rectTransform.anchorMax", "lastWidth", "lastHeight"):
-        if token not in source:
-            errors.append(f"Android safe-area support missing: {token}")
