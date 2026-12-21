@@ -89,6 +89,7 @@ namespace PakistanStreetRacing
 
         public void Configure(int checkpoints, Transform playerTransform = null, int laps = 1)
         {
+            careerRewardsEnabled = true;
             checkpointCount = Mathf.Max(1, checkpoints);
             totalLaps = Mathf.Max(1, laps);
             countdownSeconds = float.IsNaN(countdownSeconds) || float.IsInfinity(countdownSeconds)
