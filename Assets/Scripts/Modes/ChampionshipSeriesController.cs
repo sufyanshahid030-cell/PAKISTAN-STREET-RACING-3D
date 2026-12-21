@@ -24,6 +24,11 @@ namespace PakistanStreetRacing
         public string Status => IsComplete ? "CHAMPIONSHIP COMPLETE" :
             "EVENT " + (currentEvent + 1) + " / " + eventsRequired + "  •  " + TotalPoints + " PTS";
 
+        private void Awake()
+        {
+            BeginSeries();
+        }
+
         public void Configure(PlayerProgression player, int eventCount)
         {
             progression = player;
@@ -33,6 +38,10 @@ namespace PakistanStreetRacing
 
         public void BeginSeries()
         {
+            // Inspector data can be stale or edited outside the Inspector; keep runtime state safe.
+            eventsRequired = Mathf.Clamp(eventsRequired, 2, 20);
+            completionCashReward = Mathf.Max(0, completionCashReward);
+            completionReputationReward = Mathf.Max(0, completionReputationReward);
             eventPoints = new int[eventsRequired];
             eventRecorded = new bool[eventsRequired];
             EventsCompleted = 0;
