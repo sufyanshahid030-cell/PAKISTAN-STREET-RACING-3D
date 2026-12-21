@@ -25,7 +25,7 @@ namespace PakistanStreetRacing
 
         private void StartNextEvent()
         {
-            if (championship == null || race == null || awaitingResult || !race.CareerRewardsEnabled)
+            if (championship == null || race == null || awaitingResult || race.IsRunning || !race.CareerRewardsEnabled)
                 return;
             if (championship.IsComplete) championship.BeginSeries();
             awaitingResult = true;
@@ -59,7 +59,7 @@ namespace PakistanStreetRacing
                         championship.IsComplete ? "RESTART CHAMPIONSHIP" :
                         "START EVENT " + (championship.CurrentEvent + 1);
                 startButton.interactable = !awaitingResult &&
-                    (race == null || race.CareerRewardsEnabled);
+                    (race == null || (!race.IsRunning && race.CareerRewardsEnabled));
             }
         }
 
