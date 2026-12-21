@@ -22,6 +22,8 @@ namespace PakistanStreetRacing
 
         private void Awake()
         {
+            priorityClaimWindow = float.IsNaN(priorityClaimWindow) || float.IsInfinity(priorityClaimWindow)
+                ? 0.18f : Mathf.Clamp(priorityClaimWindow, 0f, 2f);
             Collider zone = GetComponent<Collider>();
             if (zone != null) zone.isTrigger = true;
         }
