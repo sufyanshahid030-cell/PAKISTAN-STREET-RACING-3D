@@ -26,6 +26,7 @@ namespace PakistanStreetRacing
         private float stuckTimer;
         private float reverseRecoveryTimer;
         private float currentLaneOffset;
+        private float targetLaneOffset;
         private float laneChangeCooldownTimer;
         private Vector3 lastPosition;
         [SerializeField] private bool loopPath = true;
@@ -107,10 +108,11 @@ namespace PakistanStreetRacing
                 // Commit to the clearer adjacent lane briefly, then return smoothly.
                 if (laneChangeCooldownTimer <= 0f && Mathf.Abs(obstacleSteering) > 0.01f)
                 {
-                    currentLaneOffset = Mathf.MoveTowards(currentLaneOffset,
-                        obstacleSteering * laneChangeDistance, laneChangeSpeed * Time.fixedDeltaTime);
+                    targetLaneOffset = obstacleSteering * laneChangeDistance;
                     laneChangeCooldownTimer = laneChangeCooldown;
                 }
+                currentLaneOffset = Mathf.MoveTowards(currentLaneOffset, targetLaneOffset,
+                    laneChangeSpeed * Time.fixedDeltaTime);
                 // Slow down behind traffic instead of permanently stopping at any detected collider.
                 float slowFactor = obstacleSlowDistance > 0.01f
                     ? 1f - Mathf.Clamp01(obstacleDistance / obstacleSlowDistance) : 1f;
@@ -120,6 +122,7 @@ namespace PakistanStreetRacing
                 return;
             }
 
+            targetLaneOffset = 0f;
             currentLaneOffset = Mathf.MoveTowards(currentLaneOffset, 0f,
                 laneReturnSpeed * Time.fixedDeltaTime);
             Vector3 laneTarget = waypoints[targetIndex].position + transform.right * currentLaneOffset;
@@ -247,6 +250,7 @@ namespace PakistanStreetRacing
             stuckTimer = 0f;
             reverseRecoveryTimer = 0f;
             currentLaneOffset = 0f;
+            targetLaneOffset = 0f;
             laneChangeCooldownTimer = 0f;
             junctionAllowed = true;
             lastPosition = spawnPosition;
