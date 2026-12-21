@@ -151,6 +151,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: day/night cycle guards invalid duration values.
 - [x] Source: weather controller clamps particle emission and controls rain/fog state.
 - [x] Source: invalid serialized weather enum values are normalized to Clear before changing global fog and rain state.
+- [x] Source: disabling the weather controller clears global fog and stops/clears rain particles so weather effects cannot leak into other scenes or modes.
 - [x] Source: Phase 9 static validation added to GitHub Actions.
 - [ ] Configure and verify the actual URP pipeline asset for HDR, render scale, MSAA, shadow cascades and mobile renderer settings; runtime camera flags alone do not enable HDR in an incompatible pipeline.
 - [ ] Replace greybox/low-poly world and vehicle art with detailed original meshes, PBR materials, reflection probes, road decals, environment props and optimized LODs.
