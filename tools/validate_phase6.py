@@ -8,6 +8,7 @@ files = {
     "catalog": root / "Assets/Scripts/Modes/GameModeCatalog.cs",
     "rules": root / "Assets/Scripts/Modes/RaceModeRules.cs",
     "championship": root / "Assets/Scripts/Modes/ChampionshipSeriesController.cs",
+    "championship_hud": root / "Assets/Scripts/UI/ChampionshipHUD.cs",
     "race": root / "Assets/Scripts/Racing/RaceSessionManager.cs",
     "gate": root / "Assets/Scripts/Racing/RaceGate.cs",
     "drift": root / "Assets/Scripts/Modes/DriftScoreController.cs",
