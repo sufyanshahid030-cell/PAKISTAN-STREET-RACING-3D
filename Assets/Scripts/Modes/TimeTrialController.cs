@@ -15,7 +15,7 @@ namespace PakistanStreetRacing
         private float bestTime;
 
         public bool IsActive => active;
-        public bool CanStart => !active && race != null && race.CareerRewardsEnabled;
+        public bool CanStart => !active && race != null && !race.IsRunning && race.CareerRewardsEnabled;
         public bool IsCompleted => completed;
         public float TargetSeconds => targetSeconds;
         public float ResultTime => resultTime;
@@ -36,7 +36,7 @@ namespace PakistanStreetRacing
 
         public void StartTrial()
         {
-            if (active || race == null || !race.CareerRewardsEnabled) return;
+            if (active || race == null || race.IsRunning || !race.CareerRewardsEnabled) return;
             race.SetCareerRewardsEnabled(false);
             race.ResetRace();
             active = true;
