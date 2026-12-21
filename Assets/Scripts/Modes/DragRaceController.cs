@@ -32,8 +32,8 @@ namespace PakistanStreetRacing
 
         private void NormalizeSettings()
         {
-            startLineZ = SafeFinite(startLineZ, 0f, -100000f, 100000f);
-            finishLineZ = SafeFinite(finishLineZ, 45f, startLineZ + 10f, 100000f);
+            startLineZ = SafeFinite(startLineZ, 0f, -100000f, 90000f);
+            finishLineZ = SafeFinite(finishLineZ, 45f, startLineZ + 10f, 90000f);
             minimumLaunchSpeedKph = SafeFinite(minimumLaunchSpeedKph, 8f, 0f, 500f);
             cashReward = Mathf.Max(0, cashReward);
             reputationReward = Mathf.Max(0, reputationReward);
@@ -42,7 +42,7 @@ namespace PakistanStreetRacing
         public void Configure(Transform playerVehicle, float startZ, float finishZ)
         {
             vehicle = playerVehicle;
-            startLineZ = SafeFinite(startZ, 0f, -100000f, 100000f);
+            startLineZ = SafeFinite(startZ, 0f, -100000f, 90000f);
             finishLineZ = SafeFinite(finishZ, startLineZ + 45f, startLineZ + 10f, 200000f);
             NormalizeSettings();
             driving = vehicle != null ? vehicle.GetComponent<ArcadeVehicleController>() : null;
