@@ -27,7 +27,10 @@ namespace PakistanStreetRacing
         private void Update()
         {
             if (activeVehicle != null && !activeVehicle.isActiveAndEnabled)
+            {
+                overlapCounts.Remove(activeVehicle);
                 activeVehicle = null;
+            }
 
             for (int i = waiting.Count - 1; i >= 0; i--)
             {
