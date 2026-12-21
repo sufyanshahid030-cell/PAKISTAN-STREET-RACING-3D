@@ -123,6 +123,8 @@ if results_hud_path.is_file():
         errors.append("race results do not display the final player position")
     if "race.ResultLabel" not in results_hud:
         errors.append("race results must display the actual event type instead of a fixed career label")
+    if "if (!race.IsFinished)" not in results_hud or "panel.SetActive(false)" not in results_hud:
+        errors.append("race results panel must hide and reset when a new race or mode starts")
 
 position_hud_path = root / "Assets/Scripts/UI/RacePositionHUD.cs"
 if position_hud_path.is_file():
