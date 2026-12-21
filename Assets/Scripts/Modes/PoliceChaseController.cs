@@ -67,6 +67,7 @@ namespace PakistanStreetRacing
             escapeTimer = 0f;
             captureTimer = 0f;
             player = target;
+            policeVehicles = police ?? new Transform[0];
             progression = target != null ? target.GetComponent<PlayerProgression>() : null;
             policeBodies = new Rigidbody[policeVehicles != null ? policeVehicles.Length : 0];
             policeStartPositions = new Vector3[policeBodies.Length];
