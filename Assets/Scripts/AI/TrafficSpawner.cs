@@ -13,6 +13,7 @@ namespace PakistanStreetRacing
         [SerializeField] private bool spawnOnStart = true;
         private readonly List<GameObject> spawned = new List<GameObject>();
         private int activeCount;
+        private GameObject pooledPrefab;
 
         private void Start()
         {
@@ -23,6 +24,11 @@ namespace PakistanStreetRacing
         {
             ClearTraffic();
             if (vehiclePrefab == null || route == null || route.Length < 2) return;
+            if (pooledPrefab != vehiclePrefab)
+            {
+                DiscardPool();
+                pooledPrefab = vehiclePrefab;
+            }
             vehicleCount = Mathf.Clamp(vehicleCount, 1, 32);
             for (int i = 0; i < vehicleCount; i++)
             {
@@ -59,7 +65,9 @@ namespace PakistanStreetRacing
 
         public void Configure(GameObject prefab, Transform[] waypoints, int count, bool loop = true)
         {
+            if (vehiclePrefab != prefab) DiscardPool();
             vehiclePrefab = prefab;
+            pooledPrefab = prefab;
             route = waypoints;
             vehicleCount = Mathf.Clamp(count, 1, 32);
             loopRoute = loop;
@@ -73,6 +81,19 @@ namespace PakistanStreetRacing
 
         public int ActiveVehicleCount => activeCount;
         public int PooledVehicleCount => spawned.Count;
+
+        private void DiscardPool()
+        {
+            for (int i = 0; i < spawned.Count; i++)
+            {
+                if (spawned[i] == null) continue;
+                spawned[i].SetActive(false);
+                if (Application.isPlaying) Destroy(spawned[i]);
+                else DestroyImmediate(spawned[i]);
+            }
+            spawned.Clear();
+            activeCount = 0;
+        }
 
         private void OnDestroy() { spawned.Clear(); }
     }
