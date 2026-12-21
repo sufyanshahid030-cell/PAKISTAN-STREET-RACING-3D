@@ -35,7 +35,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: 90 catalog entries with 30 Pakistani-market labels (12 Suzuki, 10 Toyota, 8 Honda) and 60 fictional entries.
 - [x] Source: 20 paint colours, persistent selection/ownership, cash-gated vehicle purchase and garage HUD controls.
 - [x] Source: vehicle catalog handling rating now changes lateral and handbrake grip when a car is selected.
-- [x] Source: per-vehicle engine, handling and brake upgrade levels persist locally; upgrades spend progression cash and apply to the selected vehicle in the prototype scene.\n- [x] Source: garage HUD exposes engine, handling and brake upgrade buttons with live level display; prototype scene builder wires all three purchase actions.
+- [x] Source: per-vehicle engine, handling and brake upgrade levels persist locally; upgrades spend progression cash and apply to the selected vehicle in the prototype scene. Invalid upgrade enum values and empty vehicle IDs are rejected.\n- [x] Source: garage HUD exposes engine, handling and brake upgrade buttons with live level display; prototype scene builder wires all three purchase actions.
 - [x] Source: make-based catalog queries and integrity checks for IDs, stats, prices and brand allocation.
 - [x] Source: procedural vehicle silhouettes adapt broadly to hatchback, sedan, SUV, van and pickup labels.
 - [x] Source: exterior blockout details expanded with bonnet/deck/roof panels, window pillars, door handles, side skirts, fog lamps, grille slats, number plates and SUV roof rails.
