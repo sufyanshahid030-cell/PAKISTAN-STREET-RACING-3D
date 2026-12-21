@@ -120,6 +120,12 @@ if scene_validator.is_file():
         'gates.Length != 3',
         'cameras.Length != 2',
         'race.CompetitorCount != 3',
+        'RequireReference(career, "race", race',
+        'RequireReference(career, "progression", progression',
+        'RequireReference(championshipHud, "championship", championship',
+        'RequireReference(championshipHud, "race", race',
+        'RequireAssignedReference(careerHud, "startButton"',
+        'RequireAssignedReference(championshipHud, "startButton"',
     ):
         if token not in source:
             errors.append(f"prototype scene acceptance validator missing check: {token}")
