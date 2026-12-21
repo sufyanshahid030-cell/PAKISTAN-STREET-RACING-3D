@@ -200,13 +200,6 @@ if garage_hud_path.is_file():
     if "SelectionChanged -= OnSelectionChanged" not in garage_hud or "SelectionChanged += OnSelectionChanged" not in garage_hud:
         errors.append("garage HUD must detach and rebind selection notifications safely")
 
-# Guard chase camera collision handling so the view does not pass through nearby world geometry.
-if camera_follow_path.is_file():
-    camera_follow = camera_follow_path.read_text(encoding="utf-8")
-    for token in ("Physics.SphereCastNonAlloc", "collisionRadius = SafeFinite", "collisionPadding = SafeFinite", "QueryTriggerInteraction.Ignore", "hitCollider.transform.IsChildOf(target)"):
-        if token not in camera_follow:
-            errors.append(f"chase camera collision avoidance is missing: {token}")
-
 # Guard chase-camera smoothing and offset values against invalid serialized tuning.
 camera_follow_path = root / "Assets/Scripts/Camera/VehicleCameraFollow.cs"
 if camera_follow_path.is_file():
@@ -214,6 +207,13 @@ if camera_follow_path.is_file():
     for token in ("private static float SafeFinite", "positionSmooth = SafeFinite(positionSmooth, 7f, 0.1f, 30f)", "rotationSmooth = SafeFinite(rotationSmooth, 9f, 0.1f, 30f)", "lookAhead = SafeFinite(lookAhead, 5f, 0f, 100f)", "SafeFinite(localOffset.z, -7.5f, -50f, 50f)"):
         if token not in camera_follow:
             errors.append(f"chase camera tuning safety is missing: {token}")
+
+# Guard chase camera collision handling so the view does not pass through nearby world geometry.
+if camera_follow_path.is_file():
+    camera_follow = camera_follow_path.read_text(encoding="utf-8")
+    for token in ("Physics.SphereCastNonAlloc", "collisionRadius = SafeFinite", "collisionPadding = SafeFinite", "QueryTriggerInteraction.Ignore", "hitCollider.transform.IsChildOf(target)"):
+        if token not in camera_follow:
+            errors.append(f"chase camera collision avoidance is missing: {token}")
 
 # Guard speed-responsive camera effects against vertical-velocity spikes.
 speed_camera_path = root / "Assets/Scripts/Camera/SpeedCameraEffects.cs"
