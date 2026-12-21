@@ -76,6 +76,8 @@ public static class PrototypeSceneBuilder
         // the same traffic-signal compliance used by waypoint-driven traffic.
         CreateTrafficSignal("Left Lane Traffic Signal", -5f, 17f, 2f);
         CreateTrafficSignal("Right Lane Traffic Signal", 5f, 35f, 8f);
+        CreateTrafficJunction("Prototype Boulevard Junction", new Vector3(0f, 1.5f, 23f),
+            new Vector3(16f, 3f, 8f));
 
         GameObject chaseObject = new GameObject("Chase Camera");
         Camera chase = chaseObject.AddComponent<Camera>();
@@ -413,6 +415,15 @@ public static class PrototypeSceneBuilder
         return opponent.transform;
     }
 
+    private static void CreateTrafficJunction(string label, Vector3 position, Vector3 size)
+    {
+        GameObject junction = new GameObject(label);
+        junction.transform.position = position;
+        BoxCollider zone = junction.AddComponent<BoxCollider>();
+        zone.size = size;
+        zone.isTrigger = true;
+        junction.AddComponent<TrafficJunctionController>();
+    }
     private static void CreateTrafficSignal(string label, float laneX, float roadZ, float phaseOffset)
     {
         GameObject signal = new GameObject(label);
