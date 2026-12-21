@@ -17,6 +17,7 @@ namespace PakistanStreetRacing
         [SerializeField] private bool autoSelectMobilePreset = true;
         [SerializeField, Min(1024)] private int ultraMinimumGraphicsMemoryMb = 4096;
 
+        private VolumeProfile runtimeProfile;
         public QualityPreset CurrentPreset { get; private set; }
 
         public bool SupportsUltraHDR => allowUltraHDR &&
@@ -31,6 +32,7 @@ namespace PakistanStreetRacing
 
         private void Awake()
         {
+            ultraMinimumGraphicsMemoryMb = Mathf.Clamp(ultraMinimumGraphicsMemoryMb, 1024, 32768);
             if (globalVolume == null)
                 globalVolume = CreatePostProcessingVolume();
             ApplyPreset(ResolveStartupPreset());
@@ -188,6 +190,7 @@ namespace PakistanStreetRacing
             volume.isGlobal = true;
             volume.priority = 10f;
             VolumeProfile profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            runtimeProfile = profile;
 
             ColorAdjustments color = profile.Add<ColorAdjustments>(true);
             color.postExposure.overrideState = true;
@@ -216,6 +219,14 @@ namespace PakistanStreetRacing
 
             volume.sharedProfile = profile;
             return volume;
+        }
+
+        private void OnDestroy()
+        {
+            if (runtimeProfile == null) return;
+            if (Application.isPlaying) Destroy(runtimeProfile);
+            else DestroyImmediate(runtimeProfile);
+            runtimeProfile = null;
         }
     }
 }
