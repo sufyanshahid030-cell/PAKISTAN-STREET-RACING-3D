@@ -118,11 +118,12 @@ namespace PakistanStreetRacing
 
         private void ApplySelection()
         {
+            VehicleDefinition data = SelectedVehicle;
             if (upgrades != null) upgrades.ApplyTo(vehicleController, SelectedVehicle);
             else if (vehicleController != null)
-                vehicleController.ApplyGarageStats(Mathf.Lerp(6500f, 14500f, SelectedVehicle.acceleration),
-                    Mathf.Lerp(140f, 330f, SelectedVehicle.topSpeed), SelectedVehicle.handling);
-            if (carVisual != null) carVisual.ApplyDefinition(SelectedVehicle, GarageCatalog.Paints[selectedPaintIndex]);
+                vehicleController.ApplyGarageStats(Mathf.Lerp(6500f, 14500f, data.acceleration),
+                    Mathf.Lerp(140f, 330f, data.topSpeed), data.handling);
+            if (carVisual != null) carVisual.ApplyDefinition(data, GarageCatalog.Paints[selectedPaintIndex]);
             if (carVisual != null) paintRenderers = carVisual.GetPaintRenderers();
             ApplyPaint();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
