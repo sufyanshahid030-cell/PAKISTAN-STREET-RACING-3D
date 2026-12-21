@@ -19,6 +19,9 @@ namespace PakistanStreetRacing
 
         public QualityPreset CurrentPreset { get; private set; }
 
+        public bool SupportsUltraHDR => allowUltraHDR &&
+            (Application.platform != RuntimePlatform.Android || SystemInfo.graphicsMemorySize >= ultraMinimumGraphicsMemoryMb);
+
         public void Configure(Camera[] cameras, QualityPreset preset = QualityPreset.UltraHDR)
         {
             gameCameras = cameras;
@@ -81,8 +84,7 @@ namespace PakistanStreetRacing
 
         public void ApplyPreset(QualityPreset preset)
         {
-            if (preset == QualityPreset.UltraHDR && (!allowUltraHDR ||
-                (Application.platform == RuntimePlatform.Android && SystemInfo.graphicsMemorySize < ultraMinimumGraphicsMemoryMb)))
+            if (preset == QualityPreset.UltraHDR && !SupportsUltraHDR)
                 preset = QualityPreset.High;
 
             CurrentPreset = preset;
