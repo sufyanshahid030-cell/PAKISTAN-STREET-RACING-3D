@@ -42,7 +42,7 @@ namespace PakistanStreetRacing
             {
                 Text label = startButton.GetComponentInChildren<Text>();
                 if (label != null) label.text = story.IsComplete ? "STORY COMPLETE" : story.IsStarted ? "MISSION ACTIVE" : "START STORY MISSION";
-                startButton.interactable = !story.IsStarted && !story.IsComplete;
+                startButton.interactable = story.CanStart;
             }
         }
     }
