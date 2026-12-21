@@ -13,6 +13,7 @@ namespace PakistanStreetRacing
         [SerializeField] private GameObject garagePanel;
         [SerializeField] private GameObject careerPanel;
         [SerializeField] private GameObject settingsPanel;
+        [SerializeField] private GameObject modesPanel;
         [SerializeField] private VisualQualityHUD qualitySettings;
         [SerializeField] private WeatherHUD weatherSettings;
         [SerializeField] private CanvasGroup canvasGroup;
@@ -20,18 +21,21 @@ namespace PakistanStreetRacing
         public GameObject GaragePanel => garagePanel;
         public GameObject CareerPanel => careerPanel;
         public GameObject SettingsPanel => settingsPanel;
+        public GameObject ModesPanel => modesPanel;
 
-        public void Configure(Transform player, RaceSessionManager race, GameObject garageScreen, GameObject careerScreen, GameObject settingsScreen, VisualQualityHUD quality, WeatherHUD weather)
+        public void Configure(Transform player, RaceSessionManager race, GameObject garageScreen, GameObject careerScreen, GameObject settingsScreen, GameObject modesScreen, VisualQualityHUD quality, WeatherHUD weather)
         {
             if (root != null) return;
             garagePanel = garageScreen;
             careerPanel = careerScreen;
             settingsPanel = settingsScreen;
+            modesPanel = modesScreen;
             qualitySettings = quality;
             weatherSettings = weather;
             if (garagePanel != null) garagePanel.SetActive(false);
             if (careerPanel != null) careerPanel.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(false);
+            if (modesPanel != null) modesPanel.SetActive(false);
             Build();
             if (garagePanel != null)
             {
@@ -42,6 +46,11 @@ namespace PakistanStreetRacing
             {
                 Button back = MakeButton(careerPanel.transform, "BACK TO MENU", new Vector2(0.72f, 0.08f), new Vector2(0.94f, 0.16f), true);
                 back.onClick.AddListener(ReturnFromCareer);
+            }
+            if (modesPanel != null)
+            {
+                Button back = MakeButton(modesPanel.transform, "BACK TO MENU", new Vector2(0.72f, 0.08f), new Vector2(0.94f, 0.16f), true);
+                back.onClick.AddListener(ReturnFromModes);
             }
             if (settingsPanel != null)
             {
@@ -114,6 +123,11 @@ namespace PakistanStreetRacing
                 root.SetActive(false);
                 careerPanel.SetActive(true);
             }
+            else if (index == 3 && modesPanel != null)
+            {
+                root.SetActive(false);
+                modesPanel.SetActive(true);
+            }
             else if (index == 4 && settingsPanel != null)
             {
                 root.SetActive(false);
@@ -136,6 +150,12 @@ namespace PakistanStreetRacing
         public void ReturnFromCareer()
         {
             if (careerPanel != null) careerPanel.SetActive(false);
+            OpenMenu();
+        }
+
+        public void ReturnFromModes()
+        {
+            if (modesPanel != null) modesPanel.SetActive(false);
             OpenMenu();
         }
 
