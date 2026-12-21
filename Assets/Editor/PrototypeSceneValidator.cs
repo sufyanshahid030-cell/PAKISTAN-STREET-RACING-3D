@@ -62,6 +62,13 @@ public static class PrototypeSceneValidator
             if (assignedControls.Count != 7)
                 throw new InvalidOperationException("One or more mobile driving controls are missing.");
 
+            TrafficJunctionController[] junctions = Find<TrafficJunctionController>(roots);
+            if (junctions.Length != 1)
+                throw new InvalidOperationException("Expected one prototype junction reservation zone; found " + junctions.Length + ".");
+            BoxCollider junctionZone = junctions[0].GetComponent<BoxCollider>();
+            if (junctionZone == null || !junctionZone.isTrigger)
+                throw new InvalidOperationException("Prototype junction must use a trigger BoxCollider.");
+
             TrafficSignalController[] trafficSignals = Find<TrafficSignalController>(roots);
             if (trafficSignals.Length != 2)
                 throw new InvalidOperationException("Expected two timed traffic signals on the prototype AI lanes; found " + trafficSignals.Length + ".");
