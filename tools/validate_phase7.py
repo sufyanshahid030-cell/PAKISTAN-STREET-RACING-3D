@@ -22,7 +22,7 @@ for key, path in files.items():
         src[key] = path.read_text(encoding="utf-8")
 
 checks = {
-    "career_catalog": ("Events", "ValidateCatalog", "Events.Length != 24", "cashReward", "reputationReward"),
+    "career_catalog": ("Events", "ValidateCatalog", "Events.Length != 24", "cashReward", "reputationReward", "completedEvents >= Events.Length) return null"),
     "story_catalog": ("Chapters", "ValidateCatalog", "Chapters.Length != 8", "rivalName", "introLine", "outroLine", "eventType"),
     "career_controller": ("StartNextEvent", "CompleteCareerEvent", "SetCareerRewardsEnabled(false)", "resultApplied", "CancelEvent", "OnDisable"),
     "story_controller": ("StartChapter", "UnlockChapter", "AwardDrift", "StoryProgressKey", "OnDisable", "IntroLine", "OutroLine"),
