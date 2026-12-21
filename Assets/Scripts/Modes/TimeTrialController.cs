@@ -35,7 +35,7 @@ namespace PakistanStreetRacing
 
         public void StartTrial()
         {
-            if (active || race == null) return;
+            if (active || race == null || !race.CareerRewardsEnabled) return;
             race.SetCareerRewardsEnabled(false);
             race.ResetRace();
             active = true;
