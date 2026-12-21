@@ -12,9 +12,10 @@ android_setup = ROOT / "Assets/Editor/AndroidBuildSetup.cs"
 builder = ROOT / "Assets/Editor/PrototypeSceneBuilder.cs"
 scene_validator = ROOT / "Assets/Editor/PrototypeSceneValidator.cs"
 pause_menu = ROOT / "Assets/Scripts/UI/RacePauseMenu.cs"
+safe_area = ROOT / "Assets/Scripts/UI/SafeAreaFitter.cs"
 main_menu = ROOT / "Assets/Scripts/UI/MainMenuHUD.cs"
 
-for path in (version_file, manifest_file, android_setup, builder, scene_validator, main_menu, pause_menu):
+for path in (version_file, manifest_file, android_setup, builder, scene_validator, main_menu, pause_menu, safe_area):
     if not path.is_file():
         errors.append(f"missing foundation file: {path.relative_to(ROOT)}")
 
@@ -53,7 +54,7 @@ if builder.is_file():
         "VehicleHUD", "RaceHUD", "RaceResultsHUD", "RacePauseMenu", "GarageHUD",
         "VehicleHeadlightController", "HeadlightHUD", "WeatherController",
         "VisualQualityHUD", "WeatherHUD", "NitroHUD", "CameraToggleButton",
-        "EventSystem", "StandaloneInputModule", "CreateParkingMark",
+        "EventSystem", "StandaloneInputModule", "SafeAreaFitter", "canvasObject.AddComponent<SafeAreaFitter>()", "CreateParkingMark",
         "MainMenuHUD", "mainMenu.Configure(car.transform, race, garagePanel, careerPanel, settingsPanel, modesPanel, qualityHud, weatherHud)",
         "GameObject modesPanel = new GameObject(\"Game Modes Screen\"",
         "championshipStartButton.transform.SetParent(modesPanel.transform, false)",
@@ -129,6 +130,7 @@ if scene_validator.is_file():
         'Require<GraphicRaycaster>',
         'Require<RacePauseMenu>',
         'Require<MainMenuHUD>',
+        'Require<SafeAreaFitter>',
         'mainMenu.GaragePanel == null || mainMenu.GaragePanel.activeSelf',
         'Garage screen is missing vehicle, paint, purchase, upgrade or return controls.',
         'mainMenu.CareerPanel == null || mainMenu.CareerPanel.activeSelf',
@@ -179,3 +181,9 @@ if errors:
 print("PHASE 1 FOUNDATION: STATIC CHECKS PASSED")
 print("Unity pin, URP/UGUI, prototype generator and Android ARM64/API 29 configuration are present.")
 print("This does not prove Unity compilation, scene generation, APK creation or device compatibility.")
+
+if safe_area.is_file():
+    source = safe_area.read_text(encoding="utf-8")
+    for token in ("Screen.safeArea", "rectTransform.anchorMin", "rectTransform.anchorMax", "lastWidth", "lastHeight"):
+        if token not in source:
+            errors.append(f"Android safe-area support missing: {token}")
