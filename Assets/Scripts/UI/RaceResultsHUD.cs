@@ -26,7 +26,17 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
-            if (race == null || !race.IsFinished || shown) return;
+            if (race == null) return;
+            if (!race.IsFinished)
+            {
+                if (shown)
+                {
+                    shown = false;
+                    if (panel != null) panel.SetActive(false);
+                }
+                return;
+            }
+            if (shown) return;
             shown = true;
             if (panel != null) panel.SetActive(true);
             if (resultText != null)
