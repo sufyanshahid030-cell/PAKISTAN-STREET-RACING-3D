@@ -39,7 +39,8 @@ checks = {
                  "overlapCounts", "overlaps--", "priorityClaimWindow",
                  "claimTimer = priorityClaimWindow"),
     "signals": ("TrafficSignalState", "greenDuration", "yellowDuration",
-                "redDuration", "RequiresStop", "CycleDuration", "UpdateState"),
+                "redDuration", "RequiresStop", "CycleDuration", "UpdateState",
+                "Mathf.Max(1f, greenDuration)"),
 }
 for key, tokens in checks.items():
     if key not in sources:
