@@ -306,6 +306,9 @@ public static class PrototypeSceneBuilder
         RacePauseMenu pauseMenu = canvasObject.AddComponent<RacePauseMenu>();
         pauseMenu.Configure(race, pausePanel, pauseObject.GetComponent<Button>(), resumeObject.GetComponent<Button>(), restartObject.GetComponent<Button>());
 
+        MainMenuHUD mainMenu = canvasObject.AddComponent<MainMenuHUD>();
+        mainMenu.Configure(car.transform, race);
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/Prototype.unity");
         AssetDatabase.SaveAssets();
