@@ -15,6 +15,8 @@ namespace PakistanStreetRacing
         [SerializeField] private float steeringRate = 110f;
         [SerializeField, Min(0f)] private float interceptLookAheadSeconds = 1.25f;
         [SerializeField, Min(0f)] private float speedLimitBrake = 18f;
+        [SerializeField, Min(0f)] private float formationSideSpacing = 7f;
+        [SerializeField, Min(0f)] private float formationRearSpacing = 9f;
         [SerializeField] private int escapeCashReward = 1200;
         [SerializeField] private int escapeReputationReward = 60;
         private Rigidbody[] policeBodies;
@@ -70,6 +72,8 @@ namespace PakistanStreetRacing
         private void FixedUpdate()
         {
             if (!IsActive || player == null) return;
+            policeMaxSpeed = Mathf.Max(1f, policeMaxSpeed);
+            policeAcceleration = Mathf.Max(0f, policeAcceleration);
             float nearest = float.MaxValue;
             bool hasActivePolice = false;
             for (int i = 0; i < policeVehicles.Length; i++)
@@ -87,6 +91,16 @@ namespace PakistanStreetRacing
                     Vector3 playerPlanarVelocity = playerBody.velocity;
                     playerPlanarVelocity.y = 0f;
                     predictedPlayerPosition += playerPlanarVelocity * interceptLookAheadSeconds;
+                }
+
+                // The first unit pressures the player directly; supporting units
+                // approach from staggered sides to reduce vehicle pile-ups.
+                if (i > 0)
+                {
+                    float side = i % 2 == 0 ? -1f : 1f;
+                    int rank = (i + 1) / 2;
+                    predictedPlayerPosition += player.right * (side * formationSideSpacing * rank)
+                        - player.forward * (formationRearSpacing * rank);
                 }
 
                 Vector3 flatTarget = predictedPlayerPosition - cop.position;
