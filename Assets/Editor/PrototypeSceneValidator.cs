@@ -52,7 +52,7 @@ public static class PrototypeSceneValidator
                 throw new InvalidOperationException("Career/story screen is missing event, story or return controls.");
             if (mainMenu.SettingsPanel == null || mainMenu.SettingsPanel.activeSelf ||
                 mainMenu.SettingsPanel.GetComponentsInChildren<Button>(true).Length < 3)
-                throw new InvalidOperationException("Settings screen is missing graphics, weather or return controls.");
+                throw new InvalidOperationException("Settings screen is missing graphics, automatic preset, weather or return controls.");
             if (mainMenu.ModesPanel == null || mainMenu.ModesPanel.activeSelf ||
                 mainMenu.ModesPanel.GetComponentsInChildren<Button>(true).Length < 5)
                 throw new InvalidOperationException("Game modes screen is missing championship, parking, time-trial, police or return controls.");
