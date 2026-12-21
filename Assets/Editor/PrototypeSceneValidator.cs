@@ -42,6 +42,7 @@ public static class PrototypeSceneValidator
             Require<RaceHUD>(roots, "race HUD");
             Require<RaceResultsHUD>(roots, "race results HUD");
             Require<RacePauseMenu>(roots, "pause/restart menu");
+            Require<MainMenuHUD>(roots, "premium main menu HUD");
             Require<GarageHUD>(roots, "garage HUD");
             Require<GarageSelection>(roots, "garage selection");
             Require<VehicleUpgradeSystem>(roots, "vehicle upgrade system");
