@@ -6,6 +6,7 @@ namespace PakistanStreetRacing
 {
     public sealed class VisualQualityManager : MonoBehaviour
     {
+        private const string QualityPresetKey = "PSR_Graphics_Preset";
         public enum QualityPreset { UltraHDR, High, Balanced, Performance }
 
         [Header("Camera and post-processing")]
@@ -34,6 +35,12 @@ namespace PakistanStreetRacing
 
         private QualityPreset ResolveStartupPreset()
         {
+            if (PlayerPrefs.HasKey(QualityPresetKey))
+            {
+                int saved = PlayerPrefs.GetInt(QualityPresetKey, (int)startupPreset);
+                if (saved >= (int)QualityPreset.UltraHDR && saved <= (int)QualityPreset.Performance)
+                    return (QualityPreset)saved;
+            }
             if (!autoSelectMobilePreset || Application.isEditor || Application.platform != RuntimePlatform.Android)
                 return startupPreset;
             int memory = SystemInfo.graphicsMemorySize;
@@ -48,7 +55,17 @@ namespace PakistanStreetRacing
         public void CyclePreset()
         {
             int next = ((int)CurrentPreset + 1) % 4;
-            ApplyPreset((QualityPreset)next);
+            QualityPreset selected = (QualityPreset)next;
+            ApplyPreset(selected);
+            PlayerPrefs.SetInt(QualityPresetKey, (int)CurrentPreset);
+            PlayerPrefs.Save();
+        }
+
+        public void ResetToAutomaticPreset()
+        {
+            PlayerPrefs.DeleteKey(QualityPresetKey);
+            PlayerPrefs.Save();
+            ApplyPreset(ResolveStartupPreset());
         }
 
         public string GetPresetLabel()
