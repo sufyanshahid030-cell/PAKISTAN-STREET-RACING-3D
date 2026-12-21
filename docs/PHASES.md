@@ -140,6 +140,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: four graphics presets (Ultra HDR, High, Balanced and Performance) with post-processing, shadow and anti-aliasing controls.
 - [x] Source: Android startup preset selection based on reported graphics memory, system RAM and processor count.
 - [x] Source: player-selected graphics preset persists locally across launches, with a reset action to return to automatic device-based selection.
+- [x] Source: invalid saved, serialized or runtime graphics preset enum values fall back to High rather than leaving an undefined active preset.
 - [x] Source: runtime frame-time governor with sustained slow-frame downgrade and stable-frame recovery; no third-party package required.
 - [x] Source: adaptive quality recovery stops at High on devices that cannot support Ultra HDR, avoiding repeated failed upgrade attempts.
 - [x] Source: day/night cycle guards invalid duration values.
