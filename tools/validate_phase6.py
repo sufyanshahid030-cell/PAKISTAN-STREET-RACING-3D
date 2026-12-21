@@ -26,7 +26,8 @@ for key, path in files.items():
 
 checks = {
     "catalog": ("OnlineRace", "PrivateFriendMatch", "GetOfflineModes", "ValidateCatalog", "All.Length != 15"),
-    "rules": ("RaceModeRuleset", "GameMode.Circuit", "GameMode.TimeTrial", "IsPlayableOffline", "Validate"),
+    "rules": ("RaceModeRuleset", "GameMode.Circuit", "GameMode.TimeTrial", "IsPlayableOffline", "Validate",
+              "Enum.IsDefined(typeof(GameMode), rules.mode)", "Unknown game mode."),
     "championship": ("PositionPoints", "RecordEventResult", "EventsCompleted", "BestSeriesKey", "AwardRace"),
     "race": ("TryPassGate", "GetRacePosition", "ResetRace", "FormatTime", "rewardGranted"),
     "gate": ("OnTriggerEnter", "TryPassGate", "GetComponentInParent"),
