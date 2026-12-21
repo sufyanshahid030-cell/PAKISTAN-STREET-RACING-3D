@@ -11,8 +11,9 @@ manifest_file = ROOT / "Packages/manifest.json"
 android_setup = ROOT / "Assets/Editor/AndroidBuildSetup.cs"
 builder = ROOT / "Assets/Editor/PrototypeSceneBuilder.cs"
 scene_validator = ROOT / "Assets/Editor/PrototypeSceneValidator.cs"
+main_menu = ROOT / "Assets/Scripts/UI/MainMenuHUD.cs"
 
-for path in (version_file, manifest_file, android_setup, builder, scene_validator):
+for path in (version_file, manifest_file, android_setup, builder, scene_validator, main_menu):
     if not path.is_file():
         errors.append(f"missing foundation file: {path.relative_to(ROOT)}")
 
@@ -52,6 +53,7 @@ if builder.is_file():
         "VehicleHeadlightController", "HeadlightHUD", "WeatherController",
         "VisualQualityHUD", "WeatherHUD", "NitroHUD", "CameraToggleButton",
         "EventSystem", "StandaloneInputModule", "CreateParkingMark",
+        "MainMenuHUD", "mainMenu.Configure(car.transform, race)",
         "CareerEventController", "careerController.Configure(race, progression)",
         "CareerEventControllerHUD", "ChampionshipSeriesController",
         "championship.Configure(progression, 5)", "ChampionshipHUD",
@@ -98,6 +100,7 @@ if scene_validator.is_file():
         'Require<DriftScoreController>',
         'Require<GraphicRaycaster>',
         'Require<RacePauseMenu>',
+        'Require<MainMenuHUD>',
         'Require<PoliceChaseController>',
         'policeArray.arraySize != 2',
         'Each police vehicle needs a Rigidbody and vehicle controller',
