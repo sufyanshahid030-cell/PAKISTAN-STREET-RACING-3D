@@ -145,6 +145,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: invalid saved, serialized or runtime graphics preset enum values fall back to High rather than leaving an undefined active preset.
 - [x] Source: runtime frame-time governor with sustained slow-frame downgrade and stable-frame recovery; no third-party package required.
 - [x] Source: adaptive quality recovery stops at High on devices that cannot support Ultra HDR, avoiding repeated failed upgrade attempts.
+- [x] Source: frame governor clamps invalid sample intervals, recovery/slow thresholds and sample counters before runtime evaluation.
 - [x] Source: day/night cycle guards invalid duration values.
 - [x] Source: weather controller clamps particle emission and controls rain/fog state.
 - [x] Source: invalid serialized weather enum values are normalized to Clear before changing global fog and rain state.
