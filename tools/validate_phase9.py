@@ -24,7 +24,8 @@ checks = {
         "graphicsMemorySize", "systemMemorySize", "Application.targetFrameRate",
         "QualitySettings.shadowDistance", "camera.allowHDR", "renderPostProcessing",
         "QualityPresetKey", "PlayerPrefs.SetInt(QualityPresetKey", "ResetToAutomaticPreset",
-        "SupportsUltraHDR"
+        "SupportsUltraHDR", "System.Enum.IsDefined(typeof(QualityPreset), preset)",
+        "System.Enum.IsDefined(typeof(QualityPreset), startupPreset)"
     ),
     "governor": (
         "MobileFrameRateGovernor", "LastAverageFrameTimeMs", "slowFrameThresholdMs",
