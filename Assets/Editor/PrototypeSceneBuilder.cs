@@ -245,6 +245,12 @@ public static class PrototypeSceneBuilder
 
         CareerEventController careerController = car.AddComponent<CareerEventController>();
         careerController.Configure(race, progression);
+        ChampionshipSeriesController championship = car.AddComponent<ChampionshipSeriesController>();
+        championship.Configure(progression, 5);
+        Text championshipText = CreateText(canvasObject.transform, "Championship Status", "CHAMPIONSHIP | EVENT 1 / 5", new Vector2(1f, 1f), new Vector2(-360f, -335f), new Vector2(560f, 42f), 17, TextAnchor.MiddleCenter);
+        GameObject championshipStartButton = CreateButton(canvasObject.transform, "START EVENT 1", new Vector2(1f, 1f), new Vector2(-360f, -385f), new Vector2(260f, 48f));
+        ChampionshipHUD championshipHud = canvasObject.AddComponent<ChampionshipHUD>();
+        championshipHud.Configure(championship, race, championshipText, championshipStartButton.GetComponent<Button>());
         Text careerEventText = CreateText(canvasObject.transform, "Career Event", "CAREER 1/24 | FIRST GEAR - OLD LAHORE", new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(760f, 40f), 18, TextAnchor.MiddleCenter);
         GameObject careerStartButton = CreateButton(canvasObject.transform, "START CAREER EVENT", new Vector2(0.5f, 1f), new Vector2(0f, -250f), new Vector2(270f, 48f));
         CareerEventControllerHUD careerHud = canvasObject.AddComponent<CareerEventControllerHUD>();
