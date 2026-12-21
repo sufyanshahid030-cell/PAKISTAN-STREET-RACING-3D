@@ -121,6 +121,8 @@ if results_hud_path.is_file():
     results_hud = results_hud_path.read_text(encoding="utf-8")
     if "race.GetRacePosition" not in results_hud or "race.CompetitorCount" not in results_hud:
         errors.append("race results do not display the final player position")
+    if "race.ResultLabel" not in results_hud:
+        errors.append("race results must display the actual event type instead of a fixed career label")
 
 position_hud_path = root / "Assets/Scripts/UI/RacePositionHUD.cs"
 if position_hud_path.is_file():
