@@ -34,6 +34,7 @@ namespace PakistanStreetRacing
             {
                 overlapCounts.Remove(activeVehicle);
                 activeVehicle = null;
+                claimTimer = priorityClaimWindow;
             }
 
             for (int i = waiting.Count - 1; i >= 0; i--)
