@@ -35,6 +35,13 @@ namespace PakistanStreetRacing
             ultraMinimumGraphicsMemoryMb = Mathf.Clamp(ultraMinimumGraphicsMemoryMb, 1024, 32768);
             if (globalVolume == null)
                 globalVolume = CreatePostProcessingVolume();
+            else if (runtimeProfile == null && globalVolume.sharedProfile != null)
+            {
+                VolumeProfile sourceProfile = globalVolume.sharedProfile;
+                runtimeProfile = Instantiate(sourceProfile);
+                runtimeProfile.name = sourceProfile.name + " (PSR Runtime)";
+                globalVolume.sharedProfile = runtimeProfile;
+            }
             ApplyPreset(ResolveStartupPreset());
         }
 
@@ -166,18 +173,19 @@ namespace PakistanStreetRacing
                 }
             }
 
-            if (globalVolume != null && globalVolume.profile != null)
+            VolumeProfile profile = runtimeProfile;
+            if (profile != null)
             {
-                ColorAdjustments color = globalVolume.profile.Get<ColorAdjustments>();
+                ColorAdjustments color = profile.Get<ColorAdjustments>();
                 if (color != null)
                 {
                     color.postExposure.value = exposure;
                     color.contrast.value = contrast;
                     color.saturation.value = saturation;
                 }
-                Bloom glow = globalVolume.profile.Get<Bloom>();
+                Bloom glow = profile.Get<Bloom>();
                 if (glow != null) glow.intensity.value = bloom;
-                Vignette vignette = globalVolume.profile.Get<Vignette>();
+                Vignette vignette = profile.Get<Vignette>();
                 if (vignette != null) vignette.intensity.value = preset == QualityPreset.UltraHDR ? 0.16f : 0.1f;
             }
         }
