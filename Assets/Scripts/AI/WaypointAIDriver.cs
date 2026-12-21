@@ -28,6 +28,7 @@ namespace PakistanStreetRacing
         private Vector3 spawnPosition;
         private Quaternion spawnRotation;
         private readonly RaycastHit[] obstacleHits = new RaycastHit[12];
+        private readonly RaycastHit[] sideHits = new RaycastHit[12];
 
         private void Awake()
         {
@@ -192,16 +193,23 @@ namespace PakistanStreetRacing
 
         private float GetSideClearance(Vector3 origin, Vector3 direction)
         {
-            RaycastHit hit;
-            if (Physics.SphereCast(origin, obstacleDetectionRadius, direction, out hit,
-                obstacleDetectionDistance * 0.55f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            float maxDistance = obstacleDetectionDistance * 0.55f;
+            int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, direction,
+                sideHits, maxDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float nearest = maxDistance;
+            for (int i = 0; i < hitCount; i++)
             {
-                if (hit.collider != null &&
-                    (hit.collider.transform.IsChildOf(transform) || transform.IsChildOf(hit.collider.transform)))
-                    return obstacleDetectionDistance * 0.55f;
-                return hit.distance;
+                Collider hitCollider = sideHits[i].collider;
+                if (hitCollider == null || hitCollider.isTrigger ||
+                    hitCollider.transform.IsChildOf(transform) ||
+                    transform.IsChildOf(hitCollider.transform) ||
+                    hitCollider.GetComponentInParent<TrafficSignalController>() != null)
+                    continue;
+
+                if (sideHits[i].distance < nearest)
+                    nearest = sideHits[i].distance;
             }
-            return obstacleDetectionDistance * 0.55f;
+            return nearest;
         }
 
         public void ResetForRace()
