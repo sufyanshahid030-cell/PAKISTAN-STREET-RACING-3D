@@ -20,7 +20,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: speed-scaled aerodynamic drag, downforce and rolling resistance.
 - [x] Source: ground-plane speed used for HUD/steering and speed-responsive camera effects.
 - [x] Source: nitro boost with finite charge and automatic recharge.
-- [x] Source: touch steering supports simultaneous left/right presses and reliably releases inputs on focus loss, pause or disable.
+- [x] Source: touch steering supports simultaneous left/right presses and reliably releases inputs on focus loss, pause or disable. The pause menu also pauses automatically when the Android app loses focus or enters the background.
 - [x] Source: automated checks cover the Phase 2 handling, nitro and mobile input contracts.
 - [x] Source: opposite-direction throttle now brakes first before engaging reverse/forward, and braking uses planar velocity rather than airborne vertical velocity.
 - [x] Source: vehicle physics settings, garage stats and mobile control inputs are clamped to finite safe ranges.
