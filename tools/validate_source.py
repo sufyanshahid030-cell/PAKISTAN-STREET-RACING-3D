@@ -96,7 +96,7 @@ if race_hud_path.is_file():
 race_session_path = root / "Assets/Scripts/Racing/RaceSessionManager.cs"
 if race_session_path.is_file():
     race_session = race_session_path.read_text(encoding="utf-8")
-    for token in ("countdownRemaining", "raceStarted", "if (!raceStarted", "CountdownRemaining"):
+    for token in ("countdownRemaining", "raceStarted", "if (!raceStarted", "CountdownRemaining", "countdownSeconds = float.IsNaN(countdownSeconds)", "countdownRemaining = Mathf.Clamp(countdownSeconds, 0f, 30f)", "float.IsInfinity(seconds) || seconds < 0f"):
         if token not in race_session:
             errors.append(f"race countdown is missing: {token}")
 
@@ -147,7 +147,7 @@ if race_session_text:
 time_trial_path = root / "Assets/Scripts/Modes/TimeTrialController.cs"
 if time_trial_path.is_file():
     time_trial = time_trial_path.read_text(encoding="utf-8")
-    for token in ("BestTimeKey", "PlayerPrefs.SetFloat", "bool newBest", "if (active || race == null)", "private void OnDisable()", "race.SetCareerRewardsEnabled(true)"):
+    for token in ("BestTimeKey", "PlayerPrefs.SetFloat", "bool newBest", "if (active || race == null)", "private void OnDisable()", "race.SetCareerRewardsEnabled(true)", "float.IsNaN(target)", "Mathf.Clamp(target, 10f, 3600f)"):
 
         if token not in time_trial:
             errors.append(f"time trial record/replay is missing: {token}")
@@ -155,7 +155,7 @@ if time_trial_path.is_file():
 parking_path = root / "Assets/Scripts/Modes/ParkingChallengeController.cs"
 if parking_path.is_file():
     parking = parking_path.read_text(encoding="utf-8")
-    for token in ("maximumAngleError", "RewardClaimedKey", "PlayerPrefs.GetInt", "completed = false"):
+    for token in ("maximumAngleError", "RewardClaimedKey", "PlayerPrefs.GetInt", "completed = false", "private void NormalizeSettings()", "holdSecondsRequired = Mathf.Max(0.1f, holdSecondsRequired)"):
         if token not in parking:
             errors.append(f"parking challenge replay/alignment is missing: {token}")
 
