@@ -13,6 +13,8 @@ namespace PakistanStreetRacing
         [SerializeField] private float policeAcceleration = 24f;
         [SerializeField] private float policeMaxSpeed = 32f;
         [SerializeField] private float steeringRate = 110f;
+        [SerializeField, Min(0f)] private float interceptLookAheadSeconds = 1.25f;
+        [SerializeField, Min(0f)] private float speedLimitBrake = 18f;
         [SerializeField] private int escapeCashReward = 1200;
         [SerializeField] private int escapeReputationReward = 60;
         private Rigidbody[] policeBodies;
@@ -78,15 +80,44 @@ namespace PakistanStreetRacing
                 float distance = Vector3.Distance(cop.position, player.position);
                 hasActivePolice = true;
                 nearest = Mathf.Min(nearest, distance);
-                Vector3 flatTarget = player.position - cop.position;
+                Vector3 predictedPlayerPosition = player.position;
+                Rigidbody playerBody = player.GetComponent<Rigidbody>();
+                if (playerBody != null)
+                {
+                    Vector3 playerPlanarVelocity = playerBody.velocity;
+                    playerPlanarVelocity.y = 0f;
+                    predictedPlayerPosition += playerPlanarVelocity * interceptLookAheadSeconds;
+                }
+
+                Vector3 flatTarget = predictedPlayerPosition - cop.position;
                 flatTarget.y = 0f;
                 if (flatTarget.sqrMagnitude < 0.1f) continue;
                 Quaternion desired = Quaternion.LookRotation(flatTarget.normalized, Vector3.up);
                 body.MoveRotation(Quaternion.RotateTowards(body.rotation, desired, steeringRate * Time.fixedDeltaTime));
-                Vector3 forward = cop.forward;
-                float speedAlong = Vector3.Dot(body.velocity, forward);
-                if (speedAlong < policeMaxSpeed)
-                    body.AddForce(forward * policeAcceleration, ForceMode.Acceleration);
+
+                Vector3 planarVelocity = body.velocity;
+                planarVelocity.y = 0f;
+                float planarSpeed = planarVelocity.magnitude;
+                if (planarSpeed < policeMaxSpeed)
+                {
+                    body.AddForce(cop.forward * policeAcceleration, ForceMode.Acceleration);
+                }
+                else
+                {
+                    // Apply a gentle opposing force at the speed cap rather than allowing
+                    // repeated acceleration to push patrol cars indefinitely faster.
+                    Vector3 brakingDirection = planarVelocity.sqrMagnitude > 0.01f
+                        ? -planarVelocity.normalized : -cop.forward;
+                    body.AddForce(brakingDirection * speedLimitBrake, ForceMode.Acceleration);
+                }
+
+                Vector3 updatedPlanarVelocity = body.velocity;
+                updatedPlanarVelocity.y = 0f;
+                if (updatedPlanarVelocity.sqrMagnitude > policeMaxSpeed * policeMaxSpeed)
+                {
+                    updatedPlanarVelocity = updatedPlanarVelocity.normalized * policeMaxSpeed;
+                    body.velocity = new Vector3(updatedPlanarVelocity.x, body.velocity.y, updatedPlanarVelocity.z);
+                }
             }
 
             if (!hasActivePolice) return;
