@@ -31,6 +31,7 @@ namespace PakistanStreetRacing
             awaitingResult = true;
             race.SetCareerRewardsEnabled(false);
             race.ResetRace();
+            race.SetResultLabel("CHAMPIONSHIP EVENT " + (championship.CurrentEvent + 1));
         }
 
         private void Update()
