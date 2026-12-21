@@ -279,6 +279,21 @@ public static class PrototypeSceneBuilder
         CareerEventControllerHUD careerHud = canvasObject.AddComponent<CareerEventControllerHUD>();
         careerHud.Configure(careerController, careerEventText, careerStartButton.GetComponent<Button>());
 
+        GameObject careerPanel = new GameObject("Career and Story Screen", typeof(RectTransform), typeof(Image));
+        careerPanel.transform.SetParent(canvasObject.transform, false);
+        RectTransform careerPanelRect = careerPanel.GetComponent<RectTransform>();
+        careerPanelRect.anchorMin = Vector2.zero;
+        careerPanelRect.anchorMax = Vector2.one;
+        careerPanelRect.offsetMin = Vector2.zero;
+        careerPanelRect.offsetMax = Vector2.zero;
+        careerPanel.GetComponent<Image>().color = new Color(0.012f, 0.025f, 0.045f, 0.98f);
+        storyChapterText.transform.SetParent(careerPanel.transform, false);
+        storyStartButton.transform.SetParent(careerPanel.transform, false);
+        careerEventText.transform.SetParent(careerPanel.transform, false);
+        careerStartButton.transform.SetParent(careerPanel.transform, false);
+        CreateText(careerPanel.transform, "Career Heading", "CAREER  /  STORY CAMPAIGN", new Vector2(0.5f, 0.88f), Vector2.zero, new Vector2(900f, 70f), 28, TextAnchor.MiddleCenter);
+        careerPanel.SetActive(false);
+
         GameObject resultsPanel = new GameObject("Race Results Panel", typeof(RectTransform), typeof(Image));
         resultsPanel.transform.SetParent(canvasObject.transform, false);
         RectTransform resultsRect = resultsPanel.GetComponent<RectTransform>();
@@ -329,7 +344,7 @@ public static class PrototypeSceneBuilder
         pauseMenu.Configure(race, pausePanel, pauseObject.GetComponent<Button>(), resumeObject.GetComponent<Button>(), restartObject.GetComponent<Button>());
 
         MainMenuHUD mainMenu = canvasObject.AddComponent<MainMenuHUD>();
-        mainMenu.Configure(car.transform, race, garagePanel);
+        mainMenu.Configure(car.transform, race, garagePanel, careerPanel);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/Prototype.unity");
