@@ -104,7 +104,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: checkpoint/lap race session with registered entrants only, countdown, race positions, finish handling and guarded career reward.
 - [x] Source: AI rivals are disabled immediately when their final checkpoint/lap is completed, preventing finished cars from continuing to interfere with the race.
 - [x] Source: race countdown and formatted finish times are bounded against invalid values.
-- [x] Source: competitors tied on the same checkpoint are ordered by their checkpoint arrival time, while finished racers retain finish-time ordering.
+- [x] Source: competitors tied on the same checkpoint are ordered by their checkpoint arrival time, while finished racers retain finish-time ordering. Race session reconfiguration also clears any stale special-mode reward lock.
 - [x] Source: time-trial targets and saved records are validated; parking alignment/hold thresholds are normalized to safe minimums.
 - [x] Source: drift scoring uses ground-plane speed and saturating score totals; drag race line/reward settings are bounded; parking HUD status handles a lost vehicle or target safely. Drift combos are banked safely when the scoring component is disabled.
 - [x] Source: police chase configuration is normalized and reconfiguration resets stale chase state.
