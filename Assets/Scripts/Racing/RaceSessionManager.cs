@@ -52,6 +52,7 @@ namespace PakistanStreetRacing
         }
         public Transform PlayerTransform => player;
         public bool IsFinished => finished;
+        public string ResultLabel { get; private set; } = "FREE RACE";
         public bool CareerRewardsEnabled => careerRewardsEnabled;
         public string Status { get; private set; } = "RACE IN PROGRESS";
 
@@ -125,6 +126,12 @@ namespace PakistanStreetRacing
         }
 
         public void SetCareerRewardsEnabled(bool enabled) { careerRewardsEnabled = enabled; }
+
+        public void SetResultLabel(string label)
+        {
+            string safeLabel = string.IsNullOrWhiteSpace(label) ? "RACE" : label.Trim();
+            ResultLabel = safeLabel.Length > 64 ? safeLabel.Substring(0, 64) : safeLabel;
+        }
 
         public void TryPassGate(int gateIndex, Transform vehicleRoot)
         {
@@ -216,6 +223,7 @@ namespace PakistanStreetRacing
             finished = false;
             rewardGranted = false;
             Status = raceStarted ? "RACE IN PROGRESS" : "GET READY";
+            ResultLabel = "FREE RACE";
             competitors.Clear();
             if (player != null)
             {
