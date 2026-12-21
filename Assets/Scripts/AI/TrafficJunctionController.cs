@@ -23,6 +23,20 @@ namespace PakistanStreetRacing
             if (zone != null) zone.isTrigger = true;
         }
 
+        private void Update()
+        {
+            if (activeVehicle != null && !activeVehicle.isActiveAndEnabled)
+                activeVehicle = null;
+
+            for (int i = waiting.Count - 1; i >= 0; i--)
+            {
+                if (waiting[i] == null || !waiting[i].isActiveAndEnabled)
+                    waiting.RemoveAt(i);
+            }
+
+            if (activeVehicle == null) PromoteNext();
+        }
+
         private void OnTriggerEnter(Collider other)
         {
             WaypointAIDriver driver = other.GetComponentInParent<WaypointAIDriver>();
