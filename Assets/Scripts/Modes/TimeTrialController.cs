@@ -15,6 +15,7 @@ namespace PakistanStreetRacing
         private float bestTime;
 
         public bool IsActive => active;
+        public bool CanStart => !active && race != null && race.CareerRewardsEnabled;
         public bool IsCompleted => completed;
         public float TargetSeconds => targetSeconds;
         public float ResultTime => resultTime;
