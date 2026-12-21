@@ -20,7 +20,9 @@ for key, path in targets.items():
 
 checks = {
     "driver": ("GetObstacleDistance", "GetSideClearance", "stuckTimer",
-               "reverseRecoveryTimer", "SetThrottle(-0.42f)", "ResetForRace"),
+               "reverseRecoveryTimer", "SetThrottle(-0.42f)", "ResetForRace",
+               "laneChangeDistance", "currentLaneOffset", "laneChangeCooldownTimer",
+               "laneReturnSpeed", "Vector3 laneTarget"),
     "spawner": ("SpawnTraffic", "ClearTraffic", "PooledVehicleCount",
                 "Range(1, 32)", "SetTrafficEnabled", "Configure"),
     "police": ("StartChase", "captureTimer", "escapeTimer",
