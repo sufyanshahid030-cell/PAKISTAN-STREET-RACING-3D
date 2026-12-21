@@ -22,11 +22,29 @@ namespace PakistanStreetRacing
         public float RaceTime => raceTime;
         public string Status => completed ? "DRAG FINISHED" : started ? "FULL THROTTLE!" : "APPROACH START LINE";
 
+        private static float SafeFinite(float value, float fallback, float minimum, float maximum)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value)
+                ? fallback : Mathf.Clamp(value, minimum, maximum);
+        }
+
+        private void Awake() { NormalizeSettings(); }
+
+        private void NormalizeSettings()
+        {
+            startLineZ = SafeFinite(startLineZ, 0f, -100000f, 100000f);
+            finishLineZ = SafeFinite(finishLineZ, 45f, startLineZ + 10f, 100000f);
+            minimumLaunchSpeedKph = SafeFinite(minimumLaunchSpeedKph, 8f, 0f, 500f);
+            cashReward = Mathf.Max(0, cashReward);
+            reputationReward = Mathf.Max(0, reputationReward);
+        }
+
         public void Configure(Transform playerVehicle, float startZ, float finishZ)
         {
             vehicle = playerVehicle;
-            startLineZ = startZ;
-            finishLineZ = Mathf.Max(startZ + 10f, finishZ);
+            startLineZ = SafeFinite(startZ, 0f, -100000f, 100000f);
+            finishLineZ = SafeFinite(finishZ, startLineZ + 45f, startLineZ + 10f, 200000f);
+            NormalizeSettings();
             driving = vehicle != null ? vehicle.GetComponent<ArcadeVehicleController>() : null;
             progression = vehicle != null ? vehicle.GetComponent<PlayerProgression>() : null;
             ResetRun();
