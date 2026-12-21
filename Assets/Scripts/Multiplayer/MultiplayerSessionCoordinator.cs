@@ -81,6 +81,8 @@ namespace PakistanStreetRacing
         [SerializeField] private MonoBehaviour transportComponent;
         [SerializeField] private string localPlayerId;
         [SerializeField] private string localDisplayName = "Player";
+        [SerializeField] private string localVehicleId = "pk-061";
+        [SerializeField, Range(0, 19)] private int localPaintIndex;
         private IMultiplayerTransport transport;
         private readonly List<MultiplayerPlayerRecord> players = new List<MultiplayerPlayerRecord>();
 
@@ -234,11 +236,18 @@ namespace PakistanStreetRacing
 
         private void AddLocalPlayer()
         {
+            string safeName = string.IsNullOrWhiteSpace(localDisplayName) ? "Player" : localDisplayName.Trim();
+            if (safeName.Length > 24) safeName = safeName.Substring(0, 24);
+            string safeVehicleId = string.IsNullOrWhiteSpace(localVehicleId) ? "pk-061" : localVehicleId.Trim();
+            if (safeVehicleId.Length > 64) safeVehicleId = safeVehicleId.Substring(0, 64);
             players.Add(new MultiplayerPlayerRecord
             {
                 playerId = localPlayerId,
-                displayName = localDisplayName,
-                isReady = false
+                displayName = safeName,
+                vehicleId = safeVehicleId,
+                paintIndex = Mathf.Clamp(localPaintIndex, 0, 19),
+                isReady = false,
+                pingMilliseconds = 0
             });
         }
 
