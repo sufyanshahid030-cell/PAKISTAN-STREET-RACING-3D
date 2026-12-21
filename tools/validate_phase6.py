@@ -34,7 +34,7 @@ checks = {
     "gate": ("OnTriggerEnter", "TryPassGate", "GetComponentInParent"),
     "drift": ("minimumSlipAngle", "maximumSlipAngle", "BankCombo", "CurrentMultiplier", "private static float SafeFinite", "Vector3.ProjectOnPlane(body.velocity, Vector3.up)", "long totalScore", "long totalCombo", "private void OnDisable()", "if (IsDrifting) BankCombo()"),
     "drag": ("minimumLaunchSpeedKph", "finishLineZ", "ResetRun", "rewarded", "private static float SafeFinite", "private void NormalizeSettings()", "cashReward = Mathf.Max(0, cashReward)"),
-    "trial": ("StartTrial", "BestTimeKey", "SetCareerRewardsEnabled", "ResetTrial", "float.IsNaN(target)", "Mathf.Clamp(target, 10f, 3600f)", "float.IsInfinity(bestTime) || bestTime < 0f", "!race.CareerRewardsEnabled"),
+    "trial": ("StartTrial", "BestTimeKey", "SetCareerRewardsEnabled", "ResetTrial", "float.IsNaN(target)", "Mathf.Clamp(target, 10f, 3600f)", "float.IsInfinity(bestTime) || bestTime < 0f", "!race.CareerRewardsEnabled", "if (active && race != null) race.SetCareerRewardsEnabled(true)", "bool wasActive = active"),
     "parking": ("parkingRadius", "maximumAngleError", "holdSecondsRequired", "ResetChallenge", "private void NormalizeSettings()", "private static float SafeFinite", "holdSecondsRequired = SafeFinite(holdSecondsRequired, 2f, 0.1f, 120f)", "PARKING TARGET UNAVAILABLE"),
     "police": ("StartChase", "escapeTimer", "captureTimer", "ResetChase"),
 }
