@@ -26,9 +26,25 @@ namespace PakistanStreetRacing
         public bool RequiresStop => state != TrafficSignalState.Green;
         public float CycleDuration => Mathf.Max(1f, greenDuration) + Mathf.Max(1f, yellowDuration) + Mathf.Max(1f, redDuration);
 
+        private static float SafeDuration(float value, float fallback, float maximum)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value)
+                ? fallback : Mathf.Clamp(value, 1f, maximum);
+        }
+
+        private void NormalizeSettings()
+        {
+            greenDuration = SafeDuration(greenDuration, 12f, 300f);
+            yellowDuration = SafeDuration(yellowDuration, 3f, 60f);
+            redDuration = SafeDuration(redDuration, 12f, 300f);
+            startOffset = float.IsNaN(startOffset) || float.IsInfinity(startOffset)
+                ? 0f : Mathf.Clamp(startOffset, 0f, 3600f);
+        }
+
         private void OnEnable()
         {
-            elapsed = Mathf.Max(0f, startOffset);
+            NormalizeSettings();
+            elapsed = startOffset;
             if (!startOnGreen) elapsed += Mathf.Max(1f, greenDuration) + Mathf.Max(1f, yellowDuration);
             UpdateState(true);
         }
@@ -43,22 +59,21 @@ namespace PakistanStreetRacing
             GameObject greenVisual = null, GameObject yellowVisual = null, GameObject redVisual = null,
             float phaseOffset = 0f)
         {
-            greenDuration = Mathf.Max(1f, greenSeconds);
-            yellowDuration = Mathf.Max(1f, yellowSeconds);
-            redDuration = Mathf.Max(1f, redSeconds);
+            greenDuration = SafeDuration(greenSeconds, 12f, 300f);
+            yellowDuration = SafeDuration(yellowSeconds, 3f, 60f);
+            redDuration = SafeDuration(redSeconds, 12f, 300f);
             greenLamp = greenVisual;
             yellowLamp = yellowVisual;
             redLamp = redVisual;
-            startOffset = Mathf.Max(0f, phaseOffset);
+            startOffset = float.IsNaN(phaseOffset) || float.IsInfinity(phaseOffset)
+                ? 0f : Mathf.Clamp(phaseOffset, 0f, 3600f);
             elapsed = startOffset;
             UpdateState(true);
         }
 
         private void UpdateState(bool force)
         {
-            greenDuration = Mathf.Max(1f, greenDuration);
-            yellowDuration = Mathf.Max(1f, yellowDuration);
-            redDuration = Mathf.Max(1f, redDuration);
+            NormalizeSettings();
             float cycle = CycleDuration;
             float time = Mathf.Repeat(elapsed, cycle);
             TrafficSignalState next = time < greenDuration ? TrafficSignalState.Green
