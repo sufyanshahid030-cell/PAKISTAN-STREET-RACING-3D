@@ -147,10 +147,7 @@ namespace PakistanStreetRacing
                     {
                         if (careerRewardsEnabled && progression != null)
                         {
-                            if (!CareerEventCatalog.IsComplete(progression.CompletedCareerEvents))
-                                progression.CompleteCareerEvent();
-                            else
-                                progression.AwardRace(500, 25);
+                            progression.AwardRace(500, 25);
                         }
                         rewardGranted = true;
                     }
