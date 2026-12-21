@@ -23,6 +23,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: touch steering supports simultaneous left/right presses and reliably releases inputs on focus loss, pause or disable.
 - [x] Source: automated checks cover the Phase 2 handling, nitro and mobile input contracts.
 - [x] Source: opposite-direction throttle now brakes first before engaging reverse/forward, and braking uses planar velocity rather than airborne vertical velocity.
+- [x] Source: vehicle physics settings, garage stats and mobile control inputs are clamped to finite safe ranges.
 - [x] Source: dedicated Phase 2 validator is executed in GitHub Actions.
 - [ ] Unity Editor compile and play-test acceleration, reverse, braking, steering, handbrake, nitro and camera behaviour.
 - [ ] Tune handling against real Android touch input and device frame rate.
@@ -69,6 +70,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: police pursuit start/reset, escape and capture timers, reward guard and empty-patrol safety checks.
 - [x] Source: police pursuit now aims at a short player-velocity intercept point and clamps planar speed with opposing-force control.
 - [x] Source: multi-unit police pursuit uses a direct lead unit and staggered supporting-unit approach offsets, with runtime acceleration and speed guards.
+- [x] Source: police chase reconfiguration restores its assigned patrol array; empty patrols stop cleanly and completed chases can be replayed.
 - [x] Source: Phase 5 static validation added to GitHub Actions.
 - [x] Source: timed green/yellow/red traffic signal controller with configurable phase lengths, visual lamp references and phase offset.
 - [x] Source: cycle duration now uses the same one-second minimum as configured green timing, avoiding a hidden extra red interval on short green phases.
