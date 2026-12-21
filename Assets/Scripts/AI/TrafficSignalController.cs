@@ -24,7 +24,7 @@ namespace PakistanStreetRacing
 
         public TrafficSignalState State => state;
         public bool RequiresStop => state != TrafficSignalState.Green;
-        public float CycleDuration => Mathf.Max(3f, greenDuration) + Mathf.Max(1f, yellowDuration) + Mathf.Max(1f, redDuration);
+        public float CycleDuration => Mathf.Max(1f, greenDuration) + Mathf.Max(1f, yellowDuration) + Mathf.Max(1f, redDuration);
 
         private void OnEnable()
         {
