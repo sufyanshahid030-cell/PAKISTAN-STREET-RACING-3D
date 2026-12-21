@@ -15,6 +15,7 @@ namespace PakistanStreetRacing
         public void Configure(ChampionshipSeriesController series, RaceSessionManager session,
             Text label, Button button)
         {
+            if (startButton != null) startButton.onClick.RemoveListener(StartNextEvent);
             championship = series;
             race = session;
             statusText = label;
