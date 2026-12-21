@@ -39,6 +39,7 @@ namespace PakistanStreetRacing
             if (active || race == null || race.IsRunning || !race.CareerRewardsEnabled) return;
             race.SetCareerRewardsEnabled(false);
             race.ResetRace();
+            race.SetResultLabel("TIME TRIAL");
             active = true;
             completed = false;
             passed = false;
