@@ -20,6 +20,12 @@ namespace PakistanStreetRacing
 
         private void Awake() { Load(); }
 
+        private static int AddNonNegative(int current, int amount)
+        {
+            long total = (long)Mathf.Max(0, current) + Mathf.Max(0, amount);
+            return total > int.MaxValue ? int.MaxValue : (int)total;
+        }
+
         public void Load()
         {
             bool firstProfile = !PlayerPrefs.HasKey(CashKey);
@@ -33,9 +39,9 @@ namespace PakistanStreetRacing
 
         public void AwardRace(int cashReward, int reputationReward)
         {
-            Cash = Mathf.Max(0, Cash + Mathf.Max(0, cashReward));
-            Reputation = Mathf.Max(0, Reputation + Mathf.Max(0, reputationReward));
-            Wins++;
+            Cash = AddNonNegative(Cash, cashReward);
+            Reputation = AddNonNegative(Reputation, reputationReward);
+            Wins = AddNonNegative(Wins, 1);
             Save();
         }
 
@@ -43,9 +49,9 @@ namespace PakistanStreetRacing
         {
             if (CareerEventCatalog.IsComplete(CompletedCareerEvents)) return;
             CareerEventDefinition completed = CareerEventCatalog.Get(CompletedCareerEvents);
-            Cash = Mathf.Max(0, Cash + completed.cashReward);
-            Reputation = Mathf.Max(0, Reputation + completed.reputationReward);
-            Wins++;
+            Cash = AddNonNegative(Cash, completed.cashReward);
+            Reputation = AddNonNegative(Reputation, completed.reputationReward);
+            Wins = AddNonNegative(Wins, 1);
             CompletedCareerEvents++;
             UnlockChapter(completed.chapter);
             Save();
@@ -53,8 +59,8 @@ namespace PakistanStreetRacing
 
         public void AwardDrift(int cashReward, int reputationReward)
         {
-            Cash = Mathf.Max(0, Cash + Mathf.Max(0, cashReward));
-            Reputation = Mathf.Max(0, Reputation + Mathf.Max(0, reputationReward));
+            Cash = AddNonNegative(Cash, cashReward);
+            Reputation = AddNonNegative(Reputation, reputationReward);
             Save();
         }
 
