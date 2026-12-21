@@ -59,7 +59,8 @@ namespace PakistanStreetRacing
             return serverVerified && !string.IsNullOrWhiteSpace(matchId) &&
                    !string.IsNullOrWhiteSpace(playerId) &&
                    !string.IsNullOrWhiteSpace(verificationToken) &&
-                   finishingPosition > 0 && finishTimeSeconds > 0f;
+                   finishingPosition > 0 && finishingPosition <= 8 &&
+                   !float.IsNaN(finishTimeSeconds) && !float.IsInfinity(finishTimeSeconds) && finishTimeSeconds > 0f;
         }
     }
 
@@ -120,6 +121,8 @@ namespace PakistanStreetRacing
                 return Fail("Online service is not configured. Offline play remains available.");
             string error;
             if (settings == null || !settings.IsValid(out error)) return Fail(settings == null ? "Room settings are missing." : error);
+            settings.roomCode = settings.roomCode.Trim();
+            settings.trackId = settings.trackId.Trim();
             State = MultiplayerSessionState.Hosting;
             if ((!transport.IsConnected && !transport.Connect(out error)) || !transport.CreateRoom(settings, out error))
                 return Fail(string.IsNullOrEmpty(error) ? "Could not create room." : error);
