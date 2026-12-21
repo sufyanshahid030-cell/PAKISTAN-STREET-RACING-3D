@@ -11,9 +11,10 @@ manifest_file = ROOT / "Packages/manifest.json"
 android_setup = ROOT / "Assets/Editor/AndroidBuildSetup.cs"
 builder = ROOT / "Assets/Editor/PrototypeSceneBuilder.cs"
 scene_validator = ROOT / "Assets/Editor/PrototypeSceneValidator.cs"
+pause_menu = ROOT / "Assets/Scripts/UI/RacePauseMenu.cs"
 main_menu = ROOT / "Assets/Scripts/UI/MainMenuHUD.cs"
 
-for path in (version_file, manifest_file, android_setup, builder, scene_validator, main_menu):
+for path in (version_file, manifest_file, android_setup, builder, scene_validator, main_menu, pause_menu):
     if not path.is_file():
         errors.append(f"missing foundation file: {path.relative_to(ROOT)}")
 
@@ -81,6 +82,12 @@ if builder.is_file():
     race_config_at = source.find("race.Configure(3, car.transform, 1);")
     if progression_at < 0 or race_config_at < 0 or progression_at > race_config_at:
         errors.append("PlayerProgression must be attached before RaceSessionManager.Configure")
+
+if pause_menu.is_file():
+    source = pause_menu.read_text(encoding="utf-8")
+    for token in ("Time.timeScale > 0.0001f", "if (paused && Time.timeScale"):
+        if token not in source:
+            errors.append(f"pause menu focus safety missing: {token}")
 
 if main_menu.is_file():
     source = main_menu.read_text(encoding="utf-8")
