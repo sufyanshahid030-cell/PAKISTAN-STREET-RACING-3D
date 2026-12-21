@@ -243,9 +243,12 @@ public static class PrototypeSceneBuilder
         TimeTrialHUD timeTrialHud = canvasObject.AddComponent<TimeTrialHUD>();
         timeTrialHud.Configure(timeTrial, timeTrialStatus, timeTrialButton.GetComponent<Button>());
 
+        CareerEventController careerController = car.AddComponent<CareerEventController>();
+        careerController.Configure(race, progression);
         Text careerEventText = CreateText(canvasObject.transform, "Career Event", "CAREER 1/24 | FIRST GEAR - OLD LAHORE", new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(760f, 40f), 18, TextAnchor.MiddleCenter);
-        CareerEventHUD careerHud = canvasObject.AddComponent<CareerEventHUD>();
-        careerHud.Configure(progression, careerEventText);
+        GameObject careerStartButton = CreateButton(canvasObject.transform, "START CAREER EVENT", new Vector2(0.5f, 1f), new Vector2(0f, -250f), new Vector2(270f, 48f));
+        CareerEventControllerHUD careerHud = canvasObject.AddComponent<CareerEventControllerHUD>();
+        careerHud.Configure(careerController, careerEventText, careerStartButton.GetComponent<Button>());
 
         GameObject resultsPanel = new GameObject("Race Results Panel", typeof(RectTransform), typeof(Image));
         resultsPanel.transform.SetParent(canvasObject.transform, false);
