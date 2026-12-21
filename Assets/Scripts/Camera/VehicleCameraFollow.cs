@@ -9,6 +9,24 @@ namespace PakistanStreetRacing
         [SerializeField] private float rotationSmooth = 9f;
         [SerializeField] private float lookAhead = 5f;
         public void SetTarget(Transform newTarget) => target = newTarget;
+
+        private static float SafeFinite(float value, float fallback, float minimum, float maximum)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value)
+                ? fallback : Mathf.Clamp(value, minimum, maximum);
+        }
+
+        private void Awake()
+        {
+            localOffset = new Vector3(
+                SafeFinite(localOffset.x, 0f, -50f, 50f),
+                SafeFinite(localOffset.y, 4.2f, -50f, 50f),
+                SafeFinite(localOffset.z, -7.5f, -50f, 50f));
+            positionSmooth = SafeFinite(positionSmooth, 7f, 0.1f, 30f);
+            rotationSmooth = SafeFinite(rotationSmooth, 9f, 0.1f, 30f);
+            lookAhead = SafeFinite(lookAhead, 5f, 0f, 100f);
+        }
+
         private void LateUpdate()
         {
             if (target == null) return;
