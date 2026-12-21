@@ -23,7 +23,8 @@ checks = {
         "CreatePrivateRoom", "JoinRoom", "SetLocalReady", "TryStartRace",
         "ApplyServerRoster", "AcceptServerResult", "serverVerified",
         "verificationToken", "Only the room host", "Offline play remains available",
-        "State = MultiplayerSessionState.Racing"
+        "State = MultiplayerSessionState.Racing", "int maximumPlayers = CurrentRoom != null ? CurrentRoom.maxPlayers : 8",
+        "ids.Contains(localPlayerId)"
     ),
     "rules": ("Network modes must not award offline career progress", "IsPlayableOffline"),
     "modes": ("OnlineRace", "PrivateFriendMatch", "requiresNetwork")
