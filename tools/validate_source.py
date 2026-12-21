@@ -105,6 +105,10 @@ if race_session_text and "CompetitorCount" not in race_session_text:
     errors.append("race session does not expose the live competitor count")
 if race_session_text and "if (!competitors.TryGetValue(vehicleRoot, out progress)) return;" not in race_session_text:
     errors.append("race session allows unregistered traffic to enter race results")
+if race_session_text and "WaypointAIDriver finishedDriver = vehicleRoot.GetComponent<WaypointAIDriver>();" not in race_session_text:
+    errors.append("finished AI rivals are not stopped after completing the race")
+if race_session_text and "if (finishedDriver != null) finishedDriver.enabled = false;" not in race_session_text:
+    errors.append("race session does not disable a finished AI rival")
 
 ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
 if ai_driver_path.is_file():
