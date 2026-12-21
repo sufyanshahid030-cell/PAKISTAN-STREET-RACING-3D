@@ -62,6 +62,10 @@ if builder.is_file():
         "modesPanel.SetActive(false)",
         "pauseMainMenuButton.GetComponent<Button>().onClick.AddListener",
         "mainMenu.OpenMenu()",
+        "SetAnchoredRect(timeTrialStatus.transform",
+        "SetAnchoredRect(parkingStatusText.transform",
+        "SetAnchoredRect(policeStatusText.transform",
+        "SetAnchoredRect(dragText.transform",
         "GameObject settingsPanel = new GameObject(\"Settings Screen\"",
         "settingsPanel.SetActive(false)",
         "new Color(0.012f, 0.025f, 0.045f, 0.82f)",
@@ -80,6 +84,8 @@ if builder.is_file():
     for token in required_wiring:
         if token not in source:
             errors.append(f"prototype core wiring missing: {token}")
+    if source.count("new Color(0.012f, 0.025f, 0.045f, 0.82f)") < 3:
+        errors.append("career, game modes and settings screens must use translucent backgrounds")
     progression_at = source.find("PlayerProgression progression = car.AddComponent<PlayerProgression>();")
     race_config_at = source.find("race.Configure(3, car.transform, 1);")
     if progression_at < 0 or race_config_at < 0 or progression_at > race_config_at:
