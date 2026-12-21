@@ -27,8 +27,10 @@ namespace PakistanStreetRacing
         {
             race = session;
             progression = player;
-            targetSeconds = Mathf.Max(10f, target);
+            targetSeconds = float.IsNaN(target) || float.IsInfinity(target)
+                ? 45f : Mathf.Clamp(target, 10f, 3600f);
             bestTime = PlayerPrefs.GetFloat(BestTimeKey, 0f);
+            if (float.IsNaN(bestTime) || float.IsInfinity(bestTime) || bestTime < 0f) bestTime = 0f;
         }
 
         public void StartTrial()
