@@ -51,6 +51,7 @@ namespace PakistanStreetRacing
         }
         public Transform PlayerTransform => player;
         public bool IsFinished => finished;
+        public bool CareerRewardsEnabled => careerRewardsEnabled;
         public string Status { get; private set; } = "RACE IN PROGRESS";
 
         private void Awake()
