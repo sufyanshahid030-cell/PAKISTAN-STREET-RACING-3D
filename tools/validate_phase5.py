@@ -22,7 +22,7 @@ for key, path in targets.items():
 checks = {
     "driver": ("GetObstacleDistance", "GetSideClearance", "stuckTimer",
                "reverseRecoveryTimer", "SetThrottle(-0.42f)", "ResetForRace",
-               "laneChangeDistance", "currentLaneOffset", "laneChangeCooldownTimer",
+               "laneChangeDistance", "currentLaneOffset", "targetLaneOffset", "laneChangeCooldownTimer",
                "laneReturnSpeed", "Vector3 laneTarget", "junctionPriority",
                "SetJunctionPermission", "if (!junctionAllowed)"),
     "spawner": ("SpawnTraffic", "ClearTraffic", "PooledVehicleCount",
@@ -32,7 +32,7 @@ checks = {
                "interceptLookAheadSeconds", "predictedPlayerPosition",
                "speedLimitBrake", "updatedPlanarVelocity"),
     "junction": ("OnTriggerEnter", "OnTriggerExit", "JunctionPriority",
-                 "PromoteNext", "SetJunctionPermission", "zone.isTrigger"),
+                 "PromoteNext", "SetJunctionPermission", "zone.isTrigger", "isActiveAndEnabled"),
     "signals": ("TrafficSignalState", "greenDuration", "yellowDuration",
                 "redDuration", "RequiresStop", "CycleDuration", "UpdateState"),
 }
