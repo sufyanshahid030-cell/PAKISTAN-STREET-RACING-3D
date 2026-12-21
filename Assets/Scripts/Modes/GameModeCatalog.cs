@@ -44,6 +44,29 @@ namespace PakistanStreetRacing
             new GameModeInfo(GameMode.Parking,"Parking","Complete precision parking layouts.")
         };
 
+        public static string GetAvailabilityLabel(GameMode mode)
+        {
+            switch (mode)
+            {
+                case GameMode.OnlineRace:
+                case GameMode.PrivateFriendMatch: return "ONLINE SERVICE REQUIRED";
+                case GameMode.Career: return "CAREER PROTOTYPE";
+                case GameMode.Story: return "STORY PROTOTYPE";
+                case GameMode.FreeRoam: return "WORLD PROTOTYPE";
+                case GameMode.QuickRace:
+                case GameMode.Circuit:
+                case GameMode.StreetRace: return "RACE PROTOTYPE";
+                case GameMode.DrivingChallenges: return "IN DEVELOPMENT";
+                case GameMode.Drift:
+                case GameMode.Drag:
+                case GameMode.TimeTrial:
+                case GameMode.PoliceChase:
+                case GameMode.Championship:
+                case GameMode.Parking: return "PROTOTYPE READY";
+                default: return "NOT AVAILABLE";
+            }
+        }
+
         public static GameModeInfo Get(GameMode mode)
         {
             for (int i = 0; i < All.Length; i++) if (All[i].mode == mode) return All[i];
