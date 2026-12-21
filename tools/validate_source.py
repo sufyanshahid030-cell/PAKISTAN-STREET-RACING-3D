@@ -170,7 +170,7 @@ if parking_path.is_file():
 pause_path = root / "Assets/Scripts/UI/RacePauseMenu.cs"
 if pause_path.is_file():
     pause_source = pause_path.read_text(encoding="utf-8")
-    for token in ("private void OnDisable()", "Time.timeScale = 1f", "public void Restart()", "race.ResetRace()"):
+    for token in ("private void OnDisable()", "Time.timeScale = 1f", "public void Restart()", "race.ResetRace()", "private void OnApplicationFocus(bool hasFocus)", "private void OnApplicationPause(bool paused)", "race.CareerRewardsEnabled", 'race.SetResultLabel("FREE RACE")'):
         if token not in pause_source:
             errors.append(f"pause/restart safety is missing: {token}")
 
