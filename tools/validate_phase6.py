@@ -29,7 +29,7 @@ checks = {
     "rules": ("RaceModeRuleset", "GameMode.Circuit", "GameMode.TimeTrial", "IsPlayableOffline", "Validate",
               "Enum.IsDefined(typeof(GameMode), rules.mode)", "Enum.IsDefined(typeof(GameMode), mode)",
               "Unknown game mode."),
-    "championship": ("PositionPoints", "RecordEventResult", "EventsCompleted", "BestSeriesKey", "AwardRace"),
+    "championship": ("PositionPoints", "RecordEventResult", "EventsCompleted", "BestSeriesKey", "AwardRace", "private void Awake()", "eventsRequired = Mathf.Clamp(eventsRequired, 2, 20)", "completionCashReward = Mathf.Max(0, completionCashReward)", "completionReputationReward = Mathf.Max(0, completionReputationReward)"),
     "race": ("TryPassGate", "GetRacePosition", "ResetRace", "FormatTime", "rewardGranted", "progression.AwardRace(500, 25)"),
     "gate": ("OnTriggerEnter", "TryPassGate", "GetComponentInParent"),
     "drift": ("minimumSlipAngle", "maximumSlipAngle", "BankCombo", "CurrentMultiplier"),
