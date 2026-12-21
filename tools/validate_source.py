@@ -220,7 +220,7 @@ if nitro_path.is_file():
 mobile_path = root / "Assets/Scripts/Vehicle/MobileVehicleInput.cs"
 if mobile_path.is_file():
     mobile_source = mobile_path.read_text(encoding="utf-8")
-    for token in ("SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld", "ReleaseAll()", "nitro.SetBoost(false)"):
+    for token in ("SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld", "ReleaseAll()", "nitro.SetBoost(false)", "private static float SafeAxis(float value)", "inputSuppressed", "vehicle.SetSteering(SafeAxis(value))", "vehicle.SetThrottle(SafeAxis(value))", "vehicle.SetBrake(SafeAxis(value))", "private void OnEnable() { inputSuppressed = false; }"):
         if token not in mobile_source:
             errors.append(f"mobile driving input safety is missing: {token}")
 
