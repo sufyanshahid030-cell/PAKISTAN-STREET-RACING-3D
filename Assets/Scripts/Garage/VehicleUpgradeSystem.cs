@@ -16,13 +16,15 @@ namespace PakistanStreetRacing
         public int BrakesLevel(string vehicleId) => GetLevel(BrakesPrefix, vehicleId);
         public int NextUpgradeCost(string vehicleId, UpgradeType type)
         {
+            if (!System.Enum.IsDefined(typeof(UpgradeType), type) || string.IsNullOrWhiteSpace(vehicleId)) return 0;
             int level = GetLevel(Prefix(type), vehicleId);
             return level >= MaxLevel ? 0 : Costs[level];
         }
 
         public bool TryUpgrade(string vehicleId, UpgradeType type, PlayerProgression progression)
         {
-            if (string.IsNullOrEmpty(vehicleId) || progression == null) return false;
+            if (string.IsNullOrWhiteSpace(vehicleId) || progression == null ||
+                !System.Enum.IsDefined(typeof(UpgradeType), type)) return false;
             string prefix = Prefix(type);
             int level = GetLevel(prefix, vehicleId);
             if (level >= MaxLevel || !progression.TrySpendCash(Costs[level])) return false;
