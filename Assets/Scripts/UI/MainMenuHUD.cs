@@ -12,18 +12,26 @@ namespace PakistanStreetRacing
         [SerializeField] private Button playButton;
         [SerializeField] private GameObject garagePanel;
         [SerializeField] private GameObject careerPanel;
+        [SerializeField] private GameObject settingsPanel;
+        [SerializeField] private VisualQualityHUD qualitySettings;
+        [SerializeField] private WeatherHUD weatherSettings;
         [SerializeField] private CanvasGroup canvasGroup;
         private bool menuOpen = true;
         public GameObject GaragePanel => garagePanel;
         public GameObject CareerPanel => careerPanel;
+        public GameObject SettingsPanel => settingsPanel;
 
-        public void Configure(Transform player, RaceSessionManager race, GameObject garageScreen, GameObject careerScreen)
+        public void Configure(Transform player, RaceSessionManager race, GameObject garageScreen, GameObject careerScreen, GameObject settingsScreen, VisualQualityHUD quality, WeatherHUD weather)
         {
             if (root != null) return;
             garagePanel = garageScreen;
             careerPanel = careerScreen;
+            settingsPanel = settingsScreen;
+            qualitySettings = quality;
+            weatherSettings = weather;
             if (garagePanel != null) garagePanel.SetActive(false);
             if (careerPanel != null) careerPanel.SetActive(false);
+            if (settingsPanel != null) settingsPanel.SetActive(false);
             Build();
             if (garagePanel != null)
             {
@@ -34,6 +42,15 @@ namespace PakistanStreetRacing
             {
                 Button back = MakeButton(careerPanel.transform, "BACK TO MENU", new Vector2(0.72f, 0.08f), new Vector2(0.94f, 0.16f), true);
                 back.onClick.AddListener(ReturnFromCareer);
+            }
+            if (settingsPanel != null)
+            {
+                Button graphics = MakeButton(settingsPanel.transform, "CYCLE GRAPHICS QUALITY", new Vector2(0.30f, 0.56f), new Vector2(0.70f, 0.66f), true);
+                graphics.onClick.AddListener(() => { if (qualitySettings != null) qualitySettings.CycleQuality(); });
+                Button weather = MakeButton(settingsPanel.transform, "CYCLE WEATHER", new Vector2(0.30f, 0.40f), new Vector2(0.70f, 0.50f), false);
+                weather.onClick.AddListener(() => { if (weatherSettings != null) weatherSettings.CycleWeather(); });
+                Button back = MakeButton(settingsPanel.transform, "BACK TO MENU", new Vector2(0.72f, 0.08f), new Vector2(0.94f, 0.16f), true);
+                back.onClick.AddListener(ReturnFromSettings);
             }
             SetSection("WELCOME TO PAKISTAN", "Own the streets. Build your garage. Race across Pakistan-inspired roads.\n\nFREE ROAM  •  CAREER  •  STORY  •  DRIFT  •  DRAG");
         }
@@ -97,6 +114,11 @@ namespace PakistanStreetRacing
                 root.SetActive(false);
                 careerPanel.SetActive(true);
             }
+            else if (index == 4 && settingsPanel != null)
+            {
+                root.SetActive(false);
+                settingsPanel.SetActive(true);
+            }
         }
 
         private void SetSection(string title, string description)
@@ -114,6 +136,12 @@ namespace PakistanStreetRacing
         public void ReturnFromCareer()
         {
             if (careerPanel != null) careerPanel.SetActive(false);
+            OpenMenu();
+        }
+
+        public void ReturnFromSettings()
+        {
+            if (settingsPanel != null) settingsPanel.SetActive(false);
             OpenMenu();
         }
 
