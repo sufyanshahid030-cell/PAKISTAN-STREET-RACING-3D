@@ -8,6 +8,9 @@ namespace PakistanStreetRacing
         [SerializeField] private Color bodyColor = new Color(0.08f, 0.28f, 0.62f);
         private readonly List<Renderer> paintParts = new List<Renderer>();
         private Transform visualRoot;
+        private MaterialPropertyBlock colorBlock;
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
         private string builtStyle = string.Empty;
 
         private void Awake()
@@ -33,8 +36,7 @@ namespace PakistanStreetRacing
         {
             bodyColor = paint;
             for (int i = 0; i < paintParts.Count; i++)
-                if (paintParts[i] != null && paintParts[i].material.HasProperty("_Color"))
-                    paintParts[i].material.color = paint;
+                if (paintParts[i] != null) SetRendererColor(paintParts[i], paint);
         }
 
         private void Build(VehicleDefinition definition)
@@ -136,10 +138,20 @@ namespace PakistanStreetRacing
             wheel.transform.localRotation = Quaternion.Euler(0f,0f,90f);
             wheel.transform.localScale = new Vector3(sporty?0.78f:0.70f,0.16f,sporty?0.78f:0.70f);
             Renderer renderer = wheel.GetComponent<Renderer>();
-            renderer.material.color = new Color(0.025f,0.03f,0.04f);
+            SetRendererColor(renderer, new Color(0.025f,0.03f,0.04f));
             Collider collider = wheel.GetComponent<Collider>();
             if (collider != null) Destroy(collider);
             CreatePart("Wheel Hub", PrimitiveType.Cylinder, position + new Vector3(Mathf.Sign(position.x)*0.09f,0f,0f), new Vector3(0.30f,0.17f,0.30f), new Color(0.48f,0.5f,0.53f), false);
+        }
+
+        private void SetRendererColor(Renderer renderer, Color color)
+        {
+            if (renderer == null) return;
+            if (colorBlock == null) colorBlock = new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(colorBlock);
+            colorBlock.SetColor(BaseColorId, color);
+            colorBlock.SetColor(LegacyColorId, color);
+            renderer.SetPropertyBlock(colorBlock);
         }
 
         private void CreatePart(string label, PrimitiveType type, Vector3 position, Vector3 scale, Color color, bool paintable)
@@ -150,7 +162,7 @@ namespace PakistanStreetRacing
             part.transform.localPosition = position;
             part.transform.localScale = scale;
             Renderer renderer = part.GetComponent<Renderer>();
-            renderer.material.color = color;
+            SetRendererColor(renderer, color);
             if (paintable) paintParts.Add(renderer);
             Collider collider = part.GetComponent<Collider>();
             if (collider != null) Destroy(collider);
