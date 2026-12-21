@@ -43,6 +43,8 @@ namespace PakistanStreetRacing
 
         public static bool Validate(RaceModeRuleset rules, out string error)
         {
+            if (!Enum.IsDefined(typeof(GameMode), rules.mode))
+            { error = "Unknown game mode."; return false; }
             if (rules.checkpointCount < 1) { error = "Checkpoint count must be positive."; return false; }
             if (rules.laps < 1) { error = "Lap count must be positive."; return false; }
             if ((rules.mode == GameMode.TimeTrial || rules.mode == GameMode.Drift ||
