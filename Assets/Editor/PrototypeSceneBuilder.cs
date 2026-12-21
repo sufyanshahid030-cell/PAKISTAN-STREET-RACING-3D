@@ -343,8 +343,19 @@ public static class PrototypeSceneBuilder
         RacePauseMenu pauseMenu = canvasObject.AddComponent<RacePauseMenu>();
         pauseMenu.Configure(race, pausePanel, pauseObject.GetComponent<Button>(), resumeObject.GetComponent<Button>(), restartObject.GetComponent<Button>());
 
+        GameObject settingsPanel = new GameObject("Settings Screen", typeof(RectTransform), typeof(Image));
+        settingsPanel.transform.SetParent(canvasObject.transform, false);
+        RectTransform settingsPanelRect = settingsPanel.GetComponent<RectTransform>();
+        settingsPanelRect.anchorMin = Vector2.zero;
+        settingsPanelRect.anchorMax = Vector2.one;
+        settingsPanelRect.offsetMin = Vector2.zero;
+        settingsPanelRect.offsetMax = Vector2.zero;
+        settingsPanel.GetComponent<Image>().color = new Color(0.012f, 0.025f, 0.045f, 0.98f);
+        CreateText(settingsPanel.transform, "Settings Heading", "GAME SETTINGS  /  GRAPHICS • WEATHER", new Vector2(0.5f, 0.82f), Vector2.zero, new Vector2(900f, 70f), 28, TextAnchor.MiddleCenter);
+        settingsPanel.SetActive(false);
+
         MainMenuHUD mainMenu = canvasObject.AddComponent<MainMenuHUD>();
-        mainMenu.Configure(car.transform, race, garagePanel, careerPanel);
+        mainMenu.Configure(car.transform, race, garagePanel, careerPanel, settingsPanel, qualityHud, weatherHud);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/Prototype.unity");
