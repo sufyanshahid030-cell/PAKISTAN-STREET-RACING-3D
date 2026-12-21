@@ -174,6 +174,32 @@ if pause_path.is_file():
         if token not in pause_source:
             errors.append(f"pause/restart safety is missing: {token}")
 
+# Ensure runtime HUD reconfiguration detaches old button callbacks before rebinding.
+for rel in (
+    "Assets/Scripts/UI/CareerEventControllerHUD.cs",
+    "Assets/Scripts/UI/StoryChapterHUD.cs",
+    "Assets/Scripts/UI/ChampionshipHUD.cs",
+    "Assets/Scripts/UI/PoliceChaseHUD.cs",
+    "Assets/Scripts/UI/WeatherHUD.cs",
+    "Assets/Scripts/UI/VisualQualityHUD.cs",
+    "Assets/Scripts/UI/TimeTrialHUD.cs",
+    "Assets/Scripts/UI/ParkingChallengeHUD.cs",
+    "Assets/Scripts/UI/HeadlightHUD.cs",
+    "Assets/Scripts/UI/RaceResultsHUD.cs",
+    "Assets/Scripts/UI/RacePauseMenu.cs",
+):
+    path = root / rel
+    if path.is_file():
+        source = path.read_text(encoding="utf-8")
+        if "RemoveListener" not in source or "OnDestroy" not in source:
+            errors.append(f"HUD listener lifecycle is incomplete: {rel}")
+
+garage_hud_path = root / "Assets/Scripts/Garage/GarageHUD.cs"
+if garage_hud_path.is_file():
+    garage_hud = garage_hud_path.read_text(encoding="utf-8")
+    if "SelectionChanged -= OnSelectionChanged" not in garage_hud or "SelectionChanged += OnSelectionChanged" not in garage_hud:
+        errors.append("garage HUD must detach and rebind selection notifications safely")
+
 # Guard speed-responsive camera effects against vertical-velocity spikes.
 speed_camera_path = root / "Assets/Scripts/Camera/SpeedCameraEffects.cs"
 if speed_camera_path.is_file():
