@@ -42,6 +42,16 @@ namespace PakistanStreetRacing
             if (isPaused) Time.timeScale = 1f;
         }
 
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus && race != null && !race.IsFinished) Pause();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused && race != null && !race.IsFinished) Pause();
+        }
+
         public void TogglePause()
         {
             if (isPaused) Resume();
