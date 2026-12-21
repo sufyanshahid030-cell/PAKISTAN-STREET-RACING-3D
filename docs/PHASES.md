@@ -8,6 +8,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Android setup configures landscape, application ID, minimum API 29, ARM64 and IL2CPP.
 - [x] Editor menu exists to generate the prototype scene.
 - [x] Static foundation preflight added to CI.
+- [x] Source: premium main menu is wired into the generated prototype scene with dedicated Garage, Career/Story and Settings screens; Garage exposes existing car selection, paint, purchase and upgrade controls, Career/Story exposes event launch controls, and Settings cycles graphics quality and weather. Static scene validation checks that all three screens are bound, hidden at startup and contain their expected controls.
 - [ ] Open/import project in Unity and resolve all package/compiler errors.
 - [ ] Generate prototype scene and verify it opens and plays.
 - [ ] Run the prototype Play Mode smoke test and confirm Android build settings. Final signed APK build and physical-device release testing are reserved for active Phase 7.
