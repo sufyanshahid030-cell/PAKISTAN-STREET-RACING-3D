@@ -9,6 +9,7 @@ targets = {
     "spawner": root / "Assets/Scripts/AI/TrafficSpawner.cs",
     "police": root / "Assets/Scripts/Modes/PoliceChaseController.cs",
     "signals": root / "Assets/Scripts/AI/TrafficSignalController.cs",
+    "junction": root / "Assets/Scripts/AI/TrafficJunctionController.cs",
 }
 errors = []
 sources = {}
@@ -22,13 +23,16 @@ checks = {
     "driver": ("GetObstacleDistance", "GetSideClearance", "stuckTimer",
                "reverseRecoveryTimer", "SetThrottle(-0.42f)", "ResetForRace",
                "laneChangeDistance", "currentLaneOffset", "laneChangeCooldownTimer",
-               "laneReturnSpeed", "Vector3 laneTarget"),
+               "laneReturnSpeed", "Vector3 laneTarget", "junctionPriority",
+               "SetJunctionPermission", "if (!junctionAllowed)"),
     "spawner": ("SpawnTraffic", "ClearTraffic", "PooledVehicleCount",
                 "Range(1, 32)", "SetTrafficEnabled", "Configure"),
     "police": ("StartChase", "captureTimer", "escapeTimer",
                "hasActivePolice", "ResetChase", "AwardRace",
                "interceptLookAheadSeconds", "predictedPlayerPosition",
                "speedLimitBrake", "updatedPlanarVelocity"),
+    "junction": ("OnTriggerEnter", "OnTriggerExit", "JunctionPriority",
+                 "PromoteNext", "SetJunctionPermission", "zone.isTrigger"),
     "signals": ("TrafficSignalState", "greenDuration", "yellowDuration",
                 "redDuration", "RequiresStop", "CycleDuration", "UpdateState"),
 }
