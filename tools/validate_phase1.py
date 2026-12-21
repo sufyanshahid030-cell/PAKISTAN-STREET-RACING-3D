@@ -81,6 +81,12 @@ if builder.is_file():
     if progression_at < 0 or race_config_at < 0 or progression_at > race_config_at:
         errors.append("PlayerProgression must be attached before RaceSessionManager.Configure")
 
+if main_menu.is_file():
+    source = main_menu.read_text(encoding="utf-8")
+    for token in ('"LegacyRuntime.ttf"', "text.raycastTarget = false", "qualitySettings.CycleQuality()", "weatherSettings.CycleWeather()", "ReturnFromGarage", "ReturnFromCareer", "ReturnFromModes", "ReturnFromSettings"):
+        if token not in source:
+            errors.append(f"main menu UI contract missing: {token}")
+
 if scene_validator.is_file():
     source = scene_validator.read_text(encoding="utf-8")
     for token in (
