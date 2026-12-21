@@ -32,7 +32,8 @@ checks = {
         "qualityManager.SupportsUltraHDR", "QualityPreset.High"
     ),
     "daynight": ("fullDayDurationSeconds = Mathf.Max(60f", "ApplyLighting", "BuildAmbientGradient"),
-    "weather": ("WeatherPreset", "Mathf.Max(0f, rainRate)", "rainParticles.Stop", "RenderSettings.fog")
+    "weather": ("WeatherPreset", "Mathf.Max(0f, rainRate)", "rainParticles.Stop", "RenderSettings.fog",
+                "System.Enum.IsDefined(typeof(WeatherPreset), next)")
 }
 for key, tokens in checks.items():
     if key in src:
