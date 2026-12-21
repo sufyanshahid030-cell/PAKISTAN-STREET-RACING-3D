@@ -50,6 +50,9 @@ public static class PrototypeSceneValidator
             if (mainMenu.CareerPanel == null || mainMenu.CareerPanel.activeSelf ||
                 mainMenu.CareerPanel.GetComponentsInChildren<Button>(true).Length < 3)
                 throw new InvalidOperationException("Career/story screen is missing event, story or return controls.");
+            if (mainMenu.SettingsPanel == null || mainMenu.SettingsPanel.activeSelf ||
+                mainMenu.SettingsPanel.GetComponentsInChildren<Button>(true).Length < 3)
+                throw new InvalidOperationException("Settings screen is missing graphics, weather or return controls.");
             Require<GarageHUD>(roots, "garage HUD");
             Require<GarageSelection>(roots, "garage selection");
             Require<VehicleUpgradeSystem>(roots, "vehicle upgrade system");
