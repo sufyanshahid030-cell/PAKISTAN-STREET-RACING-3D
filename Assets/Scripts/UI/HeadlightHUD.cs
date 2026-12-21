@@ -23,6 +23,11 @@ namespace PakistanStreetRacing
             Refresh();
         }
 
+        private void OnDestroy()
+        {
+            if (toggleButton != null) toggleButton.onClick.RemoveListener(Toggle);
+        }
+
         private void Update() => Refresh();
 
         private void Toggle()
