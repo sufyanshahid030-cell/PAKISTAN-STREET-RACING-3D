@@ -12,7 +12,7 @@ namespace PakistanStreetRacing
 
         public bool IsActive => eventActive;
         public bool CanStart => race != null && progression != null && !eventActive &&
-            !IsCareerComplete && race.CareerRewardsEnabled;
+            !IsCareerComplete && !race.IsRunning && race.CareerRewardsEnabled;
         public bool IsCareerComplete => progression != null && CareerEventCatalog.IsComplete(progression.CompletedCareerEvents);
         public CareerEventDefinition Current => progression != null ? progression.NextCareerEvent : CareerEventCatalog.Get(0);
         public string Status => IsCareerComplete ? "CAREER COMPLETE - NATIONAL LEGEND" :
@@ -28,7 +28,7 @@ namespace PakistanStreetRacing
 
         public bool StartNextEvent()
         {
-            if (race == null || progression == null || eventActive || IsCareerComplete || !race.CareerRewardsEnabled) return false;
+            if (race == null || progression == null || eventActive || IsCareerComplete || race.IsRunning || !race.CareerRewardsEnabled) return false;
             eventActive = true;
             resultApplied = false;
             race.SetCareerRewardsEnabled(false);
