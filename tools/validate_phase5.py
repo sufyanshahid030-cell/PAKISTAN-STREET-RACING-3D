@@ -24,7 +24,9 @@ checks = {
     "spawner": ("SpawnTraffic", "ClearTraffic", "PooledVehicleCount",
                 "Range(1, 32)", "SetTrafficEnabled", "Configure"),
     "police": ("StartChase", "captureTimer", "escapeTimer",
-               "hasActivePolice", "ResetChase", "AwardRace"),
+               "hasActivePolice", "ResetChase", "AwardRace",
+               "interceptLookAheadSeconds", "predictedPlayerPosition",
+               "speedLimitBrake", "updatedPlanarVelocity"),
     "signals": ("TrafficSignalState", "greenDuration", "yellowDuration",
                 "redDuration", "RequiresStop", "CycleDuration", "UpdateState"),
 }
