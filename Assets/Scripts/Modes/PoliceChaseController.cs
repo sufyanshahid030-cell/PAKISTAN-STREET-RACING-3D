@@ -38,21 +38,27 @@ namespace PakistanStreetRacing
 
         private void Awake() { NormalizeSettings(); }
 
+        private static float SafeFinite(float value, float fallback, float minimum, float maximum)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value)
+                ? fallback : Mathf.Clamp(value, minimum, maximum);
+        }
+
         private void NormalizeSettings()
         {
-            captureDistance = Mathf.Max(0.5f, captureDistance);
-            escapeDistance = Mathf.Max(captureDistance + 1f, escapeDistance);
+            captureDistance = SafeFinite(captureDistance, 5f, 0.5f, 100f);
+            escapeDistance = SafeFinite(escapeDistance, 55f, captureDistance + 1f, 500f);
             escapeHoldSeconds = float.IsNaN(escapeHoldSeconds) || float.IsInfinity(escapeHoldSeconds)
                 ? 8f : Mathf.Clamp(escapeHoldSeconds, 0.1f, 300f);
             captureHoldSeconds = float.IsNaN(captureHoldSeconds) || float.IsInfinity(captureHoldSeconds)
                 ? 3f : Mathf.Clamp(captureHoldSeconds, 0.1f, 120f);
-            policeAcceleration = Mathf.Max(0f, policeAcceleration);
-            policeMaxSpeed = Mathf.Max(1f, policeMaxSpeed);
-            steeringRate = Mathf.Max(1f, steeringRate);
-            interceptLookAheadSeconds = Mathf.Clamp(interceptLookAheadSeconds, 0f, 5f);
-            speedLimitBrake = Mathf.Max(0f, speedLimitBrake);
-            formationSideSpacing = Mathf.Max(0f, formationSideSpacing);
-            formationRearSpacing = Mathf.Max(0f, formationRearSpacing);
+            policeAcceleration = SafeFinite(policeAcceleration, 24f, 0f, 100f);
+            policeMaxSpeed = SafeFinite(policeMaxSpeed, 32f, 1f, 100f);
+            steeringRate = SafeFinite(steeringRate, 110f, 1f, 360f);
+            interceptLookAheadSeconds = SafeFinite(interceptLookAheadSeconds, 1.25f, 0f, 5f);
+            speedLimitBrake = SafeFinite(speedLimitBrake, 18f, 0f, 100f);
+            formationSideSpacing = SafeFinite(formationSideSpacing, 7f, 0f, 50f);
+            formationRearSpacing = SafeFinite(formationRearSpacing, 9f, 0f, 50f);
             escapeCashReward = Mathf.Max(0, escapeCashReward);
             escapeReputationReward = Mathf.Max(0, escapeReputationReward);
         }
