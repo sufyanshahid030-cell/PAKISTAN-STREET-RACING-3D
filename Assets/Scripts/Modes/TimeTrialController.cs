@@ -67,7 +67,11 @@ namespace PakistanStreetRacing
         private void OnDisable()
         {
             // Only the mode that acquired the reward lock may release it.
-            if (active && race != null) race.SetCareerRewardsEnabled(true);
+            if (active && race != null)
+            {
+                race.SetCareerRewardsEnabled(true);
+                race.SetResultLabel("FREE RACE");
+            }
             active = false;
         }
 
@@ -78,7 +82,11 @@ namespace PakistanStreetRacing
             completed = false;
             passed = false;
             resultTime = 0f;
-            if (wasActive && race != null) race.SetCareerRewardsEnabled(true);
+            if (wasActive && race != null)
+            {
+                race.SetCareerRewardsEnabled(true);
+                race.SetResultLabel("FREE RACE");
+            }
         }
     }
 }
