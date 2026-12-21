@@ -58,7 +58,9 @@ namespace PakistanStreetRacing
             {
                 Button graphics = MakeButton(settingsPanel.transform, "CYCLE GRAPHICS QUALITY", new Vector2(0.30f, 0.56f), new Vector2(0.70f, 0.66f), true);
                 graphics.onClick.AddListener(() => { if (qualitySettings != null) qualitySettings.CycleQuality(); });
-                Button weather = MakeButton(settingsPanel.transform, "CYCLE WEATHER", new Vector2(0.30f, 0.40f), new Vector2(0.70f, 0.50f), false);
+                Button automatic = MakeButton(settingsPanel.transform, "AUTO GRAPHICS", new Vector2(0.30f, 0.43f), new Vector2(0.70f, 0.53f), false);
+                automatic.onClick.AddListener(() => { if (qualitySettings != null) qualitySettings.ResetAutomatic(); });
+                Button weather = MakeButton(settingsPanel.transform, "CYCLE WEATHER", new Vector2(0.30f, 0.30f), new Vector2(0.70f, 0.40f), false);
                 weather.onClick.AddListener(() => { if (weatherSettings != null) weatherSettings.CycleWeather(); });
                 Button back = MakeButton(settingsPanel.transform, "BACK TO MENU", new Vector2(0.72f, 0.08f), new Vector2(0.94f, 0.16f), true);
                 back.onClick.AddListener(ReturnFromSettings);
