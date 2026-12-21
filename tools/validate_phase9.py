@@ -25,7 +25,7 @@ checks = {
         "QualitySettings.shadowDistance", "camera.allowHDR", "renderPostProcessing",
         "QualityPresetKey", "PlayerPrefs.SetInt(QualityPresetKey", "ResetToAutomaticPreset",
         "SupportsUltraHDR", "System.Enum.IsDefined(typeof(QualityPreset), preset)",
-        "System.Enum.IsDefined(typeof(QualityPreset), startupPreset)", "runtimeProfile", "ultraMinimumGraphicsMemoryMb = Mathf.Clamp(ultraMinimumGraphicsMemoryMb, 1024, 32768)", "private void OnDestroy()", "CreateDefaultProfile()", "globalVolume.sharedProfile = runtimeProfile", "VolumeProfile profile = runtimeProfile", "Destroy(runtimeProfile)"
+        "System.Enum.IsDefined(typeof(QualityPreset), startupPreset)", "runtimeProfile", "ultraMinimumGraphicsMemoryMb = Mathf.Clamp(ultraMinimumGraphicsMemoryMb, 1024, 32768)", "private void OnDestroy()", "CreateDefaultProfile()", "globalVolume.sharedProfile = runtimeProfile", "previousSharedProfile = globalVolume.sharedProfile", "globalVolume.sharedProfile = previousSharedProfile", "ownsGlobalVolume = true", "VolumeProfile profile = runtimeProfile", "Destroy(runtimeProfile)"
     ),
     "governor": (
         "MobileFrameRateGovernor", "LastAverageFrameTimeMs", "slowFrameThresholdMs",
