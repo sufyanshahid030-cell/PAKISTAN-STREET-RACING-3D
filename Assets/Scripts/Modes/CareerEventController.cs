@@ -45,14 +45,15 @@ namespace PakistanStreetRacing
 
         public void CancelEvent()
         {
+            bool wasActive = eventActive;
             eventActive = false;
             resultApplied = false;
-            if (race != null) race.SetCareerRewardsEnabled(true);
+            if (wasActive && race != null) race.SetCareerRewardsEnabled(true);
         }
 
         private void OnDisable()
         {
-            if (race != null) race.SetCareerRewardsEnabled(true);
+            if (eventActive && race != null) race.SetCareerRewardsEnabled(true);
             eventActive = false;
         }
     }
