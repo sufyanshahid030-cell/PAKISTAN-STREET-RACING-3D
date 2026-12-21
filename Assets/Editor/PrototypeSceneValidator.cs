@@ -56,6 +56,11 @@ public static class PrototypeSceneValidator
             if (mainMenu.ModesPanel == null || mainMenu.ModesPanel.activeSelf ||
                 mainMenu.ModesPanel.GetComponentsInChildren<Button>(true).Length < 5)
                 throw new InvalidOperationException("Game modes screen is missing championship, parking, time-trial, police or return controls.");
+            bool hasPauseMainMenuButton = false;
+            foreach (Button button in Find<Button>(roots))
+                if (button != null && button.name == "MAIN MENU Button") hasPauseMainMenuButton = true;
+            if (!hasPauseMainMenuButton)
+                throw new InvalidOperationException("Pause screen must provide a return-to-main-menu button.");
             Require<GarageHUD>(roots, "garage HUD");
             Require<GarageSelection>(roots, "garage selection");
             Require<VehicleUpgradeSystem>(roots, "vehicle upgrade system");
