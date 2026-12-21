@@ -131,7 +131,7 @@ namespace PakistanStreetRacing
         private void BuildModeCatalog()
         {
             if (modesPanel == null) return;
-            StringBuilder summary = new StringBuilder("ALL 15 GAME MODES\\n");
+            StringBuilder summary = new StringBuilder("ALL 15 GAME MODES\n");
             for (int i = 0; i < GameModeCatalog.All.Length; i++)
             {
                 GameModeInfo mode = GameModeCatalog.All[i];
@@ -140,7 +140,7 @@ namespace PakistanStreetRacing
                     mode.mode == GameMode.Championship;
                 string state = mode.requiresNetwork ? "ONLINE SERVICE" :
                     playablePrototype ? "PROTOTYPE READY" : "IN DEVELOPMENT";
-                summary.Append("• ").Append(mode.title).Append("  —  ").Append(state).Append('\\n');
+                summary.Append("• ").Append(mode.title).Append("  —  ").Append(state).Append('\n');
             }
             Text catalog = MakeText(modesPanel.transform, summary.ToString(), 13,
                 new Vector2(0.035f, 0.22f), new Vector2(0.44f, 0.78f),
