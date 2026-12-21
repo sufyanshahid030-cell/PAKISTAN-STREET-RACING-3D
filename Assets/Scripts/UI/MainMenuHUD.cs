@@ -110,7 +110,7 @@ namespace PakistanStreetRacing
                 button.onClick.AddListener(() => SelectSection(index, descriptions[index]));
                 if (i == 0) playButton = button;
             }
-            Button close = MakeButton(root.transform, "BACK TO RACE", new Vector2(0.70f, 0.12f), new Vector2(0.94f, 0.21f), true);
+            Button close = MakeButton(root.transform, "START DRIVING", new Vector2(0.70f, 0.12f), new Vector2(0.94f, 0.21f), true);
             close.onClick.AddListener(CloseMenu);
         }
 
