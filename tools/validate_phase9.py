@@ -36,7 +36,7 @@ checks = {
         "slowSamplesBeforeDowngrade = Mathf.Max(1, slowSamplesBeforeDowngrade)"
     ),
     "daynight": ("fullDayDurationSeconds = Mathf.Max(60f", "ApplyLighting", "BuildAmbientGradient", "private static float SafeFinite", "SafeFinite(normalizedTime, timeOfDay)"),
-    "weather": ("WeatherPreset", "Mathf.Max(0f, rainRate)", "rainParticles.Stop", "RenderSettings.fog",
+    "weather": ("WeatherPreset", "private static float SafeRainRate", "Mathf.Clamp(value, 0f, 10000f)", "rainParticles.Stop", "RenderSettings.fog",
                 "System.Enum.IsDefined(typeof(WeatherPreset), next)", "private void OnDisable()",
                 "RenderSettings.fog = false", "ParticleSystemStopBehavior.StopEmittingAndClear", "private static float SafeRainRate", "Mathf.Clamp(value, 0f, 10000f)")
 }
