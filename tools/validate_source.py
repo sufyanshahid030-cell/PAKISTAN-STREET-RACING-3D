@@ -200,6 +200,13 @@ if garage_hud_path.is_file():
     if "SelectionChanged -= OnSelectionChanged" not in garage_hud or "SelectionChanged += OnSelectionChanged" not in garage_hud:
         errors.append("garage HUD must detach and rebind selection notifications safely")
 
+# Guard chase camera collision handling so the view does not pass through nearby world geometry.
+if camera_follow_path.is_file():
+    camera_follow = camera_follow_path.read_text(encoding="utf-8")
+    for token in ("Physics.SphereCastNonAlloc", "collisionRadius = SafeFinite", "collisionPadding = SafeFinite", "minimumCollisionDistance", "QueryTriggerInteraction.Ignore", "hitCollider.transform.IsChildOf(target)"):
+        if token not in camera_follow:
+            errors.append(f"chase camera collision avoidance is missing: {token}")
+
 # Guard chase-camera smoothing and offset values against invalid serialized tuning.
 camera_follow_path = root / "Assets/Scripts/Camera/VehicleCameraFollow.cs"
 if camera_follow_path.is_file():
