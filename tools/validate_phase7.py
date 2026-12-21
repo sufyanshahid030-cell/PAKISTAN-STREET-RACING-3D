@@ -25,7 +25,7 @@ checks = {
     "career_catalog": ("Events", "ValidateCatalog", "Events.Length != 24", "cashReward", "reputationReward", "completedEvents >= Events.Length) return null"),
     "story_catalog": ("Chapters", "ValidateCatalog", "Chapters.Length != 8", "rivalName", "introLine", "outroLine", "eventType"),
     "career_controller": ("StartNextEvent", "CompleteCareerEvent", "SetCareerRewardsEnabled(false)", "resultApplied", "CancelEvent", "OnDisable", "!race.CareerRewardsEnabled"),
-    "story_controller": ("StartChapter", "UnlockChapter", "AwardDrift", "StoryProgressKey", "OnDisable", "IntroLine", "OutroLine"),
+    "story_controller": ("StartChapter", "UnlockChapter", "AwardDrift", "StoryProgressKey", "OnDisable", "IntroLine", "OutroLine", "!race.CareerRewardsEnabled"),
     "progression": ("Load()", "Save()", "TrySpendCash", "CompleteCareerEvent", "UnlockedChapter", "CompletedCareerEvents", "AddNonNegative",
                     "long total", "Wins = AddNonNegative(Wins, 1)"),
     "career_hud": ("StartEvent", "START CAREER EVENT", "CareerEventController"),
