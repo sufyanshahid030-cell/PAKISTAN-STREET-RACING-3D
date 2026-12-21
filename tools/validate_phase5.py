@@ -29,7 +29,7 @@ checks = {
                "obstacleAvoidanceStrength = Mathf.Clamp01(obstacleAvoidanceStrength)",
                "obstacleDetectionDistance = Mathf.Max(1f, obstacleDetectionDistance)",
                "stuckRecoveryDelay = Mathf.Max(0.5f, stuckRecoveryDelay)",
-               "junctionPriority = Mathf.Clamp(junctionPriority, 0, 10)"),
+               "junctionPriority = Mathf.Clamp(junctionPriority, 0, 10)", "private static float SafeFinite", "reachDistance = SafeFinite(reachDistance, 7f, 0.5f, 100f)", "reverseRecoveryDuration = SafeFinite(reverseRecoveryDuration, 1.1f, 0.5f, 15f)"),
     "spawner": ("SpawnTraffic", "ClearTraffic", "PooledVehicleCount",
                 "Range(1, 32)", "SetTrafficEnabled", "Configure",
                 "pooledPrefab != vehiclePrefab", "DiscardPool", "pooledPrefab = prefab",
@@ -45,15 +45,15 @@ checks = {
                "interceptLookAheadSeconds = Mathf.Clamp(interceptLookAheadSeconds, 0f, 5f)",
                "policeVehicles = police ?? new Transform[0]", "finished = false", "rewarded = false", "policeBodies = new Rigidbody[policeVehicles != null ? policeVehicles.Length : 0]",
                "int activePolice = 0", "if (activePolice == 0) active = false",
-               "if (!hasActivePolice)", "active = false;"),
+               "if (!hasActivePolice)", "active = false;", "private static float SafeFinite", "captureDistance = SafeFinite(captureDistance, 5f, 0.5f, 100f)", "policeAcceleration = SafeFinite(policeAcceleration, 24f, 0f, 100f)"),
     "junction": ("OnTriggerEnter", "OnTriggerExit", "JunctionPriority",
                  "PromoteNext", "SetJunctionPermission", "zone.isTrigger", "isActiveAndEnabled",
                  "overlapCounts", "overlaps--", "priorityClaimWindow",
-                 "claimTimer = priorityClaimWindow"),
+                 "claimTimer = priorityClaimWindow", "priorityClaimWindow = float.IsNaN(priorityClaimWindow)"),
     "signals": ("TrafficSignalState", "greenDuration", "yellowDuration",
                 "redDuration", "RequiresStop", "CycleDuration", "UpdateState",
                 "Mathf.Max(1f, greenDuration)", "Mathf.Max(1f, yellowDuration)",
-                "Mathf.Max(1f, redDuration)"),
+                "Mathf.Max(1f, redDuration)", "private static float SafeDuration", "greenDuration = SafeDuration(greenSeconds, 12f, 300f)", "startOffset = float.IsNaN(phaseOffset)"),
 }
 for key, tokens in checks.items():
     if key not in sources:
