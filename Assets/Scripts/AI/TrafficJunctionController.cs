@@ -14,6 +14,8 @@ namespace PakistanStreetRacing
         private readonly List<WaypointAIDriver> waiting = new List<WaypointAIDriver>();
         private readonly Dictionary<WaypointAIDriver, int> overlapCounts = new Dictionary<WaypointAIDriver, int>();
         private WaypointAIDriver activeVehicle;
+        [SerializeField, Min(0f)] private float priorityClaimWindow = 0.18f;
+        private float claimTimer;
 
         public int WaitingCount => waiting.Count;
         public bool IsOccupied => activeVehicle != null;
@@ -41,7 +43,11 @@ namespace PakistanStreetRacing
                 }
             }
 
-            if (activeVehicle == null) PromoteNext();
+            if (activeVehicle == null && waiting.Count > 0)
+            {
+                claimTimer -= Time.deltaTime;
+                if (claimTimer <= 0f) PromoteNext();
+            }
         }
 
         private void OnTriggerEnter(Collider other)
@@ -54,15 +60,13 @@ namespace PakistanStreetRacing
             overlapCounts[driver] = overlaps + 1;
             if (overlaps > 0 || driver == activeVehicle || waiting.Contains(driver)) return;
 
-            if (activeVehicle == null)
+            if (!waiting.Contains(driver))
             {
-                activeVehicle = driver;
-                driver.SetJunctionPermission(true);
-                return;
+                waiting.Add(driver);
+                driver.SetJunctionPermission(false);
+                if (activeVehicle == null && waiting.Count == 1)
+                    claimTimer = priorityClaimWindow;
             }
-
-            waiting.Add(driver);
-            driver.SetJunctionPermission(false);
         }
 
         private void OnTriggerExit(Collider other)
@@ -84,6 +88,7 @@ namespace PakistanStreetRacing
             {
                 driver.SetJunctionPermission(true);
                 activeVehicle = null;
+                claimTimer = 0f;
                 PromoteNext();
             }
             else
@@ -111,6 +116,7 @@ namespace PakistanStreetRacing
             if (bestIndex < 0) return;
             activeVehicle = waiting[bestIndex];
             waiting.RemoveAt(bestIndex);
+            claimTimer = 0f;
             activeVehicle.SetJunctionPermission(true);
         }
 
@@ -122,6 +128,7 @@ namespace PakistanStreetRacing
                 if (waiting[i] != null) waiting[i].SetJunctionPermission(true);
             waiting.Clear();
             overlapCounts.Clear();
+            claimTimer = 0f;
         }
     }
 }
