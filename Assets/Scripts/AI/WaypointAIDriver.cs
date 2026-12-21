@@ -44,6 +44,25 @@ namespace PakistanStreetRacing
 
         private void Awake()
         {
+            // Inspector and runtime overrides can bypass attribute ranges; normalize before physics starts.
+            reachDistance = Mathf.Max(0.5f, reachDistance);
+            cruiseThrottle = Mathf.Clamp(cruiseThrottle, 0f, 1f);
+            cornerBrake = Mathf.Clamp01(cornerBrake);
+            steeringSensitivity = Mathf.Clamp(steeringSensitivity, 0.1f, 5f);
+            obstacleCrawlThrottle = Mathf.Clamp(obstacleCrawlThrottle, 0.05f, 1f);
+            obstacleBrakeStrength = Mathf.Clamp01(obstacleBrakeStrength);
+            obstacleAvoidanceStrength = Mathf.Clamp01(obstacleAvoidanceStrength);
+            obstacleSlowDistance = Mathf.Max(0.5f, obstacleSlowDistance);
+            laneChangeDistance = Mathf.Max(0f, laneChangeDistance);
+            laneChangeSpeed = Mathf.Max(0.1f, laneChangeSpeed);
+            laneReturnSpeed = Mathf.Max(0.1f, laneReturnSpeed);
+            laneChangeCooldown = Mathf.Max(0f, laneChangeCooldown);
+            obstacleDetectionDistance = Mathf.Max(1f, obstacleDetectionDistance);
+            obstacleDetectionRadius = Mathf.Max(0.1f, obstacleDetectionRadius);
+            stuckSpeedThreshold = Mathf.Max(0.1f, stuckSpeedThreshold);
+            stuckRecoveryDelay = Mathf.Max(0.5f, stuckRecoveryDelay);
+            reverseRecoveryDuration = Mathf.Max(0.5f, reverseRecoveryDuration);
+            junctionPriority = Mathf.Clamp(junctionPriority, 0, 10);
             vehicle = GetComponent<ArcadeVehicleController>();
             lastPosition = transform.position;
         }
