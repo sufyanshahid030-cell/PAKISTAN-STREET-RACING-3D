@@ -33,6 +33,7 @@ namespace PakistanStreetRacing
             resultApplied = false;
             race.SetCareerRewardsEnabled(false);
             race.ResetRace();
+            race.SetResultLabel("CAREER: " + Current.title);
             return true;
         }
 
