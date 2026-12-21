@@ -42,6 +42,7 @@ namespace PakistanStreetRacing
             chapterRewarded = false;
             race.SetCareerRewardsEnabled(false);
             race.ResetRace();
+            race.SetResultLabel("STORY: " + Current.title);
             return true;
         }
 
