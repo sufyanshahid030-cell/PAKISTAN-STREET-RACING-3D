@@ -73,6 +73,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: waypoint AI performs temporary smooth lane shifts around obstacles, applies a cooldown and returns toward its route lane after clearing.
 - [x] Source: junction trigger controller serializes AI entry, applies configurable lane priority and releases the next waiting vehicle on exit.
 - [x] Source: junction reservations count overlapping vehicle colliders, preventing a multi-collider car from releasing its slot before fully clearing the conflict zone; inactive drivers are cleaned up.
+- [x] Source: prototype scene builder creates a boulevard conflict-zone trigger and scene validator requires exactly one correctly configured junction reservation zone.
 - [ ] Add production lane graphs, authored junction trigger zones for every district, robust multi-lane routing and varied civilian driving profiles; current lane-shift and priority-controller systems are prototype source only.
 - [ ] Add full police route/path planning, multi-unit containment, pursuit escalation and robust collision/recovery behaviour; current predictive intercept is a basic prototype.
 - [ ] Unity compile and play-test traffic flow, avoidance, deadlocks, police chase and pooled respawns; validate CPU/physics cost on Android.
