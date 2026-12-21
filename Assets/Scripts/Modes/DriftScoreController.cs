@@ -62,8 +62,10 @@ namespace PakistanStreetRacing
                 int gained = Mathf.FloorToInt(scoreBuffer);
                 if (gained > 0)
                 {
-                    TotalScore = (int)Mathf.Min(int.MaxValue, (long)TotalScore + gained);
-                    comboScore = (int)Mathf.Min(int.MaxValue, (long)comboScore + gained);
+                    long totalScore = (long)TotalScore + gained;
+                    long totalCombo = (long)comboScore + gained;
+                    TotalScore = totalScore > int.MaxValue ? int.MaxValue : (int)totalScore;
+                    comboScore = totalCombo > int.MaxValue ? int.MaxValue : (int)totalCombo;
                     scoreBuffer -= gained;
                 }
             }
