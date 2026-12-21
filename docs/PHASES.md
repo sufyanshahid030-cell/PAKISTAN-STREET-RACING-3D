@@ -27,6 +27,7 @@ The active remaining-work counter is the seven-phase plan in [SEVEN_PHASE_RELEAS
 - [x] Source: vehicle physics settings, garage stats and mobile control inputs are clamped to finite safe ranges.
 - [x] Source: nitro force, charge duration, recharge rate and activation speed are normalized to finite safe ranges; disabling the nitro component clears any held boost request.
 - [x] Source: chase-camera local offsets, position/rotation smoothing and look-ahead distance are normalized to finite bounded ranges before LateUpdate.
+- [x] Source: chase camera uses a non-allocating sphere cast to shorten its follow path around nearby world geometry, ignores the target vehicle's own colliders and applies a small clearance margin.
 - [x] Source: dedicated Phase 2 validator is executed in GitHub Actions.
 - [ ] Unity Editor compile and play-test acceleration, reverse, braking, steering, handbrake, nitro and camera behaviour.
 - [ ] Tune handling against real Android touch input and device frame rate.
