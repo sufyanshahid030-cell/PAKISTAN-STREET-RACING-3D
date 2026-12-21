@@ -31,12 +31,7 @@ namespace PakistanStreetRacing
             if (panel != null) panel.SetActive(true);
             if (resultText != null)
             {
-                string eventLine = "CAREER EVENT COMPLETE";
-                if (progression != null && progression.CompletedCareerEvents > 0)
-                {
-                    CareerEventDefinition completedEvent = CareerEventCatalog.Get(progression.CompletedCareerEvents - 1);
-                    eventLine = completedEvent.title + "  |  " + completedEvent.district;
-                }
+                string eventLine = race.ResultLabel;
                 resultText.text = "RACE COMPLETE\n" + eventLine
                     + "\nPOSITION  " + race.GetRacePosition(race.PlayerTransform) + " / " + race.CompetitorCount
                     + "\nTIME  " + RaceSessionManager.FormatTime(race.ElapsedSeconds)
