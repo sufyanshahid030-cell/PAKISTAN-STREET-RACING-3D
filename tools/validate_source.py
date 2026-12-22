@@ -381,7 +381,7 @@ ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
 if ai_driver_path.is_file():
     ai_driver_source = ai_driver_path.read_text(encoding="utf-8")
     for token in ("Vector3 returnOrigin", "GetSideClearance(returnOrigin, returnDirection)",
-                  "minimumReturnClearance", "targetLaneOffset = currentLaneOffset"):
+                  "minimumReturnClearance", "forwardMergeClearance", "mergeDirection = (transform.forward + returnDirection).normalized", "targetLaneOffset = currentLaneOffset"):
         if token not in ai_driver_source:
             errors.append(f"AI safe lane-return contract is missing: {token}")
 
