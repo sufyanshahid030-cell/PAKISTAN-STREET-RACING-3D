@@ -16,7 +16,7 @@ class PedestrianSafetyTests(unittest.TestCase):
         self.assertIn("vehicle.SpeedKph < 4f", self.source)
 
     def test_pedestrian_waits_and_stops_walk_cycle_for_vehicle(self):
-        self.assertIn("if (IsVehicleApproaching(directionVector))", self.source)
+        self.assertIn("if (IsVehicleApproaching())", self.source)
         self.assertIn("AnimateWalkCycle(false)", self.source)
         self.assertIn("return;", self.source)
 
