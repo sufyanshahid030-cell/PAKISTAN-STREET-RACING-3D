@@ -38,3 +38,11 @@
 - Procedural wheel-hub renderers receive the selected finish without creating per-frame materials.
 - Garage prototype UI exposes a NEXT RIM FINISH control and current finish label.
 - This is a procedural rim-color option, not a set of distinct licensed alloy-wheel mesh designs. Visual quality and persistence still require Unity Play Mode/device verification.
+
+
+## Per-vehicle spoiler and registration plate
+- Five procedural spoiler profiles: none, low lip, ducktail, GT wing and rally wing.
+- Spoiler selection is stored independently for each vehicle and rebuilt on vehicle preview changes.
+- Custom registration text is entered through the garage field, normalized to uppercase alphanumeric/space/hyphen and limited to eight characters.
+- Front and rear TextMesh plate labels display the saved registration; each vehicle has its own plate profile.
+- These are procedural placeholder meshes/text, not official provincial plate artwork or vehicle-specific aerodynamic kits. Unity visual, keyboard and Android on-screen keyboard tests remain outstanding.
