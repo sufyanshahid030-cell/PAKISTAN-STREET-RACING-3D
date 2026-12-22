@@ -52,3 +52,8 @@ The final production APK must not be built as a Phase 1 exit requirement. The us
 The prototype scene validator also rejects an EventSystem without an enabled UI input module, preventing a scene that visually contains touch buttons but cannot receive Android pointer events from passing the release preflight.
 
 Main-menu pause lifecycle also restores the captured time scale when the HUD component is disabled, and reapplies its pause state safely if the component is later re-enabled. This prevents a disabled menu object from leaving gameplay frozen and avoids overwriting the saved time scale during reactivation.
+
+
+## World streaming safety update
+
+The district streamer now sanitizes load radius, unload buffer and refresh interval both in the Inspector and at runtime. NaN and infinite values fall back to safe defaults and all values are bounded. Chunk entries that point to the streamer, one of its parents, the followed target or a parent containing the followed target are ignored, preventing a malformed chunk list from deactivating the streaming system or player. The Phase 4 static validator checks these guards. These are source-level safeguards; Unity Play Mode streaming and Android memory tests remain required.
