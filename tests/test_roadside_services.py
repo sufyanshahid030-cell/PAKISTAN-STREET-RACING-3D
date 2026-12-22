@@ -288,6 +288,16 @@ def test_police_pursuit_cruiser_has_siren_red_blue_lights_and_real_vehicle_parts
         assert token in pursuit
 
 
+def test_hospitals_generate_receptionist_doctor_nurse_surgeon_and_patient_monitor():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    for token in ("BuildHospitalStaff(hospital);", "CreatePatientMonitor(hospital);",
+                  '"Hospital Receptionist"', '"Emergency Doctor"', '"Emergency Nurse"',
+                  '"Operating Surgeon"', '"Medical Face Mask"', '"Emergency Patient Monitor"',
+                  '"Monitor ECG Trace"', "CreateHospitalStaffMember", "CreateStaffPart"):
+        assert token in builder
+    assert "Object.DestroyImmediate(collider)" in builder
+
+
 class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
         test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
@@ -360,4 +370,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_24_police_pursuit_cruiser_has_siren_red_blue_lights_and_real_vehicle_parts(self):
         test_police_pursuit_cruiser_has_siren_red_blue_lights_and_real_vehicle_parts()
+
+    def test_source_25_hospitals_generate_visible_medical_staff_and_patient_monitor(self):
+        test_hospitals_generate_receptionist_doctor_nurse_surgeon_and_patient_monitor()
 
