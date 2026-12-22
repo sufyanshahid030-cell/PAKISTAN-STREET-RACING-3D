@@ -12,6 +12,7 @@ files = {
     "progression": root / "Assets/Scripts/Progression/PlayerProgression.cs",
     "career_hud": root / "Assets/Scripts/UI/CareerEventControllerHUD.cs",
     "story_hud": root / "Assets/Scripts/UI/StoryChapterHUD.cs",
+    "parking_controller": root / "Assets/Scripts/Modes/ParkingChallengeController.cs",
 }
 errors = []
 src = {}
@@ -29,6 +30,7 @@ checks = {
     "progression": ("Load()", "Save()", "TrySpendCash", "CompleteCareerEvent", "UnlockedChapter", "CompletedCareerEvents", "AddNonNegative", "long total", "Wins = AddNonNegative(Wins, 1)"),
     "career_hud": ("StartEvent", "START CAREER EVENT", "CareerEventController"),
     "story_hud": ("START STORY MISSION", "RIVAL:", "EVENT:", "StoryChapterController", "story.OutroLine"),
+    "parking_controller": ("StartChallenge", "HoldProgress", "parkingRadius", "maximumAngleError", "holdSecondsRequired", "progression.AwardRace(600, 30)"),
 }
 for key, tokens in checks.items():
     if key in src:
