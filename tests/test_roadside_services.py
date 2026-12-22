@@ -397,6 +397,6 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_25_hospitals_generate_visible_medical_staff_and_patient_monitor(self):
         test_hospitals_generate_receptionist_doctor_nurse_surgeon_and_patient_monitor()
 
-    def test_source_26_ambulance_uses_authored_road_waypoints_for_pickup_and_hospital_leg(self):
-        test_ambulance_requires_authored_road_waypoints_and_rebuilds_hospital_route()
+    def test_source_26_ambulance_uses_connected_road_graph_and_shortest_path(self):
+        test_ambulance_uses_connected_road_graph_and_shortest_path()
 
