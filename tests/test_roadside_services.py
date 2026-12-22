@@ -1081,3 +1081,24 @@ def test_ambulance_does_not_teleport_patient_when_hospital_rejects_handover():
     assert "if (!admitted)" in transfer
     assert transfer.index("if (!admitted)") < transfer.index("patientBody.position = hospitalArrival")
     assert "Hospital unavailable - admission could not be completed" in transfer
+
+
+def test_hospital_vehicle_is_locked_until_patient_is_discharged():
+    exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    assert "bool shouldLock = medical.IsHospitalized" in exit_controller
+    assert "vehicle.enabled = !shouldLock" in exit_controller
+    assert "mobileInput.enabled = !shouldLock" in exit_controller
+    enter = exit_controller[exit_controller.index("public void EnterVehicle()"):exit_controller.index("private void OnGUI()")]
+    assert "walkingMedical != null && walkingMedical.IsHospitalized) return" in enter
+
+
+def test_hospital_patient_profile_follows_player_from_car_to_walking_character():
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    assert "public bool TransferPatientProfile(PlayerMedicalProfile from, PlayerMedicalProfile to)" in hospital
+    transfer = hospital[hospital.index("public bool TransferPatientProfile"):hospital.index("public string Status")]
+    assert "patient != from" in transfer
+    assert "patient = to" in transfer
+    assert "IsBusy" not in transfer
+    exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    assert "TransferHospitalPatientProfile(GetComponent<PlayerMedicalProfile>(), humanMedical)" in exit_controller
+    assert "hospitals[i].TransferPatientProfile(from, to)" in exit_controller
