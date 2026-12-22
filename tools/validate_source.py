@@ -269,7 +269,7 @@ if nitro_path.is_file():
 mobile_path = root / "Assets/Scripts/Vehicle/MobileVehicleInput.cs"
 if mobile_path.is_file():
     mobile_source = mobile_path.read_text(encoding="utf-8")
-    for token in ("SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld", "ReleaseAll()", "nitro.SetBoost(false)", "private static float SafeAxis(float value)", "inputSuppressed", "vehicle.SetSteering(SafeAxis(value))", "vehicle.SetThrottle(SafeAxis(value))", "vehicle.SetBrake(SafeAxis(value))", "private void OnEnable() { inputSuppressed = false; }"):
+    for token in ("SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld", "ReleaseAll()", "nitro.SetBoost(false)", "private static float SafeAxis(float value)", "inputSuppressed", "vehicle.SetSteering(SafeAxis(value))", "vehicle.SetThrottle(SafeAxis(value))", "vehicle.SetBrake(SafeAxis(value))", "private void RefreshApplicationInputState()", "SetInputSuppressed(!applicationFocused || applicationPaused)", "private bool applicationFocused = true", "private bool applicationPaused"):
         if token not in mobile_source:
             errors.append(f"mobile driving input safety is missing: {token}")
 
@@ -335,7 +335,7 @@ hold_button_path = root / "Assets/Scripts/UI/HoldControlButton.cs"
 if mobile_input_path.is_file() and hold_button_path.is_file():
     mobile_input = mobile_input_path.read_text(encoding="utf-8")
     hold_button = hold_button_path.read_text(encoding="utf-8")
-    for token in ("private void OnDisable()", "private void OnApplicationFocus(bool hasFocus)", "private void OnApplicationPause(bool paused)", "if (!hasFocus) ReleaseAll()", "if (paused) ReleaseAll()"):
+    for token in ("private void OnDisable()", "private void OnApplicationFocus(bool hasFocus)", "private void OnApplicationPause(bool paused)", "applicationFocused = hasFocus", "applicationPaused = paused", "SetInputSuppressed(!applicationFocused || applicationPaused)", "if (inputSuppressed) ReleaseAll()"):
         if token not in mobile_input:
             errors.append(f"mobile input interruption safety is missing: {token}")
     for token in ("SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld"):
