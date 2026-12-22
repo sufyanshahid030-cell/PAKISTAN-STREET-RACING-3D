@@ -292,6 +292,10 @@ if scene_validator.is_file():
         'Expected exactly one ',
         'GameModeCatalog.ValidateCatalog(out modeCatalogError)',
         'Game mode catalog is invalid:',
+        'CareerEventCatalog.ValidateCatalog(out careerCatalogError)',
+        'Career event catalog is invalid:',
+        'StoryChapterCatalog.ValidateCatalog(out storyCatalogError)',
+        'Story chapter catalog is invalid:',
     ):
         if token not in source:
             errors.append(f"prototype scene acceptance validator missing check: {token}")
