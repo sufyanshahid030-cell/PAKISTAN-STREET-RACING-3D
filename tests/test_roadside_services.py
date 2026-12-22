@@ -1391,3 +1391,24 @@ def test_engine_cooling_update_is_invoked_and_coolant_loads_for_each_vehicle():
     assert "UpdateEngineCooling();" in update
     assert "CoolantPrefix + vehicleId" in start
     assert "CoolantPrefix + vehicleId" in update
+
+
+def test_vehicle_overheating_and_coolant_leak_have_world_space_visual_effects():
+    condition = read("Assets/Scripts/World/VehicleConditionController.cs")
+    effects = read("Assets/Scripts/World/VehicleThermalEffects.cs")
+    assert "GetComponent<VehicleThermalEffects>()" in condition
+    assert "gameObject.AddComponent<VehicleThermalEffects>()" in condition
+    assert "SetThermalState(engineTemperatureC, coolantHealth, overheatThresholdC)" in condition
+    assert "Engine_Overheat_Steam" in effects
+    assert "Radiator_Coolant_Mist" in effects
+    assert "ParticleSystemSimulationSpace.World" in effects
+    assert "coolant < 65f && temperatureC > 82f" in effects
+
+
+def test_vehicle_cooling_fan_animation_uses_temperature_load_and_optional_model_anchor():
+    effects = read("Assets/Scripts/World/VehicleThermalEffects.cs")
+    assert "Transform coolingFan" in effects
+    assert "coolingFan.Rotate" in effects
+    assert "fanIdleRpm" in effects and "fanMaxRpm" in effects
+    assert "n.Contains(\"radiatorfan\")" in effects
+    assert "engineBayAnchor" in effects
