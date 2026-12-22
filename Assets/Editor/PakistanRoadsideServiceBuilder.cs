@@ -54,7 +54,7 @@ public static class PakistanRoadsideServiceBuilder
         float offset = city.worldSize * 0.29f;
         for (int i = 0; i < 2; i++)
         {
-            Vector3 position = new Vector3(i == 0 ? -offset : offset, 0f, city.roadWidth * 2.1f);
+            Vector3 position = new Vector3(i == 0 ? -city.roadWidth * 1.5f : city.roadWidth * 1.5f, 0f, city.roadWidth * 1.4f);
             GameObject station = new GameObject(city.displayName + " Petrol Station " + (i + 1));
             station.transform.position = position;
             BoxCollider trigger = station.AddComponent<BoxCollider>();
@@ -85,7 +85,7 @@ public static class PakistanRoadsideServiceBuilder
 
     private static void BuildPoliceCheckpoint(PakistanCityDefinition city)
     {
-        Vector3 position = new Vector3(0f, 0f, -city.roadWidth * 2f);
+        Vector3 position = Vector3.zero;
         GameObject checkpoint = new GameObject(city.displayName + " Traffic Police Checkpoint");
         checkpoint.transform.position = position;
         BoxCollider trigger = checkpoint.AddComponent<BoxCollider>();
