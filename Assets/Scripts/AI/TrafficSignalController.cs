@@ -1,4 +1,5 @@
-using System.Collections.Generic;\nusing UnityEngine;
+using System.Collections.Generic;
+using UnityEngine;
 
 namespace PakistanStreetRacing
 {
@@ -23,7 +24,8 @@ namespace PakistanStreetRacing
         private float elapsed;
         private TrafficSignalState state;
         private static TrafficSignalController prioritySignal;
-        private static UnityEngine.Object priorityOwner;\n        private static readonly List<TrafficSignalController> activeSignals = new List<TrafficSignalController>(64);
+        private static UnityEngine.Object priorityOwner;
+        private static readonly List<TrafficSignalController> activeSignals = new List<TrafficSignalController>(64);
 
         public TrafficSignalState State => prioritySignal != null &&
             prioritySignal.junctionGroupId == junctionGroupId
@@ -44,9 +46,7 @@ namespace PakistanStreetRacing
             if (priorityOwner != null && priorityOwner != owner) return false;
             priorityOwner = owner;
             prioritySignal = this;
-            TrafficSignalController[] signals = FindObjectsOfType<TrafficSignalController>();
-            for (int i = 0; i < signals.Length; i++)
-                if (signals[i] != null) signals[i].ApplyLampState();
+            RefreshRegisteredSignals();
             return true;
         }
 
@@ -79,6 +79,7 @@ namespace PakistanStreetRacing
         private void OnEnable()
         {
             NormalizeSettings();
+            if (!activeSignals.Contains(this)) activeSignals.Add(this);
             elapsed = startOffset;
             if (!startOnGreen) elapsed += Mathf.Max(1f, greenDuration) + Mathf.Max(1f, yellowDuration);
             UpdateState(true);
@@ -114,15 +115,23 @@ namespace PakistanStreetRacing
             if (redLamp != null) redLamp.SetActive(visible == TrafficSignalState.Red);
         }
 
+        private static void RefreshRegisteredSignals()
+        {
+            for (int i = activeSignals.Count - 1; i >= 0; i--)
+            {
+                if (activeSignals[i] == null) activeSignals.RemoveAt(i);
+                else activeSignals[i].ApplyLampState();
+            }
+        }
+
         private void OnDisable()
         {
+            activeSignals.Remove(this);
             if (prioritySignal == this)
             {
                 prioritySignal = null;
                 priorityOwner = null;
-                TrafficSignalController[] signals = FindObjectsOfType<TrafficSignalController>();
-                for (int i = 0; i < signals.Length; i++)
-                    if (signals[i] != null) signals[i].ApplyLampState();
+                RefreshRegisteredSignals();
             }
         }
 
