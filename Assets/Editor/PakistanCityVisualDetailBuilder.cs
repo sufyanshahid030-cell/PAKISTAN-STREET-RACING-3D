@@ -1,0 +1,180 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// Adds a consistent visual-detail pass to all nine city greyboxes.
+/// These are procedural placeholders; production photogrammetry/PBR asset packs
+/// and surveyed placement still replace them before release.
+/// </summary>
+public static class PakistanCityVisualDetailBuilder
+{
+    private static Material asphaltMarking;
+    private static Material concrete;
+    private static Material lampMaterial;
+    private static Material foliage;
+    private static Material trunk;
+
+    public static void BuildCity(PakistanStreetRacing.PakistanCityDefinition city)
+    {
+        if (city == null) return;
+        asphaltMarking = MakeMaterial("PSR Road Marking", new Color(0.88f, 0.82f, 0.58f), 0.05f);
+        concrete = MakeMaterial("PSR Sidewalk Concrete", new Color(0.43f, 0.43f, 0.40f), 0.05f);
+        lampMaterial = MakeMaterial("PSR Street Lamp Metal", new Color(0.12f, 0.14f, 0.15f), 0.72f);
+        foliage = MakeMaterial("PSR Tree Foliage", new Color(0.13f, 0.29f, 0.16f), 0.02f);
+        trunk = MakeMaterial("PSR Tree Trunk", new Color(0.27f, 0.18f, 0.11f), 0f);
+
+        float half = city.worldSize * 0.5f;
+        float roadHalf = city.roadWidth * 1.45f * 0.5f;
+        BuildArterialMarkings(city, half, roadHalf);
+        BuildStreetFurniture(city, half, roadHalf);
+        BuildPerimeterGreenery(city, half);
+        BuildBuildingFacadeDetails(city);
+    }
+
+    private static void BuildArterialMarkings(PakistanStreetRacing.PakistanCityDefinition city, float half, float roadHalf)
+    {
+        float y = -0.425f;
+        // Dashed centre lines on the two principal roads.
+        for (float z = -half + 14f; z < half - 8f; z += 16f)
+            Cube("Road Marking - NS", new Vector3(0f, y, z), new Vector3(0.22f, 0.025f, 7f), asphaltMarking);
+        for (float x = -half + 14f; x < half - 8f; x += 16f)
+            Cube("Road Marking - EW", new Vector3(x, y, 0f), new Vector3(7f, 0.025f, 0.22f), asphaltMarking);
+
+        // Raised sidewalks along the outside edges of the main cross roads.
+        float sidewalkWidth = 2.1f;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Cube("Arterial Sidewalk NS", new Vector3(side * (roadHalf + sidewalkWidth * 0.5f), -0.36f, 0f),
+                new Vector3(sidewalkWidth, 0.22f, city.worldSize), concrete);
+            Cube("Arterial Sidewalk EW", new Vector3(0f, -0.34f, side * (roadHalf + sidewalkWidth * 0.5f)),
+                new Vector3(city.worldSize, 0.22f, sidewalkWidth), concrete);
+        }
+    }
+
+    private static void BuildStreetFurniture(PakistanStreetRacing.PakistanCityDefinition city, float half, float roadHalf)
+    {
+        float offset = roadHalf + 5.5f;
+        for (int i = 0; i < 8; i++)
+        {
+            float along = -half + 48f + i * ((city.worldSize - 96f) / 7f);
+            BuildLamp(new Vector3(offset, -0.22f, along), "NS East");
+            BuildLamp(new Vector3(-offset, -0.22f, along), "NS West");
+            BuildLamp(new Vector3(along, -0.22f, offset), "EW North");
+            BuildLamp(new Vector3(along, -0.22f, -offset), "EW South");
+        }
+    }
+
+    private static void BuildLamp(Vector3 basePosition, string side)
+    {
+        GameObject root = new GameObject("Street Light - " + side);
+        root.transform.position = basePosition;
+        Cylinder(root.transform, "Pole", new Vector3(0f, 4.2f, 0f), new Vector3(0.11f, 4.2f, 0.11f), lampMaterial);
+        CubeChild(root.transform, "Arm", new Vector3(0.55f, 8.25f, 0f), new Vector3(1.15f, 0.09f, 0.09f), lampMaterial);
+        CubeChild(root.transform, "Lamp Housing", new Vector3(1.08f, 8.12f, 0f), new Vector3(0.5f, 0.16f, 0.34f), asphaltMarking);
+        Light glow = new GameObject("Street Lamp Light").AddComponent<Light>();
+        glow.transform.SetParent(root.transform, false);
+        glow.transform.localPosition = new Vector3(1.08f, 7.98f, 0f);
+        glow.type = LightType.Point;
+        glow.range = 13f;
+        glow.intensity = 0.65f;
+        glow.color = new Color(1f, 0.82f, 0.58f);
+        glow.enabled = false; // enabled by a future day/night street-light controller
+    }
+
+    private static void BuildPerimeterGreenery(PakistanStreetRacing.PakistanCityDefinition city, float half)
+    {
+        float edge = half - 18f;
+        for (int i = 0; i < 18; i++)
+        {
+            float along = -edge + i * (edge * 2f / 17f);
+            if (Mathf.Abs(along) < city.roadWidth * 2f) continue;
+            BuildTree(new Vector3(-edge, 0f, along), i);
+            BuildTree(new Vector3(edge, 0f, along), i + 18);
+        }
+    }
+
+    private static void BuildTree(Vector3 position, int seed)
+    {
+        GameObject root = new GameObject("Roadside Tree - " + seed);
+        root.transform.position = position;
+        float height = 3.4f + (seed % 3) * 0.35f;
+        Cylinder(root.transform, "Trunk", new Vector3(0f, height * 0.5f, 0f),
+            new Vector3(0.22f, height * 0.5f, 0.22f), trunk);
+        GameObject crown = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        crown.name = "Leaf Canopy";
+        crown.transform.SetParent(root.transform, false);
+        crown.transform.localPosition = new Vector3(0f, height + 0.35f, 0f);
+        crown.transform.localScale = new Vector3(2.3f, 2.6f, 2.3f);
+        crown.GetComponent<Renderer>().sharedMaterial = foliage;
+    }
+
+    private static void BuildBuildingFacadeDetails(PakistanStreetRacing.PakistanCityDefinition city)
+    {
+        GameObject[] buildings = Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+        for (int i = 0; i < buildings.Length; i++)
+        {
+            GameObject building = buildings[i];
+            if (building == null || !building.name.StartsWith(city.displayName + " - ") ||
+                !building.name.Contains(" - Building ")) continue;
+            Vector3 size = building.transform.localScale;
+            Vector3 p = building.transform.position;
+            float floorHeight = 2.8f;
+            int floors = Mathf.Clamp(Mathf.FloorToInt(size.y / floorHeight), 1, 8);
+            Material window = MakeMaterial("Facade Glass " + i, new Color(0.12f, 0.23f, 0.29f), 0.82f);
+            Material trim = MakeMaterial("Facade Trim " + i, new Color(0.72f, 0.68f, 0.57f), 0.1f);
+            for (int floor = 0; floor < floors; floor++)
+            {
+                float y = p.y - size.y * 0.5f + 1.45f + floor * floorHeight;
+                for (int column = -1; column <= 1; column++)
+                {
+                    float x = p.x + column * size.x * 0.27f;
+                    Cube("Facade Window", new Vector3(x, y, p.z - size.z * 0.5f - 0.035f),
+                        new Vector3(size.x * 0.17f, 1.15f, 0.07f), window);
+                    Cube("Window Sill", new Vector3(x, y - 0.63f, p.z - size.z * 0.5f - 0.07f),
+                        new Vector3(size.x * 0.2f, 0.09f, 0.12f), trim);
+                }
+            }
+        }
+    }
+
+    private static Material MakeMaterial(string name, Color color, float metallic)
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        Material material = new Material(shader) { name = name, color = color };
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.35f);
+        return material;
+    }
+
+    private static void Cube(string name, Vector3 position, Vector3 scale, Material material)
+    {
+        GameObject obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        obj.name = name;
+        obj.transform.position = position;
+        obj.transform.localScale = scale;
+        obj.GetComponent<Renderer>().sharedMaterial = material;
+    }
+
+    private static void CubeChild(Transform parent, string name, Vector3 position, Vector3 scale, Material material)
+    {
+        GameObject obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        obj.name = name;
+        obj.transform.SetParent(parent, false);
+        obj.transform.localPosition = position;
+        obj.transform.localScale = scale;
+        obj.GetComponent<Renderer>().sharedMaterial = material;
+    }
+
+    private static void Cylinder(Transform parent, string name, Vector3 position, Vector3 scale, Material material)
+    {
+        GameObject obj = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        obj.name = name;
+        obj.transform.SetParent(parent, false);
+        obj.transform.localPosition = position;
+        obj.transform.localScale = scale;
+        obj.GetComponent<Renderer>().sharedMaterial = material;
+    }
+}
+#endif
