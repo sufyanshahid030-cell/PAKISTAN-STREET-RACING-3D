@@ -355,3 +355,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Case registration assigns a local sequential case number and changes station status to driver-in-custody.
 - The roadside interaction panel exposes case registration and only enables the release control after registration. Existing outstanding evasion fine payment remains enforced by the pursuit controller.
 - Case numbering is session-local prototype data, not a persistent police database or a legal simulation. Officer animations, custody cutscenes and Unity runtime testing remain outstanding.
+
+
+### Traffic checkpoint fine payment interaction
+- Vehicles with clear documents are released after the inspection stop. Vehicles with missing documents remain held and see the exact missing papers plus the fine amount.
+- The checkpoint no longer silently withdraws money every update frame. The player explicitly taps the mobile `PAY CHECKPOINT FINE` action; successful payment releases the vehicle and raises the boom barrier.
+- Insufficient funds keep the vehicle stopped and display the payment failure. This is a prototype fine flow; formal receipts, appeals and persistent offence history are not implemented yet.
