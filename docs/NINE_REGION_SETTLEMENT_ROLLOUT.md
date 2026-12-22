@@ -583,3 +583,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 
 
 - Driving dashboard now shows the active electrical warning (alternator fault, wiring drain or low battery) below the engine control, using a warning color.
+
+
+### Vehicle lighting fuse, bulb and indicator-relay fault pass
+- Added a per-selected-vehicle lighting fault profile saved locally. It tracks separate headlight, signal and rear-light fuses, four individual indicator bulbs and indicator-relay condition.
+- Collision impacts can blow the relevant circuit fuse, damage the indicator relay and fail an individual indicator bulb. Headlights, turn signals, tail/brake/reverse lamps now respect their circuit power; indicator bulbs fail independently.
+- Workshop exposes a paid Rs 2,200 lighting repair action. Successful payment restores fuses, indicator bulbs and relay; insufficient cash leaves the fault state unchanged.
+- This is a simplified impact-threshold electrical fault model, not a component-level wiring simulation. Fuses and lamps are still generated Light components without authored bulb meshes; inspect circuit behaviour, save/load and visual alignment in Unity and on Android before release.
