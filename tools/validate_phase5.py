@@ -179,7 +179,7 @@ if ai_driver_path.is_file():
                   "Mathf.Lerp(raceCruiseThrottle, obstacleCrawlThrottle, slowFactor)",
                   "GetRacePassingSide(preferredSide)",
                   "private float GetRaceAwarenessMultiplier()",
-                  "speedMetersPerSecond * obstacleReactionSeconds * GetRaceAwarenessMultiplier()",
+                  "(speedMetersPerSecond * obstacleReactionSeconds + obstacleStoppingMargin) *",
                   "if (raceSession == null) return 1f",
                   "private float GetRacePassingSide(float fallbackSide)",
                   "return racePosition % 2 == 0 ? 1f : -1f",
