@@ -46,6 +46,16 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("Warm Lamp Lens - emissive", self.source)
         self.assertNotIn("AddComponent<Light>()", self.source)
 
+
+    def test_buildings_have_roof_parapets_hvac_and_balconies(self):
+        self.assertIn("BuildRoofDetails(p, size, trim)", self.source)
+        self.assertIn("Roof Parapet Front", self.source)
+        self.assertIn("Roof Parapet Rear", self.source)
+        self.assertIn("Rooftop HVAC Unit", self.source)
+        self.assertIn("Rooftop HVAC Fan", self.source)
+        self.assertIn("BuildFacadeBalcony", self.source)
+        self.assertIn("Balcony Front Rail", self.source)
+
     def test_all_city_scenes_run_the_visual_detail_pass(self):
         self.assertIn("PakistanCityVisualDetailBuilder.BuildCity(city);", self.city_builder)
 
