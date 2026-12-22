@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using PakistanStreetRacing;
@@ -11,6 +12,7 @@ public static class PakistanPedestrianBuilder
         new Color(0.12f, 0.27f, 0.55f), new Color(0.55f, 0.19f, 0.13f),
         new Color(0.12f, 0.42f, 0.31f), new Color(0.48f, 0.38f, 0.16f)
     };
+    private static readonly Dictionary<int, Material> MaterialCache = new Dictionary<int, Material>();
     private static readonly Color[] Skin =
     {
         new Color(0.66f, 0.43f, 0.32f), new Color(0.78f, 0.56f, 0.42f),
@@ -104,10 +106,14 @@ public static class PakistanPedestrianBuilder
 
     private static Material CreateMaterial(Color color)
     {
+        int key = color.GetHashCode();
+        Material cached;
+        if (MaterialCache.TryGetValue(key, out cached) && cached != null) return cached;
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         Material material = new Material(shader);
         material.color = color;
+        MaterialCache[key] = material;
         return material;
     }
 }
