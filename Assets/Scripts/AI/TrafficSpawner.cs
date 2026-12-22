@@ -15,6 +15,8 @@ namespace PakistanStreetRacing
         private int activeCount;
         private GameObject pooledPrefab;
         private bool hasStarted;
+        [SerializeField, Min(0.5f)] private float spawnVehicleClearanceRadius = 3.8f;
+        private readonly Collider[] spawnOverlaps = new Collider[24];
 
         private void Awake() { NormalizeSettings(); }
 
@@ -25,6 +27,8 @@ namespace PakistanStreetRacing
             vehicleCount = Mathf.Clamp(vehicleCount, 1, 32);
             spawnSpacing = float.IsNaN(spawnSpacing) || float.IsInfinity(spawnSpacing)
                 ? 18f : Mathf.Clamp(spawnSpacing, 2f, 100f);
+            spawnVehicleClearanceRadius = float.IsNaN(spawnVehicleClearanceRadius) || float.IsInfinity(spawnVehicleClearanceRadius)
+                ? 3.8f : Mathf.Clamp(spawnVehicleClearanceRadius, 0.5f, 15f);
         }
 
         private void Start()
@@ -65,6 +69,7 @@ namespace PakistanStreetRacing
                 Vector3 spawnPosition;
                 Quaternion spawnRotation;
                 if (!TryGetSpawnPose(i * spawnSpacing, out spawnPosition, out spawnRotation)) break;
+                if (!IsVehicleSpawnClear(spawnPosition)) continue;
                 GameObject car = i < spawned.Count ? spawned[i] : null;
                 if (car == null)
                 {
@@ -81,6 +86,22 @@ namespace PakistanStreetRacing
                 car.SetActive(true);
                 activeCount++;
             }
+        }
+
+
+        private bool IsVehicleSpawnClear(Vector3 position)
+        {
+            int count = Physics.OverlapSphereNonAlloc(position + Vector3.up * 0.7f,
+                spawnVehicleClearanceRadius, spawnOverlaps, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                Collider hit = spawnOverlaps[i];
+                if (hit == null || hit.transform.IsChildOf(transform)) continue;
+                ArcadeVehicleController vehicle = hit.GetComponentInParent<ArcadeVehicleController>();
+                if (vehicle != null && vehicle.gameObject.activeInHierarchy) return false;
+            }
+            return true;
         }
 
         private float CalculateRouteLength()
