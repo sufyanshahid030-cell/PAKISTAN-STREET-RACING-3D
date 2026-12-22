@@ -489,6 +489,18 @@ if city_builder_path.is_file():
         if token not in city_builder:
             errors.append(f"Pakistan city scene generator is missing: {token}")
 
+# Prototype spawn scene must identify Sahiwal as the main city and menu must explain the start.
+prototype_builder_path = root / "Assets/Editor/PrototypeSceneBuilder.cs"
+if prototype_builder_path.is_file():
+    prototype_builder = prototype_builder_path.read_text(encoding="utf-8")
+    if 'PakistanRouteCatalog.StartingCityId, "Sahiwal"' not in prototype_builder:
+        errors.append("prototype world does not set Sahiwal as its main city identity")
+main_menu_path = root / "Assets/Scripts/UI/MainMenuHUD.cs"
+if main_menu_path.is_file():
+    main_menu = main_menu_path.read_text(encoding="utf-8")
+    if "WELCOME TO SAHIWAL" not in main_menu or "Start in Sahiwal Free Roam" not in main_menu:
+        errors.append("main menu does not present Sahiwal as the game starting city")
+
 # Connected Pakistan route graph: Sahiwal is the default hub and all major legs have ordered stops.
 route_catalog_path = root / "Assets/Scripts/World/PakistanRouteCatalog.cs"
 if route_catalog_path.is_file():
