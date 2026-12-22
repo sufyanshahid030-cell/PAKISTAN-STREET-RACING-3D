@@ -102,8 +102,8 @@ namespace PakistanStreetRacing
             Vector3 axis = transform.up;
             Vector3 leftPoint = transform.TransformPoint(left < 2 ? frontLeftAnchor : rearLeftAnchor);
             Vector3 rightPoint = transform.TransformPoint(right < 2 ? frontRightAnchor : rearRightAnchor);
-            body.AddForceAtPosition(-axis * force, leftPoint, ForceMode.Force);
-            body.AddForceAtPosition(axis * force, rightPoint, ForceMode.Force);
+            body.AddForceAtPosition(axis * force, leftPoint, ForceMode.Force);
+            body.AddForceAtPosition(-axis * force, rightPoint, ForceMode.Force);
         }
     }
 }
