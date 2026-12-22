@@ -80,6 +80,10 @@ public static class PrototypeSceneValidator
                 mainMenu.ModesPanel.GetComponentsInChildren<Button>(true).Length < 5)
                 throw new InvalidOperationException("Game modes screen is missing championship, parking, time-trial, police or return controls.");
 
+            Canvas[] canvases = Find<Canvas>(roots);
+            if (canvases.Length != 1 || canvases[0].renderMode != RenderMode.ScreenSpaceOverlay)
+                throw new InvalidOperationException("Prototype must use one screen-space overlay HUD canvas.");
+
             // All menu screens must be separate siblings under the same Canvas.
             // This prevents a screen from being hidden behind another panel or
             // accidentally deactivating the HUD/menu controller itself.
@@ -129,9 +133,6 @@ public static class PrototypeSceneValidator
             Require<EventSystem>(roots, "event system");
             Require<GraphicRaycaster>(roots, "HUD graphic raycaster");
             Require<SafeAreaFitter>(roots, "Android HUD safe-area fitter");
-            Canvas[] canvases = Find<Canvas>(roots);
-            if (canvases.Length != 1 || canvases[0].renderMode != RenderMode.ScreenSpaceOverlay)
-                throw new InvalidOperationException("Prototype must use one screen-space overlay HUD canvas.");
             CanvasScaler canvasScaler = canvases[0].GetComponent<CanvasScaler>();
             if (canvasScaler == null || canvasScaler.uiScaleMode != CanvasScaler.ScaleMode.ScaleWithScreenSize ||
                 canvasScaler.referenceResolution.x < 1280f || canvasScaler.referenceResolution.y < 720f)
