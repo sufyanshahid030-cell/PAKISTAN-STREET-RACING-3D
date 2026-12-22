@@ -802,3 +802,21 @@ def test_police_station_hud_exposes_case_booking_and_gated_release():
     assert "REGISTER ARREST CASE / CUSTODY" in hud
     assert "nearbyPoliceStation.RegisterCase()" in hud
     assert "GUI.enabled = nearbyPoliceStation.HasRegisteredCase" in hud
+
+
+def test_traffic_checkpoint_requires_explicit_fine_payment():
+    checkpoint = read("Assets/Scripts/World/TrafficPoliceCheckpoint.cs")
+    assert "public int OutstandingFine" in checkpoint
+    assert "public bool TryPayInspectionFine()" in checkpoint
+    update = checkpoint[checkpoint.index("private void Update()"):checkpoint.index("public bool TryPayInspectionFine()")]
+    assert "Pay checkpoint fine Rs " in update
+    assert "progression.TrySpendCash(missingDocumentFine)" not in update
+    pay = checkpoint[checkpoint.index("public bool TryPayInspectionFine()"):checkpoint.index("public void ResetAfterRelease()")]
+    assert "progression.TrySpendCash(missingDocumentFine)" in pay
+    assert "vehicle.SetTrafficStop(false)" in pay
+
+
+def test_traffic_checkpoint_hud_has_explicit_fine_payment_button():
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "PAY CHECKPOINT FINE - Rs " in hud
+    assert "nearbyCheckpoint.TryPayInspectionFine()" in hud
