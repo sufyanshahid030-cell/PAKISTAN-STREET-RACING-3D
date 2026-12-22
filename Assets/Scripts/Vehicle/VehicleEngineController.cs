@@ -62,12 +62,32 @@ namespace PakistanStreetRacing
                 (fuelAvailable ? VehicleEngineState.Off : VehicleEngineState.Stalled);
         }
 
+        private void OnEnable()
+        {
+            if (garage == null) garage = GetComponent<GarageSelection>();
+            if (garage != null) garage.SelectionChanged += HandleVehicleSelectionChanged;
+        }
+
         private void Start()
         {
             ResolveVehicleId();
-            batteryChargePercent = Mathf.Clamp(PlayerPrefs.GetFloat(BatterySavePrefix + vehicleId, batteryChargePercent), 0f, 100f);
-            alternatorHealth = Mathf.Clamp(PlayerPrefs.GetFloat(AlternatorSavePrefix + vehicleId, alternatorHealth), 0f, 100f);
-            wiringHealth = Mathf.Clamp(PlayerPrefs.GetFloat(WiringSavePrefix + vehicleId, wiringHealth), 0f, 100f);
+            LoadElectricalState();
+        }
+
+        private void HandleVehicleSelectionChanged(VehicleDefinition definition, int paintIndex)
+        {
+            if (definition == null || string.IsNullOrWhiteSpace(definition.id) ||
+                definition.id == vehicleId) return;
+            SaveBattery();
+            vehicleId = definition.id;
+            LoadElectricalState();
+        }
+
+        private void LoadElectricalState()
+        {
+            batteryChargePercent = Mathf.Clamp(PlayerPrefs.GetFloat(BatterySavePrefix + vehicleId, 100f), 0f, 100f);
+            alternatorHealth = Mathf.Clamp(PlayerPrefs.GetFloat(AlternatorSavePrefix + vehicleId, 100f), 0f, 100f);
+            wiringHealth = Mathf.Clamp(PlayerPrefs.GetFloat(WiringSavePrefix + vehicleId, 100f), 0f, 100f);
             lastSavedBattery = batteryChargePercent;
             if (batteryChargePercent < minimumStartChargePercent && State == VehicleEngineState.Running)
             {
@@ -217,8 +237,16 @@ namespace PakistanStreetRacing
             lastSavedBattery = batteryChargePercent;
         }
 
-        private void OnDisable() { SaveBattery(); }
-        private void OnApplicationPause(bool paused) { if (paused) SaveBattery(); }
+        private void OnDisable()
+        {
+            SaveBattery();
+            if (garage != null) garage.SelectionChanged -= HandleVehicleSelectionChanged;
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveBattery();
+        }
 
         public bool ToggleEngine()
         {
