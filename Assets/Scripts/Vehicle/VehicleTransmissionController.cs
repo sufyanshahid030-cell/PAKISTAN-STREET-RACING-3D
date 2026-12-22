@@ -18,6 +18,7 @@ namespace PakistanStreetRacing
         [SerializeField] private float[] shiftUpSpeedKph = { 32f, 58f, 88f, 122f, 158f, 190f };
         [SerializeField] private float[] shiftDownSpeedKph = { 0f, 18f, 42f, 68f, 98f, 132f };
         private ArcadeVehicleController vehicle;
+        private VehicleEngineController engine;
         private int gear = 1;
         private float nextShiftTime, engineRpm, clutchEngagement = 1f, automaticClutchTimer;
         private bool manualClutchPressed;
@@ -45,6 +46,7 @@ namespace PakistanStreetRacing
         private void Awake()
         {
             vehicle = GetComponent<ArcadeVehicleController>();
+            engine = GetComponent<VehicleEngineController>();
             forwardGearCount = Mathf.Clamp(forwardGearCount, 4, 8);
             ValidateRatios();
             engineRpm = idleRpm;
@@ -52,6 +54,11 @@ namespace PakistanStreetRacing
         private void Update()
         {
             if (vehicle == null) return;
+            if (engine != null && !engine.CanDrive)
+            {
+                engineRpm = engine.IsStarting ? 260f : 0f;
+                return;
+            }
             float speed = vehicle.SpeedKph, throttle = vehicle.ThrottleInput;
             if (automaticClutchTimer > 0f)
             {
