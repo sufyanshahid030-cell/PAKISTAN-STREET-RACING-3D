@@ -46,3 +46,10 @@
 - Custom registration text is entered through the garage field, normalized to uppercase alphanumeric/space/hyphen and limited to eight characters.
 - Front and rear TextMesh plate labels display the saved registration; each vehicle has its own plate profile.
 - These are procedural placeholder meshes/text, not official provincial plate artwork or vehicle-specific aerodynamic kits. Unity visual, keyboard and Android on-screen keyboard tests remain outstanding.
+
+
+## Window tint and underglow customization
+- Six window tint presets: clear, smoke, midnight, blue, bronze and green. Tint is applied through renderer property blocks to the generated glass parts.
+- Six underglow presets: off, blue, cyan, purple, red and green. Four emissive strips are generated under the chassis and share one material.
+- Both selections persist independently per vehicle and restore when switching cars.
+- These are lightweight procedural effects, not dynamic light sources or provincial tint-compliance simulation. Android GPU cost and glass transparency appearance need Unity/device validation.
