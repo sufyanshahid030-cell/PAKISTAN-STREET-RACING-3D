@@ -122,6 +122,10 @@ namespace PakistanStreetRacing
                 GUILayout.Label("TYRE CONDITION: " + Mathf.RoundToInt(vehicleCondition.TyreHealth) + "%" +
                     (vehicleCondition.HasPuncture ? " - PUNCTURE" : ""));
                 GUILayout.Label("ENGINE OIL: " + Mathf.RoundToInt(vehicleCondition.OilHealth) + "% | ODOMETER: " + vehicleCondition.OdometerKm.ToString("0.0") + " KM");
+                GUILayout.Label("ENGINE TEMP: " + Mathf.RoundToInt(vehicleCondition.EngineTemperatureC) + " C | COOLANT: " + Mathf.RoundToInt(vehicleCondition.CoolantHealth) + "%");
+                if (vehicleCondition.IsOverheating) GUI.color = Color.red;
+                if (vehicleCondition.IsOverheating) GUILayout.Label("ENGINE OVERHEATING - STOP AND COOL DOWN");
+                GUI.color = Color.white;
                 if (!nearbyWorkshop.CanService) GUILayout.Label("Stop the car before servicing (max 1.5 km/h).");
                 GUI.enabled = nearbyWorkshop.CanService && vehicleCondition.NeedsRepair;
                 if (GUILayout.Button("BODY REPAIR - Rs " + vehicleCondition.RepairQuote(), GUILayout.Height(34f)))
@@ -131,13 +135,16 @@ namespace PakistanStreetRacing
                     feedback = nearbyWorkshop.TryReplaceTyres(progression) ? "Tyres replaced" : "Tyre service failed";
                 GUI.enabled = nearbyWorkshop.CanService &&
                     (vehicleCondition.NeedsRepair || vehicleCondition.NeedsTyres);
+                GUI.enabled = nearbyWorkshop.CanService && vehicleCondition.NeedsCoolingService;
+                if (GUILayout.Button("RADIATOR / COOLANT SERVICE - Rs " + vehicleCondition.CoolingSystemQuote(), GUILayout.Height(34f)))
+                    feedback = nearbyWorkshop.TryServiceCoolingSystem(progression) ? "Cooling system serviced" : "Cooling service failed";
                 GUI.enabled = nearbyWorkshop.CanService && vehicleCondition.NeedsOilService;
                 if (GUILayout.Button("OIL CHANGE - Rs " + vehicleCondition.OilChangeQuote(), GUILayout.Height(34f)))
                     feedback = nearbyWorkshop.TryChangeOil(progression) ? "Engine oil changed" : "Oil change failed";
                 GUI.enabled = nearbyWorkshop.CanService &&
                     (vehicleCondition.NeedsRepair || vehicleCondition.NeedsTyres || vehicleCondition.NeedsOilService);
                 if (GUILayout.Button("FULL VEHICLE SERVICE - Rs " +
-                    (vehicleCondition.RepairQuote() + vehicleCondition.TyreQuote() + vehicleCondition.OilChangeQuote()), GUILayout.Height(34f)))
+                    (vehicleCondition.RepairQuote() + vehicleCondition.TyreQuote() + vehicleCondition.OilChangeQuote() + vehicleCondition.CoolingSystemQuote()), GUILayout.Height(34f)))
                     feedback = nearbyWorkshop.TryFullService(progression) ? "Full service complete" : "Full service failed";
                 GUI.enabled = true;
             }
