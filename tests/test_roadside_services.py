@@ -385,6 +385,16 @@ def test_walkable_player_has_mobile_exit_and_safe_spawn_checks():
     assert "mobileMove" in on_foot
     assert "GUI.RepeatButton" in on_foot
 
+
+def test_ambulance_mobile_ui_can_cancel_and_releases_player_vehicle():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    assert 'GUILayout.Button("CANCEL AMBULANCE"' in ambulance
+    assert 'ResetDispatch("Ambulance request cancelled - vehicle released")' in ambulance
+    assert "if (vehicle != null) vehicle.SetTrafficStop(false);" in ambulance
+    assert "StopSirenAndReleaseClip();" in ambulance
+    assert "if (ambulance != null) Destroy(ambulance.gameObject);" in ambulance
+    assert "patient.InjurySeverity" in ambulance
+
 def test_ambulance_waits_for_traffic_vehicles_before_proceeding():
     ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
     assert "TryFindTrafficVehicleAhead(direction, out blockingVehicle, out vehicleHit)" in ambulance
@@ -582,24 +592,27 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_32_walkable_character_has_mobile_exit_controls(self):
         test_walkable_player_has_mobile_exit_and_safe_spawn_checks()
 
-    def test_source_33_ambulance_stops_for_traffic_vehicles(self):
+    def test_source_33_ambulance_mobile_ui_can_cancel_dispatch(self):
+        test_ambulance_mobile_ui_can_cancel_and_releases_player_vehicle()
+
+    def test_source_34_ambulance_stops_for_traffic_vehicles(self):
         test_ambulance_waits_for_traffic_vehicles_before_proceeding()
 
-    def test_source_34_ambulance_visual_details_are_present(self):
+    def test_source_35_ambulance_visual_details_are_present(self):
         test_ambulance_visual_has_windows_doors_lights_and_rescue_identity()
 
-    def test_source_35_city_ambulance_road_network_is_generated(self):
+    def test_source_36_city_ambulance_road_network_is_generated(self):
         test_city_scenes_generate_connected_ambulance_road_network_and_hospital_access()
 
-    def test_source_36_ambulance_uses_hospital_emergency_entrance(self):
+    def test_source_37_ambulance_uses_hospital_emergency_entrance(self):
         test_ambulance_uses_hospital_emergency_entrance_for_both_legs()
 
-    def test_source_37_ambulance_dispatch_path_is_patient_first(self):
+    def test_source_38_ambulance_dispatch_path_is_patient_first(self):
         test_ambulance_dispatch_drives_from_hospital_to_player_before_pickup()
 
-    def test_source_38_ambulance_selects_reachable_hospital_by_road_distance(self):
+    def test_source_39_ambulance_selects_reachable_hospital_by_road_distance(self):
         test_ambulance_selects_nearest_reachable_hospital_by_road_distance()
 
-    def test_source_39_ambulance_timeout_and_cleanup_are_complete(self):
+    def test_source_40_ambulance_timeout_and_cleanup_are_complete(self):
         test_ambulance_response_and_transport_have_timeout_and_full_cleanup()
 
