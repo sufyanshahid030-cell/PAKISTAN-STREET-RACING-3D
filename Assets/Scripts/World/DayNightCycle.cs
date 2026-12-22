@@ -11,6 +11,11 @@ namespace PakistanStreetRacing
         [SerializeField] private Gradient sunColor = new Gradient();
         [SerializeField] private AnimationCurve sunIntensity = AnimationCurve.EaseInOut(0f, 0.05f, 1f, 0.05f);
         public float TimeOfDay => timeOfDay;
+        private Color originalAmbientLight;
+        private Quaternion originalSunRotation;
+        private Color originalSunColor;
+        private float originalSunIntensity;
+        private bool capturedLighting;
 
         private static float SafeFinite(float value, float fallback)
         {
@@ -19,6 +24,7 @@ namespace PakistanStreetRacing
 
         private void Awake()
         {
+            CaptureOriginalLighting();
             fullDayDurationSeconds = Mathf.Max(60f, SafeFinite(fullDayDurationSeconds, 900f));
             timeOfDay = Mathf.Repeat(SafeFinite(timeOfDay, 0.32f), 1f);
             ambientColor = BuildAmbientGradient();
@@ -27,6 +33,36 @@ namespace PakistanStreetRacing
                 new Keyframe(0f, 0.02f), new Keyframe(0.22f, 0.8f),
                 new Keyframe(0.5f, 1.25f), new Keyframe(0.78f, 0.8f), new Keyframe(1f, 0.02f));
             ApplyLighting();
+        }
+
+        private void OnEnable()
+        {
+            if (capturedLighting) ApplyLighting();
+        }
+
+        private void CaptureOriginalLighting()
+        {
+            if (capturedLighting) return;
+            originalAmbientLight = RenderSettings.ambientLight;
+            if (sun != null)
+            {
+                originalSunRotation = sun.transform.rotation;
+                originalSunColor = sun.color;
+                originalSunIntensity = sun.intensity;
+            }
+            capturedLighting = true;
+        }
+
+        private void OnDisable()
+        {
+            if (!capturedLighting) return;
+            RenderSettings.ambientLight = originalAmbientLight;
+            if (sun != null)
+            {
+                sun.transform.rotation = originalSunRotation;
+                sun.color = originalSunColor;
+                sun.intensity = originalSunIntensity;
+            }
         }
 
         private void Update()
@@ -87,6 +123,7 @@ namespace PakistanStreetRacing
         public void Configure(Light directionalLight, float dayDuration)
         {
             sun = directionalLight;
+            if (!capturedLighting) CaptureOriginalLighting();
             fullDayDurationSeconds = Mathf.Max(60f, SafeFinite(dayDuration, 900f));
             ApplyLighting();
         }
