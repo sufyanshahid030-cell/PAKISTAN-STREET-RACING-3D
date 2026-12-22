@@ -61,11 +61,13 @@ namespace PakistanStreetRacing
             tyreHealth = Mathf.Clamp(PlayerPrefs.GetFloat(TyrePrefix + vehicleId, tyreHealth), 0f, 100f);
             oilHealth = Mathf.Clamp(PlayerPrefs.GetFloat(OilPrefix + vehicleId, 100f), 0f, 100f);
             odometerKm = Mathf.Max(0f, PlayerPrefs.GetFloat(OdometerPrefix + vehicleId, 0f));
+            coolantHealth = Mathf.Clamp(PlayerPrefs.GetFloat(CoolantPrefix + vehicleId, 100f), 0f, 100f);
             ApplyHandling();
         }
 
         private void Update()
         {
+            UpdateEngineCooling();
             if (vehicle != null && vehicle.SpeedKph > 0.5f)
             {
                 float travelled = vehicle.SpeedKph * Time.deltaTime / 3600f;
@@ -84,6 +86,9 @@ namespace PakistanStreetRacing
                 tyreHealth = Mathf.Clamp(PlayerPrefs.GetFloat(TyrePrefix + vehicleId, 100f), 0f, 100f);
                 oilHealth = Mathf.Clamp(PlayerPrefs.GetFloat(OilPrefix + vehicleId, 100f), 0f, 100f);
                 odometerKm = Mathf.Max(0f, PlayerPrefs.GetFloat(OdometerPrefix + vehicleId, 0f));
+                coolantHealth = Mathf.Clamp(PlayerPrefs.GetFloat(CoolantPrefix + vehicleId, 100f), 0f, 100f);
+                engineTemperatureC = 25f;
+                overheatDamageAccumulator = 0f;
                 unsavedDistanceKm = 0f;
             }
             ApplyHandling();
