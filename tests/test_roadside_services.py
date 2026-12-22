@@ -344,6 +344,25 @@ def test_ambulance_obeys_red_yellow_and_green_traffic_signals():
 
 
 
+
+def test_ambulance_waits_for_traffic_vehicles_before_proceeding():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    assert "TryFindTrafficVehicleAhead(direction, out blockingVehicle, out vehicleHit)" in ambulance
+    assert "Physics.SphereCastNonAlloc" in ambulance
+    assert "trafficDetectionRadius" in ambulance
+    assert "trafficStopDistance" in ambulance
+    assert "GetComponentInParent<ArcadeVehicleController>()" in ambulance
+    assert "vehicleHit.distance - trafficStopDistance" in ambulance
+
+
+def test_ambulance_visual_has_windows_doors_lights_and_rescue_identity():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    for token in ("Front Windscreen", "Left Cabin Window", "Right Cabin Window",
+                  "Rear Ambulance Doors", "Rear Medical Cross", "Front Grille",
+                  "Left Headlamp", "Right Headlamp", "Roof Lightbar Base",
+                  "CreateAmbulanceSideLabel", "EMERGENCY 1122"):
+        assert token in ambulance
+
 def test_city_scenes_generate_connected_ambulance_road_network_and_hospital_access():
     builder = read("Assets/Editor/PakistanAmbulanceRoadNetworkBuilder.cs")
     city_builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
@@ -514,18 +533,24 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_29_ambulance_siren_is_spatial_audio(self):
         test_ambulance_siren_uses_world_space_distance_audio()
 
-    def test_source_30_city_ambulance_road_network_is_generated(self):
+    def test_source_30_ambulance_stops_for_traffic_vehicles(self):
+        test_ambulance_waits_for_traffic_vehicles_before_proceeding()
+
+    def test_source_31_ambulance_visual_details_are_present(self):
+        test_ambulance_visual_has_windows_doors_lights_and_rescue_identity()
+
+    def test_source_32_city_ambulance_road_network_is_generated(self):
         test_city_scenes_generate_connected_ambulance_road_network_and_hospital_access()
 
-    def test_source_31_ambulance_uses_hospital_emergency_entrance(self):
+    def test_source_33_ambulance_uses_hospital_emergency_entrance(self):
         test_ambulance_uses_hospital_emergency_entrance_for_both_legs()
 
-    def test_source_32_ambulance_dispatch_path_is_patient_first(self):
+    def test_source_34_ambulance_dispatch_path_is_patient_first(self):
         test_ambulance_dispatch_drives_from_hospital_to_player_before_pickup()
 
-    def test_source_33_ambulance_selects_reachable_hospital_by_road_distance(self):
+    def test_source_35_ambulance_selects_reachable_hospital_by_road_distance(self):
         test_ambulance_selects_nearest_reachable_hospital_by_road_distance()
 
-    def test_source_34_ambulance_timeout_and_cleanup_are_complete(self):
+    def test_source_36_ambulance_timeout_and_cleanup_are_complete(self):
         test_ambulance_response_and_transport_have_timeout_and_full_cleanup()
 
