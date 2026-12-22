@@ -151,6 +151,8 @@ def test_speeding_through_checkpoint_triggers_police_pursuit_and_station_arrest(
     assert "body.position = destination.position" in pursuit
     assert "ReleaseAtStation()" in pursuit
     assert "ReleasePlayer()" in station
+    assert "ResetAfterRelease()" in station
+    assert "public void ResetAfterRelease()" in checkpoint
 
 
 def test_every_city_generates_three_police_station_types_and_two_hospitals():
