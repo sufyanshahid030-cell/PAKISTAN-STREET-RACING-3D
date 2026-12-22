@@ -405,6 +405,17 @@ if ai_driver_path.is_file():
         if token not in ai_driver_source:
             errors.append(f"AI reverse recovery rear-clearance safety is missing: {token}")
 
+# AI overtake lane retention must prevent an immediate weave back after clearing traffic.
+ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
+if ai_driver_path.is_file():
+    ai_driver_source = ai_driver_path.read_text(encoding="utf-8")
+    for token in ("laneReturnHoldSeconds = SafeFinite(laneReturnHoldSeconds, 1.5f, 0f, 10f)",
+                  "laneReturnHoldTimer = Mathf.Max(0f, laneReturnHoldTimer - Time.fixedDeltaTime)",
+                  "laneReturnHoldTimer = laneReturnHoldSeconds", "if (laneReturnHoldTimer > 0f)",
+                  "targetLaneOffset = currentLaneOffset"):
+        if token not in ai_driver_source:
+            errors.append(f"AI overtake lane-retention guard is missing: {token}")
+
 # AI cornering should progressively reduce throttle and apply braking with turn severity.
 ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
 if ai_driver_path.is_file():
