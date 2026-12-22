@@ -903,3 +903,14 @@ def test_hospital_hud_shows_admission_number_and_latest_visit_record():
     assert "ADMISSION #" in hud
     assert "LATEST RECORD #" in hud
     assert "HospitalVisitLedger.Count" in hud
+
+
+def test_hospital_history_exposes_recent_entries_and_total_billed():
+    ledger = read("Assets/Scripts/World/HospitalVisitLedger.cs")
+    assert "public static int TotalBilled" in ledger
+    assert "public static HospitalVisitEntry Recent(int newestFirstIndex)" in ledger
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "PATIENT HISTORY:" in hud
+    assert "HospitalVisitLedger.TotalBilled" in hud
+    assert "HospitalVisitLedger.Recent(historyIndex)" in hud
+    assert "Mathf.Min(3, HospitalVisitLedger.Count)" in hud
