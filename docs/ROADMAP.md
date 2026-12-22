@@ -120,3 +120,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: re-enabled pooled AI cars clear stale throttle/brake/steering and reset stuck-recovery, lane-offset and junction-permission state before resuming.
 
 - [x] Source: traffic spawn positions now follow route arc length at the configured spacing instead of assuming waypoint indices are evenly spaced; non-loop routes stop at their end and loop routes wrap by measured route length.
+
+- [x] Source: AI obstacle braking distance now scales with current planar vehicle speed, reaction time and a configurable stopping margin, so fast traffic begins slowing earlier instead of relying on one fixed short detection distance.
