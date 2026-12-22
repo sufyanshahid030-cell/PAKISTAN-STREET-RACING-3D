@@ -1765,3 +1765,13 @@ def test_vehicle_lights_create_visible_emissive_lens_meshes_for_all_lamp_groups(
     assert "renderer.sharedMaterial = material" in lighting
     assert "renderer.enabled = enabled" in lighting
     assert "Destroy(material)" in lighting
+
+
+def test_vehicle_lighting_prefers_authored_per_car_lamp_anchors_with_bounds_fallback():
+    lighting = read("Assets/Scripts/Vehicle/VehicleLightingController.cs")
+    assert "FindAuthoredLampAnchor(string label)" in lighting
+    assert "GetComponentsInChildren<Transform>(true)" in lighting
+    assert "authoredAnchor != null" in lighting
+    assert "lamp.transform.SetParent(authoredAnchor, false)" in lighting
+    assert "bounds.extents.x" in lighting and "bounds.extents.z" in lighting
+    assert "candidateKey = candidateName.Replace(\"left\", \"\").Replace(\"right\", \"\")" in lighting
