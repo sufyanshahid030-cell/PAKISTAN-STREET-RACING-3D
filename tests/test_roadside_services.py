@@ -1211,3 +1211,12 @@ def test_roadside_shop_reloads_saved_stock_before_allowing_purchase():
     assert buy.index("EnsureStockLoaded()") < buy.index("product.stock < 1")
     assert "product.stock--;" in buy
     assert "PlayerPrefs.SetInt(StockKey(product.itemId), product.stock)" in buy
+
+
+def test_in_vehicle_shop_ui_displays_stock_and_disables_unavailable_purchases():
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    shop = hud[hud.index("if (nearbyShop != null)"):hud.index("if (!string.IsNullOrEmpty(feedback))")]
+    assert '" | Stock " + product.stock' in shop
+    assert "GUI.enabled = product.stock > 0" in shop
+    assert "progression.Cash >= product.price" in shop
+    assert "GUI.enabled = true;" in shop
