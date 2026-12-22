@@ -1708,3 +1708,9 @@ def test_lights_consume_parked_battery_and_dim_when_voltage_is_low():
     assert "engine.BatteryChargePercent < 15f" in lighting
     assert "public void ConsumeAccessoryPower(float batteryPercent)" in engine
     assert "State == VehicleEngineState.Running" in lighting
+
+
+def test_driving_dashboard_displays_electrical_fault_warning():
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    assert "engine.ElectricalWarning" in hud
+    assert "new Rect(Screen.width - 205f, 166f, 205f, 20f)" in hud
