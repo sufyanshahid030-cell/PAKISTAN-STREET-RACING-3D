@@ -78,3 +78,10 @@ The shared gameplay feature contract applies across hubs: Free Roam, Career/Stor
 The generator validates the city catalog before generating any city, and uses the same district building count for Sahiwal, Samundri and the other hubs. City-specific differences are intentional visual/geographic identity, never missing core gameplay or lower content standards.
 
 **Current quality label:** the procedural city generator still produces greybox geometry and landmark silhouettes. It does not yet represent finished detailed 3D cities, complete road networks, or the full verified settlement database. Unity scene generation and device performance remain unverified until run in the Unity Editor and on Android.
+
+
+## Roadside kilometre and settlement signage
+
+Every one of the nine hubs and every inter-city corridor must use the same road-sign standard: advance direction boards, destination boards, route/road identifiers, settlement-entry signs, junction/interchange signs and route-confirmation boards. Boards show the next verified town, village, chak, adda or junction and its remaining distance in kilometres; after a stop is passed, the next destination becomes the displayed target. The same data supports a destination-distance HUD.
+
+The runtime formatter is in `PakistanRoadSignage`. It accepts ordered settlement names, their actual `PakistanSettlementKind`, cumulative road-chainage kilometres and the player's current chainage. It rejects missing, non-finite, non-increasing or out-of-range distance profiles rather than silently using the route catalog's rough planning estimates. Distances must be measured along the drivable road graph (not straight-line GPS distance); the sign renderer/physical sign placement and complete GIS chainage profiles still need to be connected and tested in Unity. Until those profiles are imported and audited, no exact kilometre value should be represented as verified.
