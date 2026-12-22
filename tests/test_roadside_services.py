@@ -1658,10 +1658,10 @@ def test_vehicle_lighting_controller_generates_headlights_tail_brake_and_four_wa
     assert 'CreatePair("Headlight"' in lighting
     assert 'CreatePair("TailLight"' in lighting
     assert 'CreatePair("BrakeLight"' in lighting
-    assert 'CreatePair("LeftIndicator"' in lighting
-    assert 'CreatePair("RightIndicator"' in lighting
-    assert 'CreatePair("RearLeftIndicator"' in lighting
-    assert 'CreatePair("RearRightIndicator"' in lighting
+    assert 'CreateLamp("FrontLeftIndicator"' in lighting
+    assert 'CreateLamp("FrontRightIndicator"' in lighting
+    assert 'CreateLamp("RearLeftIndicator"' in lighting
+    assert 'CreateLamp("RearRightIndicator"' in lighting
     assert "vehicle.BrakeInput > 0.08f" in lighting
     assert "ToggleHeadlights()" in hud and "ToggleHazards()" in hud
     assert "ToggleLeftIndicator()" in hud and "ToggleRightIndicator()" in hud
@@ -1688,3 +1688,23 @@ def test_vehicle_lighting_supports_reverse_lamps_and_high_low_beams():
     assert "highBeamOn ? 58f : 38f" in lighting
     assert "lighting.ToggleHighBeam()" in hud
     assert 'lighting.HighBeamOn ? "HIGH BEAM" : "LOW BEAM"' in hud
+
+
+def test_turn_indicators_use_one_lamp_per_corner_and_auto_cancel_after_turn():
+    lighting = read("Assets/Scripts/Vehicle/VehicleLightingController.cs")
+    assert "CreateLamp(string label" in lighting
+    assert "BeginIndicatorTurn()" in lighting
+    assert "Vector3.SignedAngle(indicatorStartForward, transform.forward, Vector3.up)" in lighting
+    assert "turnAngle >= 65f" in lighting
+    assert "Time.time - indicatorStartedAt >= 12f" in lighting
+    assert "travelledWhileIndicating >= 0.18f" in lighting
+
+
+def test_lights_consume_parked_battery_and_dim_when_voltage_is_low():
+    lighting = read("Assets/Scripts/Vehicle/VehicleLightingController.cs")
+    engine = read("Assets/Scripts/Vehicle/VehicleEngineController.cs")
+    assert "UpdateAccessoryPower()" in lighting
+    assert "engine.ConsumeAccessoryPower(drainPerMinute * Time.deltaTime / 60f)" in lighting
+    assert "engine.BatteryChargePercent < 15f" in lighting
+    assert "public void ConsumeAccessoryPower(float batteryPercent)" in engine
+    assert "State == VehicleEngineState.Running" in lighting
