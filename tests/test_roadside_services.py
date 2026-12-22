@@ -1065,3 +1065,19 @@ def test_on_foot_service_hud_inherits_facilities_detected_before_exit():
     exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
     assert "vehicleServices.NearbyHospital" in exit_controller
     assert "vehicleServices.NearbyPoliceStation" in exit_controller
+
+
+def test_ambulance_route_skips_hospitals_that_cannot_accept_patient():
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    assert "public bool CanAcceptAmbulance(PlayerMedicalProfile arrivingPatient)" in hospital
+    assert "patient == null || patient == arrivingPatient" in hospital
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    assert "candidate.CanAcceptAmbulance(patient)" in ambulance
+
+
+def test_ambulance_does_not_teleport_patient_when_hospital_rejects_handover():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    transfer = ambulance[ambulance.index("private void CompleteHospitalTransfer()"):ambulance.index("private void OnDestroy()")]
+    assert "if (!admitted)" in transfer
+    assert transfer.index("if (!admitted)") < transfer.index("patientBody.position = hospitalArrival")
+    assert "Hospital unavailable - admission could not be completed" in transfer
