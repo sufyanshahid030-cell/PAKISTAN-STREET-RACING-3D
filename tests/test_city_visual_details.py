@@ -19,7 +19,7 @@ class CityVisualDetailTests(unittest.TestCase):
     def test_decorative_meshes_are_static_and_have_no_colliders(self):
         self.assertIn("PrepareDecorative(obj)", self.source)
         self.assertIn("Object.DestroyImmediate(collider)", self.source)
-        self.assertIn("StaticFlags.BatchingStatic", self.source)
+        self.assertIn("StaticEditorFlags.BatchingStatic", self.source)
 
     def test_lamp_visual_uses_emission_not_disabled_point_lights(self):
         self.assertIn("MakeEmissiveMaterial", self.source)
