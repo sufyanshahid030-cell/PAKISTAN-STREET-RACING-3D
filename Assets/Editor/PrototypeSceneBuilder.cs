@@ -60,6 +60,7 @@ public static class PrototypeSceneBuilder
         ArcadeVehicleController vehicle = car.AddComponent<ArcadeVehicleController>();
         car.AddComponent<FuelTankController>();
         car.AddComponent<VehicleDocumentProfile>();
+        car.AddComponent<PlayerMedicalProfile>();
         car.AddComponent<PlayerRoadsideInventory>();
         car.AddComponent<RoadsideInteractionHUD>();
         DriftScoreController driftScoring = car.AddComponent<DriftScoreController>();
