@@ -10,6 +10,8 @@ namespace PakistanStreetRacing
         [SerializeField] private float cruiseThrottle = 0.72f;
         [SerializeField] private float cornerBrake = 0.25f;
         [SerializeField, Range(0f, 1f)] private float cornerThrottle = 0.38f;
+        [SerializeField, Range(0f, 0.08f)] private float raceCatchUpPerPosition = 0.025f;
+        private RaceSessionManager raceSession;
         [SerializeField, Min(10f)] private float fullCornerAngle = 65f;
         [SerializeField] private float steeringSensitivity = 1.8f;
         [SerializeField, Range(0.2f, 1f)] private float obstacleCrawlThrottle = 0.28f;
@@ -67,6 +69,7 @@ namespace PakistanStreetRacing
             cruiseThrottle = SafeFinite(cruiseThrottle, 0.72f, 0f, 1f);
             cornerBrake = SafeFinite(cornerBrake, 0.25f, 0f, 1f);
             cornerThrottle = SafeFinite(cornerThrottle, 0.38f, 0f, 1f);
+            raceCatchUpPerPosition = SafeFinite(raceCatchUpPerPosition, 0.025f, 0f, 0.08f);
             fullCornerAngle = SafeFinite(fullCornerAngle, 65f, 10f, 120f);
             steeringSensitivity = SafeFinite(steeringSensitivity, 1.8f, 0.1f, 5f);
             obstacleCrawlThrottle = SafeFinite(obstacleCrawlThrottle, 0.28f, 0.05f, 1f);
@@ -262,7 +265,9 @@ namespace PakistanStreetRacing
             // Scale corner speed continuously with turn severity instead of
             // waiting for one fixed steering-angle threshold before braking.
             float cornerSeverity = Mathf.Clamp01(Mathf.Abs(angle) / fullCornerAngle);
-            float cornerThrottleTarget = Mathf.Lerp(cruiseThrottle, cornerThrottle, cornerSeverity);
+            float racePaceMultiplier = GetRacePaceMultiplier();
+            float effectiveCruiseThrottle = Mathf.Clamp01(cruiseThrottle * racePaceMultiplier);
+            float cornerThrottleTarget = Mathf.Lerp(effectiveCruiseThrottle, cornerThrottle, cornerSeverity);
             float brake = cornerSeverity > 0.55f
                 ? cornerBrake * Mathf.InverseLerp(0.55f, 1f, cornerSeverity) : 0f;
             vehicle.SetSteering(steer);
@@ -478,6 +483,21 @@ namespace PakistanStreetRacing
                 transform.SetPositionAndRotation(spawnPosition, spawnRotation);
             }
             if (vehicle != null) vehicle.ClearInputs();
+        }
+
+        public void SetRaceSession(RaceSessionManager session)
+        {
+            raceSession = session;
+        }
+
+        private float GetRacePaceMultiplier()
+        {
+            if (raceSession == null || raceCatchUpPerPosition <= 0f) return 1f;
+            int position = raceSession.GetRacePosition(transform);
+            int fieldSize = raceSession.CompetitorCount;
+            if (position <= 0 || fieldSize <= 1) return 1f;
+            int placesBehindLeader = Mathf.Clamp(position - 1, 0, fieldSize - 1);
+            return 1f + Mathf.Min(0.12f, placesBehindLeader * raceCatchUpPerPosition);
         }
 
         public void Configure(Transform[] route, bool shouldLoop = true)
