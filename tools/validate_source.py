@@ -65,6 +65,7 @@ required = [
     "docs/PAKISTAN_SETTLEMENT_DATA.md",
     "docs/NINE_REGION_SETTLEMENT_ROLLOUT.md",
     "Assets/Editor/PakistanCityWorldBuilder.cs",
+    "Assets/Editor/PakistanScenicTourBuilder.cs",
     "Assets/Editor/PakistanRoadsideServiceBuilder.cs",
     "Assets/Editor/PakistanCarShowroomBuilder.cs",
     "Assets/Scripts/World/CarShowroom.cs",
@@ -710,3 +711,13 @@ if roadside_hud_path.is_file():
     for token in ("TryRefuelToFull(progression)", "nearbyShop.TryBuy(i, progression, inventory)", "nearbyCheckpoint.Status"):
         if token not in roadside_hud:
             errors.append(f"roadside interaction HUD is missing: {token}")
+
+# Every city scene must receive the shared scenic tour-stop set.
+scenic_builder_path = root / "Assets/Editor/PakistanScenicTourBuilder.cs"
+if scenic_builder_path.is_file():
+    scenic_builder = scenic_builder_path.read_text(encoding="utf-8")
+    for token in ("ScenicStopsPerCity = 3", "BuildStop(city, i, centre, feature)", "Visitor parking bay", "Scenic viewing deck", "TOUR STOP SIGN -"):
+        if token not in scenic_builder:
+            errors.append(f"scenic tour stop generation is missing: {token}")
+if city_builder_path.is_file() and "PakistanScenicTourBuilder.BuildCity(city);" not in city_builder_path.read_text(encoding="utf-8"):
+    errors.append("city world builder does not generate scenic tour stops")
