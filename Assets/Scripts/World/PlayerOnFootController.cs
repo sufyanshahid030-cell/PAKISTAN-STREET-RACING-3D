@@ -15,9 +15,17 @@ namespace PakistanStreetRacing
         private PlayerVehicleExitController vehicleOwner;
         private Transform leftArm, rightArm, leftLeg, rightLeg, head;
         private float yaw, walkPhase;
+        private bool custodyLocked;
         private string message = "Walk to a showroom and choose a car";
         private Vector2 mobileMove;
         public bool IsMoving { get; private set; }
+
+        public void SetCustodyLocked(bool locked)
+        {
+            custodyLocked = locked;
+            if (locked) message = "POLICE CUSTODY - register case and complete release at station";
+            else message = "You are free to leave the police station";
+        }
 
         public void Configure(GarageSelection selection, PlayerVehicleExitController owner)
         {
@@ -52,6 +60,13 @@ namespace PakistanStreetRacing
         }
         private void Update()
         {
+            if (custodyLocked)
+            {
+                mobileMove = Vector2.zero;
+                IsMoving = false;
+                AnimateCharacter(0f);
+                return;
+            }
             Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
             if (Application.isMobilePlatform && mobileMove.sqrMagnitude > input.sqrMagnitude) input = mobileMove;
             input = Vector2.ClampMagnitude(input, 1f);
@@ -113,7 +128,7 @@ namespace PakistanStreetRacing
                     }
                 }
             }
-            if (vehicleOwner != null && GUI.Button(new Rect(Screen.width - 180f, Screen.height - 90f, 160f, 58f), "ENTER CAR"))
+            if (!custodyLocked && vehicleOwner != null && GUI.Button(new Rect(Screen.width - 180f, Screen.height - 90f, 160f, 58f), "ENTER CAR"))
                 vehicleOwner.EnterVehicle();
         }
     }
