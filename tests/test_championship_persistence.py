@@ -27,7 +27,7 @@ class ChampionshipPersistenceTests(unittest.TestCase):
         self.assertIn("TryAwardUniqueReward(string rewardId", self.progression)
 
     def test_series_points_best_is_scoped_to_series(self):
-        self.assertIn('PlayerPrefs.GetInt(Key("Best"), 0)', self.championship)
+        self.assertIn('PlayerPrefs.GetInt(Key("Best"), Mathf.Max(0, PlayerPrefs.GetInt(BestSeriesKey, 0)))', self.championship)
         self.assertIn('PlayerPrefs.SetInt(Key("Best"), TotalPoints)', self.championship)
 
     def test_hud_exposes_run_and_event_by_event_standings(self):
