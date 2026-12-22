@@ -70,6 +70,8 @@ required = [
     "Assets/Scripts/World/CarShowroom.cs",
     "Assets/Scripts/World/PlayerOnFootController.cs",
     "Assets/Scripts/World/PlayerVehicleExitController.cs",
+    "Assets/Scripts/World/TourModeController.cs",
+    "Assets/Scripts/Camera/VehicleCameraFollow.cs",
     "Assets/Editor/PrototypeSceneBuilder.cs",
     "Assets/Editor/AndroidBuildSetup.cs",
     "Assets/Scripts/Vehicle/NitroBoostController.cs",
@@ -126,6 +128,18 @@ if vehicle_exit_path.is_file():
     for token in ("public void ExitVehicle()", "public void EnterVehicle()", "SetCameraTarget(human.transform)", "SetCameraTarget(transform)"):
         if token not in vehicle_exit:
             errors.append(f"vehicle exit/entry flow is missing: {token}")
+tour_path = root / "Assets/Scripts/World/TourModeController.cs"
+camera_follow_path = root / "Assets/Scripts/Camera/VehicleCameraFollow.cs"
+if tour_path.is_file():
+    tour = tour_path.read_text(encoding="utf-8")
+    for token in ("public void SetTourMode(bool enabled)", "public void TakeSceneryPhoto()", "public void TakeSelfie()", "ScreenCapture.CaptureScreenshot(lastPhotoPath, 2)", "Application.persistentDataPath"):
+        if token not in tour:
+            errors.append(f"tour mode photo/selfie feature is missing: {token}")
+if camera_follow_path.is_file():
+    camera_follow = camera_follow_path.read_text(encoding="utf-8")
+    for token in ("SetPhotoComposition(Transform newTarget, bool selfie)", "EndPhotoComposition()"):
+        if token not in camera_follow:
+            errors.append(f"photo camera composition is missing: {token}")
 if city_builder_path.is_file():
     city_builder = city_builder_path.read_text(encoding="utf-8")
     for token in ("PakistanCityExperienceContract.ValidateCatalog()", "PakistanCityExperienceContract.BuildingsPerDistrict", "BuildDistrict(city", "BuildLandmarks(city", "BuildRegionalFeatures(city"):
