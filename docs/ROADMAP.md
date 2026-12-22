@@ -154,3 +154,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: race AI difficulty is now configurable per session (0.75x–1.25x), applied only to registered AI rivals, and combined with bounded position-based catch-up pacing under a 1.35x final cap; obstacle crawl and corner braking still override excess pace.
 
 - [x] Source: when both overtake corridors have effectively equal safe clearance, registered race rivals now choose a passing side from race-position parity to reduce same-side pack convergence; measured corridor clearance always overrides the tie-breaker, and ambient traffic retains its obstacle-based fallback.
+
+- [x] Source: registered race rivals scale forward obstacle detection and braking reaction distance with AI difficulty (Easy reacts slightly later; Hard scans/reacts earlier); ambient traffic keeps the original timing and distance.
