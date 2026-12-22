@@ -341,6 +341,36 @@ def test_ambulance_obeys_red_yellow_and_green_traffic_signals():
     assert "public bool RequiresStop => State != TrafficSignalState.Green" in signal
 
 
+
+def test_ambulance_dispatch_drives_from_hospital_to_player_before_pickup():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    request = ambulance[ambulance.index("public bool RequestAmbulance()"):
+                        ambulance.index("private void SpawnAmbulance()")]
+    assert "BuildRoadPath(candidate.transform.position, transform.position)" in request
+    assert "SpawnAmbulance();" in request
+    assert "state = ResponseState.Responding" in request
+    assert "state = ResponseState.ReadyForPickup" in ambulance
+    assert "Ambulance arrived - stop safely to board" in ambulance
+
+
+def test_ambulance_selects_nearest_reachable_hospital_by_road_distance():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    assert "MeasureActivePathDistance()" in ambulance
+    assert "bestRoadDistance" in ambulance
+    assert "bestRoute.AddRange(activeRoadPath)" in ambulance
+    assert "No connected ambulance road route to a hospital" in ambulance
+
+
+def test_ambulance_response_and_transport_have_timeout_and_full_cleanup():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    assert "maximumLegSeconds" in ambulance
+    assert "Ambulance response timed out" in ambulance
+    assert "Hospital transport timed out" in ambulance
+    assert "ResetDispatch(string reason)" in ambulance
+    assert "StopSirenAndReleaseClip()" in ambulance
+    assert "generatedClip != null) Destroy(generatedClip)" in ambulance
+    assert "activeRoadPath.Clear()" in ambulance
+
 def test_ambulance_siren_uses_world_space_distance_audio():
     ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
     assert "source.spatialBlend = 1f" in ambulance
@@ -457,4 +487,13 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_29_ambulance_siren_is_spatial_audio(self):
         test_ambulance_siren_uses_world_space_distance_audio()
+
+    def test_source_30_ambulance_dispatch_path_is_patient_first(self):
+        test_ambulance_dispatch_drives_from_hospital_to_player_before_pickup()
+
+    def test_source_31_ambulance_selects_reachable_hospital_by_road_distance(self):
+        test_ambulance_selects_nearest_reachable_hospital_by_road_distance()
+
+    def test_source_32_ambulance_timeout_and_cleanup_are_complete(self):
+        test_ambulance_response_and_transport_have_timeout_and_full_cleanup()
 
