@@ -820,3 +820,27 @@ def test_traffic_checkpoint_hud_has_explicit_fine_payment_button():
     hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
     assert "PAY CHECKPOINT FINE - Rs " in hud
     assert "nearbyCheckpoint.TryPayInspectionFine()" in hud
+
+
+def test_police_fine_ledger_persists_receipts_and_caps_history():
+    ledger = read("Assets/Scripts/World/PoliceFineLedger.cs")
+    assert "PlayerPrefs.SetString(StorageKey, JsonUtility.ToJson(Store))" in ledger
+    assert "MaximumReceipts = 40" in ledger
+    assert "public static PoliceFineReceipt Latest" in ledger
+    assert "public static int TotalPaid" in ledger
+    assert "receiptNumber = number" in ledger
+    assert "paidAt = DateTime.Now.ToString" in ledger
+
+
+def test_checkpoint_creates_receipt_only_after_successful_payment():
+    checkpoint = read("Assets/Scripts/World/TrafficPoliceCheckpoint.cs")
+    pay = checkpoint[checkpoint.index("public bool TryPayInspectionFine()"):checkpoint.index("public void ResetAfterRelease()")]
+    assert pay.index("progression.TrySpendCash(missingDocumentFine)") < pay.index("PoliceFineLedger.Record")
+    assert "LastReceipt = PoliceFineLedger.Record" in pay
+
+
+def test_roadside_hud_displays_fine_receipt_and_lifetime_totals():
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "FINE RECEIPT #" in hud
+    assert "PoliceFineLedger.Count" in hud
+    assert "PoliceFineLedger.TotalPaid" in hud
