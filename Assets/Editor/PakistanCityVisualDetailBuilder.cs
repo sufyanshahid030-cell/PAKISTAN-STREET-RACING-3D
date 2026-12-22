@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -14,6 +15,8 @@ public static class PakistanCityVisualDetailBuilder
     private static Material lampMaterial;
     private static Material foliage;
     private static Material trunk;
+    private static Material lampGlow;
+    private static readonly Dictionary<string, Material> MaterialCache = new Dictionary<string, Material>();
 
     public static void BuildCity(PakistanStreetRacing.PakistanCityDefinition city)
     {
@@ -23,6 +26,7 @@ public static class PakistanCityVisualDetailBuilder
         lampMaterial = MakeMaterial("PSR Street Lamp Metal", new Color(0.12f, 0.14f, 0.15f), 0.72f);
         foliage = MakeMaterial("PSR Tree Foliage", new Color(0.13f, 0.29f, 0.16f), 0.02f);
         trunk = MakeMaterial("PSR Tree Trunk", new Color(0.27f, 0.18f, 0.11f), 0f);
+        lampGlow = MakeEmissiveMaterial("PSR Warm Lamp Emission", new Color(1f, 0.72f, 0.38f));
 
         float half = city.worldSize * 0.5f;
         float roadHalf = city.roadWidth * 1.45f * 0.5f;
@@ -72,14 +76,13 @@ public static class PakistanCityVisualDetailBuilder
         Cylinder(root.transform, "Pole", new Vector3(0f, 4.2f, 0f), new Vector3(0.11f, 4.2f, 0.11f), lampMaterial);
         CubeChild(root.transform, "Arm", new Vector3(0.55f, 8.25f, 0f), new Vector3(1.15f, 0.09f, 0.09f), lampMaterial);
         CubeChild(root.transform, "Lamp Housing", new Vector3(1.08f, 8.12f, 0f), new Vector3(0.5f, 0.16f, 0.34f), asphaltMarking);
-        Light glow = new GameObject("Street Lamp Light").AddComponent<Light>();
-        glow.transform.SetParent(root.transform, false);
-        glow.transform.localPosition = new Vector3(1.08f, 7.98f, 0f);
-        glow.type = LightType.Point;
-        glow.range = 13f;
-        glow.intensity = 0.65f;
-        glow.color = new Color(1f, 0.82f, 0.58f);
-        glow.enabled = false; // enabled by a future day/night street-light controller
+        GameObject bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        bulb.name = "Warm Lamp Lens - emissive";
+        bulb.transform.SetParent(root.transform, false);
+        bulb.transform.localPosition = new Vector3(1.08f, 7.98f, 0f);
+        bulb.transform.localScale = new Vector3(0.28f, 0.09f, 0.22f);
+        bulb.GetComponent<Renderer>().sharedMaterial = lampGlow;
+        PrepareDecorative(bulb);
     }
 
     private static void BuildPerimeterGreenery(PakistanStreetRacing.PakistanCityDefinition city, float half)
@@ -121,8 +124,8 @@ public static class PakistanCityVisualDetailBuilder
             Vector3 p = building.transform.position;
             float floorHeight = 2.8f;
             int floors = Mathf.Clamp(Mathf.FloorToInt(size.y / floorHeight), 1, 8);
-            Material window = MakeMaterial("Facade Glass " + i, new Color(0.12f, 0.23f, 0.29f), 0.82f);
-            Material trim = MakeMaterial("Facade Trim " + i, new Color(0.72f, 0.68f, 0.57f), 0.1f);
+            Material window = MakeMaterial("PSR Shared Facade Glass", new Color(0.12f, 0.23f, 0.29f), 0.82f);
+            Material trim = MakeMaterial("PSR Shared Facade Trim", new Color(0.72f, 0.68f, 0.57f), 0.1f);
             for (int floor = 0; floor < floors; floor++)
             {
                 float y = p.y - size.y * 0.5f + 1.45f + floor * floorHeight;
@@ -133,6 +136,16 @@ public static class PakistanCityVisualDetailBuilder
                         new Vector3(size.x * 0.17f, 1.15f, 0.07f), window);
                     Cube("Window Sill", new Vector3(x, y - 0.63f, p.z - size.z * 0.5f - 0.07f),
                         new Vector3(size.x * 0.2f, 0.09f, 0.12f), trim);
+                    Cube("Rear Facade Window", new Vector3(x, y, p.z + size.z * 0.5f + 0.035f),
+                        new Vector3(size.x * 0.17f, 1.15f, 0.07f), window);
+                }
+                for (int column = -1; column <= 1; column++)
+                {
+                    float z = p.z + column * size.z * 0.27f;
+                    Cube("Side Facade Window", new Vector3(p.x - size.x * 0.5f - 0.035f, y, z),
+                        new Vector3(0.07f, 1.15f, size.z * 0.17f), window);
+                    Cube("Side Facade Window", new Vector3(p.x + size.x * 0.5f + 0.035f, y, z),
+                        new Vector3(0.07f, 1.15f, size.z * 0.17f), window);
                 }
             }
         }
@@ -140,12 +153,30 @@ public static class PakistanCityVisualDetailBuilder
 
     private static Material MakeMaterial(string name, Color color, float metallic)
     {
+        if (MaterialCache.TryGetValue(name, out Material cached)) return cached;
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         Material material = new Material(shader) { name = name, color = color };
         if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.35f);
+        MaterialCache.Add(name, material);
         return material;
+    }
+
+    private static Material MakeEmissiveMaterial(string name, Color color)
+    {
+        Material material = MakeMaterial(name, color, 0.05f);
+        material.EnableKeyword("_EMISSION");
+        if (material.HasProperty("_EmissionColor")) material.SetColor("_EmissionColor", color * 1.6f);
+        return material;
+    }
+
+    private static void PrepareDecorative(GameObject obj)
+    {
+        Collider collider = obj.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
+        GameObjectUtility.SetStaticEditorFlags(obj,
+            StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
     }
 
     private static void Cube(string name, Vector3 position, Vector3 scale, Material material)
@@ -155,6 +186,7 @@ public static class PakistanCityVisualDetailBuilder
         obj.transform.position = position;
         obj.transform.localScale = scale;
         obj.GetComponent<Renderer>().sharedMaterial = material;
+        PrepareDecorative(obj);
     }
 
     private static void CubeChild(Transform parent, string name, Vector3 position, Vector3 scale, Material material)
@@ -165,6 +197,7 @@ public static class PakistanCityVisualDetailBuilder
         obj.transform.localPosition = position;
         obj.transform.localScale = scale;
         obj.GetComponent<Renderer>().sharedMaterial = material;
+        PrepareDecorative(obj);
     }
 
     private static void Cylinder(Transform parent, string name, Vector3 position, Vector3 scale, Material material)
@@ -175,6 +208,7 @@ public static class PakistanCityVisualDetailBuilder
         obj.transform.localPosition = position;
         obj.transform.localScale = scale;
         obj.GetComponent<Renderer>().sharedMaterial = material;
+        PrepareDecorative(obj);
     }
 }
 #endif
