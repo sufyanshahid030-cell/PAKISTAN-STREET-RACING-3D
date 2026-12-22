@@ -55,8 +55,13 @@ namespace PakistanStreetRacing
         private void OnTriggerEnter(Collider other)
         {
             PlayerMedicalProfile found = other.GetComponentInParent<PlayerMedicalProfile>();
-            if (found != null)
+            if (found != null && (patient == null || patient == found))
             {
+                if (patient == null)
+                {
+                    careProcedureCompleted = false;
+                    admissionNumber = 0;
+                }
                 patient = found;
                 wallet = found.GetComponent<PlayerProgression>();
                 if (wallet == null) wallet = FindObjectOfType<PlayerProgression>();
@@ -66,10 +71,13 @@ namespace PakistanStreetRacing
         private void OnTriggerExit(Collider other)
         {
             PlayerMedicalProfile found = other.GetComponentInParent<PlayerMedicalProfile>();
-            if (found != null && found == patient && !IsBusy)
+            if (found != null && found == patient && !IsBusy &&
+                (patient == null || !patient.IsHospitalized))
             {
                 patient = null;
                 wallet = null;
+                careProcedureCompleted = false;
+                admissionNumber = 0;
             }
         }
 
