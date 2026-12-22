@@ -9,7 +9,16 @@ namespace PakistanStreetRacing
     {
         [SerializeField] private HospitalType hospitalType;
         private PlayerMedicalProfile patient;
+        private PlayerProgression wallet;
         private bool operationInProgress;
+        [SerializeField, Min(0)] private int governmentTreatmentFee = 1200;
+        [SerializeField, Min(0)] private int privateTreatmentFee = 3500;
+        [SerializeField, Min(0)] private int governmentSurgeryFee = 8000;
+        [SerializeField, Min(0)] private int privateSurgeryFee = 20000;
+        private int lastBill;
+        public int LastBill => lastBill;
+        public int TreatmentFee => hospitalType == HospitalType.Government ? governmentTreatmentFee : privateTreatmentFee;
+        public int SurgeryFee => hospitalType == HospitalType.Government ? governmentSurgeryFee : privateSurgeryFee;
         private float operationRemaining;
         private string procedureStatus = "";
         private Light operatingTheatreLight;
@@ -36,13 +45,22 @@ namespace PakistanStreetRacing
         private void OnTriggerEnter(Collider other)
         {
             PlayerMedicalProfile found = other.GetComponentInParent<PlayerMedicalProfile>();
-            if (found != null) patient = found;
+            if (found != null)
+            {
+                patient = found;
+                wallet = found.GetComponent<PlayerProgression>();
+                if (wallet == null) wallet = FindObjectOfType<PlayerProgression>();
+            }
         }
 
         private void OnTriggerExit(Collider other)
         {
             PlayerMedicalProfile found = other.GetComponentInParent<PlayerMedicalProfile>();
-            if (found != null && found == patient && !operationInProgress) patient = null;
+            if (found != null && found == patient && !operationInProgress)
+            {
+                patient = null;
+                wallet = null;
+            }
         }
 
         public bool Checkup()
@@ -56,6 +74,8 @@ namespace PakistanStreetRacing
         public bool Treat()
         {
             if (patient == null) return false;
+            if (!patient.Checkup()) return false;
+            if (!TryCharge(TreatmentFee, "treatment")) return false;
             bool treated = patient.Treat();
             if (treated) patient.SetHospitalized(true);
             procedureStatus = treated ? "Emergency treatment completed" : "No treatment required";
@@ -65,6 +85,7 @@ namespace PakistanStreetRacing
         public bool Surgery()
         {
             if (patient == null || !patient.NeedsSurgery || operationInProgress) return false;
+            if (!TryCharge(SurgeryFee, "surgery")) return false;
             patient.SetHospitalized(true);
             operationInProgress = true;
             operationRemaining = OperationDurationSeconds;
@@ -76,10 +97,25 @@ namespace PakistanStreetRacing
         {
             if (arrivingPatient == null) return false;
             patient = arrivingPatient;
+            wallet = arrivingPatient.GetComponent<PlayerProgression>();
+            if (wallet == null) wallet = FindObjectOfType<PlayerProgression>();
             patient.SetHospitalized(true);
             procedureStatus = "Ambulance patient admitted - emergency triage";
             if (patient.NeedsSurgery) return Surgery();
             return Treat();
+        }
+
+        private bool TryCharge(int amount, string procedure)
+        {
+            if (amount <= 0) { lastBill = 0; return true; }
+            if (wallet == null) wallet = FindObjectOfType<PlayerProgression>();
+            if (wallet == null || !wallet.TrySpendCash(amount))
+            {
+                procedureStatus = "Insufficient cash - Rs " + amount + " required for " + procedure;
+                return false;
+            }
+            lastBill = amount;
+            return true;
         }
 
         public bool DischargePatient()
@@ -87,7 +123,8 @@ namespace PakistanStreetRacing
             if (patient == null || operationInProgress) return false;
             patient.SetHospitalized(false);
             patient = null;
-            procedureStatus = "Patient discharged";
+            wallet = null;
+            procedureStatus = "Patient discharged - last bill Rs " + lastBill;
             return true;
         }
 
