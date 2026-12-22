@@ -23,7 +23,7 @@ checks = {
     "driver": ("ScanForward", "GetSideClearance", "stuckTimer",
                "reverseRecoveryTimer", "SetThrottle(-0.42f)", "ResetForRace",
                "laneChangeDistance", "currentLaneOffset", "targetLaneOffset", "laneChangeCooldownTimer",
-               "laneReturnSpeed", "Vector3 laneTarget", "laneShiftSteer", "avoidanceSteer", "junctionPriority",
+               "laneReturnSpeed", "Vector3 laneTarget", "laneShiftSteer", "avoidanceSteer", "minimumLaneClearance", "junctionPriority",
                "SetJunctionPermission", "SetJunctionPriority", "if (!junctionAllowed)",
                 "private void OnValidate() { NormalizeSettings(); }", "private void OnDisable()", "vehicle.ClearInputs();",
                "private static float SafeFinite", "reachDistance = SafeFinite(reachDistance, 7f, 0.5f, 100f)",
