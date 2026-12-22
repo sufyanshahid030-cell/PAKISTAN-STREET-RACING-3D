@@ -95,6 +95,7 @@ public static class PakistanCityWorldBuilder
             BuildDistrict(city, d, centre, cell * 0.72f);
         }
         PakistanCityVisualDetailBuilder.BuildCity(city);
+        PakistanPedestrianBuilder.BuildCity(city);
         PakistanRoadsideServiceBuilder.BuildCity(city);
         PakistanAmbulanceRoadNetworkBuilder.BuildCity(city);
         PakistanCarShowroomBuilder.BuildCity(city);
