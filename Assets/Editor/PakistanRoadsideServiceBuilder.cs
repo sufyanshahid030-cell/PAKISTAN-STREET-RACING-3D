@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using PakistanStreetRacing;
 using UnityEngine;
 using UnityEditor;
@@ -11,6 +12,10 @@ public static class PakistanRoadsideServiceBuilder
     private static Material signBoardMaterial;
     private static Material awningMaterial;
     private static Material doorMaterial;
+    private static Material pumpDisplayMaterial;
+    private static Material pumpTrimMaterial;
+    private static Material pumpHoseMaterial;
+    private static readonly Dictionary<int, Material> ColorMaterials = new Dictionary<int, Material>();
     private static readonly RoadsideShopCategory[] Categories =
     {
         RoadsideShopCategory.Grocery, RoadsideShopCategory.GeneralStore, RoadsideShopCategory.MedicalStore,
@@ -156,11 +161,54 @@ public static class PakistanRoadsideServiceBuilder
                 pump.transform.localPosition = new Vector3(-5f + pumpIndex * 6f, 1.25f, 0f);
                 pump.transform.localScale = new Vector3(1.7f, 2.5f, 1.5f);
                 SetColor(pump, new Color(0.82f, 0.83f, 0.82f));
+                BuildFuelDispenserDetails(pump.transform);
             }
             CreateLabel("Fuel Station Sign", position + Vector3.up * 7f, city.displayName.ToUpperInvariant());
         }
     }
 
+    private static void BuildFuelDispenserDetails(Transform pump)
+    {
+        EnsurePumpMaterials();
+        CreateDetailCube(pump, "Fuel Display Glass", new Vector3(0f, 0.36f, -0.77f), new Vector3(0.92f, 0.48f, 0.045f), pumpDisplayMaterial);
+        CreateDetailCube(pump, "Fuel Display Bezel", new Vector3(0f, 0.36f, -0.80f), new Vector3(1.02f, 0.58f, 0.035f), pumpTrimMaterial);
+        CreateDetailCube(pump, "Fuel Grade Button Panel", new Vector3(0f, -0.18f, -0.79f), new Vector3(0.78f, 0.32f, 0.05f), pumpTrimMaterial);
+        CreateDetailCube(pump, "Fuel Pump Brand Strip", new Vector3(0f, 0.92f, -0.78f), new Vector3(1.25f, 0.16f, 0.045f), awningMaterial);
+        CreateDetailCube(pump, "Fuel Nozzle Handle", new Vector3(0.68f, -0.2f, -0.45f), new Vector3(0.16f, 0.48f, 0.18f), pumpHoseMaterial);
+        CreateDetailCube(pump, "Fuel Hose Vertical", new Vector3(0.78f, -0.55f, -0.35f), new Vector3(0.09f, 0.72f, 0.09f), pumpHoseMaterial);
+    }
+
+    private static void EnsurePumpMaterials()
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        if (shader == null) return;
+        if (pumpDisplayMaterial == null) pumpDisplayMaterial = CreateSharedMaterial(shader, "PSR Fuel Display Glass", new Color(0.025f, 0.09f, 0.11f), 0.12f, 0.82f);
+        if (pumpTrimMaterial == null) pumpTrimMaterial = CreateSharedMaterial(shader, "PSR Fuel Dispenser Trim", new Color(0.12f, 0.16f, 0.17f), 0.62f, 0.66f);
+        if (pumpHoseMaterial == null) pumpHoseMaterial = CreateSharedMaterial(shader, "PSR Fuel Hose Rubber", new Color(0.025f, 0.028f, 0.03f), 0.01f, 0.18f);
+    }
+
+    private static Material CreateSharedMaterial(Shader shader, string materialName, Color color, float metallic, float smoothness)
+    {
+        Material material = new Material(shader) { name = materialName, color = color };
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+        return material;
+    }
+
+    private static void CreateDetailCube(Transform parent, string objectName, Vector3 localPosition, Vector3 localScale, Material material)
+    {
+        GameObject detail = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        detail.name = objectName;
+        detail.transform.SetParent(parent, false);
+        detail.transform.localPosition = localPosition;
+        detail.transform.localScale = localScale;
+        Renderer renderer = detail.GetComponent<Renderer>();
+        if (renderer != null && material != null) renderer.sharedMaterial = material;
+        Collider collider = detail.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
+        GameObjectUtility.SetStaticEditorFlags(detail, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+    }
     private static void BuildPoliceCheckpoint(PakistanCityDefinition city)
     {
         // Checkpoint is on the arterial away from the city-centre crossroads.
@@ -237,8 +285,12 @@ public static class PakistanRoadsideServiceBuilder
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         if (shader == null) return;
-        Material material = new Material(shader);
-        material.color = color;
+        int key = color.GetHashCode();
+        if (!ColorMaterials.TryGetValue(key, out Material material) || material == null)
+        {
+            material = new Material(shader) { name = "PSR Roadside Color " + key, color = color };
+            ColorMaterials[key] = material;
+        }
         renderer.sharedMaterial = material;
     }
 }
