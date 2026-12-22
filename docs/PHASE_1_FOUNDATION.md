@@ -13,6 +13,7 @@
 
 ## Repository entry points
 - ProjectSettings/ProjectVersion.txt pins the Editor version.
+- `ProjectSettings/ProjectSettings.asset` is currently absent from the tracked repository; the final preflight now reports this as a release blocker. Open the project with Unity 6000.0.38f1, allow Unity to initialize project settings, then save and commit the generated settings before claiming a complete Unity project.
 - Packages/manifest.json declares URP and UGUI.
 - Assets/Editor/PrototypeSceneBuilder.cs provides the prototype scene generator.
 - Assets/Editor/AndroidBuildSetup.cs provides Android configuration and APK build menu items.
@@ -28,7 +29,7 @@ These are source-level scene-builder integrations. They still require Unity impo
 
 After opening the project in Unity 6.0.38f1, run **PSR → Validate Prototype Scene** from the Unity menu. The validator generates the prototype scene if it is missing, opens the saved scene, and checks the core vehicle, mobile controls, cameras, quality systems, day/night, weather, race session, HUD, pause/restart, EventSystem, seven touch controls, three race gates and player-plus-two-rival registration. It saves the validated scene and reports a clear pass/fail result in the Unity Console.
 
-This editor-side validator is committed and covered by static source checks. It has not itself been executed in Unity in this environment, so its result remains pending until the Unity Editor command is run successfully.
+This editor-side validator is committed and covered by static source checks. It now also verifies that the prototype starts in chase-camera mode with exactly one enabled AudioListener, that the graphics manager controls both cameras, and that the mobile HUD has one overlay Canvas, a landscape CanvasScaler and exactly one active EventSystem. It has not itself been executed in Unity in this environment, so its result remains pending until the Unity Editor command is run successfully.
 
 ## Unity Editor actions
 1. Open the repository in Unity Hub using the pinned editor and Android Build Support.
