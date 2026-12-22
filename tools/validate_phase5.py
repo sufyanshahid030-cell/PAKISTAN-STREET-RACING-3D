@@ -74,6 +74,14 @@ if "junction" in sources:
         errors.append("junction exit must wait for the priority-claim window before promoting the next vehicle")
 
 if "driver" in sources:
+    signal_stop = sources["driver"].find("TrafficSignalController signal = GetTrafficSignalAhead();")
+    recovery = sources["driver"].find("if (reverseRecoveryTimer > 0f)")
+    stuck_check = sources["driver"].find("if (moved < 0.08f")
+    if signal_stop < 0 or recovery < 0 or stuck_check < 0 or not (signal_stop < recovery < stuck_check):
+        errors.append("traffic-signal stop must run before reverse and stuck recovery")
+    for token in ("stuckTimer = 0f;", "reverseRecoveryTimer = 0f;", "lastPosition = transform.position;", "vehicle.SetBrake(1f);"):
+        if token not in sources["driver"][signal_stop:recovery]:
+            errors.append(f"red-light wait must clear recovery state: {token}")
     if sources["driver"].count("private float GetObstacleDistance") != 1:
         errors.append("expected one obstacle detection method")
     if "hitCollider.isTrigger" not in sources["driver"]:
