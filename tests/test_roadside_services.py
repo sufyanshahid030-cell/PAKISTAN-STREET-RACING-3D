@@ -871,3 +871,35 @@ def test_hospital_mobile_ui_displays_cost_before_treatment_or_surgery():
     assert "EMERGENCY TREATMENT - Rs " in hud
     assert "SURGERY / OPERATION - Rs " in hud
     assert "Last hospital bill: Rs " in hud
+
+
+def test_hospital_visit_ledger_persists_bounded_admission_history():
+    ledger = read("Assets/Scripts/World/HospitalVisitLedger.cs")
+    assert "StorageKey = \"PSR_HOSPITAL_VISITS_V1\"" in ledger
+    assert "MaximumEntries = 50" in ledger
+    assert "PlayerPrefs.SetString(StorageKey, JsonUtility.ToJson(Store))" in ledger
+    assert "public static HospitalVisitEntry Latest" in ledger
+    assert "recordedAt = DateTime.Now.ToString" in ledger
+
+
+def test_hospital_records_admission_checkup_treatment_surgery_and_discharge():
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    for event_name in ["Admission", "Doctor checkup", "Treatment", "Surgery started",
+                       "Ambulance admission", "Discharge", "Surgery completed"]:
+        assert 'HospitalVisitLedger.Record(HospitalName, Type.ToString(), "' + event_name + '"' in hospital
+    assert "public int AdmissionNumber => admissionNumber" in hospital
+
+
+def test_ambulance_handover_confirms_admission_even_if_payment_is_pending():
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    handover = hospital[hospital.index("public bool ReceiveAmbulance"):hospital.index("private bool TryCharge")]
+    assert "Patient admitted - surgery pending" in handover
+    assert "Patient admitted - treatment pending" in handover
+    assert handover.count("return true;") >= 3
+
+
+def test_hospital_hud_shows_admission_number_and_latest_visit_record():
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "ADMISSION #" in hud
+    assert "LATEST RECORD #" in hud
+    assert "HospitalVisitLedger.Count" in hud
