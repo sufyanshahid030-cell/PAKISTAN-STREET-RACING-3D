@@ -14,6 +14,7 @@ namespace PakistanStreetRacing
         private Color originalFogColor;
         private float originalFogDensity;
         private bool capturedFogSettings;
+        public static float GlobalGripMultiplier { get; private set; } = 1f;
         public WeatherPreset CurrentPreset => preset;
         public string PresetLabel => preset == WeatherPreset.Clear ? "CLEAR" :
             preset == WeatherPreset.Rain ? "RAIN" : "DENSE FOG";
@@ -54,6 +55,7 @@ namespace PakistanStreetRacing
         public void Apply(WeatherPreset next)
         {
             preset = System.Enum.IsDefined(typeof(WeatherPreset), next) ? next : WeatherPreset.Clear;
+            GlobalGripMultiplier = preset == WeatherPreset.Rain ? 0.78f : 1f;
             rainRate = SafeRainRate(rainRate);
             RenderSettings.fog = preset == WeatherPreset.DenseFog;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
@@ -81,6 +83,7 @@ namespace PakistanStreetRacing
 
         private void OnDisable()
         {
+            GlobalGripMultiplier = 1f;
             if (capturedFogSettings)
             {
                 RenderSettings.fog = originalFogEnabled;
