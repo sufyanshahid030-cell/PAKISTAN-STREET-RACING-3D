@@ -361,3 +361,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Vehicles with clear documents are released after the inspection stop. Vehicles with missing documents remain held and see the exact missing papers plus the fine amount.
 - The checkpoint no longer silently withdraws money every update frame. The player explicitly taps the mobile `PAY CHECKPOINT FINE` action; successful payment releases the vehicle and raises the boom barrier.
 - Insufficient funds keep the vehicle stopped and display the payment failure. This is a prototype fine flow; formal receipts, appeals and persistent offence history are not implemented yet.
+
+
+### Persistent traffic-police fine receipts
+- Successfully paid checkpoint fines are now recorded locally with receipt number, checkpoint name, offence, missing-document details, amount and local payment time.
+- The roadside HUD displays the latest receipt and lifetime receipt count / total paid.
+- The local PlayerPrefs ledger retains the most recent 40 receipts to bound storage. This is device-local prototype data, not cloud-synchronised or tamper-proof financial records.
