@@ -13,9 +13,14 @@ namespace PakistanStreetRacing
         public bool IsActive => eventActive;
         public bool CanStart => race != null && progression != null && !eventActive &&
             !IsCareerComplete && !race.IsRunning && race.CareerRewardsEnabled;
-        public bool IsCareerComplete => progression != null && CareerEventCatalog.IsComplete(progression.CompletedCareerEvents);
-        public CareerEventDefinition Current => progression != null ? progression.NextCareerEvent : CareerEventCatalog.Get(0);
-        public string Status => IsCareerComplete ? "CAREER COMPLETE - NATIONAL LEGEND" :
+        private bool HasValidCatalog => CareerEventCatalog.ValidateCatalog(out _);
+        public bool IsCareerComplete => !HasValidCatalog || progression == null ||
+            CareerEventCatalog.IsComplete(progression.CompletedCareerEvents);
+        public CareerEventDefinition Current => HasValidCatalog
+            ? (progression != null ? progression.NextCareerEvent : CareerEventCatalog.Get(0)) : null;
+        public string Status => !HasValidCatalog ? "CAREER DATA UNAVAILABLE" :
+            IsCareerComplete ? "CAREER COMPLETE - NATIONAL LEGEND" :
+            Current == null ? "CAREER DATA UNAVAILABLE" :
             eventActive ? "EVENT ACTIVE: " + Current.title : "READY: " + Current.title;
 
         public void Configure(RaceSessionManager session, PlayerProgression player)
@@ -28,7 +33,7 @@ namespace PakistanStreetRacing
 
         public bool StartNextEvent()
         {
-            if (race == null || progression == null || eventActive || IsCareerComplete || race.IsRunning || !race.CareerRewardsEnabled) return false;
+            if (!HasValidCatalog || Current == null || race == null || progression == null || eventActive || IsCareerComplete || race.IsRunning || !race.CareerRewardsEnabled) return false;
             eventActive = true;
             resultApplied = false;
             race.SetCareerRewardsEnabled(false);
