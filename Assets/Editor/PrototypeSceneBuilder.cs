@@ -39,6 +39,8 @@ public static class PrototypeSceneBuilder
         ground.transform.localScale = new Vector3(180f, 0.5f, 180f);
         SetColor(ground, new Color(0.18f, 0.24f, 0.18f));
         CreatePrototypeCityBlocks();
+        GameObject startCityIdentity = new GameObject("MAIN CITY - SAHIWAL");
+        startCityIdentity.AddComponent<CitySceneIdentity>().Configure(PakistanRouteCatalog.StartingCityId, "Sahiwal");
 
         GameObject car = new GameObject("Player Car");
         car.transform.position = new Vector3(0f, 0.65f, -12f);
