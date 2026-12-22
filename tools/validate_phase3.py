@@ -69,7 +69,7 @@ if builder_path.is_file():
     source = builder_path.read_text(encoding="utf-8")
     for token in ("ENGINE UPGRADE", "HANDLING UPGRADE", "BRAKES UPGRADE",
                   "garageHud.UpgradeEngine", "garageHud.UpgradeHandling", "garageHud.UpgradeBrakes",
-                  "garageHud.BindUpgradeButtons(engineUpgradeButton.GetComponent<Button>(), handlingUpgradeButton.GetComponent<Button>(), brakesUpgradeButton.GetComponent<Button>())", "NEXT RIM FINISH", "garageHud.NextWheelFinish", "NEXT SPOILER", "garageHud.NextSpoilerStyle", "CreateInputField", "garageHud.BindPlateInput(plateInput)", "NEXT WINDOW TINT", "NEXT UNDERGLOW", "garageHud.NextWindowTint", "garageHud.NextUnderglow"):
+                  "garageHud.BindUpgradeButtons(engineUpgradeButton.GetComponent<Button>(), handlingUpgradeButton.GetComponent<Button>(), brakesUpgradeButton.GetComponent<Button>())", "NEXT RIM FINISH", "garageHud.NextWheelFinish", "NEXT SPOILER", "garageHud.NextSpoilerStyle", "CreateInputField", "garageHud.BindPlateInput(plateInput)", "typeof(ScrollRect)", "typeof(Mask)", "scroll.viewport = viewportRect", "scroll.content = contentRect", "scroll.vertical = true", "NEXT WINDOW TINT", "NEXT UNDERGLOW", "garageHud.NextWindowTint", "garageHud.NextUnderglow"):
         if token not in source:
             errors.append(f"prototype garage HUD wiring missing: {token}")
 
