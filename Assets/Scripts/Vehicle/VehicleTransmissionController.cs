@@ -78,7 +78,7 @@ namespace PakistanStreetRacing
         {
             if (gear == -1) return 38f;
             if (gear == 0) return 0f;
-            return Mathf.Max(18f, vehicleMaxSpeed * Mathf.Clamp(Mathf.Sqrt(GetRatio(forwardGearCount) / GetRatio(gear)), 0.22f, 1f));
+            return Mathf.Max(18f, vehicleMaxSpeed * Mathf.Clamp(GetRatio(forwardGearCount) / GetRatio(gear), 0.22f, 1f));
         }
         public bool SetAutomatic(bool enabled)
         {
