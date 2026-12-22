@@ -80,3 +80,22 @@ def test_petrol_station_supports_partial_and_full_refuelling():
     assert "Mathf.Min(Mathf.Max(0f, requestedLitres), nearbyTank.GetRefillLitres())" in station
     assert "TryRefuel(10f, progression)" in hud
     assert "TryRefuelToFull(progression)" in hud
+
+
+def test_unlimited_money_survives_spending_and_profile_saves():
+    progression = read("Assets/Scripts/Progression/PlayerProgression.cs")
+    assert "public const bool UnlimitedMoneyEnabled = true;" in progression
+    assert "Cash = UnlimitedMoneyEnabled ? UnlimitedCashDisplay" in progression
+    assert "if (!UnlimitedMoneyEnabled) Cash -= amount;" in progression
+    assert "PlayerPrefs.SetInt(CashKey, UnlimitedMoneyEnabled ? UnlimitedCashDisplay : Cash);" in progression
+
+
+def test_toll_plaza_is_generated_for_every_city_and_requires_stop():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    toll = read("Assets/Scripts/World/TollPlaza.cs")
+    assert "BuildTollPlaza(city);" in builder
+    assert "Toll Booth Lane" in builder
+    assert "Toll Canopy Lane" in builder
+    assert "vehicle.SpeedKph > stopSpeedKph" in toll
+    assert "progression.TrySpendCash(tollFee)" in toll
+    assert "Toll paid Rs " in toll
