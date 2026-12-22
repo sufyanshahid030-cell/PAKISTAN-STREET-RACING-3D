@@ -31,6 +31,21 @@ namespace PakistanStreetRacing
         }
 
         private void Awake()
+        private void OnValidate()
+        {
+            acceleration = SafeRange(acceleration, 9500f, 1000f, 50000f);
+            reverseAcceleration = SafeRange(reverseAcceleration, 5000f, 500f, 30000f);
+            brakeStrength = SafeRange(brakeStrength, 11000f, 1000f, 60000f);
+            maxSpeedKph = SafeRange(maxSpeedKph, 220f, 80f, 500f);
+            steeringDegreesPerSecond = SafeRange(steeringDegreesPerSecond, 95f, 10f, 240f);
+            lateralGrip = SafeRange(lateralGrip, 7f, 1f, 20f);
+            handbrakeGrip = SafeRange(handbrakeGrip, 2.2f, 0.5f, 10f);
+            aerodynamicDrag = SafeRange(aerodynamicDrag, 0.018f, 0f, 1f);
+            downforce = SafeRange(downforce, 0.8f, 0f, 10f);
+            highSpeedSteeringScale = SafeRange(highSpeedSteeringScale, 0.62f, 0.1f, 1f);
+            rollingResistance = SafeRange(rollingResistance, 0.8f, 0f, 20f);
+        }
+
         {
             acceleration = SafeRange(acceleration, 9500f, 1000f, 50000f);
             reverseAcceleration = SafeRange(reverseAcceleration, 5000f, 500f, 30000f);
