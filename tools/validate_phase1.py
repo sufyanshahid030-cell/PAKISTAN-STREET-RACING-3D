@@ -310,7 +310,7 @@ if safe_area.is_file():
 
 if hold_control.is_file():
     source = hold_control.read_text(encoding="utf-8")
-    for token in ("private readonly HashSet<int> activePointerIds = new HashSet<int>();", "ReleaseAllPointers();\n            input = target;", "private void OnDisable() { ReleaseAllPointers(); }", "activePointerIds.Add(eventData.pointerId);", "activePointerIds.Remove(pointerId)", "if (activePointerIds.Count == 0) ApplyReleased();", "public void OnPointerExit(PointerEventData eventData)", "ReleasePointer(eventData.pointerId);"):
+    for token in ("private readonly HashSet<int> activePointerIds = new HashSet<int>();", "ReleaseAllPointers();\n            input = target;", "private void OnDisable() { ReleaseAllPointers(); }", "activePointerIds.Add(eventData.pointerId);", "activePointerIds.Remove(pointerId)", "if (activePointerIds.Count == 0) ApplyReleased();", "public void OnPointerExit(PointerEventData eventData)", "ReleasePointer(eventData.pointerId);", "private int SourceId => GetInstanceID();", "input.SetThrottleHeld(SourceId, 1f, true)", "input.SetThrottleHeld(SourceId, 1f, false)", "input.SetThrottleHeld(SourceId, -1f, true)", "input.SetThrottleHeld(SourceId, -1f, false)", "input.SetNitroHeld(SourceId, true)", "input.SetNitroHeld(SourceId, false)")):
         if token not in source:
             errors.append(f"mobile touch release safety missing: {token}")
 
