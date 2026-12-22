@@ -47,3 +47,9 @@ def test_walkable_character_has_procedural_walk_cycle_and_mobile_pad():
         assert token in on_foot
     for token in ('"Left Arm"', '"Right Arm"', '"Left Leg"', '"Right Leg"'):
         assert token in exit_controller
+
+def test_character_limb_parts_use_rotating_pivots():
+    source = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    assert 'GameObject pivot = new GameObject(name)' in source
+    assert 'mesh.transform.SetParent(pivot.transform, false)' in source
+    assert 'mesh.transform.localPosition = Vector3.zero' in source
