@@ -25,7 +25,12 @@ namespace PakistanStreetRacing
 
         public void SetSteer(float value)
         {
-            if (!CanDrive) return;
+            if (!CanDrive)
+            {
+                leftHeld = false;
+                rightHeld = false;
+                return;
+            }
             leftHeld = false;
             rightHeld = false;
             vehicle.SetSteering(SafeAxis(value));
