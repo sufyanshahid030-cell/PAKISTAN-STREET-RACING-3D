@@ -1151,3 +1151,22 @@ def test_vehicle_to_onfoot_transition_preserves_nearby_shop_and_inventory():
     foot_hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
     assert "GetComponent<PlayerRoadsideInventory>()" in foot_hud
     assert "gameObject.AddComponent<PlayerRoadsideInventory>()" in foot_hud
+
+
+def test_hospitalized_on_foot_player_is_confined_until_medical_discharge():
+    on_foot = read("Assets/Scripts/World/PlayerOnFootController.cs")
+    assert "private bool hospitalizedLocked" in on_foot
+    assert "private PlayerMedicalProfile medical" in on_foot
+    assert "medical = GetComponent<PlayerMedicalProfile>()" in on_foot
+    assert "medical.IsHospitalized != hospitalizedLocked" in on_foot
+    assert "if (custodyLocked || hospitalizedLocked)" in on_foot
+    assert "!hospitalizedLocked && vehicleOwner != null" in on_foot
+    assert "Medical discharge complete - you are free to move" in on_foot
+
+
+def test_hospitalized_player_cannot_escape_by_walking_out_or_entering_car():
+    on_foot = read("Assets/Scripts/World/PlayerOnFootController.cs")
+    assert "if (custodyLocked || hospitalizedLocked)" in on_foot
+    exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    enter = exit_controller[exit_controller.index("public void EnterVehicle()"):exit_controller.index("private void OnGUI()")]
+    assert "walkingMedical != null && walkingMedical.IsHospitalized) return" in enter
