@@ -38,7 +38,8 @@ namespace PakistanStreetRacing
             "Petrol Stations and Fuel Refilling",
             "Traffic Police Document Checkpoints",
             "Three Car Showrooms Per City",
-            "Walkable Human Character and Vehicle Enter/Exit"
+            "Walkable Human Character and Vehicle Enter/Exit",
+            "Relaxed Tour Mode with Scenery Photos and Selfies"
         };
 
         public static string[] ValidateCatalog()
