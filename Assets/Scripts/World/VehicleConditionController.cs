@@ -28,6 +28,7 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float collisionCooldown = 0.65f;
         private ArcadeVehicleController vehicle;
         private GarageSelection garage;
+        private VehicleThermalEffects thermalEffects;
         private string vehicleId = "starter";
         private float nextDamageTime;
 
@@ -50,6 +51,8 @@ namespace PakistanStreetRacing
         {
             vehicle = GetComponent<ArcadeVehicleController>();
             garage = GetComponent<GarageSelection>();
+            thermalEffects = GetComponent<VehicleThermalEffects>();
+            if (thermalEffects == null) thermalEffects = gameObject.AddComponent<VehicleThermalEffects>();
         }
 
         private void Start()
@@ -206,6 +209,7 @@ namespace PakistanStreetRacing
             float heat = load * heatPerSecondAtFullLoad * (1.15f - coolantFactor * 0.15f) * (1.1f - oilFactor * 0.1f);
             float cooling = (0.35f + speedCooling + (load < 0.08f ? 1.2f : 0f)) * coolantFactor;
             engineTemperatureC = Mathf.Clamp(engineTemperatureC + (heat - cooling) * Time.deltaTime, 20f, 130f);
+            if (thermalEffects != null) thermalEffects.SetThermalState(engineTemperatureC, coolantHealth, overheatThresholdC);
             if (IsOverheating)
             {
                 overheatDamageAccumulator += (engineTemperatureC - overheatThresholdC) * overheatDamagePerSecond * Time.deltaTime;
