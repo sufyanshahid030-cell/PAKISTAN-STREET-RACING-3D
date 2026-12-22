@@ -177,6 +177,9 @@ if ai_driver_path.is_file():
                   "vehicle.SetThrottle(cornerThrottleTarget)",
                   "float raceCruiseThrottle = Mathf.Clamp01(cruiseThrottle * GetRacePaceMultiplier())",
                   "Mathf.Lerp(raceCruiseThrottle, obstacleCrawlThrottle, slowFactor)",
+                  "GetRacePassingSide(preferredSide)",
+                  "private float GetRacePassingSide(float fallbackSide)",
+                  "return racePosition % 2 == 0 ? 1f : -1f",
                   "private float raceDifficultyMultiplier = 1f",
                   "public void SetRaceDifficulty(float multiplier)",
                   "Mathf.Clamp(raceDifficultyMultiplier * catchUpMultiplier, 0.75f, 1.35f)"):
