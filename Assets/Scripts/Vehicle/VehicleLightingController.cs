@@ -212,7 +212,6 @@ namespace PakistanStreetRacing
                 headlights[i].intensity = (highBeamOn ? 28f : 18f) * batteryScale;
                 headlights[i].range = highBeamOn ? 58f : 38f;
                 headlights[i].spotAngle = highBeamOn ? 78f : 52f;
-                headlights[i].enabled = headlightsOn && HasElectricalPower() && faults != null && faults.HeadlightFuseGood && faults.IsBulbWorking(i);
             }
         }
 
