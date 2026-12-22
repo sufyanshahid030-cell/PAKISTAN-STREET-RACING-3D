@@ -15,9 +15,16 @@ namespace PakistanStreetRacing
         private PlayerOnFootController onFoot;
         private bool walking;
         private bool hospitalVehicleLock;
+        private bool policeCustodyLock;
         private PlayerMedicalProfile medical;
         public bool IsWalking => walking;
         public bool IsHospitalVehicleLocked => hospitalVehicleLock;
+        public bool IsPoliceCustodyLocked => policeCustodyLock;
+
+        public void SetPoliceCustodyLock(bool locked)
+        {
+            policeCustodyLock = locked;
+        }
         public Transform HumanTransform => human != null ? human.transform : null;
 
         private void Awake()
@@ -95,7 +102,8 @@ namespace PakistanStreetRacing
 
         public void EnterVehicle()
         {
-            if (!walking || human == null || Vector3.Distance(human.transform.position, transform.position) > 5f) return;
+            if (!walking || policeCustodyLock || human == null ||
+                Vector3.Distance(human.transform.position, transform.position) > 5f) return;
             PlayerMedicalProfile walkingMedical = human.GetComponent<PlayerMedicalProfile>();
             PlayerMedicalProfile vehicleMedical = GetComponent<PlayerMedicalProfile>();
             if (walkingMedical != null && walkingMedical.IsHospitalized) return;
