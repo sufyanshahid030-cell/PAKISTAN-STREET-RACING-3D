@@ -7,6 +7,7 @@ namespace PakistanStreetRacing
     {
         private static readonly int[] PositionPoints = { 25, 18, 15, 12, 10, 8, 6, 4, 2, 1 };
         private const string SavePrefix = "PSR_Championship_";
+        private const string BestSeriesKey = "PSR_Championship_BestPoints";
         [SerializeField, Min(2)] private int eventsRequired = 5;
         [SerializeField] private int completionCashReward = 2500;
         [SerializeField] private int completionReputationReward = 100;
@@ -21,7 +22,7 @@ namespace PakistanStreetRacing
         public int EventsRequired => eventsRequired;
         public int EventsCompleted { get; private set; }
         public int TotalPoints { get; private set; }
-        public int BestSeriesPoints => PlayerPrefs.GetInt(Key("Best"), 0);
+        public int BestSeriesPoints => Mathf.Max(0, PlayerPrefs.GetInt(Key("Best"), Mathf.Max(0, PlayerPrefs.GetInt(BestSeriesKey, 0))));
         public bool IsComplete => EventsCompleted >= eventsRequired;
         public int CurrentEvent => currentEvent;
         public int RunNumber => runNumber;
@@ -148,6 +149,7 @@ namespace PakistanStreetRacing
         private void TryApplyCompletionReward()
         {
             if (!IsComplete || completionRewardApplied || progression == null) return;
+            // This idempotent claim replaces the old non-idempotent AwardRace completion call.
             progression.TryAwardUniqueReward("championship:" + SafeId(seriesId) + ":" + runNumber,
                 completionCashReward, completionReputationReward);
             completionRewardApplied = true;
@@ -166,8 +168,12 @@ namespace PakistanStreetRacing
             TotalPoints += points;
             EventsCompleted++;
             currentEvent = EventsCompleted;
-            int previousBest = Mathf.Max(0, PlayerPrefs.GetInt(Key("Best"), 0));
-            if (TotalPoints > previousBest) PlayerPrefs.SetInt(Key("Best"), TotalPoints);
+            int previousBest = Mathf.Max(0, PlayerPrefs.GetInt(Key("Best"), Mathf.Max(0, PlayerPrefs.GetInt(BestSeriesKey, 0))));
+            if (TotalPoints > previousBest)
+            {
+                PlayerPrefs.SetInt(Key("Best"), TotalPoints);
+                PlayerPrefs.SetInt(BestSeriesKey, Mathf.Max(PlayerPrefs.GetInt(BestSeriesKey, 0), TotalPoints));
+            }
             SaveSeries();
             TryApplyCompletionReward();
             return true;
