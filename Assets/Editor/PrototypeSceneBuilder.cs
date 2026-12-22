@@ -245,7 +245,7 @@ public static class PrototypeSceneBuilder
         garagePanelRect.offsetMax = Vector2.zero;
         garagePanel.GetComponent<Image>().color = new Color(0.012f, 0.025f, 0.045f, 0.82f);
         GameObject garageScroll = new GameObject("Garage Scroll View", typeof(RectTransform), typeof(ScrollRect));
-        garageScroll.transform.SetParent(garageContent.transform, false);
+        garageScroll.transform.SetParent(garagePanel.transform, false);
         RectTransform scrollRectTransform = garageScroll.GetComponent<RectTransform>();
         scrollRectTransform.anchorMin = Vector2.zero;
         scrollRectTransform.anchorMax = Vector2.one;
