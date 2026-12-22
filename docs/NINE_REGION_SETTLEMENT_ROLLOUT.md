@@ -208,3 +208,11 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Staff figures use shared primitive construction helpers, uniform/skin materials, shoes and medical masks for doctor/surgeon roles. Decorative colliders are removed so they do not obstruct player or ambulance movement.
 - Emergency ward receives a patient monitor prop with screen, ECG trace and stand.
 - This is a visual greybox pass only: staff are static figures, not rigged/animated characters. Doctor AI, reception dialogue, stretcher handling, animated surgery and Unity/device runtime verification remain outstanding.
+
+
+### Ambulance authored-road routing safety pass
+
+- Ambulance dispatch now requires an ordered, authored road-waypoint chain on the player emergency-response controller. It selects the closest chain indices for patient pickup and hospital arrival, then follows the chain rather than driving directly through buildings or across terrain.
+- The hospital leg rebuilds the path from the ambulance's current position to the destination after the patient boards.
+- If the route array is missing, contains a null point, has no usable span, or does not terminate close enough to the hospital, dispatch/boarding is refused with a visible route-unavailable status instead of silently taking a straight-line shortcut.
+- Scene authors must still populate the route waypoint array for each supported city/corridor. This source patch does not create the GIS road graph, obstacle-aware lane navigation, traffic-light compliance or dynamic detours. Unity and Android runtime tests remain required.
