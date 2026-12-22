@@ -44,16 +44,16 @@ public static class PrototypeSceneValidator
             Require<MobileVehicleInput>(roots, "mobile input");
             Require<VehicleHeadlightController>(roots, "automatic headlights");
             Require<VehicleCameraSwitcher>(roots, "camera switcher");
-            Require<VisualQualityManager>(roots, "quality manager");
-            Require<MobileFrameRateGovernor>(roots, "mobile frame-rate governor");
-            Require<DayNightCycle>(roots, "day/night cycle");
-            Require<WeatherController>(roots, "weather controller");
-            Require<RaceSessionManager>(roots, "race session");
-            Require<VehicleHUD>(roots, "vehicle HUD");
-            Require<RaceHUD>(roots, "race HUD");
-            Require<RaceResultsHUD>(roots, "race results HUD");
-            Require<RacePauseMenu>(roots, "pause/restart menu");
-            MainMenuHUD mainMenu = Require<MainMenuHUD>(roots, "premium main menu HUD");
+            RequireSingle<VisualQualityManager>(roots, "quality manager");
+            RequireSingle<MobileFrameRateGovernor>(roots, "mobile frame-rate governor");
+            RequireSingle<DayNightCycle>(roots, "day/night cycle");
+            RequireSingle<WeatherController>(roots, "weather controller");
+            RequireSingle<RaceSessionManager>(roots, "race session");
+            RequireSingle<VehicleHUD>(roots, "vehicle HUD");
+            RequireSingle<RaceHUD>(roots, "race HUD");
+            RequireSingle<RaceResultsHUD>(roots, "race results HUD");
+            RequireSingle<RacePauseMenu>(roots, "pause/restart menu");
+            MainMenuHUD mainMenu = RequireSingle<MainMenuHUD>(roots, "premium main menu HUD");
             RequireAssignedReference(mainMenu, "root", "main menu root");
             RequireAssignedReference(mainMenu, "sectionTitle", "main menu section title");
             RequireAssignedReference(mainMenu, "sectionDescription", "main menu section description");
@@ -117,19 +117,19 @@ public static class PrototypeSceneValidator
                 if (button != null && button.name == "MAIN MENU Button") hasPauseMainMenuButton = true;
             if (!hasPauseMainMenuButton)
                 throw new InvalidOperationException("Pause screen must provide a return-to-main-menu button.");
-            Require<GarageHUD>(roots, "garage HUD");
-            Require<GarageSelection>(roots, "garage selection");
-            Require<VehicleUpgradeSystem>(roots, "vehicle upgrade system");
-            Require<DriftScoreController>(roots, "drift scoring");
-            Require<NitroBoostController>(roots, "nitro boost");
-            Require<DragRaceController>(roots, "drag race controller");
-            Require<ParkingChallengeController>(roots, "parking challenge controller");
-            Require<TimeTrialController>(roots, "time trial controller");
-            Require<StoryChapterController>(roots, "story chapter controller");
-            Require<CareerEventController>(roots, "career event controller");
-            Require<CareerEventControllerHUD>(roots, "career event HUD");
-            Require<ChampionshipSeriesController>(roots, "championship series controller");
-            Require<ChampionshipHUD>(roots, "championship HUD");
+            RequireSingle<GarageHUD>(roots, "garage HUD");
+            RequireSingle<GarageSelection>(roots, "garage selection");
+            RequireSingle<VehicleUpgradeSystem>(roots, "vehicle upgrade system");
+            RequireSingle<DriftScoreController>(roots, "drift scoring");
+            RequireSingle<NitroBoostController>(roots, "nitro boost");
+            RequireSingle<DragRaceController>(roots, "drag race controller");
+            RequireSingle<ParkingChallengeController>(roots, "parking challenge controller");
+            RequireSingle<TimeTrialController>(roots, "time trial controller");
+            RequireSingle<StoryChapterController>(roots, "story chapter controller");
+            RequireSingle<CareerEventController>(roots, "career event controller");
+            RequireSingle<CareerEventControllerHUD>(roots, "career event HUD");
+            RequireSingle<ChampionshipSeriesController>(roots, "championship series controller");
+            RequireSingle<ChampionshipHUD>(roots, "championship HUD");
             Require<EventSystem>(roots, "event system");
             Require<GraphicRaycaster>(roots, "HUD graphic raycaster");
             Require<SafeAreaFitter>(roots, "Android HUD safe-area fitter");
@@ -295,7 +295,7 @@ public static class PrototypeSceneValidator
             RequireReference(weather, "player", race.PlayerTransform, "weather player target");
             RequireAssignedReference(weather, "rainParticles", "weather rain particle system");
 
-            PoliceChaseController policeChase = Require<PoliceChaseController>(roots, "police chase controller");
+            PoliceChaseController policeChase = RequireSingle<PoliceChaseController>(roots, "police chase controller");
             SerializedObject policeSerialized = new SerializedObject(policeChase);
             SerializedProperty policeArray = policeSerialized.FindProperty("policeVehicles");
             if (policeArray == null || policeArray.arraySize != 2 ||
@@ -361,6 +361,15 @@ public static class PrototypeSceneValidator
         T[] found = Find<T>(roots);
         if (found.Length == 0)
             throw new InvalidOperationException("Missing " + label + " (" + typeof(T).Name + ").");
+        return found[0];
+    }
+
+    private static T RequireSingle<T>(GameObject[] roots, string label) where T : Component
+    {
+        T[] found = Find<T>(roots);
+        if (found.Length != 1)
+            throw new InvalidOperationException("Expected exactly one " + label + " (" +
+                typeof(T).Name + "); found " + found.Length + ".");
         return found[0];
     }
 
