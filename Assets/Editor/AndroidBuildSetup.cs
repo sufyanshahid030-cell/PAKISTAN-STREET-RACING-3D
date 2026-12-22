@@ -33,6 +33,31 @@ public static class AndroidBuildSetup
         EditorUserBuildSettings.buildAppBundle = false;
     }
 
+    private static void ValidateAndroidSettings()
+    {
+        string applicationId = PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android);
+        if (!string.Equals(applicationId, "com.sufyanshahid.psr3d", StringComparison.Ordinal))
+            throw new InvalidOperationException("Android application ID mismatch: " + applicationId + ".");
+        if (PlayerSettings.Android.minSdkVersion != AndroidSdkVersions.AndroidApiLevel29)
+            throw new InvalidOperationException("Android minimum SDK must remain API 29.");
+        if (PlayerSettings.Android.targetArchitectures != AndroidArchitecture.ARM64)
+            throw new InvalidOperationException("Android target architecture must be ARM64 only.");
+        if (PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android) != ScriptingImplementation.IL2CPP)
+            throw new InvalidOperationException("Android scripting backend must be IL2CPP.");
+        if (PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeLeft)
+            throw new InvalidOperationException("Android orientation must be landscape-left.");
+        if (EditorUserBuildSettings.buildAppBundle)
+            throw new InvalidOperationException("PSR release output must be an APK, not an Android App Bundle.");
+    }
+
+    private static void ValidateBuildSceneConfiguration()
+    {
+        EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
+        if (scenes == null || scenes.Length != 1 || !scenes[0].enabled ||
+            !string.Equals(scenes[0].path, PrototypeScene, StringComparison.Ordinal))
+            throw new InvalidOperationException("Build settings must contain only the enabled prototype scene.");
+    }
+
     [MenuItem("PSR/Android/Build ARM64 APK")]
     public static void BuildArm64Apk()
     {
@@ -78,10 +103,12 @@ public static class AndroidBuildSetup
             PrototypeSceneValidator.ValidatePrototypeScene();
 
             ApplyAndroidSettings();
+            ValidateAndroidSettings();
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(PrototypeScene, true)
             };
+            ValidateBuildSceneConfiguration();
 
             string absoluteOutput = Path.GetFullPath(OutputPath);
             string outputDirectory = Path.GetDirectoryName(absoluteOutput);
