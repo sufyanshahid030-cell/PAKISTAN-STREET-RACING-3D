@@ -11,8 +11,9 @@ class TrafficSpawnerSafetyTests(unittest.TestCase):
         cls.source = SOURCE.read_text(encoding="utf-8")
 
     def test_spawner_checks_vehicle_clearance_before_activating_spawn(self):
-        self.assertIn("IsVehicleSpawnClear(spawnPosition)", self.source)
-        self.assertIn("if (!IsVehicleSpawnClear(spawnPosition)) continue", self.source)
+        self.assertIn("TryFindClearSpawnPose(i * spawnSpacing", self.source)
+        self.assertIn("if (IsVehicleSpawnClear(position)) return true", self.source)
+        self.assertIn("car.SetActive(true)", self.source)
 
     def test_spawn_clearance_uses_non_allocating_overlap_query(self):
         self.assertIn("Physics.OverlapSphereNonAlloc", self.source)
