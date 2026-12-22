@@ -9,12 +9,18 @@ namespace PakistanStreetRacing
         [SerializeField] private ArcadeVehicleController vehicle;
         [SerializeField] private MobileVehicleInput mobileInput;
         [SerializeField] private Text speedText;
+        private VehicleConditionController condition;
 
         public void Configure(ArcadeVehicleController targetVehicle, MobileVehicleInput targetInput, Text targetSpeedText)
         {
             vehicle = targetVehicle;
             mobileInput = targetInput;
             speedText = targetSpeedText;
+        }
+
+        private void Awake()
+        {
+            condition = GetComponent<VehicleConditionController>();
         }
 
         private void Update()
@@ -26,6 +32,19 @@ namespace PakistanStreetRacing
             if (float.IsNaN(speed) || float.IsInfinity(speed))
                 speed = 0f;
             speedText.text = Mathf.RoundToInt(Mathf.Max(0f, speed)) + " km/h";
+        }
+
+        private void OnGUI()
+        {
+            if (vehicle == null || condition == null) return;
+            float body = Mathf.Clamp(condition.BodyHealth, 0f, 100f);
+            float tyres = Mathf.Clamp(condition.TyreHealth, 0f, 100f);
+            GUI.color = body < 35f || tyres < 25f ? new Color(1f, 0.38f, 0.25f) :
+                (body < 70f || tyres < 65f ? new Color(1f, 0.82f, 0.35f) : Color.white);
+            string tyreState = condition.HasPuncture ? "PUNCTURE" : Mathf.RoundToInt(tyres) + "%";
+            GUI.Label(new Rect(Screen.width - 205f, 16f, 190f, 26f),
+                "BODY " + Mathf.RoundToInt(body) + "% | TYRES " + tyreState);
+            GUI.color = Color.white;
         }
 
         public void Steer(float value)
