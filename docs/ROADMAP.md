@@ -140,3 +140,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source safety: AI obstacle avoidance now checks both lateral clearance and the forward-diagonal entry corridor on each candidate side before changing lanes, avoiding a merge into a vehicle just ahead of the flank probe.
 
 - [x] Source handling: AI cornering now scales throttle and braking progressively with waypoint turn severity, replacing the previous abrupt fixed-angle brake trigger; corner tuning values are finite-clamped and validator-covered.
+
+- [x] Source handling: AI now holds an established overtake lane for a short configurable, finite-clamped clearance window after the obstacle leaves forward sensing, reducing immediate lane weaving before the safe lateral and forward-diagonal return checks run.
