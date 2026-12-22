@@ -126,11 +126,11 @@ namespace PakistanStreetRacing
             {
                 if (Surgery()) return true;
                 procedureStatus = "Patient admitted - surgery pending: " + procedureStatus;
-                return false;
+                return true;
             }
             if (Treat()) return true;
             procedureStatus = "Patient admitted - treatment pending: " + procedureStatus;
-            return false;
+            return true;
         }
 
         private bool TryCharge(int amount, string procedure)
