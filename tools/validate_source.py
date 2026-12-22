@@ -240,7 +240,7 @@ if ai_driver_path.is_file():
 traffic_spawner_path = root / "Assets/Scripts/AI/TrafficSpawner.cs"
 if traffic_spawner_path.is_file():
     traffic_spawner = traffic_spawner_path.read_text(encoding="utf-8")
-    for token in ("private float CalculateRouteLength()", "routeCapacity", "Mathf.CeilToInt(routeLength / spawnSpacing)", "int segmentCount = loopRoute ? route.Length : route.Length - 1;", "int spawnCount = Mathf.Min(vehicleCount, routeCapacity)", "TryGetSpawnPose(i * spawnSpacing", "Mathf.Repeat(distanceAlongRoute, totalLength)"):
+    for token in ("private float CalculateRouteLength()", "routeCapacity", "Mathf.CeilToInt(routeLength / spawnSpacing)", "int segmentCount = loopRoute ? route.Length : route.Length - 1;", "int spawnCount = Mathf.Min(vehicleCount, routeCapacity)", "TryFindClearSpawnPose(i * spawnSpacing", "Mathf.Repeat(distanceAlongRoute, totalLength)"):
         if token not in traffic_spawner:
             errors.append(f"traffic spawner route spacing/capacity is missing: {token}")
 
