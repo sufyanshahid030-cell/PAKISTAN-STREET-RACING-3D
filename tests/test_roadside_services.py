@@ -1560,3 +1560,30 @@ def test_engine_cannot_be_stopped_while_moving_and_stall_requires_manual_lugging
     assert "transmission.IsAutomatic" in engine
     assert "vehicle.SpeedKph <= stallSpeedKph" in engine
     assert "!transmission.IsClutchPressed" in engine
+
+
+def test_engine_requires_fuel_and_battery_for_starter_and_stalls_when_empty():
+    engine = read("Assets/Scripts/Vehicle/VehicleEngineController.cs")
+    fuel = read("Assets/Scripts/Vehicle/FuelTankController.cs")
+    assert "minimumStartChargePercent" in engine
+    assert "starterChargeCostPercent" in engine
+    assert "batteryChargePercent = Mathf.Max(0f, batteryChargePercent - starterChargeCostPercent)" in engine
+    assert "if (!fuelAvailable || (fuelTank != null && !fuelTank.HasFuel)) return false;" in engine
+    assert "SetFuelAvailable(bool available)" in engine
+    assert "State = VehicleEngineState.Stalled;" in engine
+    assert "engine.SetFuelAvailable(HasFuel)" in fuel
+
+
+def test_fuel_is_consumed_only_while_engine_runs_and_battery_recharges_from_alternator():
+    fuel = read("Assets/Scripts/Vehicle/FuelTankController.cs")
+    engine = read("Assets/Scripts/Vehicle/VehicleEngineController.cs")
+    assert "if (!engineRunning) return;" in fuel
+    assert "alternatorChargePerMinute * Time.deltaTime / 60f" in engine
+    assert "BatteryChargePercent" in engine
+
+
+def test_driving_hud_displays_fuel_level_and_battery_charge():
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    assert '"FUEL " + fuel.ToString("0")' in hud
+    assert '" | BATTERY " + engine.BatteryChargePercent.ToString("0")' in hud
+    assert "fuelTank.Fuel01" in hud
