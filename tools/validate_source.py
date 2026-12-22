@@ -64,6 +64,7 @@ required = [
     "docs/PAKISTAN_SETTLEMENT_DATA.md",
     "docs/NINE_REGION_SETTLEMENT_ROLLOUT.md",
     "Assets/Editor/PakistanCityWorldBuilder.cs",
+    "Assets/Editor/PakistanRoadsideServiceBuilder.cs",
     "Assets/Editor/PrototypeSceneBuilder.cs",
     "Assets/Editor/AndroidBuildSetup.cs",
     "Assets/Scripts/Vehicle/NitroBoostController.cs",
@@ -644,3 +645,12 @@ contract_text = city_contract_path.read_text(encoding="utf-8") if city_contract_
 for token in ("Local Shops and Roadside Businesses", "Petrol Stations and Fuel Refilling", "Traffic Police Document Checkpoints"):
     if token not in contract_text:
         errors.append(f"all-city roadside service parity missing: {token}")
+
+# All generated city scenes must include shops, fuel stations and document checkpoints.
+roadside_builder_path = root / "Assets/Editor/PakistanRoadsideServiceBuilder.cs"
+roadside_builder_text = roadside_builder_path.read_text(encoding="utf-8") if roadside_builder_path.is_file() else ""
+for token in ("BuildShops(city)", "BuildPetrolStations(city)", "BuildPoliceCheckpoint(city)", "new RoadsideShopProduct", "AddComponent<PetrolStation>()", "AddComponent<TrafficPoliceCheckpoint>()"):
+    if token not in roadside_builder_text:
+        errors.append(f"roadside scene generation is missing: {token}")
+if city_builder_path.is_file() and "PakistanRoadsideServiceBuilder.BuildCity(city);" not in city_builder_path.read_text(encoding="utf-8"):
+    errors.append("city world builder does not generate roadside service locations")
