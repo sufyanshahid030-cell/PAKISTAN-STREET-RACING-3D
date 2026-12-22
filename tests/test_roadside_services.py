@@ -13,7 +13,7 @@ def test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty():
     assert "idleLitresPerMinute" in fuel
     assert "vehicle.SetFuelCutoff(!HasFuel)" in fuel
     assert "SetFuelCutoff(bool enabled)" in vehicle
-    assert "if (fuelCutoff) throttleInput = 0f;" in vehicle
+    assert "if (fuelCutoff || (engine != null && !engine.CanDrive)) throttleInput = 0f;" in vehicle
 
 def test_petrol_station_requires_stopped_vehicle_and_charges_player():
     station = read("Assets/Scripts/World/PetrolStation.cs")
