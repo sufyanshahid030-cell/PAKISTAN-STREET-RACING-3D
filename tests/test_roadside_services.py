@@ -1102,3 +1102,28 @@ def test_hospital_patient_profile_follows_player_from_car_to_walking_character()
     exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
     assert "TransferHospitalPatientProfile(GetComponent<PlayerMedicalProfile>(), humanMedical)" in exit_controller
     assert "hospitals[i].TransferPatientProfile(from, to)" in exit_controller
+
+
+def test_police_custody_locks_vehicle_reentry_until_successful_release():
+    exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    assert "private bool policeCustodyLock" in exit_controller
+    assert "public void SetPoliceCustodyLock(bool locked)" in exit_controller
+    enter = exit_controller[exit_controller.index("public void EnterVehicle()"):exit_controller.index("private void OnGUI()")]
+    assert "policeCustodyLock || human == null" in enter
+    pursuit = read("Assets/Scripts/World/PolicePursuitController.cs")
+    assert "exitController.SetPoliceCustodyLock(true)" in pursuit
+    assert "exitController.SetPoliceCustodyLock(false)" in pursuit
+    assert pursuit.index("SetPoliceCustodyLock(false)") < pursuit.index("target.SetTrafficStop(false)")
+
+
+def test_police_custody_prevents_on_foot_escape_before_case_release():
+    on_foot = read("Assets/Scripts/World/PlayerOnFootController.cs")
+    assert "private bool custodyLocked" in on_foot
+    assert "public void SetCustodyLocked(bool locked)" in on_foot
+    update = on_foot[on_foot.index("private void Update()"):on_foot.index("private void AnimateCharacter")]
+    assert "if (custodyLocked)" in update
+    assert "return;" in update
+    assert "!custodyLocked && vehicleOwner != null" in on_foot
+    exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    assert "if (policeCustodyLock) onFoot.SetCustodyLocked(true)" in exit_controller
+    assert "if (onFoot != null) onFoot.SetCustodyLocked(locked)" in exit_controller
