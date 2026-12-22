@@ -17,6 +17,10 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float downforce = 0.8f;
         [SerializeField, Range(0.1f, 1f)] private float highSpeedSteeringScale = 0.62f;
         [SerializeField, Min(0f)] private float rollingResistance = 0.8f;
+        [Header("Handling assists")]
+        [SerializeField, Min(0f)] private float yawStabilityAssist = 1.6f;
+        [SerializeField, Range(0f, 1f)] private float handbrakeStabilityScale = 0.25f;
+        [SerializeField, Range(0.1f, 1f)] private float highSpeedGripScale = 0.78f;
         [SerializeField] private Transform centerOfMass;
         private Rigidbody body;
         private VehicleEngineAudio vehicleAudio;
@@ -56,6 +60,8 @@ namespace PakistanStreetRacing
             downforce = SafeRange(downforce, 0.8f, 0f, 10f);
             highSpeedSteeringScale = SafeRange(highSpeedSteeringScale, 0.62f, 0.1f, 1f);
             rollingResistance = SafeRange(rollingResistance, 0.8f, 0f, 20f);
+            yawStabilityAssist = SafeRange(yawStabilityAssist, 1.6f, 0f, 8f);
+            highSpeedGripScale = SafeRange(highSpeedGripScale, 0.78f, 0.1f, 1f);
         }
 #endif
 
@@ -135,9 +141,16 @@ namespace PakistanStreetRacing
                 Vector3 verticalVelocity = Vector3.Project(body.velocity, Vector3.up);
                 body.velocity = planarVelocity.normalized * speedLimit + verticalVelocity;
             }
-            float grip = (handbrake ? handbrakeGrip : lateralGrip) * tyreConditionMultiplier;
+            float speedGrip = Mathf.Lerp(1f, highSpeedGripScale, NormalizedSpeed);
+            float grip = (handbrake ? handbrakeGrip : lateralGrip) * tyreConditionMultiplier * speedGrip;
             Vector3 localVelocity = transform.InverseTransformDirection(body.velocity);
             body.AddForce(-transform.right * (localVelocity.x * grip), ForceMode.Acceleration);
+
+            // Counter unwanted yaw when the car starts rotating faster than the steering input asks.
+            // Handbrake reduces this assist so intentional drift rotation remains controllable.
+            float yawAssist = yawStabilityAssist * (handbrake ? handbrakeStabilityScale : 1f);
+            if (planarVelocity.sqrMagnitude > 4f && yawAssist > 0f)
+                body.AddTorque(Vector3.up * (-body.angularVelocity.y * yawAssist), ForceMode.Acceleration);
 
             // Aerodynamic resistance and downforce scale with planar speed.
             Vector3 planar = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
