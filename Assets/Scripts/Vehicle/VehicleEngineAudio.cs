@@ -16,11 +16,16 @@ namespace PakistanStreetRacing
         private AudioSource fanSource;
         private AudioClip engineClip;
         private AudioClip fanClip;
+        private AudioClip shiftClip;
+        private VehicleTransmissionController transmission;
+        private int previousGear = 1;
 
         private void Awake()
         {
             vehicle = GetComponent<ArcadeVehicleController>();
             condition = GetComponent<VehicleConditionController>();
+            transmission = GetComponent<VehicleTransmissionController>();
+            shiftClip = CreateShiftClip();
             engineClip = CreateLoopClip("PSR_Procedural_Engine_Loop", 110f, 0.58f);
             fanClip = CreateLoopClip("PSR_Procedural_Radiator_Fan", 310f, 0.16f);
             engineSource = CreateSource("Engine_Audio", engineClip, engineVolume);
@@ -32,6 +37,11 @@ namespace PakistanStreetRacing
         {
             if (vehicle == null || engineSource == null) return;
             float speedLoad = Mathf.Clamp01(vehicle.SpeedKph / 190f);
+            if (transmission != null && transmission.CurrentGear != previousGear)
+            {
+                if (shiftClip != null) engineSource.PlayOneShot(shiftClip, 0.22f);
+                previousGear = transmission.CurrentGear;
+            }
             float throttleLoad = vehicle.EngineLoad01;
             float engineLoad = Mathf.Max(0.08f, Mathf.Lerp(0.12f, 1f, speedLoad * 0.78f + throttleLoad * 0.42f));
             float temperature = condition != null ? condition.EngineTemperatureC : 25f;
@@ -96,7 +106,7 @@ namespace PakistanStreetRacing
             if (engineSource != null) engineSource.Stop();
             if (fanSource != null) fanSource.Stop();
             if (engineClip != null) Destroy(engineClip);
-            if (fanClip != null) Destroy(fanClip);
+            if (fanClip != null) Destroy(fanClip);\n            if (shiftClip != null) Destroy(shiftClip);
         }
     }
 }
