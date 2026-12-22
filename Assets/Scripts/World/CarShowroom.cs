@@ -16,7 +16,7 @@ namespace PakistanStreetRacing
         {
             showroomName = name;
             vehicleIndices = new int[3];
-            for (int i = 0; i < 3; i++) vehicleIndices[i] = Mathf.Clamp(firstVehicleIndex + i, 0, GarageCatalog.VehicleCount - 1);
+            for (int i = 0; i < 3; i++) vehicleIndices[i] = VehicleIndexForSlot(firstVehicleIndex + i);
         }
 
         private void OnTriggerEnter(Collider other)
@@ -31,7 +31,7 @@ namespace PakistanStreetRacing
             if (player != null && visitor == player) { player.SetNearbyShowroom(null); visitor = null; }
         }
 
-        public bool BuyVehicle(int slot, GarageSelection garage)
+        public static int VehicleIndexForSlot(int slot)\n        {\n            // Skip the starter Mehran and the already-owned default car; showroom stock stays unowned.\n            int mapped = slot < 59 ? slot + 1 : slot + 2;\n            return Mathf.Clamp(mapped, 0, GarageCatalog.VehicleCount - 1);\n        }\n\n        public bool BuyVehicle(int slot, GarageSelection garage)
         {
             if (slot < 0 || slot >= vehicleIndices.Length || garage == null) return false;
             int index = vehicleIndices[slot];
