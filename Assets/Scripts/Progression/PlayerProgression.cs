@@ -160,7 +160,7 @@ namespace PakistanStreetRacing
 
         public bool TryPurchaseUpgrade(int amount, string upgradeKey, int newLevel)
         {
-            if (amount < 0 || string.IsNullOrWhiteSpace(upgradeKey) || newLevel != PlayerPrefs.GetInt(upgradeKey, 0) + 1 || newLevel > 5) return false;
+            if (amount < 0 || string.IsNullOrWhiteSpace(upgradeKey) || newLevel != Mathf.Max(0, PlayerPrefs.GetInt(upgradeKey, 0)) + 1 || newLevel > 5) return false;
             if (!UnlimitedMoneyEnabled && Cash < amount) return false;
             if (!UnlimitedMoneyEnabled) Cash -= amount;
             else Cash = UnlimitedCashDisplay;
