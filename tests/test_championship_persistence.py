@@ -30,6 +30,12 @@ class ChampionshipPersistenceTests(unittest.TestCase):
         self.assertIn('PlayerPrefs.GetInt(Key("Best"), 0)', self.championship)
         self.assertIn('PlayerPrefs.SetInt(Key("Best"), TotalPoints)', self.championship)
 
+    def test_hud_exposes_run_and_event_by_event_standings(self):
+        hud = (ROOT / "Assets/Scripts/UI/ChampionshipHUD.cs").read_text(encoding="utf-8")
+        self.assertIn("StandingsSummary", self.championship)
+        self.assertIn("championship.StandingsSummary", hud)
+        self.assertIn("RUN " + '" + runNumber', self.championship)
+
     def test_duplicate_event_result_is_rejected(self):
         self.assertIn("eventRecorded[currentEvent]", self.championship)
 
