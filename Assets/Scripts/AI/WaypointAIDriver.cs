@@ -267,8 +267,13 @@ namespace PakistanStreetRacing
 
             float leftClearance = GetSideClearance(origin, -transform.right);
             float rightClearance = GetSideClearance(origin, transform.right);
-            avoidanceSteer = leftClearance > rightClearance + 0.25f ? -1f
-                : rightClearance > leftClearance + 0.25f ? 1f : preferredSide;
+            float minimumLaneClearance = obstacleDetectionRadius * 2f + 0.5f;
+            // Do not steer into a lane when both sides are blocked; brake/crawl until space opens.
+            if (leftClearance < minimumLaneClearance && rightClearance < minimumLaneClearance)
+                avoidanceSteer = 0f;
+            else
+                avoidanceSteer = leftClearance > rightClearance + 0.25f ? -1f
+                    : rightClearance > leftClearance + 0.25f ? 1f : preferredSide;
         }
 
         private float GetSideClearance(Vector3 origin, Vector3 direction)
