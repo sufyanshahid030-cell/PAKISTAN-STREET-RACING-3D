@@ -24,6 +24,14 @@ namespace PakistanStreetRacing
         }
 
         private void Awake()
+        private void OnValidate()
+        {
+            boostForce = SafeFinite(boostForce, 4200f, 1f, 50000f);
+            capacitySeconds = SafeFinite(capacitySeconds, 5f, 1f, 120f);
+            rechargePerSecond = SafeFinite(rechargePerSecond, 0.65f, 0.1f, 10f);
+            minimumSpeedKph = SafeFinite(minimumSpeedKph, 12f, 0f, 300f);
+        }
+
         {
             boostForce = SafeFinite(boostForce, 4200f, 1f, 50000f);
             capacitySeconds = SafeFinite(capacitySeconds, 5f, 1f, 120f);
