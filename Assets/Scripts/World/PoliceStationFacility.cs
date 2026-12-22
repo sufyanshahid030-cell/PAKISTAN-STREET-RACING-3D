@@ -12,7 +12,6 @@ namespace PakistanStreetRacing
         private PolicePursuitController pursuit;
         private bool caseRegistered;
         private int caseNumber;
-        private static int nextCaseNumber = 1001;
         public bool HasRegisteredCase => caseRegistered;
         public int CaseNumber => caseNumber;
         public string StationName { get; private set; } = "Police Station";
@@ -61,8 +60,8 @@ namespace PakistanStreetRacing
                 !pursuit.IsAssignedToStation(releasePoint)) return false;
             if (!caseRegistered)
             {
-                caseNumber = nextCaseNumber++;
-                caseRegistered = true;
+                caseNumber = PoliceCaseLedger.Register(StationName, StationType.ToString());
+                caseRegistered = caseNumber > 0;
             }
             Status = "Case #" + caseNumber + " registered - driver in station custody";
             return true;
@@ -80,6 +79,7 @@ namespace PakistanStreetRacing
                 Status = pursuit.Status;
                 return false;
             }
+            PoliceCaseLedger.Close(caseNumber, "Released from custody at " + StationName);
             TrafficPoliceCheckpoint[] checkpoints = FindObjectsOfType<TrafficPoliceCheckpoint>();
             for (int i = 0; i < checkpoints.Length; i++)
                 if (checkpoints[i] != null) checkpoints[i].ResetAfterRelease();
