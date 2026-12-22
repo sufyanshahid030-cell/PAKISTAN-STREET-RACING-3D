@@ -562,6 +562,21 @@ if route_catalog_path.is_file():
 else:
     errors.append("missing connected Pakistan route catalog")
 
+
+# Road signs must use verified cumulative route chainage and retain settlement kinds.
+road_signage_path = root / "Assets/Scripts/World/PakistanRoadSignage.cs"
+if road_signage_path.is_file():
+    road_signage = road_signage_path.read_text(encoding="utf-8")
+    for token in ("TryBuildUpcomingSigns", "PakistanSettlementKind[] stopKinds",
+                  "cumulativeRoadKm", "orderedStopNames.Length != stopKinds.Length",
+                  "cumulativeRoadKm[i] <= previous", "playerRouteKm > cumulativeRoadKm",
+                  "FormatBoardLine", "FormatRouteConfirmation", "Mathf.CeilToInt",
+                  "distanceFromPlayerKm"):
+        if token not in road_signage:
+            errors.append(f"road sign distance contract is missing: {token}")
+else:
+    errors.append("missing verified-distance road signage contract")
+
 # Race-session registration is owned by the race manager, not the AI driver source.
 race_manager_path = root / "Assets/Scripts/Racing/RaceSessionManager.cs"
 if race_manager_path.is_file():
