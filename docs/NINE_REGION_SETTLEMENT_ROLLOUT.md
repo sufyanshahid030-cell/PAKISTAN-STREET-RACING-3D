@@ -335,3 +335,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Police stations register only a pursuit in that state; they no longer infer arrest readiness from a status-message substring. This prevents an in-progress escort or stale unrelated pursuit from being registered as a completed station arrival.
 - Regression coverage added to `tests/test_roadside_services.py`.
 - Source validation does not replace Unity scene and device testing.
+
+
+### Police station assignment and regression correction
+- Corrected a stale source-regression assertion after replacing status-string matching with explicit arrest readiness.
+- Arrest registration now also checks the exact station arrival Transform assigned to the pursuit. A different police station cannot accidentally claim the same arrested player.
+- Added regression coverage for station assignment.
