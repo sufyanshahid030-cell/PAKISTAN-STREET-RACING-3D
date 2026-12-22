@@ -230,10 +230,12 @@ private void LoadCosmeticsForSelectedVehicle()
             if (carVisual != null) paintRenderers = carVisual.GetPaintRenderers();
             ApplyPaint();
             ApplyWheelFinish();
+            ApplySpoilerStyle();
+            ApplyPlateText();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
         }
 
-private void ApplySpoilerStyle()
+        private void ApplySpoilerStyle()
         {
             if (carVisual != null) carVisual.SetSpoilerStyle(selectedSpoilerStyle);
         }
