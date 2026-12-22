@@ -19,6 +19,7 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float rollingResistance = 0.8f;
         [SerializeField] private Transform centerOfMass;
         private Rigidbody body;
+        private VehicleEngineAudio vehicleAudio;
         private float steerInput, throttleInput, brakeInput;
         private bool handbrake;
         private bool fuelCutoff;
@@ -57,6 +58,8 @@ namespace PakistanStreetRacing
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            vehicleAudio = GetComponent<VehicleEngineAudio>();
+            if (vehicleAudio == null) vehicleAudio = gameObject.AddComponent<VehicleEngineAudio>();
             if (GetComponent<VehicleConditionController>() == null)
                 gameObject.AddComponent<VehicleConditionController>();
             body.interpolation = RigidbodyInterpolation.Interpolate;
