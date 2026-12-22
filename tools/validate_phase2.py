@@ -11,6 +11,9 @@ FILES = {
     "camera": ROOT / "Assets/Scripts/Camera/SpeedCameraEffects.cs",
     "follow": ROOT / "Assets/Scripts/Camera/VehicleCameraFollow.cs",
     "switcher": ROOT / "Assets/Scripts/Camera/VehicleCameraSwitcher.cs",
+    "hud": ROOT / "Assets/Scripts/UI/VehicleHUD.cs",
+    "toggle": ROOT / "Assets/Scripts/Camera/CameraToggleButton.cs",
+    "scene_validator": ROOT / "Assets/Editor/PrototypeSceneValidator.cs",
     "builder": ROOT / "Assets/Editor/PrototypeSceneBuilder.cs",
 }
 errors = []
@@ -65,9 +68,6 @@ checks = {
         "hitCollider.attachedRigidbody == targetBody",
         "hitCollider.transform.IsChildOf(followedTarget)",
     ),
-    "hud": ROOT / "Assets/Scripts/UI/VehicleHUD.cs",
-    "toggle": ROOT / "Assets/Scripts/Camera/CameraToggleButton.cs",
-    "scene_validator": ROOT / "Assets/Editor/PrototypeSceneValidator.cs",
     "hud": ("MobileVehicleInput mobileInput", "mobileInput.SetSteer(value)", "mobileInput.SetThrottle(value)", "mobileInput.SetBrake(value)", "float.IsNaN(speed)", "float.IsInfinity(speed)"),
     "toggle": ("eventData.button != PointerEventData.InputButton.Left", "cameraSwitcher.isActiveAndEnabled"),
     "scene_validator": ('RequireReference(vehicleHud, "mobileInput", playerInput, "vehicle HUD mobile input coordinator");',),
@@ -155,8 +155,13 @@ if "switcher" in src:
         errors.append("camera switcher must fall back when cockpit camera is missing")
     if "if (chaseCamera == null && cockpitCamera != null)" not in set_view:
         errors.append("camera switcher must activate the only available cockpit camera")
-    if "chaseListener.enabled = !useCockpit;" not in set_view or "cockpitListener.enabled = useCockpit;" not in set_view:
+    if "ApplyCameraState();" not in set_view or "chaseActive" not in switcher or "cockpitActive" not in switcher:
+        errors.append("camera switcher must apply one active camera and matching AudioListener state")
+    apply_state = extract_method(switcher, "private void ApplyCameraState()")
+    if "chaseListener.enabled = chaseActive;" not in apply_state or "cockpitListener.enabled = cockpitActive;" not in apply_state:
         errors.append("camera switcher must keep the active camera AudioListener synchronized")
+    if "private void OnDisable()" not in switcher or "private void OnEnable()" not in switcher:
+        errors.append("camera switcher must restore a usable view across component lifecycle changes")
 
 
 for key in ("vehicle", "nitro", "follow"):
