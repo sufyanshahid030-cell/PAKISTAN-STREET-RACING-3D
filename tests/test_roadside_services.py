@@ -44,3 +44,17 @@ def test_all_city_contract_includes_roadside_services():
     contract = read("Assets/Scripts/World/PakistanCityExperienceContract.cs")
     for token in ("Local Shops and Roadside Businesses", "Petrol Stations and Fuel Refilling", "Traffic Police Document Checkpoints"):
         assert token in contract
+
+def test_mobile_hud_and_city_generator_wire_roadside_services():
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    city_builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
+    roadside_builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    prototype = read("Assets/Editor/PrototypeSceneBuilder.cs")
+    assert "TryRefuelToFull(progression)" in hud
+    assert "nearbyShop.TryBuy(i, progression, inventory)" in hud
+    assert "nearbyCheckpoint.Status" in hud
+    assert "PakistanRoadsideServiceBuilder.BuildCity(city);" in city_builder
+    assert "BuildShops(city)" in roadside_builder
+    assert "BuildPetrolStations(city)" in roadside_builder
+    assert "BuildPoliceCheckpoint(city)" in roadside_builder
+    assert "AddComponent<RoadsideInteractionHUD>()" in prototype
