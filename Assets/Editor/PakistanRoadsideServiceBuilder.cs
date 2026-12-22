@@ -202,6 +202,7 @@ public static class PakistanRoadsideServiceBuilder
         trigger.isTrigger = true;
         trigger.size = new Vector3(city.roadWidth * 1.45f, 4f, 16f);
         TrafficPoliceCheckpoint checkpointController = checkpoint.AddComponent<TrafficPoliceCheckpoint>();
+        BuildCheckpointOfficers(checkpoint.transform, city.roadWidth);
         PolicePursuitController pursuit = checkpoint.AddComponent<PolicePursuitController>();
         Transform stationArrival = BuildPoliceStations(city);
         pursuit.Configure(stationArrival);
@@ -245,6 +246,17 @@ public static class PakistanRoadsideServiceBuilder
         CreateLabel("Traffic Police Sign", position + Vector3.up * 6f, "TRAFFIC POLICE - DOCUMENT CHECK");
     }
 
+
+    private static void BuildCheckpointOfficers(Transform checkpoint, float roadWidth)
+    {
+        Color uniform = new Color(0.035f, 0.13f, 0.27f);
+        CreateHospitalStaffMember(checkpoint, "Traffic Police Constable",
+            new Vector3(-roadWidth * 0.88f, -0.95f, -1.5f), uniform,
+            new Color(0.68f, 0.45f, 0.34f), false);
+        CreateHospitalStaffMember(checkpoint, "Traffic Police Inspector",
+            new Vector3(roadWidth * 1.35f, -0.95f, -1.5f), uniform,
+            new Color(0.78f, 0.55f, 0.41f), false);
+    }
 
     private static void EnsurePoliceMaterials()
     {
