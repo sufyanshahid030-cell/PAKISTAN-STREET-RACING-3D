@@ -118,3 +118,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: AI lane selection now refuses lateral steering when both adjacent clearance probes report blocked space; the vehicle remains on its current line and slows instead of swerving into another obstruction.
 
 - [x] Source: re-enabled pooled AI cars clear stale throttle/brake/steering and reset stuck-recovery, lane-offset and junction-permission state before resuming.
+
+- [x] Source: traffic spawn positions now follow route arc length at the configured spacing instead of assuming waypoint indices are evenly spaced; non-loop routes stop at their end and loop routes wrap by measured route length.
