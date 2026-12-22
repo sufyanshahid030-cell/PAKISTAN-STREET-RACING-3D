@@ -31,6 +31,7 @@ namespace PakistanStreetRacing
         public bool IsOperating => operationInProgress;
         public bool IsRecovering => recoveryInProgress;
         public bool IsBusy => operationInProgress || recoveryInProgress;
+        public bool CanDischarge => patient != null && !IsBusy && patient.IsFullyRecovered;
         public string HospitalName { get; private set; } = "Pakistan Hospital";
         public HospitalType Type => hospitalType;
         public string Status => patient == null ? "Park and enter hospital area" :
@@ -64,7 +65,7 @@ namespace PakistanStreetRacing
         private void OnTriggerExit(Collider other)
         {
             PlayerMedicalProfile found = other.GetComponentInParent<PlayerMedicalProfile>();
-            if (found != null && found == patient && !operationInProgress)
+            if (found != null && found == patient && !IsBusy)
             {
                 patient = null;
                 wallet = null;
@@ -93,7 +94,7 @@ namespace PakistanStreetRacing
 
         public bool Treat()
         {
-            if (patient == null) return false;
+            if (patient == null || IsBusy) return false;
             if (!patient.Checkup()) return false;
             if (!TryCharge(TreatmentFee, "treatment")) return false;
             bool treated = patient.Treat();
@@ -119,7 +120,7 @@ namespace PakistanStreetRacing
 
         public bool ReceiveAmbulance(PlayerMedicalProfile arrivingPatient)
         {
-            if (arrivingPatient == null) return false;
+            if (arrivingPatient == null || (patient != null && patient != arrivingPatient) || IsBusy) return false;
             patient = arrivingPatient;
             wallet = arrivingPatient.GetComponent<PlayerProgression>();
             if (wallet == null) wallet = FindObjectOfType<PlayerProgression>();
