@@ -1,0 +1,102 @@
+using UnityEngine;
+
+namespace PakistanStreetRacing
+{
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(ArcadeVehicleController))]
+    public sealed class VehicleEngineAudio : MonoBehaviour
+    {
+        [SerializeField, Range(0f, 1f)] private float engineVolume = 0.32f;
+        [SerializeField, Range(0f, 1f)] private float fanVolume = 0.16f;
+        [SerializeField, Min(1f)] private float engineMinPitch = 0.72f;
+        [SerializeField, Min(1f)] private float engineMaxPitch = 2.15f;
+        private ArcadeVehicleController vehicle;
+        private VehicleConditionController condition;
+        private AudioSource engineSource;
+        private AudioSource fanSource;
+        private AudioClip engineClip;
+        private AudioClip fanClip;
+
+        private void Awake()
+        {
+            vehicle = GetComponent<ArcadeVehicleController>();
+            condition = GetComponent<VehicleConditionController>();
+            engineClip = CreateLoopClip("PSR_Procedural_Engine_Loop", 110f, 0.58f);
+            fanClip = CreateLoopClip("PSR_Procedural_Radiator_Fan", 310f, 0.16f);
+            engineSource = CreateSource("Engine_Audio", engineClip, engineVolume);
+            fanSource = CreateSource("Cooling_Fan_Audio", fanClip, fanVolume);
+            if (engineSource != null) engineSource.pitch = engineMinPitch;
+        }
+
+        private void Update()
+        {
+            if (vehicle == null || engineSource == null) return;
+            float speedLoad = Mathf.Clamp01(vehicle.SpeedKph / 190f);
+            float throttleLoad = vehicle.EngineLoad01;
+            float engineLoad = Mathf.Max(0.08f, Mathf.Lerp(0.12f, 1f, speedLoad * 0.78f + throttleLoad * 0.42f));
+            float temperature = condition != null ? condition.EngineTemperatureC : 25f;
+            float overheating = condition != null && condition.IsOverheating
+                ? Mathf.InverseLerp(108f, 130f, temperature) : 0f;
+            float oilWear = condition != null ? 1f - condition.OilHealth / 100f : 0f;
+            engineSource.pitch = Mathf.Lerp(engineMinPitch, engineMaxPitch,
+                Mathf.Clamp01(engineLoad * 0.82f + overheating * 0.12f + oilWear * 0.06f));
+            engineSource.volume = engineVolume * Mathf.Lerp(0.58f, 1f, engineLoad) *
+                Mathf.Lerp(1f, 0.72f, overheating);
+            if (fanSource != null)
+            {
+                float fanDemand = condition != null
+                    ? Mathf.InverseLerp(72f, 112f, temperature) : 0f;
+                fanSource.pitch = Mathf.Lerp(0.82f, 1.55f, fanDemand);
+                fanSource.volume = fanVolume * fanDemand;
+            }
+        }
+
+        private AudioSource CreateSource(string sourceName, AudioClip clip, float volume)
+        {
+            if (clip == null) return null;
+            GameObject child = new GameObject(sourceName);
+            child.transform.SetParent(transform, false);
+            AudioSource source = child.AddComponent<AudioSource>();
+            source.clip = clip;
+            source.loop = true;
+            source.playOnAwake = false;
+            source.volume = volume;
+            source.pitch = 1f;
+            source.spatialBlend = 1f;
+            source.rolloffMode = AudioRolloffMode.Logarithmic;
+            source.minDistance = 4f;
+            source.maxDistance = 65f;
+            source.dopplerLevel = 0.12f;
+            source.playOnAwake = false;
+            source.Play();
+            return source;
+        }
+
+        private static AudioClip CreateLoopClip(string clipName, float baseFrequency, float amplitude)
+        {
+            const int sampleRate = 22050;
+            const int sampleCount = 22050;
+            AudioClip clip = AudioClip.Create(clipName, sampleCount, 1, sampleRate, false);
+            float[] samples = new float[sampleCount];
+            for (int i = 0; i < sampleCount; i++)
+            {
+                float time = (float)i / sampleRate;
+                float fundamental = Mathf.Sin(2f * Mathf.PI * baseFrequency * time);
+                float second = Mathf.Sin(2f * Mathf.PI * baseFrequency * 2.03f * time) * 0.34f;
+                float third = Mathf.Sin(2f * Mathf.PI * baseFrequency * 3.97f * time) * 0.16f;
+                float pulse = 0.88f + 0.12f * Mathf.Sin(2f * Mathf.PI * 17f * time);
+                samples[i] = (fundamental + second + third) * pulse * amplitude;
+            }
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
+        private void OnDestroy()
+        {
+            if (engineSource != null) engineSource.Stop();
+            if (fanSource != null) fanSource.Stop();
+            if (engineClip != null) Destroy(engineClip);
+            if (fanClip != null) Destroy(fanClip);
+        }
+    }
+}
