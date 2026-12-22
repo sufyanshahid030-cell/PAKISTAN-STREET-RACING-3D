@@ -28,6 +28,7 @@ namespace PakistanStreetRacing
         private float engineConditionMultiplier = 1f;
         // Speed shown to the player and used for steering is ground-plane speed; jumps must not inflate it.
         public float SpeedKph => body == null ? 0f : Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
+        public float EngineLoad01 => Mathf.Clamp01(Mathf.Abs(throttleInput));
         public float NormalizedSpeed => Mathf.Clamp01(SpeedKph / Mathf.Max(1f, maxSpeedKph));
         public float MaxSpeedKph => SafeRange(maxSpeedKph, 220f, 80f, 500f);
         private static float SafeRange(float value, float fallback, float minimum, float maximum)
