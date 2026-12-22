@@ -20,6 +20,7 @@ namespace PakistanStreetRacing
             stationName = string.IsNullOrWhiteSpace(displayName) ? "Pakistan Petrol Pump" : displayName;
             pricePerLitre = Mathf.Max(1, price);
         }
+
         public bool CanRefuel => nearbyTank != null && nearbyVehicle != null &&
             nearbyVehicle.SpeedKph <= maximumRefuelSpeedKph && nearbyTank.GetRefillLitres() > 0.001f;
 
@@ -45,20 +46,33 @@ namespace PakistanStreetRacing
             nearbyVehicle = null;
         }
 
-        public int QuoteToFill()
+        public float GetRefuelLitres(float requestedLitres)
         {
-            if (!CanRefuel) return 0;
-            return Mathf.CeilToInt(nearbyTank.GetRefillLitres() * PricePerLitre);
+            if (!CanRefuel || float.IsNaN(requestedLitres) || float.IsInfinity(requestedLitres)) return 0f;
+            return Mathf.Min(Mathf.Max(0f, requestedLitres), nearbyTank.GetRefillLitres());
+        }
+
+        public int Quote(float requestedLitres)
+        {
+            float litres = GetRefuelLitres(requestedLitres);
+            return litres <= 0.001f ? 0 : Mathf.CeilToInt(litres * PricePerLitre);
+        }
+
+        public int QuoteToFill() => Quote(nearbyTank != null ? nearbyTank.GetRefillLitres() : 0f);
+
+        public bool TryRefuel(float requestedLitres, PlayerProgression progression)
+        {
+            if (progression == null || !CanRefuel) return false;
+            float litres = GetRefuelLitres(requestedLitres);
+            int totalCost = litres <= 0.001f ? 0 : Mathf.CeilToInt(litres * PricePerLitre);
+            if (litres <= 0.001f || totalCost < 1 || !progression.TrySpendCash(totalCost)) return false;
+            nearbyTank.AddFuel(litres);
+            return true;
         }
 
         public bool TryRefuelToFull(PlayerProgression progression)
         {
-            if (!CanRefuel || progression == null) return false;
-            float litres = nearbyTank.GetRefillLitres();
-            int totalCost = Mathf.CeilToInt(litres * PricePerLitre);
-            if (litres <= 0.001f || totalCost < 1 || !progression.TrySpendCash(totalCost)) return false;
-            nearbyTank.AddFuel(litres);
-            return true;
+            return TryRefuel(nearbyTank != null ? nearbyTank.GetRefillLitres() : 0f, progression);
         }
 
 #if UNITY_EDITOR
