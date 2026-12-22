@@ -283,12 +283,19 @@ namespace PakistanStreetRacing
             laneChangeCooldownTimer = 0f;
             junctionAllowed = true;
             lastPosition = spawnPosition;
-            transform.SetPositionAndRotation(spawnPosition, spawnRotation);
             Rigidbody body = GetComponent<Rigidbody>();
             if (body != null)
             {
+                // Reset the physics pose as well as velocity so pooled AI cars do
+                // not retain a stale Rigidbody position for the next simulation step.
+                body.position = spawnPosition;
+                body.rotation = spawnRotation;
                 body.velocity = Vector3.zero;
                 body.angularVelocity = Vector3.zero;
+            }
+            else
+            {
+                transform.SetPositionAndRotation(spawnPosition, spawnRotation);
             }
             if (vehicle != null) vehicle.ClearInputs();
         }
