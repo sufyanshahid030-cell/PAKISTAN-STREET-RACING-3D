@@ -21,7 +21,7 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("PSR_Asphalt_Albedo.asset", self.source)
         self.assertIn("PSR_Asphalt_Surface.mat", self.source)
         self.assertIn("ApplyRoadSurfaceMaterials();", self.source)
-        self.assertIn("road.name.StartsWith(\"Primary \" )".replace(" \" )", "\" )"), self.source)
+        self.assertIn('road.name.StartsWith("Primary ")', self.source)
 
     def test_road_texture_tiling_is_per_renderer_not_shared_material_mutation(self):
         self.assertIn("MaterialPropertyBlock", self.source)
