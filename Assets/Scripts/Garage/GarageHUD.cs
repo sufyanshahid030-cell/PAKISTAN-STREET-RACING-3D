@@ -14,6 +14,7 @@ namespace PakistanStreetRacing
         [SerializeField] private Button engineUpgradeButton;
         [SerializeField] private Button handlingUpgradeButton;
         [SerializeField] private Button brakesUpgradeButton;
+        [SerializeField] private Button suspensionUpgradeButton;
 
         public void Configure(GarageSelection selection, Text vehicleLabel, Text paintLabel, Text cashLabel = null, Button purchaseButton = null, Text upgradesLabel = null)
         {
@@ -33,6 +34,12 @@ namespace PakistanStreetRacing
             engineUpgradeButton = engine;
             handlingUpgradeButton = handling;
             brakesUpgradeButton = brakes;
+            Refresh();
+        }
+
+        public void BindSuspensionUpgradeButton(Button suspension)
+        {
+            suspensionUpgradeButton = suspension;
             Refresh();
         }
 
@@ -62,6 +69,7 @@ namespace PakistanStreetRacing
         public void UpgradeEngine() => BuyUpgrade(UpgradeType.Engine);
         public void UpgradeHandling() => BuyUpgrade(UpgradeType.Handling);
         public void UpgradeBrakes() => BuyUpgrade(UpgradeType.Brakes);
+        public void UpgradeSuspension() => BuyUpgrade(UpgradeType.Suspension);
 
         private void BuyUpgrade(UpgradeType type)
         {
@@ -96,6 +104,7 @@ namespace PakistanStreetRacing
             RefreshUpgradeButton(engineUpgradeButton, UpgradeType.Engine, owned, "ENGINE");
             RefreshUpgradeButton(handlingUpgradeButton, UpgradeType.Handling, owned, "HANDLING");
             RefreshUpgradeButton(brakesUpgradeButton, UpgradeType.Brakes, owned, "BRAKES");
+            RefreshUpgradeButton(suspensionUpgradeButton, UpgradeType.Suspension, owned, "SUSPENSION");
         }
 
         private void RefreshUpgradeButton(Button button, UpgradeType type, bool owned, string label)
