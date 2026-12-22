@@ -231,18 +231,21 @@ public static class PakistanCityVisualDetailBuilder
             int floors = Mathf.Clamp(Mathf.FloorToInt(size.y / floorHeight), 1, 8);
             Material window = MakeMaterial("PSR Shared Facade Glass", new Color(0.12f, 0.23f, 0.29f), 0.82f);
             Material trim = MakeMaterial("PSR Shared Facade Trim", new Color(0.72f, 0.68f, 0.57f), 0.1f);
+            float frontZ = p.z - size.z * 0.5f - 0.04f;
             for (int floor = 0; floor < floors; floor++)
             {
                 float y = p.y - size.y * 0.5f + 1.45f + floor * floorHeight;
                 for (int column = -1; column <= 1; column++)
                 {
                     float x = p.x + column * size.x * 0.27f;
-                    Cube("Facade Window", new Vector3(x, y, p.z - size.z * 0.5f - 0.035f),
+                    Cube("Facade Window", new Vector3(x, y, frontZ),
                         new Vector3(size.x * 0.17f, 1.15f, 0.07f), window);
-                    Cube("Window Sill", new Vector3(x, y - 0.63f, p.z - size.z * 0.5f - 0.07f),
+                    Cube("Window Sill", new Vector3(x, y - 0.63f, frontZ - 0.035f),
                         new Vector3(size.x * 0.2f, 0.09f, 0.12f), trim);
                     Cube("Rear Facade Window", new Vector3(x, y, p.z + size.z * 0.5f + 0.035f),
                         new Vector3(size.x * 0.17f, 1.15f, 0.07f), window);
+                    if (size.y > 6f && floor > 0 && column == 1 && floor % 2 == 1)
+                        BuildFacadeBalcony(x, y - 0.72f, frontZ - 0.34f, size.x * 0.28f, trim);
                 }
                 for (int column = -1; column <= 1; column++)
                 {
@@ -253,7 +256,52 @@ public static class PakistanCityVisualDetailBuilder
                         new Vector3(0.07f, 1.15f, size.z * 0.17f), window);
                 }
             }
+            BuildRoofDetails(p, size, trim);
         }
+    }
+
+    private static void BuildFacadeBalcony(float x, float y, float frontZ, float width, Material trim)
+    {
+        Cube("Balcony Concrete Slab", new Vector3(x, y, frontZ),
+            new Vector3(width, 0.14f, 0.72f), trim);
+        Cube("Balcony Front Rail", new Vector3(x, y + 0.48f, frontZ - 0.32f),
+            new Vector3(width, 0.07f, 0.07f), trim);
+        for (int post = -1; post <= 1; post++)
+            Cube("Balcony Rail Post", new Vector3(x + post * width * 0.46f, y + 0.25f, frontZ - 0.32f),
+                new Vector3(0.055f, 0.48f, 0.055f), trim);
+    }
+
+    private static void BuildRoofDetails(Vector3 p, Vector3 size, Material trim)
+    {
+        float roofY = p.y + size.y * 0.5f + 0.16f;
+        float thickness = 0.22f;
+        Cube("Roof Parapet Front", new Vector3(p.x, roofY, p.z - size.z * 0.5f),
+            new Vector3(size.x + thickness, 0.32f, thickness), trim);
+        Cube("Roof Parapet Rear", new Vector3(p.x, roofY, p.z + size.z * 0.5f),
+            new Vector3(size.x + thickness, 0.32f, thickness), trim);
+        Cube("Roof Parapet Left", new Vector3(p.x - size.x * 0.5f, roofY, p.z),
+            new Vector3(thickness, 0.32f, size.z), trim);
+        Cube("Roof Parapet Right", new Vector3(p.x + size.x * 0.5f, roofY, p.z),
+            new Vector3(thickness, 0.32f, size.z), trim);
+
+        float unitX = p.x + size.x * 0.22f;
+        float unitZ = p.z + size.z * 0.18f;
+        float unitY = p.y + size.y * 0.5f + 0.32f;
+        Material equipment = MakeMaterial("PSR Rooftop HVAC Metal", new Color(0.32f, 0.35f, 0.36f), 0.58f);
+        Cube("Rooftop HVAC Unit", new Vector3(unitX, unitY, unitZ),
+            new Vector3(Mathf.Clamp(size.x * 0.22f, 0.9f, 1.8f), 0.48f, Mathf.Clamp(size.z * 0.2f, 0.8f, 1.5f)), equipment);
+        CylinderTop("Rooftop HVAC Fan", new Vector3(unitX, unitY + 0.27f, unitZ),
+            new Vector3(0.42f, 0.035f, 0.42f), trim);
+    }
+
+    private static void CylinderTop(string name, Vector3 position, Vector3 scale, Material material)
+    {
+        GameObject obj = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        obj.name = name;
+        obj.transform.position = position;
+        obj.transform.localScale = scale;
+        obj.GetComponent<Renderer>().sharedMaterial = material;
+        PrepareDecorative(obj);
     }
 
     private static Material MakeMaterial(string name, Color color, float metallic)
