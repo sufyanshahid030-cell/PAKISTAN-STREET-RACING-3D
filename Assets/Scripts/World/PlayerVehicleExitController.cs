@@ -39,6 +39,18 @@ namespace PakistanStreetRacing
             if (walking || vehicle == null || vehicle.SpeedKph > 2f) return;
             Vector3 side = transform.right * -1.8f;
             Vector3 spawn = transform.position + side + Vector3.up * 0.2f;
+            if (Physics.CheckSphere(spawn + Vector3.up * 0.9f, 0.42f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                side = transform.right * 1.8f;
+                spawn = transform.position + side + Vector3.up * 0.2f;
+                if (Physics.CheckSphere(spawn + Vector3.up * 0.9f, 0.42f,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return;
+            }
+            RaycastHit groundHit;
+            if (Physics.Raycast(spawn + Vector3.up * 2f, Vector3.down, out groundHit, 5f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                spawn.y = groundHit.point.y + 0.08f;
             human = new GameObject("Player Human Character");
             human.transform.position = spawn;
             human.transform.rotation = transform.rotation;
@@ -66,6 +78,15 @@ namespace PakistanStreetRacing
             if (mobileInput != null) mobileInput.enabled = true;
             walking = false;
             SetCameraTarget(transform);
+        }
+
+        private void OnGUI()
+        {
+            if (walking || vehicle == null || vehicle.SpeedKph > 2f) return;
+            float width = 170f;
+            Rect button = new Rect(Screen.width - width - 22f, Screen.height - 104f, width, 62f);
+            if (GUI.Button(button, "EXIT VEHICLE"))
+                ExitVehicle();
         }
 
         private void SetVehicleVisible(bool visible)
