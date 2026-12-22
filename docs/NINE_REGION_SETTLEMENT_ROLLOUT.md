@@ -321,3 +321,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Every generated city now receives four sidewalk walking corridors (north, south, east and west) and eight lightweight pedestrian figures.
 - Pedestrians walk between authored sidewalk endpoints and use simple procedural arm/leg swing. Their body-part materials are shared through a cache to avoid one material allocation per primitive.
 - These are low-poly placeholder people on fixed sidewalk segments. They do not yet navigate arbitrary streets, cross traffic at zebra crossings, enter shops, or use full skeletal animation/voice.
+
+
+## Police station arrest registration reliability fix
+
+- The generated arrest arrival transform is now parented to its owning station.
+- Once the police escort reaches the station, the pursuit controller explicitly registers the arrest with that exact station facility. This avoids relying solely on a trigger-enter event that may have fired before the escort status changed.
+- Station release now receives the correct pending arrest after the escort completion callback.
