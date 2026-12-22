@@ -50,7 +50,7 @@ namespace PakistanStreetRacing
             }
 
             Vector3 directionVector = delta.normalized;
-            if (IsVehicleApproaching(directionVector))
+            if (IsVehicleApproaching())
             {
                 AnimateWalkCycle(false);
                 return;
@@ -63,7 +63,7 @@ namespace PakistanStreetRacing
             AnimateWalkCycle(true);
         }
 
-        private bool IsVehicleApproaching(Vector3 direction)
+        private bool IsVehicleApproaching()
         {
             float radius = Mathf.Max(obstacleDetectionDistance, 2.4f);
             int count = Physics.OverlapSphereNonAlloc(transform.position + Vector3.up * 0.7f,
