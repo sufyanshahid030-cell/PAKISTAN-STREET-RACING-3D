@@ -8,7 +8,7 @@ files = {
     "career_catalog": root / "Assets/Scripts/Modes/CareerEventCatalog.cs",
     "story_catalog": root / "Assets/Scripts/Modes/StoryChapterCatalog.cs",
     "career_controller": root / "Assets/Scripts/Modes/CareerEventController.cs",
-    "story_controller": ("StartChapter", "UnlockChapter", "AwardDrift", "StoryProgressKey", "OnDisable", "IntroLine", "OutroLine", "!race.CareerRewardsEnabled", "public bool CanStart => !IsComplete", "!race.IsRunning", "if (chapterStarted && race != null)", 'race.SetResultLabel("FREE RACE")', "bool wasStarted = chapterStarted", 'race.SetResultLabel("FREE RACE")', 'race.SetResultLabel("STORY: " + Current.title)', "requiresFirstPlace", "race.GetRacePosition(race.PlayerTransform)", "STORY FAILED - FINISH FIRST"),
+    "story_controller": root / "Assets/Scripts/Modes/StoryChapterController.cs",
     "progression": root / "Assets/Scripts/Progression/PlayerProgression.cs",
     "career_hud": root / "Assets/Scripts/UI/CareerEventControllerHUD.cs",
     "story_hud": root / "Assets/Scripts/UI/StoryChapterHUD.cs",
@@ -25,11 +25,11 @@ checks = {
     "career_catalog": ("Events", "ValidateCatalog", "Events.Length != 24", "cashReward", "reputationReward", "completedEvents >= Events.Length) return null"),
     "story_catalog": ("Chapters", "ValidateCatalog", "Chapters.Length != 8", "rivalName", "introLine", "outroLine", "eventType"),
     "career_controller": ("StartNextEvent", "CompleteCareerEvent", "SetCareerRewardsEnabled(false)", "resultApplied", "CancelEvent", "OnDisable", "!race.CareerRewardsEnabled", "public bool CanStart => race != null", "!race.IsRunning", "if (eventActive && race != null)", 'race.SetResultLabel("FREE RACE")', "bool wasActive = eventActive", 'race.SetResultLabel("FREE RACE")', "race.SetResultLabel(\"CAREER: \" + Current.title)"),
-    "story_controller": ("StartChapter", "UnlockChapter", "AwardDrift", "StoryProgressKey", "OnDisable", "IntroLine", "OutroLine", "!race.CareerRewardsEnabled", "public bool CanStart => !IsComplete", "!race.IsRunning", "if (chapterStarted && race != null)", 'race.SetResultLabel("FREE RACE")', "bool wasStarted = chapterStarted", 'race.SetResultLabel("FREE RACE")', "race.SetResultLabel(\"STORY: \" + Current.title)"),
+    "story_controller": ("StartChapter", "UnlockChapter", "AwardDrift", "StoryProgressKey", "OnDisable", "IntroLine", "OutroLine", "!race.CareerRewardsEnabled", "public bool CanStart => !IsComplete", "!race.IsRunning", "if (chapterStarted && race != null)", 'race.SetResultLabel("FREE RACE")', "bool wasStarted = chapterStarted", 'race.SetResultLabel("FREE RACE")', 'race.SetResultLabel("STORY: " + Current.title)', "requiresFirstPlace", "race.GetRacePosition(race.PlayerTransform)", "STORY FAILED - FINISH FIRST"),
     "progression": ("Load()", "Save()", "TrySpendCash", "CompleteCareerEvent", "UnlockedChapter", "CompletedCareerEvents", "AddNonNegative",
                     "long total", "Wins = AddNonNegative(Wins, 1)"),
     "career_hud": ("StartEvent", "START CAREER EVENT", "CareerEventController"),
-    "story_hud": ("START STORY MISSION", "RIVAL:", "EVENT:", "StoryChapterController"),
+    "story_hud": ("START STORY MISSION", "RIVAL:", "EVENT:", "StoryChapterController", "story.OutroLine"),
 }
 for key, tokens in checks.items():
     if key in src:
