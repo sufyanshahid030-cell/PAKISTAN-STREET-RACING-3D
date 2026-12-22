@@ -121,6 +121,7 @@ namespace PakistanStreetRacing
                 GUILayout.Label("BODY CONDITION: " + Mathf.RoundToInt(vehicleCondition.BodyHealth) + "%");
                 GUILayout.Label("TYRE CONDITION: " + Mathf.RoundToInt(vehicleCondition.TyreHealth) + "%" +
                     (vehicleCondition.HasPuncture ? " - PUNCTURE" : ""));
+                GUILayout.Label("ENGINE OIL: " + Mathf.RoundToInt(vehicleCondition.OilHealth) + "% | ODOMETER: " + vehicleCondition.OdometerKm.ToString("0.0") + " KM");
                 if (!nearbyWorkshop.CanService) GUILayout.Label("Stop the car before servicing (max 1.5 km/h).");
                 GUI.enabled = nearbyWorkshop.CanService && vehicleCondition.NeedsRepair;
                 if (GUILayout.Button("BODY REPAIR - Rs " + vehicleCondition.RepairQuote(), GUILayout.Height(34f)))
@@ -130,8 +131,13 @@ namespace PakistanStreetRacing
                     feedback = nearbyWorkshop.TryReplaceTyres(progression) ? "Tyres replaced" : "Tyre service failed";
                 GUI.enabled = nearbyWorkshop.CanService &&
                     (vehicleCondition.NeedsRepair || vehicleCondition.NeedsTyres);
+                GUI.enabled = nearbyWorkshop.CanService && vehicleCondition.NeedsOilService;
+                if (GUILayout.Button("OIL CHANGE - Rs " + vehicleCondition.OilChangeQuote(), GUILayout.Height(34f)))
+                    feedback = nearbyWorkshop.TryChangeOil(progression) ? "Engine oil changed" : "Oil change failed";
+                GUI.enabled = nearbyWorkshop.CanService &&
+                    (vehicleCondition.NeedsRepair || vehicleCondition.NeedsTyres || vehicleCondition.NeedsOilService);
                 if (GUILayout.Button("FULL VEHICLE SERVICE - Rs " +
-                    (vehicleCondition.RepairQuote() + vehicleCondition.TyreQuote()), GUILayout.Height(34f)))
+                    (vehicleCondition.RepairQuote() + vehicleCondition.TyreQuote() + vehicleCondition.OilChangeQuote()), GUILayout.Height(34f)))
                     feedback = nearbyWorkshop.TryFullService(progression) ? "Full service complete" : "Full service failed";
                 GUI.enabled = true;
             }
