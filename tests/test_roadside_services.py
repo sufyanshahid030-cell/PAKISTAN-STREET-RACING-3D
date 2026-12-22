@@ -321,6 +321,25 @@ def test_ambulance_uses_connected_road_graph_and_shortest_path():
     assert "MoveAmbulanceTowards" not in ambulance
 
 
+
+def test_ambulance_obeys_red_yellow_and_green_traffic_signals():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    signal = read("Assets/Scripts/AI/TrafficSignalController.cs")
+    assert "TrafficSignalController signal" in ambulance
+    assert "TryFindSignalAhead(direction, out signal, out signalHit)" in ambulance
+    assert "signal.RequiresStop" in ambulance
+    assert "signalStopDistance" in ambulance
+    assert "signalDetectionRadius" in ambulance
+    assert "Physics.SphereCastNonAlloc" in ambulance
+    assert "QueryTriggerInteraction.Ignore" in ambulance
+    assert "GetComponentInParent<TrafficSignalController>()" in ambulance
+    assert "waitingAtSignal = true" in ambulance
+    assert "waitingAtSignal = false" in ambulance
+    assert "TrafficSignalState.Green" in signal
+    assert "TrafficSignalState.Yellow" in signal
+    assert "TrafficSignalState.Red" in signal
+    assert "public bool RequiresStop => state != TrafficSignalState.Green" in signal
+
 class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
         test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
@@ -399,4 +418,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_26_ambulance_uses_connected_road_graph_and_shortest_path(self):
         test_ambulance_uses_connected_road_graph_and_shortest_path()
+
+    def test_source_27_ambulance_stops_for_red_and_yellow_signals(self):
+        test_ambulance_obeys_red_yellow_and_green_traffic_signals()
 
