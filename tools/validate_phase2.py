@@ -9,6 +9,7 @@ FILES = {
     "mobile": ROOT / "Assets/Scripts/Vehicle/MobileVehicleInput.cs",
     "nitro": ROOT / "Assets/Scripts/Vehicle/NitroBoostController.cs",
     "camera": ROOT / "Assets/Scripts/Camera/SpeedCameraEffects.cs",
+    "switcher": ROOT / "Assets/Scripts/Camera/VehicleCameraSwitcher.cs",
     "builder": ROOT / "Assets/Editor/PrototypeSceneBuilder.cs",
 }
 errors = []
@@ -94,6 +95,19 @@ if "mobile" in src:
         errors.append("mobile input must remain suppressed while either unfocused or paused")
     if "if (inputSuppressed) ReleaseAll();" not in suppress:
         errors.append("entering mobile input suppression must release every held control")
+
+
+if "switcher" in src:
+    switcher = src["switcher"]
+    set_view = extract_method(switcher, "public void SetCockpit(bool cockpit)")
+    if "chaseCamera == cockpitCamera" not in set_view:
+        errors.append("camera switcher must reject a duplicate chase/cockpit camera reference")
+    if "bool useCockpit = cockpit && cockpitCamera != null;" not in set_view:
+        errors.append("camera switcher must fall back when cockpit camera is missing")
+    if "if (chaseCamera == null && cockpitCamera != null)" not in set_view:
+        errors.append("camera switcher must activate the only available cockpit camera")
+    if "chaseListener.enabled = !useCockpit;" not in set_view or "cockpitListener.enabled = useCockpit;" not in set_view:
+        errors.append("camera switcher must keep the active camera AudioListener synchronized")
 
 
 if "vehicle" in src:
