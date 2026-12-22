@@ -1,0 +1,34 @@
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class CityVisualDetailTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.source = (ROOT / "Assets/Editor/PakistanCityVisualDetailBuilder.cs").read_text(encoding="utf-8")
+        cls.city_builder = (ROOT / "Assets/Editor/PakistanCityWorldBuilder.cs").read_text(encoding="utf-8")
+
+    def test_facade_detail_uses_four_sides_and_shared_materials(self):
+        self.assertIn("Rear Facade Window", self.source)
+        self.assertIn("Side Facade Window", self.source)
+        self.assertIn("PSR Shared Facade Glass", self.source)
+        self.assertIn("MaterialCache", self.source)
+
+    def test_decorative_meshes_are_static_and_have_no_colliders(self):
+        self.assertIn("PrepareDecorative(obj)", self.source)
+        self.assertIn("Object.DestroyImmediate(collider)", self.source)
+        self.assertIn("StaticFlags.BatchingStatic", self.source)
+
+    def test_lamp_visual_uses_emission_not_disabled_point_lights(self):
+        self.assertIn("MakeEmissiveMaterial", self.source)
+        self.assertIn("Warm Lamp Lens - emissive", self.source)
+        self.assertNotIn("AddComponent<Light>()", self.source)
+
+    def test_all_city_scenes_run_the_visual_detail_pass(self):
+        self.assertIn("PakistanCityVisualDetailBuilder.BuildCity(city);", self.city_builder)
+
+
+if __name__ == "__main__":
+    unittest.main()
