@@ -267,14 +267,17 @@ namespace PakistanStreetRacing
         private void ScanForward(out TrafficSignalController nearestSignal, out float obstacleDistance, out float avoidanceSteer)
         {
             Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
+            float speedMetersPerSecond = Mathf.Max(0f, vehicle != null ? vehicle.SpeedKph : 0f) / 3.6f;
+            float forwardDetectionDistance = Mathf.Min(200f, Mathf.Max(obstacleDetectionDistance,
+                speedMetersPerSecond * obstacleReactionSeconds + obstacleStoppingMargin));
             int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward,
-                obstacleHits, obstacleDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                obstacleHits, forwardDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             RaycastHit[] hits = obstacleHits;
             // A single forward query serves both signal compliance and obstacle avoidance.
             if (hitCount >= obstacleHits.Length)
             {
                 hits = Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward,
-                    obstacleDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                    forwardDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
                 hitCount = hits.Length;
             }
 
