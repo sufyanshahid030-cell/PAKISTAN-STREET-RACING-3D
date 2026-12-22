@@ -13,6 +13,8 @@
 - [x] Source: camera follow collision recovery and validated tuning; malformed C# validation declarations corrected with a regression check.
 - [x] Source: speedometer HUD.
 - [x] Source: speed-responsive camera FOV restores the original lens value on disable/reconfigure, clamps all runtime FOV output, and sanitizes non-finite tuning values.
+- [x] Source: camera switching handles missing/duplicate references, keeps the active camera and AudioListener paired, and restores a usable view if the switcher is disabled.
+- [x] Source: driving HUD routes its input actions through the mobile input coordinator when available and clamps invalid speed display values; generated scene validation requires that binding.
 - [x] Source: editor-generated test road and ordered checkpoint/finish gates.
 - [x] Source: race timer and checkpoint progression HUD.
 - [ ] Unity compile and generated-scene play test.
