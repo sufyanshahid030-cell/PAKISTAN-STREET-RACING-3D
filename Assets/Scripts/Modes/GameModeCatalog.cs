@@ -93,14 +93,22 @@ namespace PakistanStreetRacing
             for (int i = 0; i < All.Length; i++)
             {
                 GameModeInfo item = All[i];
+                if (item == null)
+                { error = "Game mode catalog contains a null entry."; return false; }
                 int index = (int)item.mode;
                 if (index < 0 || index >= seen.Length || seen[index])
                 { error = "Duplicate or invalid game mode entry."; return false; }
-                if (string.IsNullOrEmpty(item.title) || string.IsNullOrEmpty(item.description))
-                { error = "Every game mode needs a title and description."; return false; }
-                if ((item.mode == GameMode.OnlineRace || item.mode == GameMode.PrivateFriendMatch) && !item.requiresNetwork)
-                { error = "Online modes must be marked as network-required."; return false; }
+                if (string.IsNullOrWhiteSpace(item.title) || string.IsNullOrWhiteSpace(item.description))
+                { error = "Every game mode needs a non-empty title and description."; return false; }
+                bool networkMode = item.mode == GameMode.OnlineRace || item.mode == GameMode.PrivateFriendMatch;
+                if (item.requiresNetwork != networkMode)
+                { error = "Only online race and private friend match may require a network service."; return false; }
                 seen[index] = true;
+            }
+            for (int i = 0; i < seen.Length; i++)
+            {
+                if (!seen[i])
+                { error = "Game mode catalog is missing enum entry " + (GameMode)i + "."; return false; }
             }
             error = null;
             return true;
