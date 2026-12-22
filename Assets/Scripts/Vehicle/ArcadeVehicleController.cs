@@ -21,6 +21,7 @@ namespace PakistanStreetRacing
         private Rigidbody body;
         private VehicleEngineAudio vehicleAudio;
         private VehicleTransmissionController transmission;
+        private VehicleEngineController engine;
         private float steerInput, throttleInput, brakeInput;
         private bool handbrake;
         private bool fuelCutoff;
@@ -62,6 +63,8 @@ namespace PakistanStreetRacing
             body = GetComponent<Rigidbody>();
             transmission = GetComponent<VehicleTransmissionController>();
             if (transmission == null) transmission = gameObject.AddComponent<VehicleTransmissionController>();
+            engine = GetComponent<VehicleEngineController>();
+            if (engine == null) engine = gameObject.AddComponent<VehicleEngineController>();
             vehicleAudio = GetComponent<VehicleEngineAudio>();
             if (vehicleAudio == null) vehicleAudio = gameObject.AddComponent<VehicleEngineAudio>();
             if (GetComponent<VehicleConditionController>() == null)
@@ -89,7 +92,7 @@ namespace PakistanStreetRacing
         private void FixedUpdate()
         {
             if (trafficStop) { throttleInput = 0f; brakeInput = 1f; handbrake = false; }
-            if (fuelCutoff) throttleInput = 0f;
+            if (fuelCutoff || (engine != null && !engine.CanDrive)) throttleInput = 0f;
             float gearLimit = transmission != null ? Mathf.Min(maxSpeedKph, transmission.GearSpeedLimitKph(maxSpeedKph)) : maxSpeedKph;
             float speedLimit = gearLimit * Mathf.Lerp(0.55f, 1f, bodyConditionMultiplier) *
                 Mathf.Lerp(0.45f, 1f, tyreConditionMultiplier) / 3.6f;
@@ -113,12 +116,12 @@ namespace PakistanStreetRacing
                     body.AddForce(-planarVelocity.normalized * appliedBrakeForce * bodyConditionMultiplier * tyreConditionMultiplier, ForceMode.Force);
                 }
             }
-            else if (throttleInput > 0f && planarSpeed < speedLimit)
+            else if (throttleInput > 0f && planarSpeed < speedLimit && (engine == null || engine.CanDrive))
             {
                 body.AddForce(transform.forward * (throttleInput * acceleration * bodyConditionMultiplier * engineConditionMultiplier *
                     (transmission != null ? transmission.TorqueMultiplier : 1f)), ForceMode.Force);
             }
-            else if (throttleInput < 0f && forwardSpeed >= -8f)
+            else if (throttleInput < 0f && forwardSpeed >= -8f && (engine == null || engine.CanDrive))
             {
                 body.AddForce(-transform.forward * (-throttleInput * reverseAcceleration * bodyConditionMultiplier *
                     (transmission != null ? transmission.ClutchEngagement * transmission.RpmTorqueMultiplier : 1f)), ForceMode.Force);
