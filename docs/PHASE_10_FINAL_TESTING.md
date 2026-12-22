@@ -17,7 +17,7 @@ After Unity 6000.0.38f1 and Android Build Support are installed and licensed, th
 Unity -batchmode -quit -projectPath . -executeMethod AndroidBuildSetup.BuildArm64ApkBatch -logFile Builds/Android/unity-build.log
 ```
 
-The command exits with a failure code if the Unity build fails. It still requires a valid Unity installation, Android toolchain and license. Configure signing securely in Unity before producing a distributable release.
+The command exits with a failure code if the Unity build fails. It still requires a valid Unity installation, Android toolchain and license. Configure signing securely in Unity before producing a distributable release. The build is written first to `Builds/Android/PSR-Android-ARM64.staging.apk`; only a successful, non-empty fresh build is copied to the final APK path. A failed build preserves the previous final APK and removes any partial staging file.
 
 ## APK integrity and signing verification
 
