@@ -22,6 +22,8 @@ namespace PakistanStreetRacing
         private bool pathConfigured;
         [SerializeField, Min(0.5f)] private float signalStopDistance = 3.5f;
         [SerializeField, Min(0.1f)] private float signalDetectionRadius = 1.1f;
+        [SerializeField, Min(1f)] private float trafficStopDistance = 4.5f;
+        [SerializeField, Min(0.2f)] private float trafficDetectionRadius = 1.35f;
         private readonly RaycastHit[] signalHits = new RaycastHit[16];
         private bool waitingAtSignal;
         private TrafficSignalController prioritySignal;
@@ -401,6 +403,20 @@ namespace PakistanStreetRacing
             }
             if (direction.sqrMagnitude < 0.04f) return;
 
+            ArcadeVehicleController blockingVehicle;
+            RaycastHit vehicleHit;
+            if (TryFindTrafficVehicleAhead(direction, out blockingVehicle, out vehicleHit))
+            {
+                float safeDistance = Mathf.Max(0f, vehicleHit.distance - trafficStopDistance);
+                Vector3 stopPoint = ambulance.position + direction.normalized * safeDistance;
+                ambulance.rotation = Quaternion.Slerp(ambulance.rotation,
+                    Quaternion.LookRotation(direction.normalized, Vector3.up), Time.deltaTime * 2.8f);
+                ambulance.position = Vector3.MoveTowards(ambulance.position, stopPoint,
+                    responseSpeed * Time.deltaTime);
+                waitingAtSignal = false;
+                return;
+            }
+
             TrafficSignalController signal;
             RaycastHit signalHit;
             bool hasSignal = TryFindSignalAhead(direction, out signal, out signalHit);
@@ -430,6 +446,31 @@ namespace PakistanStreetRacing
             ambulance.rotation = Quaternion.Slerp(ambulance.rotation,
                 Quaternion.LookRotation(direction.normalized, Vector3.up), Time.deltaTime * 2.8f);
             ambulance.position = Vector3.MoveTowards(ambulance.position, point, responseSpeed * Time.deltaTime);
+        }
+
+        private bool TryFindTrafficVehicleAhead(Vector3 direction,
+            out ArcadeVehicleController blockingVehicle, out RaycastHit nearestHit)
+        {
+            blockingVehicle = null;
+            nearestHit = default(RaycastHit);
+            if (ambulance == null || direction.sqrMagnitude < 0.04f) return false;
+            Vector3 origin = ambulance.position + Vector3.up * 0.9f;
+            float distance = Mathf.Min(direction.magnitude, Mathf.Max(7f, responseSpeed * 1.25f));
+            int hitCount = Physics.SphereCastNonAlloc(origin, trafficDetectionRadius,
+                direction.normalized, signalHits, distance, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+            float nearest = float.MaxValue;
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider hitCollider = signalHits[i].collider;
+                if (hitCollider == null) continue;
+                ArcadeVehicleController candidate = hitCollider.GetComponentInParent<ArcadeVehicleController>();
+                if (candidate == null || candidate == vehicle || signalHits[i].distance >= nearest) continue;
+                nearest = signalHits[i].distance;
+                nearestHit = signalHits[i];
+                blockingVehicle = candidate;
+            }
+            return blockingVehicle != null;
         }
 
         private bool TryFindSignalAhead(Vector3 direction, out TrafficSignalController signal,
