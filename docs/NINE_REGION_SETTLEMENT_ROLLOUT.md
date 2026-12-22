@@ -709,3 +709,8 @@ The junction controller now records each waiting AI driver's arrival time and ca
 ## Traffic junction anti-starvation and spawn clearance batch
 
 Junction reservation now uses wait-time aging so low-priority approaches are not starved indefinitely by a continuous stream of higher-priority vehicles. Traffic spawning now performs a reusable non-allocating overlap query before activating each route spawn point; if another active drivable vehicle (including the player car) occupies the clearance radius, that spawn slot is skipped rather than placing a vehicle inside it. Clearance radius is inspector-configurable and clamped. This is a local spawn-safety guard, not full traffic density management, lane occupancy prediction or road-capacity planning. Regression tests are in `tests/test_traffic_junction_fairness.py` and `tests/test_traffic_spawner_safety.py`.
+
+
+## Traffic spawn gap filling and diagnostics
+
+TrafficSpawner now checks the preferred route slot and up to six nearby half-spacing alternatives before skipping a blocked slot. Accepted vehicles are activated before the next slot is evaluated, so the reusable overlap check also reserves clearance against vehicles spawned earlier in the same batch. Candidate offsets are held in a static array to avoid per-slot allocations. The spawner exposes `SkippedSpawnCount`, reset on each spawn cycle, for diagnostics when all candidate positions are occupied. This improves density around blocked spawn points but does not replace road-capacity planning or live traffic despawning. Regression coverage is in `tests/test_traffic_spawner_gap_fill.py`.
