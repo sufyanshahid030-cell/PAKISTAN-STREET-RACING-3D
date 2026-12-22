@@ -524,3 +524,11 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Every drivable vehicle now attaches a six-forward-speed transmission controller. Automatic mode shifts using configurable speed thresholds; reverse is selected when the player requests reverse at low speed. Manual mode exposes gear up/down controls on the driving HUD, and neutral can be selected through the transmission API while nearly stopped.
 - Gear ratios change acceleration torque and the maximum speed available in each gear. The controller calculates idle-to-redline RPM, and the driving HUD displays gear, RPM and a simple rev bar.
 - Engine audio pitch now follows transmission RPM, and each gear change plays a short generated shift transient. The system is an arcade transmission foundation: clutch slip, torque-converter behaviour, per-car gearbox ratios, differential simulation and a full manual clutch pedal are not implemented yet. Verify shift timing, RPM response and mobile HUD touch usability in Unity/device testing.
+
+
+### Manual clutch, per-car ratios and RPM limiter pass
+- Manual mode now requires the clutch pedal to be held before upshift/downshift, neutral selection or reverse selection. The mobile HUD exposes a clutch toggle, N and R controls, plus a visible limiter warning.
+- Automatic shifts briefly disengage the clutch in the drivetrain model before restoring torque. Clutch engagement multiplies driven-wheel torque, rather than being a display-only control.
+- Each vehicle prefab can tune its own forward ratios, final-drive ratio, reverse ratio and shift thresholds in the Inspector. A runtime configuration method accepts a vehicle-specific ratio array; no universal vehicle database values are fabricated.
+- RPM is bounded around the configured redline and the limiter progressively cuts engine torque above its start threshold. Gear ratios determine the gear-specific speed ceiling and torque multiplication.
+- This remains an arcade drivetrain model, not a full simulation of clutch temperature/wear, engine stall, gearbox damage, synchronisers or torque-converter slip. Verify each car's ratios, manual controls and limiter response in Unity and on Android before release.
