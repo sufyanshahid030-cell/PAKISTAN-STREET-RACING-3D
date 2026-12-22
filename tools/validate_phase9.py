@@ -5,6 +5,7 @@ import sys
 
 root = Path(__file__).resolve().parents[1]
 files = {
+    "city_visuals": root / "Assets/Editor/PakistanCityVisualDetailBuilder.cs",
     "quality": root / "Assets/Scripts/World/VisualQualityManager.cs",
     "governor": root / "Assets/Scripts/World/MobileFrameRateGovernor.cs",
     "daynight": root / "Assets/Scripts/World/DayNightCycle.cs",
@@ -45,6 +46,16 @@ for key, tokens in checks.items():
         for token in tokens:
             if token not in src[key]:
                 errors.append(f"{key} missing contract: {token}")
+
+
+if "city_visuals" in src:
+    for token in ("Rear Facade Window", "Side Facade Window", "MaterialCache",
+                  "PrepareDecorative(obj)", "StaticFlags.BatchingStatic",
+                  "MakeEmissiveMaterial", "Warm Lamp Lens - emissive"):
+        if token not in src["city_visuals"]:
+            errors.append(f"city visuals missing contract: {token}")
+    if "AddComponent<Light>()" in src["city_visuals"]:
+        errors.append("city visuals must not create per-lamp point lights in the mobile baseline")
 
 if errors:
     print("\n".join("ERROR: " + item for item in errors))
