@@ -7,6 +7,7 @@ namespace PakistanStreetRacing
     {
         private const string HealthKey = "PSR_Medical_Health";
         private const string InjuryKey = "PSR_Medical_Injury";
+        private float lastInjuryTime = -10f;
         [SerializeField, Range(0, 100)] private int health = 100;
         [SerializeField, Range(0, 100)] private int injurySeverity;
         public int Health => Mathf.Clamp(health, 0, 100);
@@ -20,6 +21,15 @@ namespace PakistanStreetRacing
         {
             health = Mathf.Clamp(PlayerPrefs.GetInt(HealthKey, 100), 0, 100);
             injurySeverity = Mathf.Clamp(PlayerPrefs.GetInt(InjuryKey, 0), 0, 100);
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (Time.time - lastInjuryTime < 3.5f || collision == null) return;
+            float impactSpeed = collision.relativeVelocity.magnitude;
+            if (impactSpeed < 8f) return;
+            lastInjuryTime = Time.time;
+            RegisterCrashInjury(Mathf.Clamp(Mathf.RoundToInt((impactSpeed - 6f) * 1.4f), 1, 35));
         }
 
         public void RegisterCrashInjury(int severity)
