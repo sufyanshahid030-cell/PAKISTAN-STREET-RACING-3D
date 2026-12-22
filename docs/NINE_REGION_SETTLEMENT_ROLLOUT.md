@@ -608,3 +608,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Added a separate pair of warm front fog lamps, with their own mobile HUD toggle.
 - Fog lamps follow the headlight fuse and available battery power; leaving them on while the engine is off consumes additional accessory charge.
 - This is a simple generated spot-light/lens representation. Beam spread, fog-volume scattering and per-car factory fog-lamp placement require in-engine visual tuning.
+
+
+### Automatic headlight mode
+- Added a separate AUTO LIGHTS control. It samples scene ambient illumination (and directional sun intensity when assigned) and switches headlights on below a dark threshold, off above a brighter threshold.
+- Two thresholds provide hysteresis to reduce rapid flickering around dusk/dawn. Automatic headlamps still respect battery charge and the headlight fuse, and their actual use contributes to parked accessory battery drain.
+- The feature depends on the scene's ambient lighting / sun values being driven by the day-night system. It is not a clock-based Pakistan sunrise/sunset model; tune thresholds and validate across day, night, weather and graphics presets in Unity.
