@@ -9,6 +9,8 @@ namespace PakistanStreetRacing
         [SerializeField, Min(1f)] private float pursuitSpeed = 24f;
         [SerializeField, Min(1f)] private float catchDistance = 5f;
         [SerializeField, Min(0.1f)] private float arrestDelay = 1.5f;
+        [SerializeField, Min(1)] private int evasionFine = 5000;
+        private PlayerProgression progression;
         private ArcadeVehicleController target;
         private Transform stationArrival;
         private Transform cruiser;
@@ -24,6 +26,7 @@ namespace PakistanStreetRacing
         {
             if (vehicle == null || active || arrested) return;
             target = vehicle;
+            progression = FindObjectOfType<PlayerProgression>();
             active = true;
             Status = "POLICE PURSUIT! Siren on - pull over!";
             SpawnCruiser();
@@ -90,7 +93,8 @@ namespace PakistanStreetRacing
                 body.rotation = destination.rotation;
             }
             else target.transform.SetPositionAndRotation(destination.position + Vector3.up * 0.8f, destination.rotation);
-            Status = "ARRESTED - Police station pohanch gaye. Release ke liye station interaction karein.";
+            if (progression != null) progression.TrySpendCash(evasionFine);
+            Status = "ARRESTED - Rs " + evasionFine + " evasion fine issued. Police station pohanch gaye.";
             if (cruiser != null) Destroy(cruiser.gameObject);
         }
 
@@ -99,6 +103,7 @@ namespace PakistanStreetRacing
             if (!arrested || target == null) return;
             target.SetTrafficStop(false);
             target = null;
+            progression = null;
             arrested = false;
             arrestTimer = 0f;
             Status = "Police station se release - drive safe";
