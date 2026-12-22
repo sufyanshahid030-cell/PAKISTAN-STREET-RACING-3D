@@ -1530,3 +1530,33 @@ def test_reverse_drive_torque_obeys_clutch_and_rpm_limiter():
     arcade = read("Assets/Scripts/Vehicle/ArcadeVehicleController.cs")
     assert "transmission.ClutchEngagement * transmission.RpmTorqueMultiplier" in arcade
     assert "reverseAcceleration" in arcade
+
+
+def test_vehicle_engine_has_off_starting_running_and_stalled_states():
+    engine = read("Assets/Scripts/Vehicle/VehicleEngineController.cs")
+    arcade = read("Assets/Scripts/Vehicle/ArcadeVehicleController.cs")
+    assert "enum VehicleEngineState { Off, Starting, Running, Stalled }" in engine
+    assert "public bool StartEngine()" in engine and "public bool StopEngine()" in engine
+    assert "starterDuration" in engine and "startTimer" in engine
+    assert "enableManualStall" in engine and "stallDelay" in engine
+    assert "gameObject.AddComponent<VehicleEngineController>()" in arcade
+    assert "engine != null && !engine.CanDrive" in arcade
+
+
+def test_engine_state_controls_drivetrain_audio_and_mobile_start_stop():
+    gearbox = read("Assets/Scripts/Vehicle/VehicleTransmissionController.cs")
+    audio = read("Assets/Scripts/Vehicle/VehicleEngineAudio.cs")
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    assert "engine.IsStarting ? 260f : 0f" in gearbox
+    assert "engine.State == VehicleEngineState.Starting" in audio
+    assert "CreateStarterClip()" in audio
+    assert '"ENGINE " + engine.StatusLabel' in hud
+    assert "engine.ToggleEngine()" in hud
+
+
+def test_engine_cannot_be_stopped_while_moving_and_stall_requires_manual_lugging():
+    engine = read("Assets/Scripts/Vehicle/VehicleEngineController.cs")
+    assert "vehicle.SpeedKph > 1.5f" in engine
+    assert "transmission.IsAutomatic" in engine
+    assert "vehicle.SpeedKph <= stallSpeedKph" in engine
+    assert "!transmission.IsClutchPressed" in engine
