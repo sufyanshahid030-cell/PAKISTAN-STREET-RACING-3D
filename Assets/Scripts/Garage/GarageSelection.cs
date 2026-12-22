@@ -62,6 +62,7 @@ namespace PakistanStreetRacing
             selectedVehicleIndex = (index % GarageCatalog.VehicleCount + GarageCatalog.VehicleCount) % GarageCatalog.VehicleCount;
             LoadPaintForSelectedVehicle(false);
             LoadWheelFinishForSelectedVehicle();
+            LoadCosmeticsForSelectedVehicle();
             if (IsOwned(selectedVehicleIndex))
             {
                 PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
