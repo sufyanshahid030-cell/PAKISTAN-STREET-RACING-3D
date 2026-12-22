@@ -70,6 +70,13 @@ namespace PakistanStreetRacing
             return engine != null && engine.TryJumpStart(wallet);
         }
 
+        public bool TryRepairElectricalSystem(PlayerProgression wallet)
+        {
+            if (!CanServiceVehicle(nearbyVehicle)) return false;
+            VehicleEngineController engine = nearbyVehicle.GetComponent<VehicleEngineController>();
+            return engine != null && engine.TryRepairElectricalSystem(wallet);
+        }
+
         public bool TryReplaceBattery(PlayerProgression wallet)
         {
             if (!CanServiceVehicle(nearbyVehicle)) return false;
