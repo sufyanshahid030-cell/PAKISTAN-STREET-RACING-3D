@@ -33,6 +33,29 @@ namespace PakistanStreetRacing
             collisionPadding = SafeFinite(collisionPadding, 0.18f, 0f, 2f);
         }
 
+        private static float FindNearestHitDistance(
+            RaycastHit[] hits, int count, Transform followedTarget, float maximumDistance)
+        {
+            float nearestDistance = maximumDistance;
+            Rigidbody targetBody = followedTarget.GetComponent<Rigidbody>();
+            for (int i = 0; i < count; i++)
+            {
+                Collider hitCollider = hits[i].collider;
+                if (hitCollider == null || hitCollider.transform == followedTarget ||
+                    hitCollider.transform.IsChildOf(followedTarget) ||
+                    (targetBody != null && hitCollider.attachedRigidbody == targetBody))
+                    continue;
+                nearestDistance = Mathf.Min(nearestDistance, hits[i].distance);
+            }
+            return nearestDistance;
+        }
+
+        private static float FindNearestHitDistance(
+            RaycastHit[] hits, Transform followedTarget, float maximumDistance)
+        {
+            return FindNearestHitDistance(hits, hits.Length, followedTarget, maximumDistance);
+        }
+
         private void LateUpdate()
         {
             if (target == null) return;
@@ -46,14 +69,15 @@ namespace PakistanStreetRacing
                 int hitCount = Physics.SphereCastNonAlloc(
                     castOrigin, collisionRadius, castDirection, CollisionHits,
                     cameraDistance, collisionMask, QueryTriggerInteraction.Ignore);
-                float nearestDistance = cameraDistance;
-                for (int i = 0; i < hitCount; i++)
-                {
-                    Collider hitCollider = CollisionHits[i].collider;
-                    if (hitCollider == null || hitCollider.transform == target ||
-                        hitCollider.transform.IsChildOf(target)) continue;
-                    nearestDistance = Mathf.Min(nearestDistance, CollisionHits[i].distance);
-                }
+                // NonAlloc results are not guaranteed to contain the nearest hit when
+                // the fixed buffer is full. Fall back to the complete result only on
+                // saturation; normal camera frames remain allocation-free.
+                float nearestDistance = hitCount >= CollisionHits.Length
+                    ? FindNearestHitDistance(
+                        Physics.SphereCastAll(castOrigin, collisionRadius, castDirection,
+                            cameraDistance, collisionMask, QueryTriggerInteraction.Ignore),
+                        target, cameraDistance)
+                    : FindNearestHitDistance(CollisionHits, hitCount, target, cameraDistance);
                 if (nearestDistance < cameraDistance)
                 {
                     float safeDistance = Mathf.Max(0.1f, nearestDistance - collisionPadding);
