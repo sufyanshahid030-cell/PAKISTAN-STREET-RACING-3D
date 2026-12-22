@@ -8,6 +8,8 @@ namespace PakistanStreetRacing
         private HospitalFacility hospital;
         private PoliceStationFacility policeStation;
         private RoadsideShop shop;
+        private VehicleWorkshopService workshop;
+        private VehicleConditionController parkedVehicleCondition;
         private PlayerProgression wallet;
         private PlayerRoadsideInventory inventory;
         private PlayerMedicalProfile medical;
@@ -16,7 +18,8 @@ namespace PakistanStreetRacing
 
         public void Configure(PlayerProgression playerWallet, PlayerMedicalProfile profile,
             HospitalFacility nearbyHospital = null, PoliceStationFacility nearbyPoliceStation = null,
-            RoadsideShop nearbyShop = null)
+            RoadsideShop nearbyShop = null, VehicleWorkshopService nearbyWorkshop = null,
+            VehicleConditionController vehicleCondition = null)
         {
             wallet = playerWallet;
             medical = profile;
@@ -25,6 +28,8 @@ namespace PakistanStreetRacing
             hospital = nearbyHospital;
             policeStation = nearbyPoliceStation;
             shop = nearbyShop;
+            workshop = nearbyWorkshop;
+            parkedVehicleCondition = vehicleCondition;
         }
 
         private void OnTriggerEnter(Collider other)
@@ -35,6 +40,8 @@ namespace PakistanStreetRacing
             if (foundStation != null) policeStation = foundStation;
             RoadsideShop foundShop = other.GetComponentInParent<RoadsideShop>();
             if (foundShop != null) shop = foundShop;
+            VehicleWorkshopService foundWorkshop = other.GetComponentInParent<VehicleWorkshopService>();
+            if (foundWorkshop != null) workshop = foundWorkshop;
         }
 
         private void OnTriggerExit(Collider other)
@@ -45,11 +52,13 @@ namespace PakistanStreetRacing
             if (foundStation != null && foundStation == policeStation) policeStation = null;
             RoadsideShop foundShop = other.GetComponentInParent<RoadsideShop>();
             if (foundShop != null && foundShop == shop) shop = null;
+            VehicleWorkshopService foundWorkshop = other.GetComponentInParent<VehicleWorkshopService>();
+            if (foundWorkshop != null && foundWorkshop == workshop) workshop = null;
         }
 
         private void OnGUI()
         {
-            if (hospital == null && policeStation == null && shop == null) return;
+            if (hospital == null && policeStation == null && shop == null && workshop == null) return;
             float width = Mathf.Min(360f, Screen.width * 0.46f);
             float x = Screen.width - width - 16f;
             float y = Screen.height * 0.30f;
@@ -81,6 +90,23 @@ namespace PakistanStreetRacing
                     }
                     else GUILayout.Label("Discharge locked until full recovery.");
                 }
+            }
+            if (workshop != null && parkedVehicleCondition != null)
+            {
+                GUILayout.Label(workshop.ServiceName + " | PARKED VEHICLE");
+                GUILayout.Label("BODY " + Mathf.RoundToInt(parkedVehicleCondition.BodyHealth) + "% | TYRES " +
+                    Mathf.RoundToInt(parkedVehicleCondition.TyreHealth) + "%");
+                GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) && parkedVehicleCondition.NeedsRepair;
+                if (GUILayout.Button("REPAIR BODY - Rs " + parkedVehicleCondition.RepairQuote(), GUILayout.Height(34f)))
+                    feedback = workshop.TryRepairVehicle(parkedVehicleCondition, wallet) ? "Parked vehicle repaired" : "Repair failed - stop near workshop";
+                GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) && workshop.OffersTyres && parkedVehicleCondition.NeedsTyres;
+                if (GUILayout.Button("REPLACE TYRES - Rs " + parkedVehicleCondition.TyreQuote(), GUILayout.Height(34f)))
+                    feedback = workshop.TryReplaceTyresVehicle(parkedVehicleCondition, wallet) ? "Parked vehicle tyres replaced" : "Tyre service failed";
+                GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) &&
+                    (parkedVehicleCondition.NeedsRepair || parkedVehicleCondition.NeedsTyres);
+                if (GUILayout.Button("FULL SERVICE - Rs " + (parkedVehicleCondition.RepairQuote() + parkedVehicleCondition.TyreQuote()), GUILayout.Height(34f)))
+                    feedback = workshop.TryFullServiceVehicle(parkedVehicleCondition, wallet) ? "Parked vehicle full service complete" : "Full service failed";
+                GUI.enabled = true;
             }
             if (shop != null)
             {
