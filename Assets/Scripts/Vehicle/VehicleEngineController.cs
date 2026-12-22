@@ -76,6 +76,13 @@ namespace PakistanStreetRacing
             }
         }
 
+        public void ConsumeAccessoryPower(float batteryPercent)
+        {
+            if (float.IsNaN(batteryPercent) || float.IsInfinity(batteryPercent) || batteryPercent <= 0f) return;
+            batteryChargePercent = Mathf.Max(0f, batteryChargePercent - batteryPercent);
+            if (Mathf.Abs(batteryChargePercent - lastSavedBattery) >= 0.1f) SaveBattery();
+        }
+
         private void Update()
         {
             if (State == VehicleEngineState.Running && !fuelAvailable)
