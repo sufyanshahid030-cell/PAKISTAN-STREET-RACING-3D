@@ -13,6 +13,7 @@ namespace PakistanStreetRacing
     {
         private readonly List<WaypointAIDriver> waiting = new List<WaypointAIDriver>();
         private readonly Dictionary<WaypointAIDriver, int> overlapCounts = new Dictionary<WaypointAIDriver, int>();
+        private readonly List<WaypointAIDriver> staleDrivers = new List<WaypointAIDriver>();
         private WaypointAIDriver activeVehicle;
         [SerializeField, Min(0f)] private float priorityClaimWindow = 0.18f;
         private float claimTimer;
@@ -26,6 +27,12 @@ namespace PakistanStreetRacing
                 ? 0.18f : Mathf.Clamp(priorityClaimWindow, 0f, 2f);
             Collider zone = GetComponent<Collider>();
             if (zone != null) zone.isTrigger = true;
+        }
+
+        private void OnValidate()
+        {
+            priorityClaimWindow = float.IsNaN(priorityClaimWindow) || float.IsInfinity(priorityClaimWindow)
+                ? 0.18f : Mathf.Clamp(priorityClaimWindow, 0f, 2f);
         }
 
         private void Update()
@@ -53,6 +60,16 @@ namespace PakistanStreetRacing
                 }
             }
 
+            // Prune destroyed or disabled Unity objects retained as dictionary keys.
+            staleDrivers.Clear();
+            foreach (KeyValuePair<WaypointAIDriver, int> entry in overlapCounts)
+            {
+                WaypointAIDriver driver = entry.Key;
+                if (driver == null || !driver.isActiveAndEnabled) staleDrivers.Add(driver);
+            }
+            for (int i = 0; i < staleDrivers.Count; i++) overlapCounts.Remove(staleDrivers[i]);
+            staleDrivers.Clear();
+
             if (activeVehicle == null && waiting.Count > 0)
             {
                 claimTimer -= Time.deltaTime;
@@ -63,7 +80,7 @@ namespace PakistanStreetRacing
         private void OnTriggerEnter(Collider other)
         {
             WaypointAIDriver driver = other.GetComponentInParent<WaypointAIDriver>();
-            if (driver == null) return;
+            if (driver == null || !driver.isActiveAndEnabled) return;
 
             int overlaps;
             overlapCounts.TryGetValue(driver, out overlaps);
