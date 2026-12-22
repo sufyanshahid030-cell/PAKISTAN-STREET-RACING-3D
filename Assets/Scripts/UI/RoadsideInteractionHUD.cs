@@ -75,6 +75,15 @@ namespace PakistanStreetRacing
                 if (nearbyCheckpoint.OutstandingFine > 0 &&
                     GUILayout.Button("PAY CHECKPOINT FINE - Rs " + nearbyCheckpoint.OutstandingFine, GUILayout.Height(36f)))
                     feedback = nearbyCheckpoint.TryPayInspectionFine() ? "Fine paid - checkpoint released" : nearbyCheckpoint.Status;
+                if (nearbyCheckpoint.LastReceipt != null)
+                {
+                    PoliceFineReceipt receipt = nearbyCheckpoint.LastReceipt;
+                    GUILayout.Label("FINE RECEIPT #" + receipt.receiptNumber);
+                    GUILayout.Label(receipt.checkpointName + " | Rs " + receipt.amount);
+                    GUILayout.Label(receipt.offence + " | " + receipt.missingDocuments);
+                    GUILayout.Label(receipt.paidAt);
+                }
+                GUILayout.Label("Lifetime fines: " + PoliceFineLedger.Count + " receipts | Rs " + PoliceFineLedger.TotalPaid);
             }
             if (nearbyToll != null) GUILayout.Label(nearbyToll.PlazaName + " | " + nearbyToll.Status + " | Rs " + nearbyToll.TollFee);
             if (nearbyPoliceStation != null)
