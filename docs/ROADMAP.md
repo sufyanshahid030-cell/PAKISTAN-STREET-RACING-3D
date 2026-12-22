@@ -108,3 +108,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: traffic AI obstacle and side-clearance casts explicitly ignore trigger volumes; saturated NonAlloc hit buffers fall back to complete casts so dense traffic does not silently miss obstacles.
 
 - [x] Source: police pursuit caches the player's Rigidbody at configuration, validates chase targets before starting and during physics updates, and deactivates pooled police vehicles if the target disappears or the controller is disabled; chase tuning is normalized in the Inspector.
+
+- [x] Source: junction occupancy prunes destroyed/disabled AI references from overlap tracking without per-frame collection allocation; disabled AI colliders cannot re-enter the priority queue, and priority timing is normalized in the Inspector.
