@@ -30,6 +30,7 @@
 - [x] Source: nitro boost also respects the selected vehicle's sanitized top-speed cap; boost cannot continue accelerating beyond the configured road-speed limit.
 - [x] Source: nitro's per-tick force is limited using planar velocity, planar-forward projection, Rigidbody mass and fixed timestep so one boost tick cannot overshoot the configured planar speed cap.
 - [x] Source: drift scoring uses signed planar slip and forward motion, rejects reverse skids, sanitizes runtime tuning and banks an earned combo even when disabled during its grace window.
+- [x] Source: drag launch speed uses signed planar forward motion, so airborne vertical velocity cannot falsely trigger a launch.
 - [x] Source: direction-change and service braking are capped by the current planar stopping force, preventing a single braking tick from reversing velocity; road-direction checks and steering rotation ignore vertical airborne speed.
 - [x] Source: race results overlay with replay action and player progression summary.
 - [ ] Unity play-test of generated results overlay.
