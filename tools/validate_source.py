@@ -273,7 +273,7 @@ if nitro_path.is_file():
 mobile_path = root / "Assets/Scripts/Vehicle/MobileVehicleInput.cs"
 if mobile_path.is_file():
     mobile_source = mobile_path.read_text(encoding="utf-8")
-    for token in ("SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld", "ReleaseAll()", "nitro.SetBoost(false)", "private static float SafeAxis(float value)", "inputSuppressed", "vehicle.SetSteering(SafeAxis(value))", "vehicle.SetThrottle(SafeAxis(value))", "vehicle.SetBrake(SafeAxis(value))", "private void RefreshApplicationInputState()", "SetInputSuppressed(!applicationFocused || applicationPaused)", "private bool applicationFocused = true", "private bool applicationPaused"):
+    for token in ("SetLeftHeld", "SetRightHeld", "SetSteeringHeld(int sourceId", "SetThrottleHeld(int sourceId", "SetBrakeHeld(int sourceId", "SetHandbrakeHeld(int sourceId", "SetNitroHeld(int sourceId", "leftSources.Count > 0", "throttleSources", "forward && reverse", "ReleaseAll()", "nitro.SetBoost(false)", "private static float SafeAxis(float value)", "inputSuppressed", "vehicle.SetSteering(SafeAxis(value))", "vehicle.SetThrottle(CanDrive ? result : 0f)", "vehicle.SetBrake(CanDrive ? result : 0f)", "private void RefreshApplicationInputState()", "SetInputSuppressed(!applicationFocused || applicationPaused)", "private bool applicationFocused = true", "private bool applicationPaused"):
         if token not in mobile_source:
             errors.append(f"mobile driving input safety is missing: {token}")
 
@@ -345,7 +345,7 @@ if mobile_input_path.is_file() and hold_button_path.is_file():
     for token in ("SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld"):
         if token not in mobile_input:
             errors.append(f"mobile steering multi-touch handling is missing: {token}")
-    for token in ("input.SetLeftHeld(true)", "input.SetRightHeld(true)", "input.SetLeftHeld(false)", "input.SetRightHeld(false)"):
+    for token in ("input.SetSteeringHeld(SourceId, true, true)", "input.SetSteeringHeld(SourceId, false, true)", "input.SetSteeringHeld(SourceId, true, false)", "input.SetSteeringHeld(SourceId, false, false)"):
         if token not in hold_button:
             errors.append(f"directional touch release handling is missing: {token}")
 
