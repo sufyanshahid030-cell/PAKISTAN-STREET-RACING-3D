@@ -50,6 +50,15 @@ namespace PakistanStreetRacing
         {
             if (!chapterStarted || chapterRewarded || race == null || !race.IsFinished) return;
             StoryChapterDefinition chapter = Current;
+            bool requiresFirstPlace = chapter.eventType == "Street Race" || chapter.eventType == "Circuit" ||
+                chapter.eventType == "Drag" || chapter.eventType == "Championship";
+            if (requiresFirstPlace && race.GetRacePosition(race.PlayerTransform) != 1)
+            {
+                chapterStarted = false;
+                race.SetCareerRewardsEnabled(true);
+                race.SetResultLabel("STORY FAILED - FINISH FIRST");
+                return;
+            }
             completedChapters++;
             progression.AwardDrift(chapter.cashReward, chapter.reputationReward);
             progression.UnlockChapter(Mathf.Min(8, completedChapters + 1));
