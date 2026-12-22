@@ -200,7 +200,8 @@ namespace PakistanStreetRacing
                     ? Mathf.Clamp(currentLaneOffset / laneChangeDistance, -1f, 1f) * 0.32f : 0f;
                 float avoidanceSteer = Mathf.Clamp(obstacleSteering * obstacleAvoidanceStrength + laneShiftSteer, -1f, 1f);
                 vehicle.SetSteering(avoidanceSteer);
-                vehicle.SetThrottle(Mathf.Lerp(cruiseThrottle, obstacleCrawlThrottle, slowFactor));
+                float raceCruiseThrottle = Mathf.Clamp01(cruiseThrottle * GetRacePaceMultiplier());
+                vehicle.SetThrottle(Mathf.Lerp(raceCruiseThrottle, obstacleCrawlThrottle, slowFactor));
                 vehicle.SetBrake(Mathf.Lerp(0f, obstacleBrakeStrength, slowFactor));
                 return;
             }
