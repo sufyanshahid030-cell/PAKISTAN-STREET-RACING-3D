@@ -8,7 +8,7 @@ files = {
     "career_catalog": root / "Assets/Scripts/Modes/CareerEventCatalog.cs",
     "story_catalog": root / "Assets/Scripts/Modes/StoryChapterCatalog.cs",
     "career_controller": root / "Assets/Scripts/Modes/CareerEventController.cs",
-    "story_controller": root / "Assets/Scripts/Modes/StoryChapterController.cs",
+    "story_controller": ("StartChapter", "UnlockChapter", "AwardDrift", "StoryProgressKey", "OnDisable", "IntroLine", "OutroLine", "!race.CareerRewardsEnabled", "public bool CanStart => !IsComplete", "!race.IsRunning", "if (chapterStarted && race != null)", 'race.SetResultLabel("FREE RACE")', "bool wasStarted = chapterStarted", 'race.SetResultLabel("FREE RACE")', 'race.SetResultLabel("STORY: " + Current.title)', "requiresFirstPlace", "race.GetRacePosition(race.PlayerTransform)", "STORY FAILED - FINISH FIRST"),
     "progression": root / "Assets/Scripts/Progression/PlayerProgression.cs",
     "career_hud": root / "Assets/Scripts/UI/CareerEventControllerHUD.cs",
     "story_hud": root / "Assets/Scripts/UI/StoryChapterHUD.cs",
