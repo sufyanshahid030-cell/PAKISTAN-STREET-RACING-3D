@@ -275,15 +275,13 @@ public static class PakistanRoadsideServiceBuilder
             station.name = city.displayName + " " + labels[i] + " STATION";
             station.transform.position = position + Vector3.up * 2f;
             station.transform.localScale = Vector3.one;
-            GameObject stationShell = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            stationShell.name = "Police Station Building Shell";
-            stationShell.transform.SetParent(station.transform, false);
-            stationShell.transform.localPosition = Vector3.zero;
-            stationShell.transform.localScale = new Vector3(17f, 4f, 13f);
-            SetColor(stationShell, i == 0 ? new Color(0.08f, 0.19f, 0.34f) :
-                i == 1 ? new Color(0.12f, 0.28f, 0.36f) : new Color(0.12f, 0.16f, 0.22f));
-            Collider shellCollider = stationShell.GetComponent<Collider>();
-            if (shellCollider != null) Object.DestroyImmediate(shellCollider);
+            Renderer stationMarker = station.GetComponent<Renderer>();
+            if (stationMarker != null) Object.DestroyImmediate(stationMarker);
+            Collider stationMarkerCollider = station.GetComponent<Collider>();
+            if (stationMarkerCollider != null) Object.DestroyImmediate(stationMarkerCollider);
+            Color stationColor = i == 0 ? new Color(0.08f, 0.19f, 0.34f) :
+                i == 1 ? new Color(0.12f, 0.28f, 0.36f) : new Color(0.12f, 0.16f, 0.22f);
+            BuildPoliceStationInterior(station.transform, stationColor, labels[i]);
             BoxCollider range = station.AddComponent<BoxCollider>();
             range.isTrigger = true;
             range.size = new Vector3(22f, 5f, 18f);
@@ -295,6 +293,44 @@ public static class PakistanRoadsideServiceBuilder
             if (i == 0) primaryArrival = arrival.transform;
         }
         return primaryArrival;
+    }
+
+    private static void BuildPoliceStationInterior(Transform station, Color wallColor, string label)
+    {
+        // Open-front station shell keeps reception, booking and holding areas visible from outside.
+        CreateInteriorCube(station, "Police Station Left Exterior Wall", new Vector3(-8.2f, 0f, 0f),
+            new Vector3(0.5f, 4.2f, 13f), wallColor);
+        CreateInteriorCube(station, "Police Station Right Exterior Wall", new Vector3(8.2f, 0f, 0f),
+            new Vector3(0.5f, 4.2f, 13f), wallColor);
+        CreateInteriorCube(station, "Police Station Rear Wall", new Vector3(0f, 0f, 6.2f),
+            new Vector3(16.5f, 4.2f, 0.5f), wallColor);
+        CreateInteriorCube(station, "Police Station Front Left Wing", new Vector3(-5.9f, 0f, -6.2f),
+            new Vector3(4.6f, 4.2f, 0.5f), wallColor);
+        CreateInteriorCube(station, "Police Station Front Right Wing", new Vector3(5.9f, 0f, -6.2f),
+            new Vector3(4.6f, 4.2f, 0.5f), wallColor);
+        CreateInteriorCube(station, "Police Station Roof", new Vector3(0f, 2.15f, 0f),
+            new Vector3(17f, 0.3f, 13.5f), new Color(0.08f, 0.1f, 0.13f));
+        CreateInteriorCube(station, "Police Reception Counter", new Vector3(-4.9f, -0.75f, -3.5f),
+            new Vector3(5.2f, 1.25f, 1.1f), new Color(0.35f, 0.27f, 0.19f));
+        CreateInteriorCube(station, "Police Booking Desk", new Vector3(1.3f, -0.75f, -3.5f),
+            new Vector3(4.2f, 1.25f, 1.1f), new Color(0.31f, 0.34f, 0.36f));
+        CreateInteriorCube(station, "Police Booking Monitor", new Vector3(1.3f, 0.05f, -3.5f),
+            new Vector3(1.2f, 0.75f, 0.16f), new Color(0.025f, 0.08f, 0.1f));
+        CreateInteriorCube(station, "Police Holding Cell Back Wall", new Vector3(5.2f, -0.1f, 2.1f),
+            new Vector3(5.1f, 3.2f, 0.22f), new Color(0.32f, 0.35f, 0.38f));
+        CreateInteriorCube(station, "Police Holding Cell Side Wall", new Vector3(2.7f, -0.1f, 0.4f),
+            new Vector3(0.22f, 3.2f, 3.6f), new Color(0.32f, 0.35f, 0.38f));
+        for (int bar = 0; bar < 7; bar++)
+        {
+            float x = 3.1f + bar * 0.68f;
+            CreateInteriorCube(station, "Holding Cell Steel Bar " + (bar + 1),
+                new Vector3(x, -0.1f, -1.35f), new Vector3(0.09f, 3.1f, 0.09f),
+                new Color(0.55f, 0.59f, 0.62f));
+        }
+        CreateInteriorCube(station, "Police Holding Bench", new Vector3(5.1f, -1.1f, 3.1f),
+            new Vector3(3.1f, 0.25f, 0.8f), new Color(0.28f, 0.3f, 0.32f));
+        CreateLabel("Police Station Interior Sign", station.position + new Vector3(0f, 1.8f, -5.9f),
+            label + " | RECEPTION / BOOKING");
     }
 
     private static void BuildHospitals(PakistanCityDefinition city)
