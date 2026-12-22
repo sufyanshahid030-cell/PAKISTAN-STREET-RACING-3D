@@ -148,3 +148,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source safety: AI passing-lane entry and return checks now increase their required flank/diagonal clearance with vehicle speed using a finite-clamped lookahead interval, reducing high-speed lane changes into marginal gaps.
 
 - [x] Source: registered race opponents receive a bounded, position-aware catch-up throttle multiplier; ambient traffic remains unaffected, and the pace adjustment is applied before progressive corner-speed control.
+
+- [x] Source: registered AI race opponents now retain their bounded position-aware pace adjustment while approaching traffic; obstacle crawl throttle still takes priority as the detected gap closes, and ambient traffic receives no race boost.
