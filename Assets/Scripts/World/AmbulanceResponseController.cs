@@ -52,20 +52,41 @@ namespace PakistanStreetRacing
         {
             if (state != ResponseState.Idle || patient == null || patient.IsHospitalized || !patient.Checkup()) return false;
             HospitalFacility[] hospitals = FindObjectsOfType<HospitalFacility>();
-            float best = float.MaxValue;
+            float bestRoadDistance = float.MaxValue;
+            List<Vector3> bestRoute = new List<Vector3>();
+            destination = null;
+
+            // Choose the closest reachable hospital by actual authored road-graph length,
+            // not by straight-line distance.
             for (int i = 0; i < hospitals.Length; i++)
             {
-                if (hospitals[i] == null) continue;
-                float distance = (hospitals[i].transform.position - transform.position).sqrMagnitude;
-                if (distance < best) { best = distance; destination = hospitals[i]; }
+                HospitalFacility candidate = hospitals[i];
+                if (candidate == null || !BuildRoadPath(candidate.transform.position, transform.position)) continue;
+                float routeDistance = MeasureActivePathDistance();
+                if (routeDistance < bestRoadDistance)
+                {
+                    bestRoadDistance = routeDistance;
+                    destination = candidate;
+                    bestRoute.Clear();
+                    bestRoute.AddRange(activeRoadPath);
+                }
             }
-            if (destination == null) { status = "No hospital service found in this city"; return false; }
-            if (!BuildRoadPath(destination.transform.position, transform.position))
+
+            if (destination == null || bestRoute.Count < 2)
             {
                 destination = null;
-                status = "Ambulance route unavailable - road waypoints must be authored";
+                pathConfigured = false;
+                activeRoadPath.Clear();
+                status = hospitals.Length == 0
+                    ? "No hospital service found in this city"
+                    : "No connected ambulance road route to a hospital";
                 return false;
             }
+
+            activeRoadPath.Clear();
+            activeRoadPath.AddRange(bestRoute);
+            pathIndex = 1;
+            pathConfigured = true;
             SpawnAmbulance();
             if (ambulance == null)
             {
@@ -73,8 +94,17 @@ namespace PakistanStreetRacing
                 return false;
             }
             state = ResponseState.Responding;
+            legElapsed = 0f;
             status = "Ambulance dispatched - follow the siren";
             return true;
+        }
+
+        private float MeasureActivePathDistance()
+        {
+            float distance = 0f;
+            for (int i = 1; i < activeRoadPath.Count; i++)
+                distance += Vector3.Distance(activeRoadPath[i - 1], activeRoadPath[i]);
+            return distance;
         }
 
         private void SpawnAmbulance()
@@ -492,7 +522,7 @@ namespace PakistanStreetRacing
             state = ResponseState.Idle;
             waitingAtSignal = false;
             if (prioritySignal != null) { prioritySignal.ReleaseEmergencyPriority(this); prioritySignal = null; }
-            if (siren != null) siren.Stop();
+            StopSirenAndReleaseClip();
             if (ambulance != null) Destroy(ambulance.gameObject);
             ambulance = null;
             destination = null;
