@@ -13,7 +13,7 @@ class PedestrianSafetyTests(unittest.TestCase):
     def test_pedestrian_detects_approaching_drivable_vehicles(self):
         self.assertIn("Physics.OverlapSphereNonAlloc", self.source)
         self.assertIn("GetComponentInParent<ArcadeVehicleController>()", self.source)
-        self.assertIn("vehicle.SpeedKph > 2f", self.source)
+        self.assertIn("vehicle.SpeedKph < 4f", self.source)
 
     def test_pedestrian_waits_and_stops_walk_cycle_for_vehicle(self):
         self.assertIn("if (IsVehicleApproaching(directionVector))", self.source)
