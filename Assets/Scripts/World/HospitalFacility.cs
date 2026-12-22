@@ -16,7 +16,9 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0)] private int governmentSurgeryFee = 8000;
         [SerializeField, Min(0)] private int privateSurgeryFee = 20000;
         private int lastBill;
+        private int admissionNumber;
         public int LastBill => lastBill;
+        public int AdmissionNumber => admissionNumber;
         public int TreatmentFee => hospitalType == HospitalType.Government ? governmentTreatmentFee : privateTreatmentFee;
         public int SurgeryFee => hospitalType == HospitalType.Government ? governmentSurgeryFee : privateSurgeryFee;
         private float operationRemaining;
@@ -67,8 +69,20 @@ namespace PakistanStreetRacing
         {
             if (patient == null) return false;
             procedureStatus = patient.Condition;
-            if (patient.Checkup()) patient.SetHospitalized(true);
-            return patient.Checkup();
+            bool needsCare = patient.Checkup();
+            if (needsCare)
+            {
+                patient.SetHospitalized(true);
+                if (admissionNumber == 0)
+                {
+                    HospitalVisitEntry entry = HospitalVisitLedger.Record(HospitalName, Type.ToString(),
+                        "Admission", "Walk-in admission: " + patient.Condition);
+                    admissionNumber = entry != null ? entry.recordNumber : 0;
+                }
+                HospitalVisitLedger.Record(HospitalName, Type.ToString(), "Doctor checkup",
+                    "Health " + patient.Health + "/100; injury " + patient.InjurySeverity + "/100");
+            }
+            return needsCare;
         }
 
         public bool Treat()
@@ -79,6 +93,8 @@ namespace PakistanStreetRacing
             bool treated = patient.Treat();
             if (treated) patient.SetHospitalized(true);
             procedureStatus = treated ? "Emergency treatment completed" : "No treatment required";
+            if (treated) HospitalVisitLedger.Record(HospitalName, Type.ToString(), "Treatment",
+                "Emergency treatment completed", lastBill);
             return treated;
         }
 
@@ -90,6 +106,8 @@ namespace PakistanStreetRacing
             operationInProgress = true;
             operationRemaining = OperationDurationSeconds;
             procedureStatus = "Operation started - please wait";
+            HospitalVisitLedger.Record(HospitalName, Type.ToString(), "Surgery started",
+                "Operating theatre procedure started", lastBill);
             return true;
         }
 
@@ -100,9 +118,19 @@ namespace PakistanStreetRacing
             wallet = arrivingPatient.GetComponent<PlayerProgression>();
             if (wallet == null) wallet = FindObjectOfType<PlayerProgression>();
             patient.SetHospitalized(true);
+            HospitalVisitEntry admission = HospitalVisitLedger.Record(HospitalName, Type.ToString(),
+                "Ambulance admission", "Patient received from emergency ambulance: " + patient.Condition);
+            admissionNumber = admission != null ? admission.recordNumber : 0;
             procedureStatus = "Ambulance patient admitted - emergency triage";
-            if (patient.NeedsSurgery) return Surgery();
-            return Treat();
+            if (patient.NeedsSurgery)
+            {
+                if (Surgery()) return true;
+                procedureStatus = "Patient admitted - surgery pending: " + procedureStatus;
+                return false;
+            }
+            if (Treat()) return true;
+            procedureStatus = "Patient admitted - treatment pending: " + procedureStatus;
+            return false;
         }
 
         private bool TryCharge(int amount, string procedure)
@@ -121,9 +149,12 @@ namespace PakistanStreetRacing
         public bool DischargePatient()
         {
             if (patient == null || operationInProgress) return false;
+            HospitalVisitLedger.Record(HospitalName, Type.ToString(), "Discharge",
+                "Patient discharged from care; admission #" + admissionNumber, 0);
             patient.SetHospitalized(false);
             patient = null;
             wallet = null;
+            admissionNumber = 0;
             procedureStatus = "Patient discharged - last bill Rs " + lastBill;
             return true;
         }
@@ -137,6 +168,10 @@ namespace PakistanStreetRacing
             operationInProgress = false;
             bool completed = patient.PerformSurgery();
             procedureStatus = completed ? "Operation completed - recovery started" : "Operation ended - doctor review required";
+            HospitalVisitLedger.Record(HospitalName, Type.ToString(),
+                completed ? "Surgery completed" : "Surgery review required",
+                "Admission #" + admissionNumber + "; health " + patient.Health +
+                "/100; injury " + patient.InjurySeverity + "/100", 0);
         }
     }
 }
