@@ -6,13 +6,16 @@ namespace PakistanStreetRacing
     public sealed class PlayerProgression : MonoBehaviour
     {
         private const string SaveVersionKey = "PSR_Profile_SaveVersion";
-        private const int CurrentSaveVersion = 2;
+        private const int CurrentSaveVersion = 3;
         private const string CashKey = "PSR_Profile_Cash";
         public const bool UnlimitedMoneyEnabled = true;
         public const int UnlimitedCashDisplay = int.MaxValue;
         private const string ReputationKey = "PSR_Profile_Reputation";
         private const string ChapterKey = "PSR_Profile_Chapter";
         private const string WinsKey = "PSR_Profile_Wins";
+        private const string LastRacePositionKey = "PSR_Profile_LastRacePosition";
+        private const string LastRaceCashRewardKey = "PSR_Profile_LastRaceCashReward";
+        private const string LastRaceReputationRewardKey = "PSR_Profile_LastRaceReputationReward";
         private const string CareerEventsKey = "PSR_Profile_CareerEvents";
         private const string StoryChaptersKey = "PSR_Profile_StoryChapters";
         private const string LegacyStoryProgressKey = "PSR_Story_CompletedChapters";
@@ -23,6 +26,9 @@ namespace PakistanStreetRacing
         public int Reputation { get; private set; }
         public int UnlockedChapter { get; private set; }
         public int Wins { get; private set; }
+        public int LastRacePosition { get; private set; }
+        public int LastRaceCashReward { get; private set; }
+        public int LastRaceReputationReward { get; private set; }
         public int CompletedCareerEvents { get; private set; }
         public int CompletedStoryChapters { get; private set; }
         public CareerEventDefinition NextCareerEvent => CareerEventCatalog.Get(CompletedCareerEvents);
@@ -64,6 +70,9 @@ namespace PakistanStreetRacing
             Reputation = Mathf.Max(0, PlayerPrefs.GetInt(ReputationKey, 0));
             UnlockedChapter = Mathf.Clamp(PlayerPrefs.GetInt(ChapterKey, 1), 1, 8);
             Wins = Mathf.Max(0, PlayerPrefs.GetInt(WinsKey, 0));
+            LastRacePosition = Mathf.Clamp(PlayerPrefs.GetInt(LastRacePositionKey, 0), 0, 100);
+            LastRaceCashReward = Mathf.Clamp(PlayerPrefs.GetInt(LastRaceCashRewardKey, 0), 0, 1000000);
+            LastRaceReputationReward = Mathf.Clamp(PlayerPrefs.GetInt(LastRaceReputationRewardKey, 0), 0, 1000000);
             CompletedCareerEvents = Mathf.Clamp(PlayerPrefs.GetInt(CareerEventsKey, 0), 0, CareerEventCount);
             CompletedStoryChapters = Mathf.Clamp(PlayerPrefs.GetInt(StoryChaptersKey, PlayerPrefs.GetInt(LegacyStoryProgressKey, 0)), 0, 8);
             claimedRewards = NormalizeClaimedRewards(PlayerPrefs.GetString(ClaimedRewardsKey, "|"));
@@ -71,6 +80,21 @@ namespace PakistanStreetRacing
             // Version-zero profiles already used these keys. Preserve their progress,
             // normalize unsafe values, then stamp the current schema exactly once.
             if (firstProfile || storedSaveVersion < CurrentSaveVersion) Save();
+        }
+
+        public bool AwardRaceResult(int finishingPosition)
+        {
+            if (finishingPosition < 1 || finishingPosition > 100) return false;
+            int cashReward = finishingPosition == 1 ? 500 : finishingPosition == 2 ? 300 : finishingPosition == 3 ? 150 : 50;
+            int reputationReward = finishingPosition == 1 ? 25 : finishingPosition == 2 ? 15 : finishingPosition == 3 ? 8 : 2;
+            LastRacePosition = finishingPosition;
+            LastRaceCashReward = cashReward;
+            LastRaceReputationReward = reputationReward;
+            Cash = UnlimitedMoneyEnabled ? UnlimitedCashDisplay : AddNonNegative(Cash, cashReward);
+            Reputation = AddNonNegative(Reputation, reputationReward);
+            if (finishingPosition == 1) Wins = AddNonNegative(Wins, 1);
+            Save();
+            return true;
         }
 
         public void AwardRace(int cashReward, int reputationReward)
@@ -192,6 +216,9 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(ReputationKey, Reputation);
             PlayerPrefs.SetInt(ChapterKey, UnlockedChapter);
             PlayerPrefs.SetInt(WinsKey, Wins);
+            PlayerPrefs.SetInt(LastRacePositionKey, LastRacePosition);
+            PlayerPrefs.SetInt(LastRaceCashRewardKey, LastRaceCashReward);
+            PlayerPrefs.SetInt(LastRaceReputationRewardKey, LastRaceReputationReward);
             PlayerPrefs.SetInt(CareerEventsKey, CompletedCareerEvents);
             PlayerPrefs.SetInt(StoryChaptersKey, CompletedStoryChapters);
             PlayerPrefs.SetString(ClaimedRewardsKey, NormalizeClaimedRewards(claimedRewards));
