@@ -1732,6 +1732,7 @@ def test_collision_damage_disables_vehicle_lights_and_workshop_repairs_them():
     workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
     hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
     assert "faults.HeadlightFuseGood" in lighting
+    assert "faults.HeadlightFuseGood && faults.IsBulbWorking" not in lighting
     assert "faults.SignalFuseGood" in lighting
     assert "faults.RearFuseGood" in lighting
     assert "faults.IndicatorRelayHealth > 5f" in lighting
