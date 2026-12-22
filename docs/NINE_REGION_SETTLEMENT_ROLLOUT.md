@@ -389,3 +389,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Discharge is locked while an operation/recovery is active or until the patient is fully recovered. The patient remains assigned to the hospital while recovery runs, even if a trigger exit event occurs.
 - Direct treatment/surgery and ambulance handover ensure an admission record exists before recording procedures.
 - Hospital HUD exposes START SUPERVISED RECOVERY and only enables discharge when the patient is fit. Unity/device validation remains pending.
+
+
+### On-foot hospital and police-station interaction pass
+- Exiting the vehicle now creates an on-foot medical profile using the same device-persisted injury values and attaches a dedicated service HUD.
+- The player can use hospital checkup, treatment, surgery, recovery and fit-to-leave discharge controls while walking; the same HUD exposes arrest case booking and custody release at the assigned station.
+- Hospital and station proximity is detected by the on-foot character, rather than relying only on the disabled vehicle collider. Wallet charging continues through the player's vehicle progression component.
+- Unity trigger/collider behaviour and the full exit/enter/booking flow still require Editor and Android device testing.
