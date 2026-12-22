@@ -81,6 +81,18 @@ if weather_path.is_file():
     for token in ("CaptureFogSettings()", "originalFogEnabled", "originalFogMode", "originalFogColor", "originalFogDensity", "RenderSettings.fog = originalFogEnabled"):
         if token not in weather_source:
             errors.append(f"weather controller does not restore scene fog state: {token}")
+# Day/night and weather components must restore scene state and resume after streaming reactivation.
+day_night_path = root / "Assets/Scripts/World/DayNightCycle.cs"
+if day_night_path.is_file():
+    day_night = day_night_path.read_text(encoding="utf-8")
+    for token in ("CaptureOriginalLighting()", "originalAmbientLight", "originalSunRotation", "originalSunColor", "originalSunIntensity", "private void OnEnable()", "private void OnDisable()", "RenderSettings.ambientLight = originalAmbientLight"):
+        if token not in day_night:
+            errors.append(f"day/night cycle does not restore/reapply scene lighting: {token}")
+if weather_path.is_file():
+    for token in ("private void OnEnable()", "if (capturedFogSettings) Apply(preset)"):
+        if token not in weather_source:
+            errors.append(f"weather preset does not resume after streaming reactivation: {token}")
+
 manifest_path = root / "Packages/manifest.json"
 if manifest_path.is_file():
     try:
