@@ -97,7 +97,10 @@ namespace PakistanStreetRacing
             float damage = Mathf.Clamp((impactSpeedKph - impactThresholdKph) * damagePerKph, 1f, 35f);
             bodyHealth = Mathf.Max(0f, bodyHealth - damage);
             if (impactSpeedKph >= impactThresholdKph * 1.65f)
+            {
                 tyreHealth = Mathf.Max(0f, tyreHealth - Mathf.Clamp((impactSpeedKph - impactThresholdKph) * 2.2f, 8f, 65f));
+                coolantHealth = Mathf.Max(0f, coolantHealth - Mathf.Clamp((impactSpeedKph - impactThresholdKph) * 0.12f, 2f, 18f));
+            }
             Save();
             ApplyHandling();
         }
@@ -171,6 +174,8 @@ namespace PakistanStreetRacing
             bodyHealth = 100f;
             tyreHealth = 100f;
             oilHealth = 100f;
+            coolantHealth = 100f;
+            engineTemperatureC = 25f;
             Save();
             ApplyHandling();
             return true;
