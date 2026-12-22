@@ -19,6 +19,8 @@ namespace PakistanStreetRacing
         private int pursuitPathIndex;
         private float routeRefreshTimer;
         [SerializeField, Min(0.1f)] private float arrestDelay = 1.5f;
+        [SerializeField, Min(1f)] private float stationEscortSpeed = 18f;
+        private bool escortingToStation;
         [SerializeField, Min(1)] private int evasionFine = 5000;
         private PlayerProgression progression;
         private ArcadeVehicleController target;
@@ -148,6 +150,7 @@ namespace PakistanStreetRacing
         private void Update()
         {
             UpdateEmergencyLights();
+            if (arrested && escortingToStation) { UpdateStationEscort(); return; }
             if (!active || arrested) return;
             if (target == null || cruiser == null)
             {
@@ -208,9 +211,15 @@ namespace PakistanStreetRacing
 
         private bool TryBuildRoadPursuitPath()
         {
+            if (target == null) return false;
+            return TryBuildRoadPath(target.transform.position);
+        }
+
+        private bool TryBuildRoadPath(Vector3 destinationPosition)
+        {
             pursuitRoadPath.Clear();
             pursuitPathIndex = 0;
-            if (cruiser == null || target == null) return false;
+            if (cruiser == null) return false;
             if (roadLinks == null || roadLinks.Length == 0) ResolveRoadNetwork();
             if (roadLinks == null || roadLinks.Length == 0 || roadLinks.Length > 4096) return false;
 
@@ -231,10 +240,10 @@ namespace PakistanStreetRacing
             }
             if (nodes.Count < 2) return false;
             int start = NearestRoadNode(cruiser.position, nodes);
-            int finish = NearestRoadNode(target.transform.position, nodes);
+            int finish = NearestRoadNode(destinationPosition, nodes);
             if (start < 0 || finish < 0 || start == finish ||
                 (nodes[start].position - cruiser.position).sqrMagnitude > 45f * 45f ||
-                (nodes[finish].position - target.transform.position).sqrMagnitude > 45f * 45f)
+                (nodes[finish].position - destinationPosition).sqrMagnitude > 45f * 45f)
                 return false;
 
             float[] distance = new float[nodes.Count];
@@ -274,7 +283,7 @@ namespace PakistanStreetRacing
             pursuitRoadPath.Add(cruiser.position);
             for (int i = reverse.Count - 1; i >= 0; i--)
                 pursuitRoadPath.Add(nodes[reverse[i]].position);
-            pursuitRoadPath.Add(target.transform.position);
+            pursuitRoadPath.Add(destinationPosition);
             pursuitPathIndex = pursuitRoadPath.Count > 1 ? 1 : 0;
             return true;
         }
@@ -359,20 +368,80 @@ namespace PakistanStreetRacing
 
         private void ArrestAtStation()
         {
+            if (target == null) { CleanupCruiser(); active = false; arrested = true; escortingToStation = false; return; }
             arrested = true;
             active = false;
-            Rigidbody body = target.GetComponent<Rigidbody>();
+            arrestTimer = 0f;
+            target.SetTrafficStop(true);
+            if (progression != null) progression.TrySpendCash(evasionFine);
             Transform destination = stationArrival != null ? stationArrival : transform;
+            escortingToStation = cruiser != null;
+            if (escortingToStation)
+            {
+                TryBuildRoadPath(destination.position);
+                Status = "ARRESTED - police escort is taking your vehicle to the station";
+                return;
+            }
+            CompleteStationArrival(destination);
+        }
+
+        private void UpdateStationEscort()
+        {
+            if (target == null || cruiser == null)
+            {
+                escortingToStation = false;
+                CompleteStationArrival(stationArrival != null ? stationArrival : transform);
+                return;
+            }
+            Transform destination = stationArrival != null ? stationArrival : transform;
+            Vector3 waypoint = destination.position;
+            if (pursuitRoadPath.Count > 0 && pursuitPathIndex < pursuitRoadPath.Count)
+                waypoint = pursuitRoadPath[pursuitPathIndex];
+            waypoint.y = cruiser.position.y;
+            Vector3 delta = waypoint - cruiser.position;
+            if (delta.sqrMagnitude > 0.01f)
+            {
+                cruiser.rotation = Quaternion.Slerp(cruiser.rotation,
+                    Quaternion.LookRotation(delta.normalized, Vector3.up), Time.deltaTime * 3f);
+                if (!HasTrafficVehicleAhead(delta))
+                    cruiser.position = Vector3.MoveTowards(cruiser.position, waypoint, stationEscortSpeed * Time.deltaTime);
+                if (Vector3.Distance(cruiser.position, waypoint) <= roadWaypointReachRadius)
+                    pursuitPathIndex++;
+            }
+            Vector3 escortedPosition = cruiser.position - cruiser.forward * 6f;
+            escortedPosition.y = target.transform.position.y;
+            Rigidbody body = target.GetComponent<Rigidbody>();
             if (body != null)
             {
                 body.velocity = Vector3.zero;
                 body.angularVelocity = Vector3.zero;
-                body.position = destination.position + Vector3.up * 0.8f;
-                body.rotation = destination.rotation;
+                body.MovePosition(escortedPosition);
+                body.MoveRotation(cruiser.rotation);
             }
-            else target.transform.SetPositionAndRotation(destination.position + Vector3.up * 0.8f, destination.rotation);
-            if (progression != null) progression.TrySpendCash(evasionFine);
-            Status = "ARRESTED - Rs " + evasionFine + " evasion fine issued. Police station pohanch gaye.";
+            else target.transform.SetPositionAndRotation(escortedPosition, cruiser.rotation);
+
+            if (Vector3.Distance(cruiser.position, destination.position) <= 7f ||
+                (pursuitRoadPath.Count > 0 && pursuitPathIndex >= pursuitRoadPath.Count))
+                CompleteStationArrival(destination);
+        }
+
+        private void CompleteStationArrival(Transform destination)
+        {
+            if (target != null)
+            {
+                Rigidbody body = target.GetComponent<Rigidbody>();
+                Vector3 arrival = destination.position + destination.forward * 5f + Vector3.up * 0.8f;
+                if (body != null)
+                {
+                    body.velocity = Vector3.zero;
+                    body.angularVelocity = Vector3.zero;
+                    body.position = arrival;
+                    body.rotation = destination.rotation;
+                }
+                else target.transform.SetPositionAndRotation(arrival, destination.rotation);
+            }
+            escortingToStation = false;
+            Status = "ARRESTED - Rs " + evasionFine + " evasion fine issued. Police escort reached station.";
             CleanupCruiser();
         }
 
