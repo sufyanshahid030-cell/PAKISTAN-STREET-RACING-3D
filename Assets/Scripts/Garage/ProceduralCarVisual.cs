@@ -59,7 +59,7 @@ namespace PakistanStreetRacing
                 renderer.GetPropertyBlock(colorBlock);
                 Color current = colorBlock.GetColor(EmissionColorId);
                 if (current.maxColorComponent <= 0.01f) continue;
-                colorBlock.SetColor(EmissionColorId, current.normalized * pulse);
+                colorBlock.SetColor(EmissionColorId, (current / Mathf.Max(0.001f, current.maxColorComponent)) * pulse);
                 renderer.SetPropertyBlock(colorBlock);
             }
         }
