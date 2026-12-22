@@ -104,6 +104,8 @@ namespace PakistanStreetRacing
             nextDamageTime = Time.time + collisionCooldown;
             float damage = Mathf.Clamp((impactSpeedKph - impactThresholdKph) * damagePerKph, 1f, 35f);
             bodyHealth = Mathf.Max(0f, bodyHealth - damage);
+            VehicleEngineController electrical = GetComponent<VehicleEngineController>();
+            if (electrical != null) electrical.ApplyElectricalImpact(impactSpeedKph);
             if (impactSpeedKph >= impactThresholdKph * 1.65f)
             {
                 tyreHealth = Mathf.Max(0f, tyreHealth - Mathf.Clamp((impactSpeedKph - impactThresholdKph) * 2.2f, 8f, 65f));
