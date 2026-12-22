@@ -9,6 +9,7 @@ FILES = {
     "mobile": ROOT / "Assets/Scripts/Vehicle/MobileVehicleInput.cs",
     "nitro": ROOT / "Assets/Scripts/Vehicle/NitroBoostController.cs",
     "camera": ROOT / "Assets/Scripts/Camera/SpeedCameraEffects.cs",
+    "follow": ROOT / "Assets/Scripts/Camera/VehicleCameraFollow.cs",
     "switcher": ROOT / "Assets/Scripts/Camera/VehicleCameraSwitcher.cs",
     "builder": ROOT / "Assets/Editor/PrototypeSceneBuilder.cs",
 }
@@ -58,6 +59,12 @@ checks = {
         "Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f",
     ),
     "camera": ("Vector3.ProjectOnPlane(vehicleBody.velocity, Vector3.up).magnitude * 3.6f",),
+    "follow": (
+        "Physics.SphereCastNonAlloc", "hitCount >= CollisionHits.Length",
+        "Physics.SphereCastAll", "FindNearestHitDistance",
+        "hitCollider.attachedRigidbody == targetBody",
+        "hitCollider.transform.IsChildOf(followedTarget)",
+    ),
     "builder": (
         "AddComponent<ArcadeVehicleController>()", "AddComponent<MobileVehicleInput>()",
         "AddComponent<NitroBoostController>()", "HoldControlButton.Control.Nitro",
@@ -113,6 +120,18 @@ if "mobile" in src:
         errors.append("mobile input must remain suppressed while either unfocused or paused")
     if "if (inputSuppressed) ReleaseAll();" not in suppress:
         errors.append("entering mobile input suppression must release every held control")
+
+
+if "follow" in src:
+    follow = src["follow"]
+    late_update = extract_method(follow, "private void LateUpdate()")
+    if "hitCount >= CollisionHits.Length" not in late_update or "Physics.SphereCastAll" not in late_update:
+        errors.append("camera collision query must recover complete hit data when its NonAlloc buffer saturates")
+    nearest = extract_method(follow, "private static float FindNearestHitDistance(")
+    if "hitCollider.attachedRigidbody == targetBody" not in nearest:
+        errors.append("camera collision filtering must ignore every collider attached to the followed vehicle Rigidbody")
+    if "hitCollider.transform.IsChildOf(followedTarget)" not in nearest:
+        errors.append("camera collision filtering must ignore target child colliders")
 
 
 if "switcher" in src:
