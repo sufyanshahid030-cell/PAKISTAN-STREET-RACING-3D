@@ -209,3 +209,11 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: legacy single-paint profiles migrate the previous color to the saved current vehicle without copying it to every other car.
 - [x] Static regression checks cover per-vehicle keys, save/load paths and migration behavior.
 - [ ] Unity garage preview, paint renderer appearance and save/reload behavior remain to be verified in Play Mode and on Android.
+
+
+## Wheel finish customization pass
+- [x] Source: eight wheel finish colors are available in the garage catalog.
+- [x] Source: each vehicle stores and restores its own wheel finish.
+- [x] Source: procedural rim renderers and garage preview controls apply the selected finish.
+- [x] Static regression test covers per-vehicle save/load and UI binding.
+- [ ] Unity preview rendering and Android touch interaction remain unverified.
