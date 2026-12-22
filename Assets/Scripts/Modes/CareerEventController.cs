@@ -11,7 +11,7 @@ namespace PakistanStreetRacing
         private bool resultApplied;
         private int activeEventIndex = -1;
 
-        public string HistorySummary => CareerEventHistory.LatestSummary +\n            " | PASSED " + CareerEventHistory.PassedCount +\n            " | FAILED " + CareerEventHistory.FailedCount;
+        public string HistorySummary => CareerEventHistory.LatestSummary + "\\nPASSED " + CareerEventHistory.PassedCount + " | FAILED " + CareerEventHistory.FailedCount;
 
         public bool IsActive => eventActive;
         public bool CanStart => HasValidCatalog && Current != null && race != null &&
