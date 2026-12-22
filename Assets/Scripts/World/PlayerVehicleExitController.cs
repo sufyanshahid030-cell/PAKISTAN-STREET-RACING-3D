@@ -15,6 +15,7 @@ namespace PakistanStreetRacing
         private PlayerOnFootController onFoot;
         private bool walking;
         public bool IsWalking => walking;
+        public Transform HumanTransform => human != null ? human.transform : null;
 
         private void Awake()
         {
