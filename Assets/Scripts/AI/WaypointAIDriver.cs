@@ -91,6 +91,20 @@ namespace PakistanStreetRacing
                 return;
             }
 
+            // Traffic-signal stops must take priority over stuck recovery. A car
+            // waiting at a red light is intentionally stationary, not trapped.
+            TrafficSignalController signal = GetTrafficSignalAhead();
+            if (signal != null && signal.RequiresStop)
+            {
+                stuckTimer = 0f;
+                reverseRecoveryTimer = 0f;
+                lastPosition = transform.position;
+                vehicle.SetSteering(0f);
+                vehicle.SetThrottle(0f);
+                vehicle.SetBrake(1f);
+                return;
+            }
+
             if (reverseRecoveryTimer > 0f)
             {
                 reverseRecoveryTimer -= Time.fixedDeltaTime;
@@ -118,14 +132,6 @@ namespace PakistanStreetRacing
             }
 
             laneChangeCooldownTimer = Mathf.Max(0f, laneChangeCooldownTimer - Time.fixedDeltaTime);
-            TrafficSignalController signal = GetTrafficSignalAhead();
-            if (signal != null && signal.RequiresStop)
-            {
-                vehicle.SetSteering(0f);
-                vehicle.SetThrottle(0f);
-                vehicle.SetBrake(1f);
-                return;
-            }
 
             float obstacleSteering;
             float obstacleDistance = GetObstacleDistance(out obstacleSteering);
