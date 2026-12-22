@@ -53,6 +53,9 @@ public static class PrototypeSceneValidator
             RequireSingle<RaceHUD>(roots, "race HUD");
             RequireSingle<RaceResultsHUD>(roots, "race results HUD");
             RequireSingle<RacePauseMenu>(roots, "pause/restart menu");
+            string modeCatalogError;
+            if (!GameModeCatalog.ValidateCatalog(out modeCatalogError))
+                throw new InvalidOperationException("Game mode catalog is invalid: " + modeCatalogError);
             MainMenuHUD mainMenu = RequireSingle<MainMenuHUD>(roots, "premium main menu HUD");
             RequireAssignedReference(mainMenu, "root", "main menu root");
             RequireAssignedReference(mainMenu, "sectionTitle", "main menu section title");
@@ -132,7 +135,7 @@ public static class PrototypeSceneValidator
             RequireSingle<ChampionshipHUD>(roots, "championship HUD");
             Require<EventSystem>(roots, "event system");
             Require<GraphicRaycaster>(roots, "HUD graphic raycaster");
-            Require<SafeAreaFitter>(roots, "Android HUD safe-area fitter");
+            RequireSingle<SafeAreaFitter>(roots, "Android HUD safe-area fitter");
             CanvasScaler canvasScaler = canvases[0].GetComponent<CanvasScaler>();
             if (canvasScaler == null || canvasScaler.uiScaleMode != CanvasScaler.ScaleMode.ScaleWithScreenSize ||
                 canvasScaler.referenceResolution.x < 1280f || canvasScaler.referenceResolution.y < 720f)
@@ -189,7 +192,7 @@ public static class PrototypeSceneValidator
                     throw new InvalidOperationException("Traffic signal must have a solid stop-line BoxCollider: " + signal.name);
             }
 
-            RaceSessionManager race = Require<RaceSessionManager>(roots, "race session");
+            RaceSessionManager race = RequireSingle<RaceSessionManager>(roots, "race session");
             RaceGate[] gates = Find<RaceGate>(roots);
             if (gates.Length != 3)
                 throw new InvalidOperationException("Expected three prototype race gates; found " + gates.Length + ".");
@@ -238,7 +241,7 @@ public static class PrototypeSceneValidator
             if (enabledListeners != 1)
                 throw new InvalidOperationException("Prototype must have exactly one active AudioListener; found " + enabledListeners + ".");
 
-            VisualQualityManager quality = Require<VisualQualityManager>(roots, "quality manager");
+            VisualQualityManager quality = RequireSingle<VisualQualityManager>(roots, "quality manager");
             SerializedObject qualitySerialized = new SerializedObject(quality);
             SerializedProperty qualityCameras = qualitySerialized.FindProperty("gameCameras");
             if (qualityCameras == null || qualityCameras.arraySize != 2 ||
@@ -258,20 +261,20 @@ public static class PrototypeSceneValidator
             NitroBoostController playerNitro = race.PlayerTransform.GetComponent<NitroBoostController>();
             if (playerVehicle == null || playerInput == null || playerNitro == null)
                 throw new InvalidOperationException("Player root must contain driving, mobile input and nitro components.");
-            VehicleHUD vehicleHud = Require<VehicleHUD>(roots, "vehicle HUD");
+            VehicleHUD vehicleHud = RequireSingle<VehicleHUD>(roots, "vehicle HUD");
             RequireReference(vehicleHud, "vehicle", playerVehicle, "vehicle HUD player controller");
             RequireAssignedReference(vehicleHud, "speedText", "vehicle speed label");
-            RaceHUD raceHud = Require<RaceHUD>(roots, "race HUD");
+            RaceHUD raceHud = RequireSingle<RaceHUD>(roots, "race HUD");
             RequireReference(raceHud, "race", race, "race HUD session");
             RequireAssignedReference(raceHud, "timerText", "race timer label");
             RequireAssignedReference(raceHud, "statusText", "race status label");
-            RaceResultsHUD resultsHud = Require<RaceResultsHUD>(roots, "race results HUD");
+            RaceResultsHUD resultsHud = RequireSingle<RaceResultsHUD>(roots, "race results HUD");
             RequireReference(resultsHud, "race", race, "race results session");
             RequireReference(resultsHud, "progression", progression, "race results progression");
             RequireAssignedReference(resultsHud, "panel", "race results panel");
             RequireAssignedReference(resultsHud, "resultText", "race results label");
             RequireAssignedReference(resultsHud, "raceAgainButton", "race again button");
-            RacePauseMenu pauseMenu = Require<RacePauseMenu>(roots, "pause/restart menu");
+            RacePauseMenu pauseMenu = RequireSingle<RacePauseMenu>(roots, "pause/restart menu");
             RequireReference(pauseMenu, "race", race, "pause menu race session");
             RequireAssignedReference(pauseMenu, "panel", "pause panel");
             RequireAssignedReference(pauseMenu, "pauseButton", "pause button");
@@ -291,7 +294,7 @@ public static class PrototypeSceneValidator
                 headlightArray.GetArrayElementAtIndex(1).objectReferenceValue == null)
                 throw new InvalidOperationException("Both vehicle headlights must be assigned.");
 
-            WeatherController weather = Require<WeatherController>(roots, "weather controller");
+            WeatherController weather = RequireSingle<WeatherController>(roots, "weather controller");
             RequireReference(weather, "player", race.PlayerTransform, "weather player target");
             RequireAssignedReference(weather, "rainParticles", "weather rain particle system");
 
@@ -312,17 +315,17 @@ public static class PrototypeSceneValidator
             if (race.PlayerTransform.GetComponent<PlayerProgression>() != progression)
                 throw new InvalidOperationException("Race session player must reference the same progression component.");
 
-            CareerEventController career = Require<CareerEventController>(roots, "career event controller");
+            CareerEventController career = RequireSingle<CareerEventController>(roots, "career event controller");
             RequireReference(career, "race", race, "career race session");
             RequireReference(career, "progression", progression, "career progression");
-            CareerEventControllerHUD careerHud = Require<CareerEventControllerHUD>(roots, "career event HUD");
+            CareerEventControllerHUD careerHud = RequireSingle<CareerEventControllerHUD>(roots, "career event HUD");
             RequireAssignedReference(careerHud, "career", "career HUD controller");
             RequireAssignedReference(careerHud, "eventLabel", "career HUD label");
             RequireAssignedReference(careerHud, "startButton", "career start button");
 
-            ChampionshipSeriesController championship = Require<ChampionshipSeriesController>(roots, "championship series controller");
+            ChampionshipSeriesController championship = RequireSingle<ChampionshipSeriesController>(roots, "championship series controller");
             RequireReference(championship, "progression", progression, "championship progression");
-            ChampionshipHUD championshipHud = Require<ChampionshipHUD>(roots, "championship HUD");
+            ChampionshipHUD championshipHud = RequireSingle<ChampionshipHUD>(roots, "championship HUD");
             RequireReference(championshipHud, "championship", championship, "championship HUD series");
             RequireReference(championshipHud, "race", race, "championship HUD race session");
             RequireAssignedReference(championshipHud, "statusText", "championship HUD label");
