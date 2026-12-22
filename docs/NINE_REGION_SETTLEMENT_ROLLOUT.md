@@ -367,3 +367,11 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Successfully paid checkpoint fines are now recorded locally with receipt number, checkpoint name, offence, missing-document details, amount and local payment time.
 - The roadside HUD displays the latest receipt and lifetime receipt count / total paid.
 - The local PlayerPrefs ledger retains the most recent 40 receipts to bound storage. This is device-local prototype data, not cloud-synchronised or tamper-proof financial records.
+
+
+### Government/private hospital billing pass
+- Government hospital prototype fees: emergency treatment Rs 1,200; surgery Rs 8,000.
+- Private hospital prototype fees: emergency treatment Rs 3,500; surgery Rs 20,000.
+- Mobile hospital UI shows charges before the player selects a procedure. A treatment or operation cannot start unless the wallet successfully pays; insufficient cash leaves the procedure unstarted and shows the required amount.
+- Doctor checkup remains free. Ambulance handover uses the same hospital treatment/surgery gate. Last successful bill amount is displayed while the patient remains at the hospital.
+- These are game-economy prototype prices, not real-world medical prices. Unity runtime and ambulance handover testing remain pending.
