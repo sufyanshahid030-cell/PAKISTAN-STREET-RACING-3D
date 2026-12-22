@@ -128,3 +128,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source hardening: fixed route-segment iteration in spawn-pose sampling and corrected non-loop capacity to count only positions strictly before the route endpoint; static validators now guard both cases.
 
 - [x] Source safety: AI lane selection now checks each adjacent side independently against minimum clearance and only commits to a side that meets the safe-distance threshold; if neither side is clear, it holds its line and slows.
+
+- [x] Source safety: AI stuck recovery checks rear clearance before reversing and re-checks every physics step, cancelling reverse and braking if a vehicle or obstacle enters the rear path; source validators cover the guard and saturated-cast fallback.
