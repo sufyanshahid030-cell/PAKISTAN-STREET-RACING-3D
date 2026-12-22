@@ -542,6 +542,14 @@ def test_police_station_withholds_release_until_evasion_fine_is_paid():
     assert "if (!pursuit.ReleaseAtStation())" in station
     assert "Status = pursuit.Status;" in station
 
+
+def test_police_station_cannot_release_player_before_escort_arrives():
+    pursuit = read("Assets/Scripts/World/PolicePursuitController.cs")
+    station = read("Assets/Scripts/World/PoliceStationFacility.cs")
+    assert "if (escortingToStation)" in pursuit
+    assert "Station release unavailable - police escort has not arrived yet." in pursuit
+    assert 'Status.Contains("Police escort reached station")' in station
+
 class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
         test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
@@ -674,4 +682,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_44_police_station_requires_fine_settlement_before_release(self):
         test_police_station_withholds_release_until_evasion_fine_is_paid()
+
+    def test_source_45_station_release_waits_for_police_escort_arrival(self):
+        test_police_station_cannot_release_player_before_escort_arrives()
 
