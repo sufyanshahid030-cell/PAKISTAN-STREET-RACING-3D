@@ -150,3 +150,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: registered race opponents receive a bounded, position-aware catch-up throttle multiplier; ambient traffic remains unaffected, and the pace adjustment is applied before progressive corner-speed control.
 
 - [x] Source: registered AI race opponents now retain their bounded position-aware pace adjustment while approaching traffic; obstacle crawl throttle still takes priority as the detected gap closes, and ambient traffic receives no race boost.
+
+- [x] Source: race AI difficulty is now configurable per session (0.75x–1.25x), applied only to registered AI rivals, and combined with bounded position-based catch-up pacing under a 1.35x final cap; obstacle crawl and corner braking still override excess pace.
