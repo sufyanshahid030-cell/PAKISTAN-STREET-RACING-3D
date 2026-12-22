@@ -23,7 +23,7 @@ class PerVehicleElectricalPersistenceTests(unittest.TestCase):
         self.assertIn('PlayerPrefs.GetFloat(WiringSavePrefix + vehicleId, 100f)', self.source)
 
     def test_condition_state_saves_before_vehicle_switch_and_loads_new_vehicle(self):
-        self.assertIn("Save();\\n                vehicleId = garage.SelectedVehicle.id;", self.condition_source)
+        self.assertIn("Save();\n                vehicleId = garage.SelectedVehicle.id;", self.condition_source)
         self.assertIn("PSR_VehicleTemperature_", self.condition_source)
         self.assertIn("PlayerPrefs.GetFloat(TemperaturePrefix + vehicleId, 25f)", self.condition_source)
         self.assertIn("PlayerPrefs.SetFloat(TemperaturePrefix + vehicleId, engineTemperatureC)", self.condition_source)
