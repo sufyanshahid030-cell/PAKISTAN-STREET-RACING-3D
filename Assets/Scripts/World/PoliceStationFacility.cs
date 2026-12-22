@@ -21,6 +21,13 @@ namespace PakistanStreetRacing
             releasePoint = arrival;
         }
 
+        public void RegisterArrest(PolicePursuitController arrestedPursuit)
+        {
+            if (arrestedPursuit == null || !arrestedPursuit.Status.Contains("Police escort reached station")) return;
+            pursuit = arrestedPursuit;
+            Status = "Vehicle and driver registered at " + StationName;
+        }
+
         private void OnTriggerEnter(Collider other)
         {
             ArcadeVehicleController vehicle = other.GetComponentInParent<ArcadeVehicleController>();
