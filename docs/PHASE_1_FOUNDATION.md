@@ -57,3 +57,6 @@ Main-menu pause lifecycle also restores the captured time scale when the HUD com
 ## World streaming safety update
 
 The district streamer now sanitizes load radius, unload buffer and refresh interval both in the Inspector and at runtime. NaN and infinite values fall back to safe defaults and all values are bounded. Chunk entries that point to the streamer, one of its parents, the followed target or a parent containing the followed target are ignored, preventing a malformed chunk list from deactivating the streaming system or player. The Phase 4 static validator checks these guards. These are source-level safeguards; Unity Play Mode streaming and Android memory tests remain required.
+
+
+The scene acceptance validator now also checks the menu hierarchy as a connected UI system: the menu controller and root must be on the primary HUD Canvas, the root must be a direct Canvas child with its CanvasGroup, and garage/career/settings/modes must be four distinct hidden direct children. It also verifies that the main menu's graphics and weather controls reference the actual scene HUD components. This catches broken serialized panel wiring and duplicate/reparented screens before Play Mode. These checks are source-reviewed and covered by the Phase 1 static validator; Unity execution remains pending.
