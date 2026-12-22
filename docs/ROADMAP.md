@@ -28,7 +28,8 @@
 - [x] Source: nitro charge, force, capacity, recharge and minimum-speed values are sanitized at initialization and every physics tick; missing Rigidbody and non-finite road speed shut boost down safely.
 - [x] Source: nitro minimum-speed gating uses signed forward road speed, preventing charge loss while reversing or sliding laterally.
 - [x] Source: nitro boost also respects the selected vehicle's sanitized top-speed cap; boost cannot continue accelerating beyond the configured road-speed limit.
-- [x] Source: nitro's per-tick force is limited using planar velocity, forward projection, Rigidbody mass and fixed timestep so one boost tick cannot overshoot the configured planar speed cap.
+- [x] Source: nitro's per-tick force is limited using planar velocity, planar-forward projection, Rigidbody mass and fixed timestep so one boost tick cannot overshoot the configured planar speed cap.
+- [x] Source: direction-change and service braking are capped by the current planar stopping force, preventing a single braking tick from reversing velocity; road-direction checks and steering rotation ignore vertical airborne speed.
 - [x] Source: race results overlay with replay action and player progression summary.
 - [ ] Unity play-test of generated results overlay.
 
