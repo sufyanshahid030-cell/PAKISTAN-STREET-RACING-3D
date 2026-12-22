@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit settlement export completeness without treating missing data as complete."""
+"""Audit settlement export integrity and world-placement readiness."""
 from __future__ import annotations
 
 import argparse
@@ -10,18 +10,30 @@ from collections import defaultdict
 from pathlib import Path
 
 
+# Broad WGS84 bounds for Pakistan and its administered territories. These are
+# sanity bounds, not official administrative boundaries or a substitute for GIS.
+PAKISTAN_BOUNDS = (23.5, 37.5, 60.5, 77.9)
+
+
 def norm(value: str) -> str:
     value = unicodedata.normalize("NFKC", value or "").casefold()
     return " ".join(value.split())
 
 
-def has_coordinates(row: dict) -> bool:
+def coordinates(row: dict):
     try:
         lat = float(row.get("latitude"))
         lon = float(row.get("longitude"))
     except (TypeError, ValueError):
-        return False
-    return -90 <= lat <= 90 and -180 <= lon <= 180 and (lat != 0 or lon != 0)
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180) or (lat == 0 and lon == 0):
+        return None
+    return lat, lon
+
+
+def is_in_pakistan(lat: float, lon: float) -> bool:
+    south, north, west, east = PAKISTAN_BOUNDS
+    return south <= lat <= north and west <= lon <= east
 
 
 def main() -> int:
@@ -44,41 +56,72 @@ def main() -> int:
     tehsils = defaultdict(int)
     missing_coordinates = []
     unverified_coordinates = []
+    outside_pakistan = []
     unverified_admin = []
     missing_sources = []
-    seen = set()
-    duplicates = []
+    missing_identity = []
+    seen_keys = set()
+    seen_ids = set()
+    duplicate_keys = []
+    duplicate_ids = []
+    malformed_rows = []
 
-    for row in rows:
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            malformed_rows.append(index)
+            continue
         name = str(row.get("name") or "").strip()
         district = str(row.get("district") or "").strip()
         tehsil = str(row.get("tehsil") or "").strip()
+        record_id = str(row.get("id") or "").strip()
+        if not name or not record_id:
+            missing_identity.append({"index": index, "name": name, "id": record_id})
         if district:
-            districts[district] += 1
+            districts[norm(district)] += 1
         if district and tehsil:
-            tehsils[(district, tehsil)] += 1
+            tehsils[(norm(district), norm(tehsil))] += 1
+
         key = (norm(name), norm(district), norm(tehsil))
-        if key in seen:
-            duplicates.append({"name": name, "district": district, "tehsil": tehsil})
-        seen.add(key)
-        if not has_coordinates(row):
-            missing_coordinates.append(name)
-        if has_coordinates(row) and not row.get("coordinateVerified", False):
-            unverified_coordinates.append(name)
+        if key in seen_keys:
+            duplicate_keys.append({"name": name, "district": district, "tehsil": tehsil})
+        seen_keys.add(key)
+        if record_id:
+            normalized_id = norm(record_id)
+            if normalized_id in seen_ids:
+                duplicate_ids.append(record_id)
+            seen_ids.add(normalized_id)
+
+        point = coordinates(row)
+        if point is None:
+            missing_coordinates.append(name or f"row:{index}")
+        else:
+            lat, lon = point
+            if not row.get("coordinateVerified", False):
+                unverified_coordinates.append(name)
+            if not is_in_pakistan(lat, lon):
+                outside_pakistan.append({"name": name, "latitude": lat, "longitude": lon})
         if not row.get("administrativelyVerified", False):
             unverified_admin.append(name)
         if not str(row.get("source") or "").strip():
-            missing_sources.append(name)
+            missing_sources.append(name or f"row:{index}")
 
-    missing_districts = [x for x in args.expected_district if x not in districts]
+    missing_districts = [
+        value for value in args.expected_district
+        if norm(value) not in districts
+    ]
     missing_tehsils = []
     for pair in args.expected_tehsil:
         if ":" not in pair:
             raise SystemExit(f"Expected tehsil must be district:tehsil: {pair}")
-        district, tehsil = (part.strip() for part in pair.split(":", 1))
+        district, tehsil = (norm(part.strip()) for part in pair.split(":", 1))
         if (district, tehsil) not in tehsils:
             missing_tehsils.append(f"{district}:{tehsil}")
 
+    blockers = (
+        missing_coordinates, unverified_coordinates, outside_pakistan,
+        unverified_admin, missing_sources, missing_identity, malformed_rows,
+        duplicate_keys, duplicate_ids, missing_districts, missing_tehsils,
+    )
     report = {
         "schemaVersion": 1,
         "totalRecords": len(rows),
@@ -91,13 +134,14 @@ def main() -> int:
         "missingExpectedTehsils": missing_tehsils,
         "missingCoordinatesCount": len(missing_coordinates),
         "unverifiedCoordinatesCount": len(unverified_coordinates),
+        "coordinatesOutsidePakistanBoundsCount": len(outside_pakistan),
         "unverifiedAdministrativeCount": len(unverified_admin),
         "missingSourceCount": len(missing_sources),
-        "duplicateKeysCount": len(duplicates),
-        "readyForWorldPlacement": not any((
-            missing_coordinates, unverified_coordinates, unverified_admin,
-            missing_sources, duplicates, missing_districts, missing_tehsils,
-        )),
+        "missingIdentityCount": len(missing_identity),
+        "malformedRowsCount": len(malformed_rows),
+        "duplicateKeysCount": len(duplicate_keys),
+        "duplicateIdsCount": len(duplicate_ids),
+        "readyForWorldPlacement": not any(blockers),
     }
     rendered = json.dumps(report, ensure_ascii=False, indent=2)
     print(rendered)
