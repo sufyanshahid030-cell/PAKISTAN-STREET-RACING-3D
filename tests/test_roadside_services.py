@@ -975,3 +975,22 @@ def test_on_foot_service_hud_supports_hospital_and_police_custody_actions():
     assert "policeStation.HasRegisteredCase" in hud
     assert "GetComponentInParent<HospitalFacility>()" in hud
     assert "GetComponentInParent<PoliceStationFacility>()" in hud
+
+
+def test_checkpoint_fine_is_hidden_and_unpayable_until_inspection_finishes():
+    checkpoint = read("Assets/Scripts/World/TrafficPoliceCheckpoint.cs")
+    assert "private bool inspectionComplete" in checkpoint
+    assert "vehicle != null && inspectionComplete && !released" in checkpoint
+    pay = checkpoint[checkpoint.index("public bool TryPayInspectionFine()"):checkpoint.index("public void ResetAfterRelease()")]
+    assert "!inspectionComplete" in pay
+    update = checkpoint[checkpoint.index("private void Update()"):checkpoint.index("public bool TryPayInspectionFine()")]
+    assert "inspectionComplete = false;" in update
+    assert "inspectionComplete = true;" in update
+
+
+def test_checkpoint_resets_inspection_state_between_vehicles():
+    checkpoint = read("Assets/Scripts/World/TrafficPoliceCheckpoint.cs")
+    reset = checkpoint[checkpoint.index("public void ResetAfterRelease()"):checkpoint.index("private void OnTriggerExit")]
+    exit_method = checkpoint[checkpoint.index("private void OnTriggerExit"):checkpoint.index("#if UNITY_EDITOR")]
+    assert "inspectionComplete = false;" in reset
+    assert "inspectionComplete = false;" in exit_method
