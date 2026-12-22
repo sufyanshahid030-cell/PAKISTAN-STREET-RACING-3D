@@ -34,6 +34,7 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertIn("PlayerPrefs.GetInt(ownershipKey, 0) > 0", self.progression)
         self.assertIn("newLevel != Mathf.Max(0, PlayerPrefs.GetInt(upgradeKey, 0)) + 1 || newLevel > 5", self.progression)
         self.assertIn("amount < 0", self.progression)
+        self.assertIn("Mathf.Max(0, PlayerPrefs.GetInt(upgradeKey, 0))", self.progression)
 
 
 if __name__ == "__main__":
