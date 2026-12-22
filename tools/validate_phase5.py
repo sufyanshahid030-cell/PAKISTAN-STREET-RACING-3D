@@ -140,6 +140,15 @@ if ai_driver_path.is_file():
         if token not in ai_driver_source:
             errors.append(f"AI full-corridor lane scoring is missing: {token}")
 
+# AI lane-entry and return clearances must grow with vehicle speed.
+ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
+if ai_driver_path.is_file():
+    ai_driver_source = ai_driver_path.read_text(encoding="utf-8")
+    for token in ("laneClearanceLookaheadSeconds = SafeFinite(laneClearanceLookaheadSeconds, 0.45f, 0f, 2f)",
+                  "speedMetersPerSecond * laneClearanceLookaheadSeconds"):
+        if token not in ai_driver_source:
+            errors.append(f"AI speed-aware lane clearance is missing: {token}")
+
 # AI overtake lane retention must prevent an immediate weave back after clearing traffic.
 ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
 if ai_driver_path.is_file():
