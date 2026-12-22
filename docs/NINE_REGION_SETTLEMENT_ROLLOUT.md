@@ -430,3 +430,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Ambulance route selection now filters out hospitals that are already treating another admitted patient or are in an active operation/recovery state, while allowing the same arriving patient profile.
 - At arrival, hospital admission is confirmed before the player vehicle is moved to the hospital arrival point. If the selected facility can no longer accept the patient, dispatch is safely cancelled instead of falsely reporting an arrival.
 - Current facilities remain single-patient prototype wards; Unity scene and multi-trigger behaviour require runtime verification.
+
+
+### Hospitalized-driver vehicle lock and patient identity continuity
+- A driver marked as hospitalized can no longer drive away. Vehicle physics/controller and mobile driving input are locked while the player is admitted; the player can still exit the stationary vehicle and walk to hospital interactions.
+- Hospital admission ownership transfers from the vehicle medical profile to the spawned on-foot character, including while an operation or recovery is in progress. This ensures treatment, recovery and discharge act on the same live player profile.
+- Re-entering the vehicle is blocked until hospital discharge. After discharge, the player can return to the vehicle and driving controls are restored.
+- This is source-level safety logic; trigger order, surgery-in-progress and Android input require Unity runtime verification.
