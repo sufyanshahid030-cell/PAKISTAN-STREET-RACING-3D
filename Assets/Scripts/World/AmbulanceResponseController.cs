@@ -144,6 +144,17 @@ namespace PakistanStreetRacing
             CreatePart("Red Medical Stripe", new Vector3(0f, 1.12f, -0.02f), new Vector3(2.08f, 0.28f, 4.82f), new Color(0.78f, 0.08f, 0.08f));
             CreatePart("Medical Cross Left", new Vector3(-1.04f, 1.55f, -0.45f), new Vector3(0.035f, 0.7f, 0.7f), Color.red);
             CreatePart("Medical Cross Right", new Vector3(1.04f, 1.55f, -0.45f), new Vector3(0.035f, 0.7f, 0.7f), Color.red);
+            CreatePart("Front Windscreen", new Vector3(0f, 2.23f, 0.48f), new Vector3(1.55f, 0.62f, 0.055f), new Color(0.08f, 0.2f, 0.26f));
+            CreatePart("Left Cabin Window", new Vector3(-0.97f, 2.12f, -0.62f), new Vector3(0.055f, 0.62f, 1.12f), new Color(0.08f, 0.2f, 0.26f));
+            CreatePart("Right Cabin Window", new Vector3(0.97f, 2.12f, -0.62f), new Vector3(0.055f, 0.62f, 1.12f), new Color(0.08f, 0.2f, 0.26f));
+            CreatePart("Rear Ambulance Doors", new Vector3(0f, 1.55f, -2.42f), new Vector3(1.55f, 1.25f, 0.06f), new Color(0.88f, 0.9f, 0.9f));
+            CreatePart("Rear Medical Cross", new Vector3(0f, 1.62f, -2.47f), new Vector3(0.62f, 0.62f, 0.04f), Color.red);
+            CreatePart("Front Grille", new Vector3(0f, 0.92f, 2.43f), new Vector3(0.88f, 0.32f, 0.06f), new Color(0.12f, 0.14f, 0.16f));
+            CreatePart("Left Headlamp", new Vector3(-0.67f, 1.2f, 2.43f), new Vector3(0.34f, 0.28f, 0.08f), new Color(0.82f, 0.92f, 1f));
+            CreatePart("Right Headlamp", new Vector3(0.67f, 1.2f, 2.43f), new Vector3(0.34f, 0.28f, 0.08f), new Color(0.82f, 0.92f, 1f));
+            CreatePart("Roof Lightbar Base", new Vector3(0f, 2.66f, 0.18f), new Vector3(1.15f, 0.12f, 0.38f), new Color(0.06f, 0.07f, 0.08f));
+            CreateAmbulanceSideLabel("Left Rescue Label", new Vector3(-1.055f, 1.55f, 0.78f), 90f);
+            CreateAmbulanceSideLabel("Right Rescue Label", new Vector3(1.055f, 1.55f, 0.78f), -90f);
             redBeacon = CreateBeacon("Red Emergency Beacon", new Vector3(-0.38f, 2.72f, 0.2f), Color.red);
             blueBeacon = CreateBeacon("Blue Emergency Beacon", new Vector3(0.38f, 2.72f, 0.2f), new Color(0.05f, 0.25f, 1f));
             CreateWheel(-0.95f, 0.48f, 1.45f);
@@ -161,6 +172,21 @@ namespace PakistanStreetRacing
             source.dopplerLevel = 0.15f;
             source.Play();
             siren = source;
+        }
+
+        private void CreateAmbulanceSideLabel(string label, Vector3 localPosition, float yaw)
+        {
+            GameObject textObject = new GameObject(label);
+            textObject.transform.SetParent(ambulance, false);
+            textObject.transform.localPosition = localPosition;
+            textObject.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            TextMesh text = textObject.AddComponent<TextMesh>();
+            text.text = "EMERGENCY 1122";
+            text.fontSize = 42;
+            text.characterSize = 0.11f;
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.color = new Color(0.05f, 0.18f, 0.3f);
         }
 
         private void CreatePart(string label, Vector3 localPosition, Vector3 scale, Color color)
