@@ -68,7 +68,7 @@ def test_city_services_are_generated_once_and_placed_off_the_main_junction():
     assert "city.worldSize * 0.36f" in service_builder
     assert "city.worldSize * 0.24f" in service_builder
     assert "roadEdge + 18f" in service_builder
-    assert "Fuel Station Forecourt" in service_builder
+    assert "Petrol Station Forecourt" in service_builder
     assert "city.roadWidth * 1.45f" in service_builder
 
 
