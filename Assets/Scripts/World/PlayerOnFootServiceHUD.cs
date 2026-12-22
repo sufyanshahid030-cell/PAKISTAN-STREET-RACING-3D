@@ -69,6 +69,11 @@ namespace PakistanStreetRacing
             if (policeStation != null)
             {
                 GUILayout.Label(policeStation.StationName + " | " + policeStation.Status);
+                GUILayout.Label("SAVED POLICE CASES: " + PoliceCaseLedger.Count);
+                PoliceCaseRecord latestCase = PoliceCaseLedger.Latest;
+                if (latestCase != null)
+                    GUILayout.Label("LATEST CASE #" + latestCase.caseNumber + " | " +
+                        latestCase.status + " | " + latestCase.openedAt);
                 if (policeStation.HasRegisteredCase)
                 {
                     GUILayout.Label("CASE #" + policeStation.CaseNumber + " | DRIVER IN CUSTODY");
