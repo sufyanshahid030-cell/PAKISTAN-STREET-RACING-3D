@@ -28,6 +28,7 @@ namespace PakistanStreetRacing
 
         public string Status { get; private set; } = "Police checkpoint ahead";
         public int OutstandingFine => vehicle != null && !released && documents != null && !documents.AllClear && !fineProcessed ? missingDocumentFine : 0;
+        public PoliceFineReceipt LastReceipt { get; private set; }
         private void Awake() { pursuit = GetComponent<PolicePursuitController>(); }
         public bool IsHoldingVehicle => vehicle != null && !released;
 
@@ -115,8 +116,12 @@ namespace PakistanStreetRacing
                 Status = "Fine payment failed - Rs " + missingDocumentFine + " cash required.";
                 return false;
             }
+            string missing = documents.MissingDocuments();
             fineProcessed = true;
-            Status = "Fine paid - " + documents.MissingDocuments() + " issue recorded. You may go.";
+            LastReceipt = PoliceFineLedger.Record(gameObject.name, "Checkpoint document violation",
+                missing, missingDocumentFine);
+            Status = "Fine paid - receipt #" + (LastReceipt != null ? LastReceipt.receiptNumber : 0) +
+                ". " + missing + ". You may go.";
             vehicle.SetTrafficStop(false);
             released = true;
             SetBarrierOpen(true);
