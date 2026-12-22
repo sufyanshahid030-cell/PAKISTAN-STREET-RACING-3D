@@ -590,3 +590,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Collision impacts can blow the relevant circuit fuse, damage the indicator relay and fail an individual indicator bulb. Headlights, turn signals, tail/brake/reverse lamps now respect their circuit power; indicator bulbs fail independently.
 - Workshop exposes a paid Rs 2,200 lighting repair action. Successful payment restores fuses, indicator bulbs and relay; insufficient cash leaves the fault state unchanged.
 - This is a simplified impact-threshold electrical fault model, not a component-level wiring simulation. Fuses and lamps are still generated Light components without authored bulb meshes; inspect circuit behaviour, save/load and visual alignment in Unity and on Android before release.
+
+
+### Visible vehicle lamp lens pass
+- Each generated headlight, tail/brake, reverse and indicator Light now receives a visible lens mesh with a matching emissive material; the lens renderer follows the corresponding lamp's on/off state.
+- Headlight lenses follow the low/high-beam power state; tail, brake, reverse and individual indicator lenses follow their existing electrical/fuse logic.
+- Generated lens geometry is a first-pass spherical placeholder placed at the generated lamp anchor, not a model-specific factory headlamp assembly. Per-car authored lamp sockets, lens textures, beam photometry and night-scene validation remain pending Unity/Android testing.
