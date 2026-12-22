@@ -312,7 +312,7 @@ def test_ambulance_uses_connected_road_graph_and_shortest_path():
     assert "bool[] visited = new bool[count]" in ambulance
     assert "if (distances[endIndex] == float.MaxValue) return false;" in ambulance
     assert "BuildRoadPath(transform.position, destination.transform.position)" in ambulance
-    assert "BuildRoadPath(ambulance.position, destination.transform.position)" in ambulance
+    assert "BuildRoadPath(ambulance.position, GetHospitalAccessPoint(destination))" in ambulance
     assert "startIndex == endIndex" in ambulance
     assert "45f * 45f" in ambulance
     assert "activeRoadPath.Add(end);" in ambulance
@@ -341,6 +341,31 @@ def test_ambulance_obeys_red_yellow_and_green_traffic_signals():
     assert "public bool RequiresStop => State != TrafficSignalState.Green" in signal
 
 
+
+
+def test_city_scenes_generate_connected_ambulance_road_network_and_hospital_access():
+    builder = read("Assets/Editor/PakistanAmbulanceRoadNetworkBuilder.cs")
+    city_builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
+    network = read("Assets/Scripts/World/AmbulanceRoadNetwork.cs")
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    assert "PakistanAmbulanceRoadNetworkBuilder.BuildCity(city);" in city_builder
+    assert "new Transform[5, 5]" in builder
+    assert "MaximumNodeSpacing = 25f" in builder
+    assert "AddRoadConnection" in builder
+    assert "HospitalFacility[] hospitals" in builder
+    assert "Ambulance Entrance Node" in builder
+    assert "BuildAccessRoad" in builder
+    assert "public sealed class AmbulanceRoadNetwork" in network
+    assert "network.Configure(links.ToArray())" in builder
+    assert "FindObjectsOfType<AmbulanceRoadNetwork>()" in ambulance
+    assert "roadLinks = networks[i].Links" in ambulance
+
+
+def test_ambulance_uses_hospital_emergency_entrance_for_both_legs():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    assert "GetHospitalAccessPoint(candidate)" in ambulance
+    assert "GetHospitalAccessPoint(destination)" in ambulance
+    assert "hospital.transform.position - hospital.transform.forward * 12f" in ambulance
 
 def test_ambulance_dispatch_drives_from_hospital_to_player_before_pickup():
     ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
@@ -488,12 +513,18 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_29_ambulance_siren_is_spatial_audio(self):
         test_ambulance_siren_uses_world_space_distance_audio()
 
-    def test_source_30_ambulance_dispatch_path_is_patient_first(self):
+    def test_source_30_city_ambulance_road_network_is_generated(self):
+        test_city_scenes_generate_connected_ambulance_road_network_and_hospital_access()
+
+    def test_source_31_ambulance_uses_hospital_emergency_entrance(self):
+        test_ambulance_uses_hospital_emergency_entrance_for_both_legs()
+
+    def test_source_32_ambulance_dispatch_path_is_patient_first(self):
         test_ambulance_dispatch_drives_from_hospital_to_player_before_pickup()
 
-    def test_source_31_ambulance_selects_reachable_hospital_by_road_distance(self):
+    def test_source_33_ambulance_selects_reachable_hospital_by_road_distance(self):
         test_ambulance_selects_nearest_reachable_hospital_by_road_distance()
 
-    def test_source_32_ambulance_timeout_and_cleanup_are_complete(self):
+    def test_source_34_ambulance_timeout_and_cleanup_are_complete(self):
         test_ambulance_response_and_transport_have_timeout_and_full_cleanup()
 
