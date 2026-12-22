@@ -8,6 +8,11 @@ namespace PakistanStreetRacing
         [SerializeField] private Color bodyColor = new Color(0.08f, 0.28f, 0.62f);
         private readonly List<Renderer> paintParts = new List<Renderer>();
         private readonly List<Renderer> wheelFinishParts = new List<Renderer>();
+        private Transform spoilerRoot;
+        private TextMesh frontPlateText;
+        private TextMesh rearPlateText;
+        private float bodyWidth = 1.8f;
+        private float bodyLength = 3.7f;
         private Transform visualRoot;
         private MaterialPropertyBlock colorBlock;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -35,6 +40,68 @@ namespace PakistanStreetRacing
         {
             for (int i = 0; i < wheelFinishParts.Count; i++)
                 if (wheelFinishParts[i] != null) SetRendererColor(wheelFinishParts[i], finish);
+        }
+
+        public void SetPlateText(string value)
+        {
+            string plate = SanitizePlate(value);
+            if (frontPlateText != null) frontPlateText.text = plate;
+            if (rearPlateText != null) rearPlateText.text = plate;
+        }
+
+        public void SetSpoilerStyle(int style)
+        {
+            if (visualRoot == null) return;
+            if (spoilerRoot != null) DestroyObject(spoilerRoot.gameObject);
+            spoilerRoot = new GameObject("Spoiler Style " + style).transform;
+            spoilerRoot.SetParent(visualRoot, false);
+            float rearZ = -bodyLength * 0.43f;
+            Color trim = new Color(0.07f, 0.08f, 0.10f);
+            if (style == 1)
+                CreateSpoilerPart("Low Lip Spoiler", new Vector3(0f, 0.53f, rearZ), new Vector3(bodyWidth * 0.72f, 0.055f, 0.16f), bodyColor);
+            else if (style == 2)
+                CreateSpoilerPart("Ducktail Spoiler", new Vector3(0f, 0.57f, rearZ), new Vector3(bodyWidth * 0.78f, 0.11f, 0.20f), bodyColor);
+            else if (style == 3 || style == 4)
+            {
+                float height = style == 3 ? 0.74f : 0.82f;
+                float span = style == 3 ? 0.78f : 0.90f;
+                CreateSpoilerPart("Spoiler Left Pedestal", new Vector3(-bodyWidth * 0.27f, height - 0.10f, rearZ), new Vector3(0.055f, 0.22f, 0.07f), trim);
+                CreateSpoilerPart("Spoiler Right Pedestal", new Vector3(bodyWidth * 0.27f, height - 0.10f, rearZ), new Vector3(0.055f, 0.22f, 0.07f), trim);
+                CreateSpoilerPart(style == 3 ? "GT Wing" : "Rally Wing", new Vector3(0f, height + 0.015f, rearZ), new Vector3(bodyWidth * span, 0.065f, style == 3 ? 0.24f : 0.28f), bodyColor);
+                if (style == 4)
+                {
+                    CreateSpoilerPart("Rally Wing Endplate Left", new Vector3(-bodyWidth * 0.43f, height + 0.015f, rearZ), new Vector3(0.035f, 0.16f, 0.28f), trim);
+                    CreateSpoilerPart("Rally Wing Endplate Right", new Vector3(bodyWidth * 0.43f, height + 0.015f, rearZ), new Vector3(0.035f, 0.16f, 0.28f), trim);
+                }
+            }
+        }
+
+        private Renderer CreateSpoilerPart(string label, Vector3 position, Vector3 scale, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = label;
+            part.transform.SetParent(spoilerRoot, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = scale;
+            Renderer renderer = part.GetComponent<Renderer>();
+            if (bodyPaintMaterial != null) renderer.sharedMaterial = bodyPaintMaterial;
+            SetRendererColor(renderer, color);
+            Collider collider = part.GetComponent<Collider>();
+            if (collider != null) DestroyObject(collider);
+            if (color == bodyColor) paintParts.Add(renderer);
+            return renderer;
+        }
+
+        private static string SanitizePlate(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return "PSR 0001";
+            System.Text.StringBuilder result = new System.Text.StringBuilder(8);
+            for (int i = 0; i < value.Length && result.Length < 8; i++)
+            {
+                char ch = char.ToUpperInvariant(value[i]);
+                if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == ' ' || ch == '-') result.Append(ch);
+            }
+            return result.Length == 0 ? "PSR 0001" : result.ToString();
         }
 
         public void ApplyDefinition(VehicleDefinition definition, Color paint)
@@ -71,6 +138,8 @@ namespace PakistanStreetRacing
             float cabinHeight = van ? 1.12f : (suv ? 0.92f : (hatch ? 0.68f : (sport ? 0.56f : 0.62f)));
             float cabinLength = van ? 0.68f : (hatch ? 0.55f : (sport ? 0.42f : 0.48f));
             float cabinZ = van ? -0.02f : (hatch ? -0.08f : -0.16f);
+            bodyWidth = width;
+            bodyLength = length;
 
             GameObject root = new GameObject("Car Visual - " + name);
             visualRoot = root.transform;
@@ -115,8 +184,10 @@ namespace PakistanStreetRacing
                 new Vector3(0.38f,0.10f,0.025f), new Color(0.88f,0.88f,0.82f), false);
             CreatePart("Rear Number Plate", PrimitiveType.Cube, new Vector3(0f,-0.12f,-length*0.515f),
                 new Vector3(0.38f,0.10f,0.025f), new Color(0.88f,0.88f,0.82f), false);
-            if (sedan || sport)
-                CreatePart("Rear Lip Spoiler", PrimitiveType.Cube, new Vector3(0f,0.52f,-length*0.40f), new Vector3(width*0.72f,0.055f,0.18f), bodyColor, true);
+            frontPlateText = CreatePlateText("Front Plate Registration", new Vector3(0f,-0.12f,length*0.531f), Quaternion.identity);
+            rearPlateText = CreatePlateText("Rear Plate Registration", new Vector3(0f,-0.12f,-length*0.531f), Quaternion.Euler(0f,180f,0f));
+            SetPlateText("PSR 0001");
+            SetSpoilerStyle(sedan || sport ? 1 : 0);
             if (pickup)
             {
                 CreatePart("Pickup Bed Floor", PrimitiveType.Cube, new Vector3(0f,0.29f,-length*0.34f), new Vector3(width*0.82f,0.08f,length*0.27f), new Color(0.15f,0.16f,0.17f), false);
@@ -135,6 +206,22 @@ namespace PakistanStreetRacing
 
             visualRoot.localPosition = Vector3.zero;
             visualRoot.localRotation = Quaternion.identity;
+        }
+
+        private TextMesh CreatePlateText(string label, Vector3 position, Quaternion rotation)
+        {
+            GameObject textObject = new GameObject(label);
+            textObject.transform.SetParent(visualRoot, false);
+            textObject.transform.localPosition = position;
+            textObject.transform.localRotation = rotation;
+            TextMesh text = textObject.AddComponent<TextMesh>();
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.fontSize = 42;
+            text.characterSize = 0.012f;
+            text.color = new Color(0.035f, 0.045f, 0.055f);
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            return text;
         }
 
         private static bool Has(string value, params string[] terms)
