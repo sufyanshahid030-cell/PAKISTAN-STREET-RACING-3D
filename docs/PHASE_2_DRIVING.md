@@ -23,3 +23,8 @@ Static source checks do not establish real-device behavior or production vehicle
 - Direct steering events received while the vehicle controller is inactive now clear both held-direction flags rather than leaving stale steering state for reactivation.
 - Nitro activation requests are accepted only while the nitro component and its vehicle controller are active; rejected or release requests immediately clear the boost state.
 - Phase 2 static validation checks both lifecycle guards. Unity compilation, Play Mode input simulation and Android touch testing remain required before release.
+
+### Chase-camera collision saturation safety
+- The chase camera now detects when its fixed-size non-allocating sphere-cast result buffer is full. Only on saturation it retries with a complete hit query, preventing an omitted nearer obstacle from allowing the camera to clip through geometry.
+- Collision filtering now ignores all colliders attached to the followed vehicle Rigidbody, including colliders on sibling objects, not only the target transform and its direct descendants.
+- Phase 2 regression validation checks both the saturation fallback and vehicle-collider filtering. The fallback allocation is intentionally limited to saturated frames; Unity profiling and in-scene wall/vehicle collision tests remain required.
