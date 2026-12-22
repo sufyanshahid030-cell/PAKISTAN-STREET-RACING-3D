@@ -13,12 +13,15 @@ namespace PakistanStreetRacing
         private PoliceStationFacility nearbyPoliceStation;
         private PlayerProgression progression;
         private PlayerRoadsideInventory inventory;
+        private VehicleDocumentProfile documents;
         private string feedback = "";
 
         private void Awake()
         {
             progression = GetComponent<PlayerProgression>();
             inventory = GetComponent<PlayerRoadsideInventory>();
+            documents = GetComponent<VehicleDocumentProfile>();
+            if (documents == null) documents = gameObject.AddComponent<VehicleDocumentProfile>();
             if (GetComponent<PlayerMedicalProfile>() == null) gameObject.AddComponent<PlayerMedicalProfile>();
             if (GetComponent<AmbulanceResponseController>() == null) gameObject.AddComponent<AmbulanceResponseController>();
         }
@@ -71,6 +74,8 @@ namespace PakistanStreetRacing
             if (nearbyPoliceStation != null)
             {
                 GUILayout.Label(nearbyPoliceStation.StationName + " | " + nearbyPoliceStation.Status);
+                if (documents != null && !documents.AllClear && GUILayout.Button("RENEW ALL VEHICLE DOCUMENTS - Rs 7200", GUILayout.Height(34f)))
+                    feedback = documents.TryPurchaseMissingDocuments(progression) ? "All vehicle documents renewed" : "Document renewal failed - check cash";
                 if (GUILayout.Button("RELEASE FROM POLICE STATION", GUILayout.Height(36f)))
                     feedback = nearbyPoliceStation.ReleasePlayer() ? "Released - drive safely" : nearbyPoliceStation.Status;
             }
