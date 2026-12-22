@@ -555,6 +555,16 @@ def test_police_station_mobile_hud_shows_actual_release_refusal_reason():
     hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
     assert 'nearbyPoliceStation.ReleasePlayer() ? "Released - drive safely" : nearbyPoliceStation.Status' in hud
 
+
+def test_every_police_station_generates_reception_duty_and_constable_staff():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    assert "BuildPoliceStationStaff(station.transform, i)" in builder
+    assert "private static void BuildPoliceStationStaff" in builder
+    assert "Police Reception Officer" in builder
+    assert "Police Duty Officer" in builder
+    assert "Elite Commando Guard" in builder
+    assert "Police Constable" in builder
+
 class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
         test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
@@ -693,4 +703,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_46_police_hud_displays_station_release_reason(self):
         test_police_station_mobile_hud_shows_actual_release_refusal_reason()
+
+    def test_source_47_all_police_stations_generate_visible_staff(self):
+        test_every_police_station_generates_reception_duty_and_constable_staff()
 
