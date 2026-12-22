@@ -24,24 +24,38 @@ namespace PakistanStreetRacing
         public string Status => IsComplete ? "CHAMPIONSHIP COMPLETE" :
             "EVENT " + (currentEvent + 1) + " / " + eventsRequired + "  •  " + TotalPoints + " PTS";
 
+        private void NormalizeSettings()
+        {
+            eventsRequired = Mathf.Clamp(eventsRequired, 2, 20);
+            completionCashReward = Mathf.Max(0, completionCashReward);
+            completionReputationReward = Mathf.Max(0, completionReputationReward);
+        }
+
         private void Awake()
         {
+            NormalizeSettings();
             BeginSeries();
         }
+
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            NormalizeSettings();
+        }
+#endif
 
         public void Configure(PlayerProgression player, int eventCount)
         {
             progression = player;
             eventsRequired = Mathf.Clamp(eventCount, 2, 20);
+            NormalizeSettings();
             BeginSeries();
         }
 
         public void BeginSeries()
         {
-            // Inspector data can be stale or edited outside the Inspector; keep runtime state safe.
-            eventsRequired = Mathf.Clamp(eventsRequired, 2, 20);
-            completionCashReward = Mathf.Max(0, completionCashReward);
-            completionReputationReward = Mathf.Max(0, completionReputationReward);
+            // Re-normalize before allocating arrays, including calls made outside the Inspector.
+            NormalizeSettings();
             eventPoints = new int[eventsRequired];
             eventRecorded = new bool[eventsRequired];
             EventsCompleted = 0;
@@ -63,7 +77,7 @@ namespace PakistanStreetRacing
             currentEvent = EventsCompleted;
             if (IsComplete)
             {
-                int previousBest = PlayerPrefs.GetInt(BestSeriesKey, 0);
+                int previousBest = Mathf.Max(0, PlayerPrefs.GetInt(BestSeriesKey, 0));
                 if (TotalPoints > previousBest)
                 {
                     PlayerPrefs.SetInt(BestSeriesKey, TotalPoints);
