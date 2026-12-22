@@ -147,6 +147,22 @@ if "switcher" in src:
         errors.append("camera switcher must keep the active camera AudioListener synchronized")
 
 
+for key, signature, required in (
+    ("vehicle", "private void OnValidate()", ("acceleration = SafeRange(", "maxSpeedKph = SafeRange(", "rollingResistance = SafeRange(")),
+    ("nitro", "private void OnValidate()", ("boostForce = SafeFinite(", "capacitySeconds = SafeFinite(", "minimumSpeedKph = SafeFinite(")),
+    ("follow", "private void OnValidate()", ("localOffset = new Vector3(", "positionSmooth = SafeFinite(", "collisionRadius = SafeFinite(")),
+):
+    if key not in src:
+        continue
+    method = extract_method(src[key], signature)
+    if not method:
+        errors.append(f"{key} must validate serialized tuning values in the Unity editor")
+        continue
+    for token in required:
+        if token not in method:
+            errors.append(f"{key} editor validation missing tuning guard: {token}")
+
+
 if "vehicle" in src:
     vehicle = src["vehicle"]
     nitro = src["nitro"]
