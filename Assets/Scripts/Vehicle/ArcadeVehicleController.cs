@@ -33,6 +33,7 @@ namespace PakistanStreetRacing
         public float SpeedKph => body == null ? 0f : Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
         public float EngineLoad01 => Mathf.Clamp01(Mathf.Abs(throttleInput));
         public float ThrottleInput => throttleInput;
+        public float BrakeInput => brakeInput;
         public float NormalizedSpeed => Mathf.Clamp01(SpeedKph / Mathf.Max(1f, maxSpeedKph));
         public float MaxSpeedKph => SafeRange(maxSpeedKph, 220f, 80f, 500f);
         private static float SafeRange(float value, float fallback, float minimum, float maximum)
@@ -65,6 +66,8 @@ namespace PakistanStreetRacing
             if (transmission == null) transmission = gameObject.AddComponent<VehicleTransmissionController>();
             engine = GetComponent<VehicleEngineController>();
             if (engine == null) engine = gameObject.AddComponent<VehicleEngineController>();
+            if (GetComponent<VehicleLightingController>() == null)
+                gameObject.AddComponent<VehicleLightingController>();
             vehicleAudio = GetComponent<VehicleEngineAudio>();
             if (vehicleAudio == null) vehicleAudio = gameObject.AddComponent<VehicleEngineAudio>();
             if (GetComponent<VehicleConditionController>() == null)
