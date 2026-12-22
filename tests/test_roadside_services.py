@@ -844,3 +844,30 @@ def test_roadside_hud_displays_fine_receipt_and_lifetime_totals():
     assert "FINE RECEIPT #" in hud
     assert "PoliceFineLedger.Count" in hud
     assert "PoliceFineLedger.TotalPaid" in hud
+
+
+def test_hospitals_charge_distinct_government_and_private_medical_fees():
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    assert "governmentTreatmentFee = 1200" in hospital
+    assert "privateTreatmentFee = 3500" in hospital
+    assert "governmentSurgeryFee = 8000" in hospital
+    assert "privateSurgeryFee = 20000" in hospital
+    assert "privateTreatmentFee : governmentTreatmentFee" in hospital
+    assert "privateSurgeryFee : governmentSurgeryFee" in hospital
+
+
+def test_hospital_refuses_treatment_and_surgery_without_successful_payment():
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    treat = hospital[hospital.index("public bool Treat()"):hospital.index("public bool Surgery()")]
+    surgery = hospital[hospital.index("public bool Surgery()"):hospital.index("public bool ReceiveAmbulance(")]
+    assert "if (!TryCharge(TreatmentFee, \"treatment\")) return false;" in treat
+    assert "if (!TryCharge(SurgeryFee, \"surgery\")) return false;" in surgery
+    assert "wallet.TrySpendCash(amount)" in hospital
+    assert "Insufficient cash" in hospital
+
+
+def test_hospital_mobile_ui_displays_cost_before_treatment_or_surgery():
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "EMERGENCY TREATMENT - Rs " in hud
+    assert "SURGERY / OPERATION - Rs " in hud
+    assert "Last hospital bill: Rs " in hud
