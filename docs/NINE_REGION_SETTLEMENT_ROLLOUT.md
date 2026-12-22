@@ -260,3 +260,6 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 
 
 - Ambulance mobile panel now displays both health and injury severity, supports explicit cancellation during dispatch/pickup/transport, and uses the common reset path to release the vehicle stop, emergency signal priority, siren clip, spawned ambulance and route state.
+
+
+- Ambulance and police cruiser emergency beacon meshes now alternate visibility in sync with their point lights; previously only the light components blinked while both colored beacon meshes remained visible.
