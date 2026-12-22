@@ -1188,3 +1188,26 @@ def test_on_foot_services_panel_scrolls_hospital_shop_and_police_controls():
     assert "GUILayout.EndScrollView()" in hud
     assert hud.index("GUILayout.BeginScrollView") < hud.index("DOCTOR CHECKUP")
     assert hud.index("GUILayout.EndScrollView") < hud.index("GUILayout.EndArea")
+
+
+def test_roadside_shop_stock_persists_per_shop_and_product():
+    shop = read("Assets/Scripts/World/RoadsideShop.cs")
+    assert "private bool stockLoaded" in shop
+    assert "private void EnsureStockLoaded()" in shop
+    assert "PlayerPrefs.HasKey(key)" in shop
+    assert "private string StockKey(string itemId)" in shop
+    assert "shopName + \"|\" + category" in shop
+    assert "Mathf.RoundToInt(p.x * 10f)" in shop
+    assert "Mathf.RoundToInt(p.z * 10f)" in shop
+    assert "PlayerPrefs.SetInt(StockKey(product.itemId), product.stock)" in shop
+    assert "PlayerPrefs.Save();" in shop
+
+
+def test_roadside_shop_reloads_saved_stock_before_allowing_purchase():
+    shop = read("Assets/Scripts/World/RoadsideShop.cs")
+    products = shop[shop.index("public IReadOnlyList<RoadsideShopProduct> Products"):shop.index("public void Configure")]
+    assert "EnsureStockLoaded()" in products
+    buy = shop[shop.index("public bool TryBuy"):shop.index("#if UNITY_EDITOR")]
+    assert buy.index("EnsureStockLoaded()") < buy.index("product.stock < 1")
+    assert "product.stock--;" in buy
+    assert "PlayerPrefs.SetInt(StockKey(product.itemId), product.stock)" in buy
