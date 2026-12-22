@@ -51,7 +51,9 @@ for key, tokens in checks.items():
 if "city_visuals" in src:
     for token in ("Rear Facade Window", "Side Facade Window", "MaterialCache",
                   "PrepareDecorative(obj)", "StaticEditorFlags.BatchingStatic",
-                  "MakeEmissiveMaterial", "Warm Lamp Lens - emissive"):
+                  "MakeEmissiveMaterial", "Warm Lamp Lens - emissive",
+                  "BuildIntersectionMarkings(city, roadHalf)", "Zebra Crossing NS",
+                  "Zebra Crossing EW", "Arterial Stop Line NS", "Arterial Stop Line EW"):
         if token not in src["city_visuals"]:
             errors.append(f"city visuals missing contract: {token}")
     if "AddComponent<Light>()" in src["city_visuals"]:
