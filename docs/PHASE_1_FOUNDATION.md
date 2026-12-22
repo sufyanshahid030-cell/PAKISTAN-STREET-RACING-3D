@@ -50,3 +50,5 @@ Phase 1 is the core foundation milestone, not the final release milestone. It ca
 The final production APK must not be built as a Phase 1 exit requirement. The user has set the release gate after all seven remaining phases are complete. Final APK build, archive/manifest/DEX/signature verification and physical Android installation testing belong to Phase 7. Static checks do not prove Unity compilation or runtime behavior.
 
 The prototype scene validator also rejects an EventSystem without an enabled UI input module, preventing a scene that visually contains touch buttons but cannot receive Android pointer events from passing the release preflight.
+
+Main-menu pause lifecycle also restores the captured time scale when the HUD component is disabled, and reapplies its pause state safely if the component is later re-enabled. This prevents a disabled menu object from leaving gameplay frozen and avoids overwriting the saved time scale during reactivation.
