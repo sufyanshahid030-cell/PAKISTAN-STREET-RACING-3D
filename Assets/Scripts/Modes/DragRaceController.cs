@@ -57,8 +57,11 @@ namespace PakistanStreetRacing
         {
             if (vehicle == null || driving == null || completed) return;
             float currentZ = vehicle.position.z;
-            float forwardSpeedKph = body != null
-                ? Vector3.Dot(body.velocity, vehicle.forward) * 3.6f : 0f;
+            Vector3 planarVelocity = body != null
+                ? Vector3.ProjectOnPlane(body.velocity, Vector3.up) : Vector3.zero;
+            Vector3 planarForward = Vector3.ProjectOnPlane(vehicle.forward, Vector3.up).normalized;
+            if (planarForward.sqrMagnitude < 0.0001f) planarForward = vehicle.forward;
+            float forwardSpeedKph = Vector3.Dot(planarVelocity, planarForward) * 3.6f;
             if (!started && previousZ <= startLineZ && currentZ > startLineZ &&
                 forwardSpeedKph >= minimumLaunchSpeedKph)
                 started = true;
