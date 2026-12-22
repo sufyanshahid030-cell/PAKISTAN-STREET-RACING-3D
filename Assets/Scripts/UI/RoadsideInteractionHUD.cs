@@ -167,8 +167,11 @@ namespace PakistanStreetRacing
                 {
                     RoadsideShopProduct product = products[i];
                     if (product == null) continue;
-                    if (GUILayout.Button(product.displayName + " - Rs " + product.price, GUILayout.Height(34f)))
+                    GUILayout.Label(product.displayName + " | Stock " + product.stock + " | Rs " + product.price);
+                    GUI.enabled = product.stock > 0 && progression != null && progression.Cash >= product.price;
+                    if (GUILayout.Button("BUY " + product.displayName, GUILayout.Height(34f)))
                         feedback = nearbyShop.TryBuy(i, progression, inventory) ? "Purchased " + product.displayName : "Purchase failed: check cash or stock";
+                    GUI.enabled = true;
                 }
             }
             if (!string.IsNullOrEmpty(feedback)) GUILayout.Label(feedback);
