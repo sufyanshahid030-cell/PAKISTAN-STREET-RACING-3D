@@ -1170,3 +1170,21 @@ def test_hospitalized_player_cannot_escape_by_walking_out_or_entering_car():
     exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
     enter = exit_controller[exit_controller.index("public void EnterVehicle()"):exit_controller.index("private void OnGUI()")]
     assert "walkingMedical != null && walkingMedical.IsHospitalized) return" in enter
+
+
+def test_vehicle_roadside_services_panel_uses_scroll_view_for_long_history_and_actions():
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "private Vector2 serviceScroll" in hud
+    assert "GUILayout.BeginScrollView(serviceScroll" in hud
+    assert "GUILayout.EndScrollView()" in hud
+    assert hud.index("GUILayout.BeginScrollView") < hud.index("PATIENT HISTORY:")
+    assert hud.index("GUILayout.EndScrollView") < hud.index("GUILayout.EndArea")
+
+
+def test_on_foot_services_panel_scrolls_hospital_shop_and_police_controls():
+    hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert "private Vector2 serviceScroll" in hud
+    assert "GUILayout.BeginScrollView(serviceScroll" in hud
+    assert "GUILayout.EndScrollView()" in hud
+    assert hud.index("GUILayout.BeginScrollView") < hud.index("DOCTOR CHECKUP")
+    assert hud.index("GUILayout.EndScrollView") < hud.index("GUILayout.EndArea")
