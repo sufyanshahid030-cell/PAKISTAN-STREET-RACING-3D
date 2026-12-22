@@ -48,6 +48,12 @@ namespace PakistanStreetRacing
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             if (centerOfMass != null) body.centerOfMass = transform.InverseTransformPoint(centerOfMass.position);
         }
+        private void OnDisable()
+        {
+            // Never carry held throttle/steering into a later re-enable.
+            ClearInputs();
+        }
+
         private void Update()
         {
 #if UNITY_EDITOR || UNITY_STANDALONE
