@@ -302,6 +302,19 @@ namespace PakistanStreetRacing
             return nearest;
         }
 
+        private void OnEnable()
+        {
+            stuckTimer = 0f;
+            reverseRecoveryTimer = 0f;
+            currentLaneOffset = 0f;
+            targetLaneOffset = 0f;
+            laneChangeCooldownTimer = 0f;
+            lastPosition = transform.position;
+            junctionAllowed = true;
+            if (vehicle == null) vehicle = GetComponent<ArcadeVehicleController>();
+            if (vehicle != null) vehicle.ClearInputs();
+        }
+
         private void OnDisable()
         {
             if (vehicle != null) vehicle.ClearInputs();
