@@ -69,3 +69,14 @@ def test_city_services_are_generated_once_and_placed_off_the_main_junction():
     assert "roadEdge + 18f" in service_builder
     assert "Fuel Station Forecourt" in service_builder
     assert "city.roadWidth * 1.45f" in service_builder
+
+
+def test_petrol_station_supports_partial_and_full_refuelling():
+    station = read("Assets/Scripts/World/PetrolStation.cs")
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "GetRefuelLitres(float requestedLitres)" in station
+    assert "public int Quote(float requestedLitres)" in station
+    assert "TryRefuel(float requestedLitres, PlayerProgression progression)" in station
+    assert "Mathf.Min(Mathf.Max(0f, requestedLitres), nearbyTank.GetRefillLitres())" in station
+    assert "TryRefuel(10f, progression)" in hud
+    assert "TryRefuelToFull(progression)" in hud
