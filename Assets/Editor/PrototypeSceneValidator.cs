@@ -79,6 +79,35 @@ public static class PrototypeSceneValidator
             if (mainMenu.ModesPanel == null || mainMenu.ModesPanel.activeSelf ||
                 mainMenu.ModesPanel.GetComponentsInChildren<Button>(true).Length < 5)
                 throw new InvalidOperationException("Game modes screen is missing championship, parking, time-trial, police or return controls.");
+
+            // All menu screens must be separate siblings under the same Canvas.
+            // This prevents a screen from being hidden behind another panel or
+            // accidentally deactivating the HUD/menu controller itself.
+            GameObject[] menuScreens =
+            {
+                mainMenu.GaragePanel, mainMenu.CareerPanel,
+                mainMenu.SettingsPanel, mainMenu.ModesPanel
+            };
+            System.Collections.Generic.HashSet<GameObject> uniqueMenuScreens =
+                new System.Collections.Generic.HashSet<GameObject>();
+            if (mainMenu.transform != canvases[0].transform ||
+                mainMenu.transform.Find("PSR Main Menu") == null)
+                throw new InvalidOperationException("Main menu controller and root must belong to the primary HUD Canvas.");
+            Transform menuRootTransform = mainMenu.transform.Find("PSR Main Menu");
+            if (menuRootTransform.parent != mainMenu.transform ||
+                menuRootTransform.GetComponent<CanvasGroup>() == null)
+                throw new InvalidOperationException("Main menu root must be a direct Canvas child with a CanvasGroup.");
+            foreach (GameObject screen in menuScreens)
+            {
+                if (screen == null || screen == menuRootTransform.gameObject ||
+                    screen.transform.parent != mainMenu.transform || screen.activeSelf ||
+                    !uniqueMenuScreens.Add(screen))
+                    throw new InvalidOperationException("Garage, career, settings and modes screens must be distinct, hidden direct children of the HUD Canvas.");
+            }
+            RequireReference(mainMenu, "qualitySettings",
+                Require<VisualQualityHUD>(roots, "visual quality HUD"), "main menu graphics settings");
+            RequireReference(mainMenu, "weatherSettings",
+                Require<WeatherHUD>(roots, "weather HUD"), "main menu weather settings");
             bool hasPauseMainMenuButton = false;
             foreach (Button button in Find<Button>(roots))
                 if (button != null && button.name == "MAIN MENU Button") hasPauseMainMenuButton = true;
