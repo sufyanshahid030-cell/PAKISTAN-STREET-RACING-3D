@@ -78,7 +78,8 @@ namespace PakistanStreetRacing
                 Transform candidate = children[i];
                 if (candidate == transform || candidate.name.EndsWith("_VisibleLens")) continue;
                 string candidateName = candidate.name.ToLowerInvariant().Replace("_", "").Replace("-", "").Replace(" ", "");
-                if (!candidateName.Contains(key)) continue;
+                string candidateKey = candidateName.Replace("left", "").Replace("right", "");
+                if (!candidateKey.Contains(key)) continue;
                 bool candidateLeft = candidateName.Contains("left") || candidateName.EndsWith("lamp_l") || candidateName.EndsWith("light_l");
                 bool candidateRight = candidateName.Contains("right") || candidateName.EndsWith("lamp_r") || candidateName.EndsWith("light_r");
                 if (wantsLeft && !candidateLeft) continue;
