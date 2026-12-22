@@ -30,7 +30,7 @@ namespace PakistanStreetRacing
 
         public bool RequestAmbulance()
         {
-            if (state != ResponseState.Idle || patient == null || !patient.Checkup()) return false;
+            if (state != ResponseState.Idle || patient == null || patient.IsHospitalized || !patient.Checkup()) return false;
             HospitalFacility[] hospitals = FindObjectsOfType<HospitalFacility>();
             float best = float.MaxValue;
             for (int i = 0; i < hospitals.Length; i++)
