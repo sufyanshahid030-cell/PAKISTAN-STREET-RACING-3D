@@ -12,6 +12,8 @@ namespace PakistanStreetRacing
         [SerializeField] private Text spoilerText;
         [SerializeField] private Text windowTintText;
         [SerializeField] private Text underglowText;
+        [SerializeField] private Text exhaustText;
+        [SerializeField] private Text bodyKitText;
         [SerializeField] private InputField plateInput;
         [SerializeField] private Text cashText;
         [SerializeField] private Button buyButton;
@@ -81,6 +83,10 @@ namespace PakistanStreetRacing
         public void NextSpoilerStyle() { if (garage != null) garage.SelectSpoilerStyle(garage.SelectedSpoilerStyle + 1); }
         public void NextWindowTint() { if (garage != null) garage.SelectWindowTint(garage.SelectedWindowTintIndex + 1); }
         public void NextUnderglow() { if (garage != null) garage.SelectUnderglow(garage.SelectedUnderglowIndex + 1); }
+        public void NextExhaust() { if (garage != null) garage.SelectExhaustStyle(garage.SelectedExhaustStyle + 1); }
+        public void NextBodyKit() { if (garage != null) garage.SelectBodyKitStyle(garage.SelectedBodyKitStyle + 1); }
+        public void BindExhaustText(Text label) { exhaustText = label; Refresh(); }
+        public void BindBodyKitText(Text label) { bodyKitText = label; Refresh(); }
 
         public void BuySelected()
         {
@@ -116,6 +122,8 @@ namespace PakistanStreetRacing
             if (spoilerText != null) spoilerText.text = "SPOILER " + new string[] { "NONE", "LIP", "DUCKTAIL", "GT WING", "RALLY WING" }[garage.SelectedSpoilerStyle];
             if (windowTintText != null) windowTintText.text = "WINDOW TINT " + GarageCatalog.WindowTintNames[garage.SelectedWindowTintIndex];
             if (underglowText != null) underglowText.text = "UNDERGLOW " + GarageCatalog.UnderglowNames[garage.SelectedUnderglowIndex];
+            if (exhaustText != null) exhaustText.text = "EXHAUST " + new string[] { "STOCK", "SINGLE", "DUAL", "QUAD", "SPORT ANGLED" }[garage.SelectedExhaustStyle];
+            if (bodyKitText != null) bodyKitText.text = "BODY KIT " + new string[] { "STOCK", "STREET LIP", "WIDE BODY", "TRACK", "RALLY" }[garage.SelectedBodyKitStyle];
             if (plateInput != null && !plateInput.isFocused && plateInput.text != garage.SelectedPlateText) plateInput.text = garage.SelectedPlateText;
             if (cashText != null) cashText.text = "CASH Rs " + garage.Cash;
             if (buyButton != null)
