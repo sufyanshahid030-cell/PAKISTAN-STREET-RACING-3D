@@ -23,6 +23,18 @@ namespace PakistanStreetRacing
         {
             get { return latitude >= -90f && latitude <= 90f && longitude >= -180f && longitude <= 180f && (latitude != 0f || longitude != 0f); }
         }
+
+        // Broad sanity bounds only; authoritative GIS boundaries must still be used
+        // for final placement and route construction.
+        public bool IsWithinPakistanBounds
+        {
+            get { return latitude >= 23.5f && latitude <= 37.5f && longitude >= 60.5f && longitude <= 77.9f; }
+        }
+
+        public bool IsWorldPlaceable
+        {
+            get { return HasCoordinates && IsWithinPakistanBounds && coordinateVerified && administrativelyVerified; }
+        }
     }
 
     [Serializable]
@@ -62,6 +74,22 @@ namespace PakistanStreetRacing
             var matches = new List<PakistanSettlementRecord>();
             for (int i = 0; i < records.Length; i++)
                 if (records[i] != null && string.Equals(records[i].district, district, StringComparison.OrdinalIgnoreCase))
+                    matches.Add(records[i]);
+            return matches.ToArray();
+        }
+
+        /// <summary>
+        /// Returns only records safe to consider for world placement. This does not
+        /// create roads or prove GIS boundary accuracy; it only enforces provenance
+        /// and coordinate sanity before a caller builds a streamed settlement.
+        /// </summary>
+        public static PakistanSettlementRecord[] ForWorldPlacement(PakistanSettlementRecord[] records)
+        {
+            if (records == null || records.Length == 0)
+                return Array.Empty<PakistanSettlementRecord>();
+            var matches = new List<PakistanSettlementRecord>();
+            for (int i = 0; i < records.Length; i++)
+                if (records[i] != null && records[i].IsWorldPlaceable)
                     matches.Add(records[i]);
             return matches.ToArray();
         }
