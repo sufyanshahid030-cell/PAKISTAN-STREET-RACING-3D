@@ -630,3 +630,11 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 
 
 - Follow-up HUD layout pass moved the rear fog control fully inside the bottom screen bounds and spaced the four right-column lighting controls consistently. Device safe-area and different aspect-ratio checks remain part of Unity validation.
+
+
+
+### Vehicle lamp anchor side-name compatibility correction
+- Fixed authored lamp socket detection so side markers are checked before underscores and hyphens are normalised.
+- Prefab socket names such as `Headlight_L`, `Headlight_R`, `FL_Lamp_L`, `Rear-Fog-Left` and word-form Left/Right anchors can now be distinguished instead of being rejected by a suffix check that ran after separator removal.
+- The generic renderer-bounds placement remains the fallback when no matching authored socket exists.
+- Added source regression tests for left/right suffixes, word-form names and bounds fallback. Actual prefab naming and lamp placement still require Unity visual inspection on each vehicle model.
