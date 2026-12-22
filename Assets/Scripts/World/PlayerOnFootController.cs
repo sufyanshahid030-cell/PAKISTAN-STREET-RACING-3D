@@ -45,7 +45,8 @@ namespace PakistanStreetRacing
         private void OnGUI()
         {
             float width = Mathf.Min(430f, Screen.width * 0.48f);
-            GUI.Box(new Rect(16f, Screen.height - 165f, width, 145f), "ON FOOT");\n            if (Application.isMobilePlatform) GUI.Box(new Rect(18f, Screen.height - 260f, 125f, 82f), "MOVE");
+            GUI.Box(new Rect(16f, Screen.height - 165f, width, 145f), "ON FOOT");
+            if (Application.isMobilePlatform) GUI.Box(new Rect(18f, Screen.height - 260f, 125f, 82f), "MOVE");
             GUI.Label(new Rect(28f, Screen.height - 135f, width - 24f, 25f), message);
             if (nearbyShowroom != null && garage != null)
             {
