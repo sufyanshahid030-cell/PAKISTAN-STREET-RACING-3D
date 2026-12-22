@@ -167,7 +167,8 @@ def test_every_city_generates_three_police_station_types_and_two_hospitals():
     assert "BuildHospitals(city)" in builder
     assert "station.transform.localScale = Vector3.one" in builder
     assert "hospital.transform.localScale = Vector3.one" in builder
-    assert "stationShell.transform.localScale = new Vector3(17f, 4f, 13f)" in builder
+    assert "BuildPoliceStationInterior(station.transform, stationColor, labels[i])" in builder
+    assert "Police Station Left Exterior Wall" in builder
     assert "BuildHospitalShell(hospital.transform, shellColor)" in builder
     assert "Hospital Rear Exterior Wall" in builder
     assert "HospitalType.Government" in builder
@@ -346,6 +347,19 @@ def test_ambulance_obeys_red_yellow_and_green_traffic_signals():
 
 
 
+
+
+def test_police_stations_generate_open_front_reception_booking_and_holding_cells():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    for token in ("BuildPoliceStationInterior", "Police Station Left Exterior Wall",
+                  "Police Station Right Exterior Wall", "Police Station Rear Wall",
+                  "Police Reception Counter", "Police Booking Desk", "Police Booking Monitor",
+                  "Police Holding Cell Back Wall", "Holding Cell Steel Bar",
+                  "Police Holding Bench", "Police Station Interior Sign"):
+        assert token in builder
+    assert "CreateInteriorCube(station" in builder
+    assert "Object.DestroyImmediate(stationMarker)" in builder
+    assert "Object.DestroyImmediate(stationMarkerCollider)" in builder
 
 def test_police_pursuit_uses_spatial_siren_traffic_awareness_and_cleanup():
     pursuit = read("Assets/Scripts/World/PolicePursuitController.cs")
@@ -559,30 +573,33 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_29_ambulance_siren_is_spatial_audio(self):
         test_ambulance_siren_uses_world_space_distance_audio()
 
-    def test_source_30_police_pursuit_has_spatial_siren_and_traffic_awareness(self):
+    def test_source_30_police_stations_have_interactive_interior_spaces(self):
+        test_police_stations_generate_open_front_reception_booking_and_holding_cells()
+
+    def test_source_31_police_pursuit_has_spatial_siren_and_traffic_awareness(self):
         test_police_pursuit_uses_spatial_siren_traffic_awareness_and_cleanup()
 
-    def test_source_31_walkable_character_has_mobile_exit_controls(self):
+    def test_source_32_walkable_character_has_mobile_exit_controls(self):
         test_walkable_player_has_mobile_exit_and_safe_spawn_checks()
 
-    def test_source_32_ambulance_stops_for_traffic_vehicles(self):
+    def test_source_33_ambulance_stops_for_traffic_vehicles(self):
         test_ambulance_waits_for_traffic_vehicles_before_proceeding()
 
-    def test_source_33_ambulance_visual_details_are_present(self):
+    def test_source_34_ambulance_visual_details_are_present(self):
         test_ambulance_visual_has_windows_doors_lights_and_rescue_identity()
 
-    def test_source_34_city_ambulance_road_network_is_generated(self):
+    def test_source_35_city_ambulance_road_network_is_generated(self):
         test_city_scenes_generate_connected_ambulance_road_network_and_hospital_access()
 
-    def test_source_35_ambulance_uses_hospital_emergency_entrance(self):
+    def test_source_36_ambulance_uses_hospital_emergency_entrance(self):
         test_ambulance_uses_hospital_emergency_entrance_for_both_legs()
 
-    def test_source_36_ambulance_dispatch_path_is_patient_first(self):
+    def test_source_37_ambulance_dispatch_path_is_patient_first(self):
         test_ambulance_dispatch_drives_from_hospital_to_player_before_pickup()
 
-    def test_source_37_ambulance_selects_reachable_hospital_by_road_distance(self):
+    def test_source_38_ambulance_selects_reachable_hospital_by_road_distance(self):
         test_ambulance_selects_nearest_reachable_hospital_by_road_distance()
 
-    def test_source_38_ambulance_timeout_and_cleanup_are_complete(self):
+    def test_source_39_ambulance_timeout_and_cleanup_are_complete(self):
         test_ambulance_response_and_transport_have_timeout_and_full_cleanup()
 
