@@ -27,3 +27,14 @@ def test_selfie_requires_player_to_be_on_foot():
     tour = read("Assets/Scripts/World/TourModeController.cs")
     assert "player.HumanTransform == null" in tour
     assert "SELFIE: EXIT THE CAR FIRST" in tour
+
+def test_all_city_scenes_generate_three_scenic_tour_stops():
+    builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
+    scenic = read("Assets/Editor/PakistanScenicTourBuilder.cs")
+    assert "PakistanScenicTourBuilder.BuildCity(city);" in builder
+    assert "ScenicStopsPerCity = 3" in scenic
+    assert "BuildStop(city, i, centre, feature)" in scenic
+    assert "Visitor parking bay" in scenic
+    assert "Scenic viewing deck" in scenic
+    assert "Visitor bench seat" in scenic
+    assert "TOUR STOP SIGN -" in scenic
