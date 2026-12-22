@@ -7,17 +7,23 @@ namespace PakistanStreetRacing
     {
         private HospitalFacility hospital;
         private PoliceStationFacility policeStation;
+        private RoadsideShop shop;
         private PlayerProgression wallet;
+        private PlayerRoadsideInventory inventory;
         private PlayerMedicalProfile medical;
         private string feedback = "";
 
         public void Configure(PlayerProgression playerWallet, PlayerMedicalProfile profile,
-            HospitalFacility nearbyHospital = null, PoliceStationFacility nearbyPoliceStation = null)
+            HospitalFacility nearbyHospital = null, PoliceStationFacility nearbyPoliceStation = null,
+            RoadsideShop nearbyShop = null)
         {
             wallet = playerWallet;
             medical = profile;
+            inventory = GetComponent<PlayerRoadsideInventory>();
+            if (inventory == null) inventory = gameObject.AddComponent<PlayerRoadsideInventory>();
             hospital = nearbyHospital;
             policeStation = nearbyPoliceStation;
+            shop = nearbyShop;
         }
 
         private void OnTriggerEnter(Collider other)
@@ -26,6 +32,8 @@ namespace PakistanStreetRacing
             if (foundHospital != null) hospital = foundHospital;
             PoliceStationFacility foundStation = other.GetComponentInParent<PoliceStationFacility>();
             if (foundStation != null) policeStation = foundStation;
+            RoadsideShop foundShop = other.GetComponentInParent<RoadsideShop>();
+            if (foundShop != null) shop = foundShop;
         }
 
         private void OnTriggerExit(Collider other)
@@ -34,11 +42,13 @@ namespace PakistanStreetRacing
             if (foundHospital != null && foundHospital == hospital && !foundHospital.IsBusy) hospital = null;
             PoliceStationFacility foundStation = other.GetComponentInParent<PoliceStationFacility>();
             if (foundStation != null && foundStation == policeStation) policeStation = null;
+            RoadsideShop foundShop = other.GetComponentInParent<RoadsideShop>();
+            if (foundShop != null && foundShop == shop) shop = null;
         }
 
         private void OnGUI()
         {
-            if (hospital == null && policeStation == null) return;
+            if (hospital == null && policeStation == null && shop == null) return;
             float width = Mathf.Min(360f, Screen.width * 0.46f);
             float x = Screen.width - width - 16f;
             float y = Screen.height * 0.30f;
@@ -67,6 +77,23 @@ namespace PakistanStreetRacing
                             feedback = hospital.DischargePatient() ? "Discharged - fully recovered" : hospital.Status;
                     }
                     else GUILayout.Label("Discharge locked until full recovery.");
+                }
+            }
+            if (shop != null)
+            {
+                GUILayout.Label(shop.ShopName + " | " + shop.Category);
+                var products = shop.Products;
+                int shown = Mathf.Min(products.Count, 4);
+                for (int i = 0; i < shown; i++)
+                {
+                    RoadsideShopProduct product = products[i];
+                    if (product == null) continue;
+                    int owned = inventory != null ? inventory.Count(product.itemId) : 0;
+                    GUILayout.Label(product.displayName + " | Stock " + product.stock + " | Owned " + owned);
+                    GUI.enabled = product.stock > 0 && wallet != null && wallet.Cash >= product.price;
+                    if (GUILayout.Button("BUY " + product.displayName + " - Rs " + product.price, GUILayout.Height(34f)))
+                        feedback = shop.TryBuy(i, wallet, inventory) ? "Purchased " + product.displayName : "Purchase failed - check cash or stock";
+                    GUI.enabled = true;
                 }
             }
             if (policeStation != null)
