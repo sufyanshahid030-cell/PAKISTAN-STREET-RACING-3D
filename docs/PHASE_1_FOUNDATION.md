@@ -5,9 +5,12 @@
 The generated prototype scene validator requires exactly one instance of every
 single-instance gameplay coordinator and HUD controller, including race, menu, pause,
 results, quality, weather, garage, career, story, special-mode and police systems.
-It also validates the 15-entry game-mode catalog before accepting the scene: entries
-must be non-null, unique, complete for the enum, have non-empty labels/descriptions,
-and only Online Race and Private Friend Match may require network service.
+It also validates all three progression/mode catalogs before accepting the scene:
+the 15-entry game-mode catalog must be non-null, unique, complete for the enum, have
+non-empty labels/descriptions, and only Online Race and Private Friend Match may require
+network service; the 24-event career catalog must contain valid ordered events across
+all eight chapters; and the eight-chapter story catalog must contain complete mission
+text, supported event types and non-negative rewards.
 
 The Phase 1 static regression checks enforce these source contracts. These checks do
 not replace running the editor validator on a Unity-generated scene or testing the
