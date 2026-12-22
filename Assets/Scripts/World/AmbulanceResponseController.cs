@@ -78,7 +78,7 @@ namespace PakistanStreetRacing
             for (int i = 0; i < hospitals.Length; i++)
             {
                 HospitalFacility candidate = hospitals[i];
-                if (candidate == null || !BuildRoadPath(GetHospitalAccessPoint(candidate), transform.position)) continue;
+                if (candidate == null || !candidate.CanAcceptAmbulance(patient) || !BuildRoadPath(GetHospitalAccessPoint(candidate), transform.position)) continue;
                 float routeDistance = MeasureActivePathDistance();
                 if (routeDistance < bestRoadDistance)
                 {
@@ -608,7 +608,12 @@ namespace PakistanStreetRacing
                 ResetDispatch("Hospital transfer cancelled - patient or hospital unavailable");
                 return;
             }
-            bool treated = destination.ReceiveAmbulance(patient);
+            bool admitted = destination.ReceiveAmbulance(patient);
+            if (!admitted)
+            {
+                ResetDispatch("Hospital unavailable - admission could not be completed");
+                return;
+            }
             Rigidbody patientBody = GetComponent<Rigidbody>();
             Vector3 hospitalArrival = destination.transform.position + new Vector3(0f, -2.2f, -5f);
             if (patientBody != null)
@@ -620,7 +625,7 @@ namespace PakistanStreetRacing
             }
             else transform.position = hospitalArrival;
             if (vehicle != null) vehicle.SetTrafficStop(false);
-            status = treated ? "Hospital arrival - " + destination.Status : "Hospital arrival - doctor checkup required";
+            status = "Hospital arrival - " + destination.Status;
             state = ResponseState.Idle;
             waitingAtSignal = false;
             if (prioritySignal != null) { prioritySignal.ReleaseEmergencyPriority(this); prioritySignal = null; }
