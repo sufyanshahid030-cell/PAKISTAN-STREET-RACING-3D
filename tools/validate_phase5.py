@@ -167,7 +167,13 @@ if ai_driver_path.is_file():
     for token in ("cornerThrottle = SafeFinite(cornerThrottle, 0.38f, 0f, 1f)",
                   "fullCornerAngle = SafeFinite(fullCornerAngle, 65f, 10f, 120f)",
                   "float cornerSeverity = Mathf.Clamp01(Mathf.Abs(angle) / fullCornerAngle)",
-                  "float cornerThrottleTarget = Mathf.Lerp(cruiseThrottle, cornerThrottle, cornerSeverity)",
+                  "raceCatchUpPerPosition = SafeFinite(raceCatchUpPerPosition, 0.025f, 0f, 0.08f)",
+                  "float racePaceMultiplier = GetRacePaceMultiplier()",
+                  "float effectiveCruiseThrottle = Mathf.Clamp01(cruiseThrottle * racePaceMultiplier)",
+                  "float cornerThrottleTarget = Mathf.Lerp(effectiveCruiseThrottle, cornerThrottle, cornerSeverity)",
+                  "private float GetRacePaceMultiplier()",
+                  "raceSession.GetRacePosition(transform)",
+                  "driver.SetRaceSession(this)",
                   "cornerBrake * Mathf.InverseLerp(0.55f, 1f, cornerSeverity)",
                   "vehicle.SetThrottle(cornerThrottleTarget)"):
         if token not in ai_driver_source:
