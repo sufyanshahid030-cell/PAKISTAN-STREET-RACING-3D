@@ -462,3 +462,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 ### Responsive roadside interaction panels
 - Both the in-vehicle roadside/emergency panel and on-foot services panel now use a scroll view inside their bounded screen area.
 - Hospital history rows, police booking controls, petrol actions and shop purchases remain accessible on smaller phone screens instead of extending beyond the fixed panel and becoming unreachable.
+
+
+### Persistent roadside shop stock
+- Each shop now stores remaining stock per product in local PlayerPrefs. The storage key uses the shop name/category, rounded world position and item ID, so different shops do not share one global stock count.
+- Purchases decrement and save stock immediately. Returning to the same shop or restarting the game reloads the remaining quantity instead of replenishing its shelf stock.
+- This is device-local prototype inventory; multiplayer/server-authoritative stock and restocking schedules remain future work.
