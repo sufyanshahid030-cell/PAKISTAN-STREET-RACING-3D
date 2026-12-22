@@ -130,6 +130,7 @@ namespace PakistanStreetRacing
             Renderer renderer = part.GetComponent<Renderer>();
             if (color == bodyColor && bodyPaintMaterial != null) renderer.sharedMaterial = bodyPaintMaterial;
             SetRendererColor(renderer, color);
+            if (color == bodyColor) bodyKitPaintParts.Add(renderer);
             Collider collider = part.GetComponent<Collider>();
             if (collider != null) DestroyObject(collider);
             return renderer;
