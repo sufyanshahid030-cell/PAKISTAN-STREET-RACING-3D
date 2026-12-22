@@ -17,3 +17,9 @@
 - Vehicle handling, braking, suspension/road contact and performance measurements on target hardware.
 
 Static source checks do not establish real-device behavior or production vehicle handling.
+
+
+### Late mobile input and nitro request protection
+- Direct steering events received while the vehicle controller is inactive now clear both held-direction flags rather than leaving stale steering state for reactivation.
+- Nitro activation requests are accepted only while the nitro component and its vehicle controller are active; rejected or release requests immediately clear the boost state.
+- Phase 2 static validation checks both lifecycle guards. Unity compilation, Play Mode input simulation and Android touch testing remain required before release.
