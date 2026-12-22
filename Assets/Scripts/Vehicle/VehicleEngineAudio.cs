@@ -82,8 +82,8 @@ namespace PakistanStreetRacing
             {
                 float time = (float)i / sampleRate;
                 float fundamental = Mathf.Sin(2f * Mathf.PI * baseFrequency * time);
-                float second = Mathf.Sin(2f * Mathf.PI * baseFrequency * 2.03f * time) * 0.34f;
-                float third = Mathf.Sin(2f * Mathf.PI * baseFrequency * 3.97f * time) * 0.16f;
+                float second = Mathf.Sin(2f * Mathf.PI * baseFrequency * 2f * time) * 0.34f;
+                float third = Mathf.Sin(2f * Mathf.PI * baseFrequency * 4f * time) * 0.16f;
                 float pulse = 0.88f + 0.12f * Mathf.Sin(2f * Mathf.PI * 17f * time);
                 samples[i] = (fundamental + second + third) * pulse * amplitude;
             }
