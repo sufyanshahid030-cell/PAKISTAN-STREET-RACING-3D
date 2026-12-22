@@ -1821,3 +1821,24 @@ def test_vehicle_has_third_high_mount_brake_light_with_brake_pressure_intensity(
     assert "2.2f + brakeLoad * 4.8f" in lighting
     assert "2.5f + brakeLoad * 5.5f" in lighting
     assert "private void SetLamp(Light lamp, bool enabled)" in lighting
+
+
+def test_high_beam_only_toggles_on_button_press_not_every_hud_repaint():
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    block = hud[hud.index('lighting.HighBeamOn ? "HIGH BEAM"'):hud.index('lighting.FogLightsOn ? "FOG LIGHTS ON"')]
+    assert 'if (GUI.Button' in block
+    assert 'lighting.ToggleHighBeam();' in block
+    assert block.index('lighting.ToggleHighBeam();') > block.index('if (GUI.Button')
+    assert 'if (GUI.Button' not in block[block.index('lighting.ToggleHighBeam();'):]
+
+def test_rear_fog_lamp_and_weather_visibility_adaptation():
+    lighting = read("Assets/Scripts/Vehicle/VehicleLightingController.cs")
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    assert 'CreateLamp("RearFogLight"' in lighting
+    assert "public void ToggleRearFogLight()" in lighting
+    assert "rearFogLightOn && HasElectricalPower()" in lighting
+    assert "private float GetWeatherVisibilityFactor()" in lighting
+    assert "RenderSettings.fogMode == FogMode.Linear" in lighting
+    assert "RenderSettings.fogDensity * densityScale" in lighting
+    assert "headlights[i].range = (highBeamOn ? 58f : 38f) * visibility" in lighting
+    assert "lighting.ToggleRearFogLight()" in hud
