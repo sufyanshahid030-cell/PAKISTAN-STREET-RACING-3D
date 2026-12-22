@@ -405,6 +405,16 @@ if ai_driver_path.is_file():
         if token not in ai_driver_source:
             errors.append(f"AI reverse recovery rear-clearance safety is missing: {token}")
 
+# AI passing-side choice must compare both flank and forward-diagonal corridor clearance.
+ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
+if ai_driver_path.is_file():
+    ai_driver_source = ai_driver_path.read_text(encoding="utf-8")
+    for token in ("float leftLaneScore = Mathf.Min(leftClearance, leftForwardClearance)",
+                  "float rightLaneScore = Mathf.Min(rightClearance, rightForwardClearance)",
+                  "leftLaneScore > rightLaneScore + 0.25f", "rightLaneScore > leftLaneScore + 0.25f"):
+        if token not in ai_driver_source:
+            errors.append(f"AI full-corridor lane scoring is missing: {token}")
+
 # AI overtake lane retention must prevent an immediate weave back after clearing traffic.
 ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
 if ai_driver_path.is_file():
