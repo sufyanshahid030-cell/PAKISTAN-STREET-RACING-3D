@@ -45,19 +45,22 @@ namespace PakistanStreetRacing
             float width = Mathf.Min(340f, Screen.width * 0.42f);
             float x = Screen.width - width - 18f;
             float y = Screen.height * 0.34f;
-            GUI.Box(new Rect(x, y, width, 220f), "ROADSIDE SERVICES");
-            GUILayout.BeginArea(new Rect(x + 10f, y + 28f, width - 20f, 184f));
+            GUI.Box(new Rect(x, y, width, 238f), "ROADSIDE SERVICES");
+            GUILayout.BeginArea(new Rect(x + 10f, y + 28f, width - 20f, 202f));
             if (nearbyCheckpoint != null) GUILayout.Label(nearbyCheckpoint.Status);
             if (nearbyStation != null)
             {
-                GUILayout.Label(nearbyStation.StationName);
-                string fuelText = nearbyStation.CanRefuel
-                    ? "Refuel full tank - Rs " + nearbyStation.QuoteToFill()
-                    : "Stop vehicle to refuel";
-                GUI.enabled = nearbyStation.CanRefuel;
-                if (GUILayout.Button(fuelText, GUILayout.Height(42f)))
-                    feedback = nearbyStation.TryRefuelToFull(progression) ? "Fuel tank filled" : "Not enough cash or vehicle not stopped";
-                GUI.enabled = true;
+                GUILayout.Label(nearbyStation.StationName + " - Rs " + nearbyStation.PricePerLitre + "/L");
+                if (nearbyStation.CanRefuel)
+                {
+                    int tenLitreQuote = nearbyStation.Quote(10f);
+                    int fullQuote = nearbyStation.QuoteToFill();
+                    if (GUILayout.Button("Add 10 Litres - Rs " + tenLitreQuote, GUILayout.Height(38f)))
+                        feedback = nearbyStation.TryRefuel(10f, progression) ? "10 litres added" : "Not enough cash";
+                    if (GUILayout.Button("Fill Tank - Rs " + fullQuote, GUILayout.Height(38f)))
+                        feedback = nearbyStation.TryRefuelToFull(progression) ? "Fuel tank filled" : "Not enough cash";
+                }
+                else GUILayout.Label("Stop vehicle inside the pump area to refuel");
             }
             if (nearbyShop != null)
             {
