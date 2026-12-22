@@ -21,7 +21,8 @@ namespace PakistanStreetRacing
         public StoryChapterDefinition Current => HasValidCatalog && !IsComplete
             ? StoryChapterCatalog.Get(completedChapters) : null;
         public string IntroLine => IsComplete ? "Your name is known across Pakistan." : Current != null ? Current.introLine : "Story data unavailable.";
-        public string OutroLine => completedChapters <= 0 ? string.Empty : StoryChapterCatalog.Get(completedChapters - 1).outroLine;
+        public string OutroLine => !HasValidCatalog || completedChapters <= 0
+            ? string.Empty : StoryChapterCatalog.Get(completedChapters - 1).outroLine;
         public string RivalName => IsComplete ? "National Champion" : Current != null ? Current.rivalName : "Unknown";
         public string EventType => IsComplete ? "Complete" : Current != null ? Current.eventType : "Unavailable";
         public string Status => !HasValidCatalog ? "STORY DATA UNAVAILABLE" :
