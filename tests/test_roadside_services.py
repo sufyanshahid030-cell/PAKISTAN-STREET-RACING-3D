@@ -901,7 +901,7 @@ def test_ambulance_handover_confirms_admission_even_if_payment_is_pending():
 def test_hospital_hud_shows_admission_number_and_latest_visit_record():
     hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
     assert "ADMISSION #" in hud
-    assert "LATEST RECORD #" in hud
+    assert "PATIENT HISTORY:" in hud
     assert "HospitalVisitLedger.Count" in hud
 
 
@@ -914,3 +914,44 @@ def test_hospital_history_exposes_recent_entries_and_total_billed():
     assert "HospitalVisitLedger.TotalBilled" in hud
     assert "HospitalVisitLedger.Recent(historyIndex)" in hud
     assert "Mathf.Min(3, HospitalVisitLedger.Count)" in hud
+
+
+def test_hospital_recovery_restores_full_health_and_injury_before_discharge():
+    medical = read("Assets/Scripts/World/PlayerMedicalProfile.cs")
+    assert "public bool IsFullyRecovered => health >= 100 && injurySeverity <= 0" in medical
+    assert "public bool CompleteHospitalRecovery()" in medical
+    assert "health = 100;" in medical
+    assert "injurySeverity = 0;" in medical
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    assert "RecoveryDurationSeconds = 10f" in hospital
+    assert "public bool BeginRecovery()" in hospital
+    assert "patient.CompleteHospitalRecovery()" in hospital
+    assert "patient == null || IsBusy || !patient.IsFullyRecovered" in hospital
+    assert "recoveryInProgress" in hospital
+
+
+def test_hospital_keeps_patient_during_recovery_and_blocks_other_procedures():
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    exit_method = hospital[hospital.index("private void OnTriggerExit"):hospital.index("private void EnsureAdmission")]
+    assert "&& !IsBusy" in exit_method
+    treat = hospital[hospital.index("public bool Treat()"):hospital.index("public bool Surgery()")]
+    assert "patient == null || IsBusy" in treat
+    surgery = hospital[hospital.index("public bool Surgery()"):hospital.index("public bool ReceiveAmbulance(")]
+    assert "IsBusy" in surgery
+    assert "public bool CanDischarge" in hospital
+
+
+def test_hospital_hud_requires_recovery_before_discharge():
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "START SUPERVISED RECOVERY" in hud
+    assert "nearbyHospital.BeginRecovery()" in hud
+    assert "nearbyHospital.CanDischarge" in hud
+    assert "Discharge locked: full recovery is required." in hud
+
+
+def test_hospital_creates_admission_record_for_direct_treatment_and_surgery():
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    assert "private void EnsureAdmission(string source)" in hospital
+    assert 'EnsureAdmission("Treatment admission")' in hospital
+    assert 'EnsureAdmission("Surgery admission")' in hospital
+    assert 'EnsureAdmission("Ambulance admission")' in hospital
