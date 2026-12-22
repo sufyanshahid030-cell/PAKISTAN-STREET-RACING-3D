@@ -28,7 +28,7 @@ namespace PakistanStreetRacing
             PolicePursuitController[] pursuits = FindObjectsOfType<PolicePursuitController>();
             for (int i = 0; i < pursuits.Length; i++)
             {
-                if (pursuits[i] != null && pursuits[i].Status.StartsWith("ARRESTED"))
+                if (pursuits[i] != null && pursuits[i].Status.Contains("Police escort reached station"))
                 {
                     pursuit = pursuits[i];
                     Status = "Vehicle and driver registered at " + StationName;
