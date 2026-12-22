@@ -1,0 +1,37 @@
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class CareerEventHistoryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.history = (ROOT / "Assets/Scripts/Modes/CareerEventHistory.cs").read_text(encoding="utf-8")
+        cls.controller = (ROOT / "Assets/Scripts/Modes/CareerEventController.cs").read_text(encoding="utf-8")
+        cls.hud = (ROOT / "Assets/Scripts/UI/CareerEventControllerHUD.cs").read_text(encoding="utf-8")
+
+    def test_history_is_bounded_and_persisted_locally(self):
+        self.assertIn('SaveKey = "PSR_Career_EventHistory"', self.history)
+        self.assertIn("MaximumEntries = 20", self.history)
+        self.assertIn("while (data.entries.Count > MaximumEntries)", self.history)
+        self.assertIn("PlayerPrefs.Save()", self.history)
+
+    def test_history_records_both_success_and_failed_attempts(self):
+        self.assertIn("CareerEventHistory.Record(activeEventIndex, Current", self.controller)
+        self.assertIn("CareerEventHistory.Record(activeEventIndex, completed", self.controller)
+        self.assertIn("race.ElapsedSeconds, false)", self.controller)
+        self.assertIn("race.ElapsedSeconds, true)", self.controller)
+
+    def test_history_sanitizes_bad_positions_and_times_and_handles_corrupt_json(self):
+        self.assertIn("Mathf.Clamp(finishingPosition, 0, 100)", self.history)
+        self.assertIn("float.IsNaN(elapsedSeconds) || float.IsInfinity(elapsedSeconds)", self.history)
+        self.assertIn("catch (Exception)", self.history)
+
+    def test_hud_displays_latest_career_attempt(self):
+        self.assertIn("HistorySummary", self.controller)
+        self.assertIn("career.HistorySummary", self.hud)
+
+
+if __name__ == "__main__":
+    unittest.main()
