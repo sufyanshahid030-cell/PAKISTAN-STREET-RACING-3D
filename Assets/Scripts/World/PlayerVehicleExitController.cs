@@ -101,10 +101,18 @@ namespace PakistanStreetRacing
         }
         private static void Part(Transform parent, string name, PrimitiveType type, Vector3 position, Vector3 scale, Material material)
         {
-            GameObject part = GameObject.CreatePrimitive(type);
-            part.name = name; part.transform.SetParent(parent, false); part.transform.localPosition = position; part.transform.localScale = scale;
-            Renderer r = part.GetComponent<Renderer>(); if (r != null) r.sharedMaterial = material;
-            Collider c = part.GetComponent<Collider>(); if (c != null) Object.Destroy(c);
+            // A dedicated pivot keeps arm/leg rotation centred at the shoulder/hip,
+            // instead of swinging the whole limb around the character origin.
+            GameObject pivot = new GameObject(name);
+            pivot.transform.SetParent(parent, false);
+            pivot.transform.localPosition = position;
+            GameObject mesh = GameObject.CreatePrimitive(type);
+            mesh.name = name + " Mesh";
+            mesh.transform.SetParent(pivot.transform, false);
+            mesh.transform.localPosition = Vector3.zero;
+            mesh.transform.localScale = scale;
+            Renderer r = mesh.GetComponent<Renderer>(); if (r != null) r.sharedMaterial = material;
+            Collider c = mesh.GetComponent<Collider>(); if (c != null) Object.Destroy(c);
         }
         private static Material MakeMaterial(Color color)
         {
