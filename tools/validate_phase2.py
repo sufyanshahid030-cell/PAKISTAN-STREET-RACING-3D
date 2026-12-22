@@ -34,7 +34,7 @@ checks = {
         "planarVelocity.sqrMagnitude > speedLimit * speedLimit", "private static float SafeRange",
         "acceleration = SafeRange(acceleration, 9500f, 1000f, 50000f)",
         "maxSpeedKph = SafeRange(maxSpeedKph, 220f, 80f, 500f)",
-        "steerInput = SafeRange(value, 0f, -1f, 1f)",
+        "steerInput = SafeRange(value, 0f, -1f, 1f)", "public float MaxSpeedKph => SafeRange(maxSpeedKph, 220f, 80f, 500f)",
         "throttleInput = SafeRange(value, 0f, -1f, 1f)",
     ),
     "mobile": (
@@ -59,7 +59,7 @@ checks = {
         "capacitySeconds = SafeFinite(capacitySeconds, 5f, 1f, 120f)",
         "rechargePerSecond = SafeFinite(rechargePerSecond, 0.65f, 0.1f, 10f)",
         "minimumSpeedKph = SafeFinite(minimumSpeedKph, 12f, 0f, 300f)",
-        "if (body == null)", "Vector3.Dot(planarVelocity, transform.forward) * 3.6f", "float.IsNaN(forwardRoadSpeedKph)", "forwardRoadSpeedKph >= minimumSpeedKph",
+        "if (body == null)", "Vector3.Dot(planarVelocity, transform.forward) * 3.6f", "float.IsNaN(forwardRoadSpeedKph)", "forwardRoadSpeedKph >= minimumSpeedKph", "planarSpeedKph < vehicleSpeedLimitKph", "vehicle.MaxSpeedKph",
         "body.AddForce(transform.forward * boostForce",
         "requested = active && isActiveAndEnabled",
         "(vehicle == null || vehicle.isActiveAndEnabled)",
