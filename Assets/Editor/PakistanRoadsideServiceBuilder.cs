@@ -29,6 +29,7 @@ public static class PakistanRoadsideServiceBuilder
             int col = i % 3;
             int row = i / 3;
             Vector3 centre = new Vector3((col - 1) * cell, 0f, (1 - row) * cell);
+            // Put storefronts near a district access street, not on the central junction.
             Vector3 position = centre + new Vector3(cell * 0.29f, 0f, cell * 0.30f);
             GameObject shop = GameObject.CreatePrimitive(PrimitiveType.Cube);
             shop.name = city.displayName + " - " + city.districts[i] + " - " + Categories[i] + " Shop";
@@ -51,22 +52,32 @@ public static class PakistanRoadsideServiceBuilder
 
     private static void BuildPetrolStations(PakistanCityDefinition city)
     {
-        float offset = city.worldSize * 0.29f;
+        // Fuel stations sit beside the north-south arterial, clear of its junctions.
+        float roadEdge = city.roadWidth * 0.725f;
+        float roadsideX = roadEdge + 18f;
+        float alongRoad = city.worldSize * 0.24f;
         for (int i = 0; i < 2; i++)
         {
-            Vector3 position = new Vector3(i == 0 ? -city.roadWidth * 1.5f : city.roadWidth * 1.5f, 0f, city.roadWidth * 1.4f);
+            Vector3 position = new Vector3(roadsideX, 0f, i == 0 ? -alongRoad : alongRoad);
             GameObject station = new GameObject(city.displayName + " Petrol Station " + (i + 1));
             station.transform.position = position;
             BoxCollider trigger = station.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
-            trigger.size = new Vector3(32f, 5f, 26f);
+            trigger.size = new Vector3(34f, 5f, 30f);
             PetrolStation service = station.AddComponent<PetrolStation>();
             service.Configure(city.displayName + " Petrol Pump " + (i + 1), 280);
+
+            GameObject forecourt = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            forecourt.name = "Petrol Station Forecourt";
+            forecourt.transform.SetParent(station.transform, false);
+            forecourt.transform.localPosition = new Vector3(-5f, 0.05f, 0f);
+            forecourt.transform.localScale = new Vector3(24f, 0.2f, 27f);
+            SetColor(forecourt, new Color(0.25f, 0.27f, 0.28f));
 
             GameObject canopy = GameObject.CreatePrimitive(PrimitiveType.Cube);
             canopy.name = "Fuel Pump Canopy";
             canopy.transform.SetParent(station.transform, false);
-            canopy.transform.localPosition = new Vector3(0f, 5f, 0f);
+            canopy.transform.localPosition = new Vector3(-5f, 5f, 0f);
             canopy.transform.localScale = new Vector3(24f, 0.7f, 17f);
             SetColor(canopy, new Color(0.78f, 0.12f, 0.10f));
 
@@ -75,7 +86,7 @@ public static class PakistanRoadsideServiceBuilder
                 GameObject pump = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 pump.name = "Fuel Dispenser " + (pumpIndex + 2);
                 pump.transform.SetParent(station.transform, false);
-                pump.transform.localPosition = new Vector3(pumpIndex * 6f, 1.25f, 0f);
+                pump.transform.localPosition = new Vector3(-5f + pumpIndex * 6f, 1.25f, 0f);
                 pump.transform.localScale = new Vector3(1.7f, 2.5f, 1.5f);
                 SetColor(pump, new Color(0.82f, 0.83f, 0.82f));
             }
@@ -85,17 +96,18 @@ public static class PakistanRoadsideServiceBuilder
 
     private static void BuildPoliceCheckpoint(PakistanCityDefinition city)
     {
-        Vector3 position = Vector3.zero;
+        // Checkpoint is on the arterial away from the city-centre crossroads.
+        Vector3 position = new Vector3(0f, 0f, -city.worldSize * 0.36f);
         GameObject checkpoint = new GameObject(city.displayName + " Traffic Police Checkpoint");
         checkpoint.transform.position = position;
         BoxCollider trigger = checkpoint.AddComponent<BoxCollider>();
         trigger.isTrigger = true;
-        trigger.size = new Vector3(city.roadWidth * 2.8f, 4f, 14f);
+        trigger.size = new Vector3(city.roadWidth * 1.45f, 4f, 16f);
         checkpoint.AddComponent<TrafficPoliceCheckpoint>();
 
         GameObject booth = GameObject.CreatePrimitive(PrimitiveType.Cube);
         booth.name = "Traffic Police Booth";
-        booth.transform.position = position + new Vector3(city.roadWidth * 1.8f, 2f, 0f);
+        booth.transform.position = position + new Vector3(city.roadWidth * 1.15f, 2f, 0f);
         booth.transform.localScale = new Vector3(5f, 4f, 5f);
         SetColor(booth, new Color(0.18f, 0.31f, 0.39f));
         CreateLabel("Traffic Police Sign", position + Vector3.up * 6f, "DOCUMENT CHECK");
