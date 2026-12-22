@@ -366,8 +366,14 @@ namespace PakistanStreetRacing
             else if (rightLaneSafe && !leftLaneSafe)
                 avoidanceSteer = 1f;
             else
-                avoidanceSteer = leftClearance > rightClearance + 0.25f ? -1f
-                    : rightClearance > leftClearance + 0.25f ? 1f : preferredSide;
+            {
+                // Compare the weakest part of each merge corridor, not just the flank;
+                // a wide side gap is not useful if the diagonal entry path is tighter.
+                float leftLaneScore = Mathf.Min(leftClearance, leftForwardClearance);
+                float rightLaneScore = Mathf.Min(rightClearance, rightForwardClearance);
+                avoidanceSteer = leftLaneScore > rightLaneScore + 0.25f ? -1f
+                    : rightLaneScore > leftLaneScore + 0.25f ? 1f : preferredSide;
+            }
         }
 
         private bool IsRearPathClear()
