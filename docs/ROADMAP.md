@@ -176,3 +176,9 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: corrupt history JSON falls back safely; positions and elapsed times are normalized before persistence.
 - [x] Source: career HUD displays the latest recorded attempt; history is separate from progression rewards and cannot grant cash or unlocks.
 - [ ] Unity scene wiring and on-device history display validation.
+
+
+## Career HUD validation correction
+- [x] Fixed malformed career HUD string concatenation that stopped source validation.
+- [x] Updated garage transaction regression expectation to match the current non-negative upgrade-level guard.
+- [ ] Unity Editor compile and Android HUD layout validation remain pending.
