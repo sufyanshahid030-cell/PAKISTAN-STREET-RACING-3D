@@ -21,9 +21,34 @@ namespace PakistanStreetRacing
 
         private float elapsed;
         private TrafficSignalState state;
+        private static TrafficSignalController prioritySignal;
+        private static UnityEngine.Object priorityOwner;
 
-        public TrafficSignalState State => state;
-        public bool RequiresStop => state != TrafficSignalState.Green;
+        public TrafficSignalState State => prioritySignal != null
+            ? (prioritySignal == this ? TrafficSignalState.Green : TrafficSignalState.Red)
+            : state;
+        public bool RequiresStop => State != TrafficSignalState.Green;
+        public bool HasEmergencyPriority => prioritySignal == this;
+
+        public bool RequestEmergencyPriority(UnityEngine.Object owner)
+        {
+            if (owner == null) return false;
+            if (priorityOwner != null && priorityOwner != owner) return false;
+            priorityOwner = owner;
+            prioritySignal = this;
+            ApplyLampState();
+            return true;
+        }
+
+        public void ReleaseEmergencyPriority(UnityEngine.Object owner)
+        {
+            if (owner == null || priorityOwner != owner) return;
+            priorityOwner = null;
+            prioritySignal = null;
+            TrafficSignalController[] signals = FindObjectsOfType<TrafficSignalController>();
+            for (int i = 0; i < signals.Length; i++)
+                if (signals[i] != null) signals[i].ApplyLampState();
+        }
         public float CycleDuration => Mathf.Max(1f, greenDuration) + Mathf.Max(1f, yellowDuration) + Mathf.Max(1f, redDuration);
 
         private static float SafeDuration(float value, float fallback, float maximum)
@@ -71,6 +96,26 @@ namespace PakistanStreetRacing
             UpdateState(true);
         }
 
+        private void ApplyLampState()
+        {
+            TrafficSignalState visible = State;
+            if (greenLamp != null) greenLamp.SetActive(visible == TrafficSignalState.Green);
+            if (yellowLamp != null) yellowLamp.SetActive(visible == TrafficSignalState.Yellow);
+            if (redLamp != null) redLamp.SetActive(visible == TrafficSignalState.Red);
+        }
+
+        private void OnDisable()
+        {
+            if (prioritySignal == this)
+            {
+                prioritySignal = null;
+                priorityOwner = null;
+                TrafficSignalController[] signals = FindObjectsOfType<TrafficSignalController>();
+                for (int i = 0; i < signals.Length; i++)
+                    if (signals[i] != null) signals[i].ApplyLampState();
+            }
+        }
+
         private void UpdateState(bool force)
         {
             NormalizeSettings();
@@ -81,9 +126,7 @@ namespace PakistanStreetRacing
                 : TrafficSignalState.Red;
             if (!force && next == state) return;
             state = next;
-            if (greenLamp != null) greenLamp.SetActive(state == TrafficSignalState.Green);
-            if (yellowLamp != null) yellowLamp.SetActive(state == TrafficSignalState.Yellow);
-            if (redLamp != null) redLamp.SetActive(state == TrafficSignalState.Red);
+            ApplyLampState();
         }
     }
 }
