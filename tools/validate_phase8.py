@@ -53,6 +53,11 @@ if "session" in src:
                   "currentRoom = null", "int maximumPlayers = currentRoom != null ? currentRoom.maxPlayers : 8"):
         if token not in session:
             errors.append(f"room settings snapshot missing protection: {token}")
+        for token in ("public IReadOnlyList<MultiplayerPlayerRecord> Players",
+                  "new List<MultiplayerPlayerRecord>(players.Count)",
+                  "playerId = player.playerId", "isReady = player.isReady"):
+        if token not in session:
+            errors.append(f"roster snapshot protection missing: {token}")
     if "players.Count < 2" not in src["session"]:
         errors.append("race start must require at least two players")
     if "if (!players[i].isReady)" not in src["session"]:
