@@ -162,6 +162,10 @@ def test_every_city_generates_three_police_station_types_and_two_hospitals():
     assert "PoliceStationType.TrafficPolice" in builder
     assert "PoliceStationType.Commando" in builder
     assert "BuildHospitals(city)" in builder
+    assert "station.transform.localScale = Vector3.one" in builder
+    assert "hospital.transform.localScale = Vector3.one" in builder
+    assert "stationShell.transform.localScale = new Vector3(17f, 4f, 13f)" in builder
+    assert "hospitalShell.transform.localScale = new Vector3(23f, 6f, 17f)" in builder
     assert "HospitalType.Government" in builder
     assert "HospitalType.Private" in builder
     assert "PakistanRoadsideServiceBuilder.BuildCity(city);" in read("Assets/Editor/PakistanCityWorldBuilder.cs")
