@@ -9,6 +9,8 @@ namespace PakistanStreetRacing
         private const string PaintKey = "PSR_Garage_SelectedPaint";
         private const string VehiclePaintPrefix = "PSR_Garage_Paint_";
         private const string WheelFinishPrefix = "PSR_Garage_WheelFinish_";
+        private const string SpoilerPrefix = "PSR_Garage_Spoiler_";
+        private const string PlatePrefix = "PSR_Garage_Plate_";
         private const string OwnedPrefix = "PSR_Garage_Owned_";
         [SerializeField] private ArcadeVehicleController vehicleController;
         [SerializeField] private Renderer[] paintRenderers;
@@ -18,6 +20,8 @@ namespace PakistanStreetRacing
         [SerializeField] private int selectedVehicleIndex;
         [SerializeField] private int selectedPaintIndex;
         [SerializeField] private int selectedWheelFinishIndex;
+        [SerializeField] private int selectedSpoilerStyle;
+        [SerializeField] private string selectedPlateText = "PSR 0001";
         private MaterialPropertyBlock paintBlock;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
@@ -25,6 +29,8 @@ namespace PakistanStreetRacing
         public VehicleDefinition SelectedVehicle => GarageCatalog.GetVehicle(selectedVehicleIndex);
         public int SelectedPaintIndex => selectedPaintIndex;
         public int SelectedWheelFinishIndex => selectedWheelFinishIndex;
+        public int SelectedSpoilerStyle => selectedSpoilerStyle;
+        public string SelectedPlateText => selectedPlateText;
         public int SelectedVehicleIndex => selectedVehicleIndex;
         public bool SelectedVehicleOwned => IsOwned(selectedVehicleIndex);
         public int Cash => progression != null ? progression.Cash : 0;
@@ -41,6 +47,7 @@ namespace PakistanStreetRacing
             if (!IsOwned(selectedVehicleIndex)) selectedVehicleIndex = 60;
             LoadPaintForSelectedVehicle(true);
             LoadWheelFinishForSelectedVehicle();
+            LoadCosmeticsForSelectedVehicle();
             if (PlayerPrefs.GetInt(SelectedKey, -1) != selectedVehicleIndex) PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
             PlayerPrefs.SetInt(PaintKey, selectedPaintIndex);
             PlayerPrefs.Save();
@@ -112,6 +119,8 @@ namespace PakistanStreetRacing
             SaveSelectedPaint();
             ApplyPaint();
             ApplyWheelFinish();
+            ApplySpoilerStyle();
+            ApplyPlateText();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
         }
 
@@ -121,6 +130,36 @@ namespace PakistanStreetRacing
             SaveSelectedWheelFinish();
             ApplyWheelFinish();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
+public void SelectSpoilerStyle(int index)
+        {
+            selectedSpoilerStyle = (index % 5 + 5) % 5;
+            PlayerPrefs.SetInt(SpoilerPrefix + SelectedVehicle.id, selectedSpoilerStyle);
+            PlayerPrefs.Save();
+            ApplySpoilerStyle();
+            SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
+        public void SetPlateText(string value)
+        {
+            selectedPlateText = SanitizePlate(value);
+            PlayerPrefs.SetString(PlatePrefix + SelectedVehicle.id, selectedPlateText);
+            PlayerPrefs.Save();
+            ApplyPlateText();
+            SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
+        private static string SanitizePlate(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return "PSR 0001";
+            System.Text.StringBuilder result = new System.Text.StringBuilder(8);
+            for (int i = 0; i < value.Length && result.Length < 8; i++)
+            {
+                char ch = char.ToUpperInvariant(value[i]);
+                if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == ' ' || ch == '-') result.Append(ch);
+            }
+            return result.Length == 0 ? "PSR 0001" : result.ToString();
         }
 
         public void Configure(ArcadeVehicleController controller, Renderer[] renderers)
@@ -156,6 +195,15 @@ namespace PakistanStreetRacing
             }
         }
 
+private void LoadCosmeticsForSelectedVehicle()
+        {
+            string id = SelectedVehicle.id;
+            selectedSpoilerStyle = Mathf.Clamp(PlayerPrefs.GetInt(SpoilerPrefix + id, 0), 0, 4);
+            selectedPlateText = SanitizePlate(PlayerPrefs.GetString(PlatePrefix + id, "PSR " + (selectedVehicleIndex + 1).ToString("0000")));
+            PlayerPrefs.SetString(PlatePrefix + id, selectedPlateText);
+            PlayerPrefs.Save();
+        }
+
         private void SaveSelectedWheelFinish()
         {
             PlayerPrefs.SetInt(WheelFinishPrefix + SelectedVehicle.id, selectedWheelFinishIndex);
@@ -182,6 +230,16 @@ namespace PakistanStreetRacing
             ApplyPaint();
             ApplyWheelFinish();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
+private void ApplySpoilerStyle()
+        {
+            if (carVisual != null) carVisual.SetSpoilerStyle(selectedSpoilerStyle);
+        }
+
+        private void ApplyPlateText()
+        {
+            if (carVisual != null) carVisual.SetPlateText(selectedPlateText);
         }
 
         private void ApplyWheelFinish()
