@@ -51,8 +51,14 @@ public static class PakistanCityVisualDetailBuilder
             Renderer renderer = road.GetComponent<Renderer>();
             if (renderer == null) continue;
             renderer.sharedMaterial = asphaltSurface;
-            renderer.sharedMaterial.mainTextureScale = road.transform.localScale.x > road.transform.localScale.z
+            Vector2 tiling = road.transform.localScale.x > road.transform.localScale.z
                 ? new Vector2(75f, 3f) : new Vector2(3f, 75f);
+            MaterialPropertyBlock properties = new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(properties);
+            Vector4 textureTransform = new Vector4(tiling.x, tiling.y, 0f, 0f);
+            properties.SetVector("_BaseMap_ST", textureTransform);
+            properties.SetVector("_MainTex_ST", textureTransform);
+            renderer.SetPropertyBlock(properties);
             GameObjectUtility.SetStaticEditorFlags(road,
                 StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
         }
@@ -79,7 +85,7 @@ public static class PakistanCityVisualDetailBuilder
             for (int y = 0; y < resolution; y++)
             for (int x = 0; x < resolution; x++)
             {
-                uint hash = (uint)(x * 374761393 + y * 668265263);
+                uint hash = (uint)x * 374761393u + (uint)y * 668265263u;
                 hash = (hash ^ (hash >> 13)) * 1274126177u;
                 hash ^= hash >> 16;
                 int grain = (int)(hash & 15u) - 7;
