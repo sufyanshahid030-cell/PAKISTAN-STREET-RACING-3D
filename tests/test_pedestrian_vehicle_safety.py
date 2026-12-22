@@ -11,7 +11,7 @@ class PedestrianSafetyTests(unittest.TestCase):
         cls.source = SOURCE.read_text(encoding="utf-8")
 
     def test_pedestrian_detects_approaching_drivable_vehicles(self):
-        self.assertIn("Physics.SphereCastNonAlloc", self.source)
+        self.assertIn("Physics.OverlapSphereNonAlloc", self.source)
         self.assertIn("GetComponentInParent<ArcadeVehicleController>()", self.source)
         self.assertIn("vehicle.SpeedKph > 2f", self.source)
 
@@ -27,7 +27,9 @@ class PedestrianSafetyTests(unittest.TestCase):
 
     def test_pedestrian_obstacle_detection_is_configurable(self):
         self.assertIn("obstacleDetectionDistance", self.source)
-        self.assertIn("obstacleDetectionRadius", self.source)
+        self.assertIn("obstacleDetectionDistance", self.source)
+        self.assertIn("Vector3.Dot(velocity.normalized, toPedestrian.normalized)", self.source)
+        self.assertIn("closing > 0.25f", self.source)
 
 
 if __name__ == "__main__":
