@@ -62,6 +62,40 @@ for key, tokens in checks.items():
         if token not in src[key]:
             errors.append(f"{key} missing driving contract: {token}")
 
+def extract_method(source, signature):
+    start = source.find(signature)
+    if start < 0:
+        return ""
+    opening = source.find("{", start)
+    if opening < 0:
+        return ""
+    depth = 0
+    for index in range(opening, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return source[opening:index + 1]
+    return ""
+
+
+if "mobile" in src:
+    mobile = src["mobile"]
+    focus = extract_method(mobile, "private void OnApplicationFocus(bool hasFocus)")
+    pause = extract_method(mobile, "private void OnApplicationPause(bool paused)")
+    refresh = extract_method(mobile, "private void RefreshApplicationInputState()")
+    suppress = extract_method(mobile, "private void SetInputSuppressed(bool suppressed)")
+    if "applicationFocused = hasFocus;" not in focus or "RefreshApplicationInputState();" not in focus:
+        errors.append("Android focus callback must update focus state and recompute input suppression")
+    if "applicationPaused = paused;" not in pause or "RefreshApplicationInputState();" not in pause:
+        errors.append("Android pause callback must update pause state and recompute input suppression")
+    if "SetInputSuppressed(!applicationFocused || applicationPaused);" not in refresh:
+        errors.append("mobile input must remain suppressed while either unfocused or paused")
+    if "if (inputSuppressed) ReleaseAll();" not in suppress:
+        errors.append("entering mobile input suppression must release every held control")
+
+
 if "vehicle" in src:
     vehicle = src["vehicle"]
     if vehicle.count("float planarSpeed = planarVelocity.magnitude;") != 1:
