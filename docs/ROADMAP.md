@@ -104,3 +104,5 @@
 
 ## Definition of done
 A phase is complete only after its code exists, relevant checks pass, and device/Unity validation is recorded. Documentation or placeholder assets alone do not count as a finished feature.
+
+- [x] Source: traffic AI obstacle and side-clearance casts explicitly ignore trigger volumes; saturated NonAlloc hit buffers fall back to complete casts so dense traffic does not silently miss obstacles.
