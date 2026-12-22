@@ -210,17 +210,24 @@ namespace PakistanStreetRacing
             Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
             int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward,
                 obstacleHits, obstacleDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            RaycastHit[] hits = obstacleHits;
+            if (hitCount >= obstacleHits.Length)
+            {
+                hits = Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward,
+                    obstacleDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                hitCount = hits.Length;
+            }
             TrafficSignalController nearestSignal = null;
             float nearestDistance = float.PositiveInfinity;
             for (int i = 0; i < hitCount; i++)
             {
-                Collider hitCollider = obstacleHits[i].collider;
+                Collider hitCollider = hits[i].collider;
                 if (hitCollider == null || hitCollider.transform.IsChildOf(transform) ||
                     transform.IsChildOf(hitCollider.transform)) continue;
                 TrafficSignalController signal = hitCollider.GetComponentInParent<TrafficSignalController>();
-                if (signal == null || obstacleHits[i].distance >= nearestDistance) continue;
+                if (signal == null || hits[i].distance >= nearestDistance) continue;
                 nearestSignal = signal;
-                nearestDistance = obstacleHits[i].distance;
+                nearestDistance = hits[i].distance;
             }
             return nearestSignal;
         }
