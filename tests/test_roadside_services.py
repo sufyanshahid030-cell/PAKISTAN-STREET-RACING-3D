@@ -136,3 +136,56 @@ def test_police_checkpoint_has_detailed_booth_barrier_cones_and_warning_beacons(
     assert "vehicle.SetTrafficStop(true)" in police
     assert "documents.AllClear" in police
     assert "vehicle.SetTrafficStop(false)" in police
+
+
+def test_speeding_through_checkpoint_triggers_police_pursuit_and_station_arrest():
+    checkpoint = read("Assets/Scripts/World/TrafficPoliceCheckpoint.cs")
+    pursuit = read("Assets/Scripts/World/PolicePursuitController.cs")
+    station = read("Assets/Scripts/World/PoliceStationFacility.cs")
+    assert "evasionSpeedKph" in checkpoint
+    assert "found.SpeedKph >= evasionSpeedKph" in checkpoint
+    assert "pursuit.StartPursuit(found)" in checkpoint
+    assert "POLICE PURSUIT" in pursuit
+    assert "target.SetTrafficStop(true)" in pursuit
+    assert "ArrestAtStation()" in pursuit
+    assert "body.position = destination.position" in pursuit
+    assert "ReleaseAtStation()" in pursuit
+    assert "ReleasePlayer()" in station
+
+
+def test_every_city_generates_three_police_station_types_and_two_hospitals():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    assert "BuildPoliceStations(city)" in builder
+    assert "PoliceStationType.PunjabPolice" in builder
+    assert "PoliceStationType.TrafficPolice" in builder
+    assert "PoliceStationType.Commando" in builder
+    assert "BuildHospitals(city)" in builder
+    assert "HospitalType.Government" in builder
+    assert "HospitalType.Private" in builder
+    assert "PakistanRoadsideServiceBuilder.BuildCity(city);" in read("Assets/Editor/PakistanCityWorldBuilder.cs")
+
+
+def test_hospital_checkup_treatment_surgery_and_crash_injury_system():
+    medical = read("Assets/Scripts/World/PlayerMedicalProfile.cs")
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    prototype = read("Assets/Editor/PrototypeSceneBuilder.cs")
+    assert "OnCollisionEnter(Collision collision)" in medical
+    assert "RegisterCrashInjury" in medical
+    assert "PerformSurgery()" in medical
+    assert "public bool Checkup()" in hospital
+    assert "public bool Treat()" in hospital
+    assert "public bool Surgery()" in hospital
+    assert "DOCTOR CHECKUP" in hud
+    assert "EMERGENCY TREATMENT" in hud
+    assert "SURGERY / OPERATION" in hud
+    assert "AddComponent<PlayerMedicalProfile>()" in prototype
+
+
+def test_city_gameplay_contract_includes_police_and_hospital_features():
+    contract = read("Assets/Scripts/World/PakistanCityExperienceContract.cs")
+    for feature in ("Police Evasion Pursuit and Arrest",
+                    "Punjab Police, Traffic Police and Commando Stations",
+                    "Government and Private Hospitals",
+                    "Hospital Checkup, Emergency Treatment and Surgery"):
+        assert feature in contract
