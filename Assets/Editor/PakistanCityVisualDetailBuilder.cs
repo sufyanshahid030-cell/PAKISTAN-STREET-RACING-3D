@@ -17,6 +17,8 @@ public static class PakistanCityVisualDetailBuilder
     private static Material trunk;
     private static Material lampGlow;
     private static Material asphaltSurface;
+    private static Material signalHousing;
+    private static Material signalPole;
     private static readonly Dictionary<string, Material> MaterialCache = new Dictionary<string, Material>();
 
     public static void BuildCity(PakistanStreetRacing.PakistanCityDefinition city)
@@ -35,6 +37,7 @@ public static class PakistanCityVisualDetailBuilder
         ApplyRoadSurfaceMaterials();
         BuildArterialMarkings(city, half, roadHalf);
         BuildIntersectionMarkings(city, roadHalf);
+        BuildTrafficSignals(city, roadHalf);
         BuildStreetFurniture(city, half, roadHalf);
         BuildPerimeterGreenery(city, half);
         BuildBuildingFacadeDetails(city);
@@ -159,6 +162,64 @@ public static class PakistanCityVisualDetailBuilder
             Cube("Arterial Stop Line EW", new Vector3(side * stopOffset, y, 0f),
                 new Vector3(0.32f, 0.035f, crossingWidth + 2f), asphaltMarking);
         }
+    }
+
+    private static void BuildTrafficSignals(PakistanStreetRacing.PakistanCityDefinition city, float roadHalf)
+    {
+        signalHousing = MakeMaterial("PSR Traffic Signal Housing", new Color(0.055f, 0.065f, 0.07f), 0.72f);
+        signalPole = MakeMaterial("PSR Traffic Signal Pole", new Color(0.16f, 0.17f, 0.18f), 0.78f);
+        Material red = MakeEmissiveMaterial("PSR Traffic Signal Red", new Color(1f, 0.025f, 0.012f));
+        Material yellow = MakeEmissiveMaterial("PSR Traffic Signal Yellow", new Color(1f, 0.58f, 0.015f));
+        Material green = MakeEmissiveMaterial("PSR Traffic Signal Green", new Color(0.02f, 0.95f, 0.12f));
+        float stopOffset = Mathf.Max(2f, roadHalf - 1.2f);
+        float poleOffset = roadHalf + 2.3f;
+        float laneWidth = city.roadWidth * 0.72f;
+
+        // Two opposing approaches share a phase; cross traffic starts red while they pass.
+        BuildTrafficSignalApproach("Northbound", new Vector3(0f, 0f, -stopOffset),
+            new Vector3(laneWidth, 1.2f, 0.42f), new Vector3(-poleOffset, 0f, -stopOffset), 0f, red, yellow, green);
+        BuildTrafficSignalApproach("Southbound", new Vector3(0f, 0f, stopOffset),
+            new Vector3(laneWidth, 1.2f, 0.42f), new Vector3(poleOffset, 0f, stopOffset), 0f, red, yellow, green);
+        BuildTrafficSignalApproach("Eastbound", new Vector3(-stopOffset, 0f, 0f),
+            new Vector3(0.42f, 1.2f, laneWidth), new Vector3(-stopOffset, 0f, poleOffset), 15f, red, yellow, green);
+        BuildTrafficSignalApproach("Westbound", new Vector3(stopOffset, 0f, 0f),
+            new Vector3(0.42f, 1.2f, laneWidth), new Vector3(stopOffset, 0f, -poleOffset), 15f, red, yellow, green);
+    }
+
+    private static void BuildTrafficSignalApproach(string approach, Vector3 stopPosition, Vector3 stopColliderSize,
+        Vector3 polePosition, float phaseOffset, Material red, Material yellow, Material green)
+    {
+        GameObject stopLine = new GameObject("Traffic Signal Stop Line - " + approach);
+        stopLine.transform.position = stopPosition + Vector3.up * 0.6f;
+        BoxCollider detection = stopLine.AddComponent<BoxCollider>();
+        detection.size = stopColliderSize;
+        detection.isTrigger = false;
+        TrafficSignalController controller = stopLine.AddComponent<TrafficSignalController>();
+
+        GameObject pole = new GameObject("Traffic Signal Pole - " + approach);
+        pole.transform.position = polePosition;
+        Cylinder(pole.transform, "Signal Support Pole", new Vector3(0f, 2.2f, 0f),
+            new Vector3(0.16f, 2.2f, 0.16f), signalPole);
+        CubeChild(pole.transform, "Signal Head Housing", new Vector3(0f, 4.15f, 0f),
+            new Vector3(0.78f, 2.15f, 0.48f), signalHousing);
+
+        GameObject redLamp = CreateSignalLamp(pole.transform, "Red Signal Lamp", new Vector3(0f, 4.78f, -0.255f), red);
+        GameObject yellowLamp = CreateSignalLamp(pole.transform, "Yellow Signal Lamp", new Vector3(0f, 4.15f, -0.255f), yellow);
+        GameObject greenLamp = CreateSignalLamp(pole.transform, "Green Signal Lamp", new Vector3(0f, 3.52f, -0.255f), green);
+        controller.Configure(12f, 3f, 12f, greenLamp, yellowLamp, redLamp, phaseOffset);
+    }
+
+    private static GameObject CreateSignalLamp(Transform parent, string name, Vector3 localPosition, Material material)
+    {
+        GameObject lamp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        lamp.name = name;
+        lamp.transform.SetParent(parent, false);
+        lamp.transform.localPosition = localPosition;
+        lamp.transform.localScale = Vector3.one * 0.38f;
+        Renderer renderer = lamp.GetComponent<Renderer>();
+        if (renderer != null) renderer.sharedMaterial = material;
+        PrepareDecorative(lamp);
+        return lamp;
     }
 
     private static void BuildStreetFurniture(PakistanStreetRacing.PakistanCityDefinition city, float half, float roadHalf)
