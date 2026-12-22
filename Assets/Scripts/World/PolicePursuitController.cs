@@ -20,6 +20,8 @@ namespace PakistanStreetRacing
         private AudioSource siren;
         private Light redBeacon;
         private Light blueBeacon;
+        private Renderer redBeaconRenderer;
+        private Renderer blueBeaconRenderer;
         private float arrestTimer;
         private bool active;
         private bool arrested;
@@ -90,7 +92,12 @@ namespace PakistanStreetRacing
             Collider collider = beacon.GetComponent<Collider>();
             if (collider != null) Destroy(collider);
             Renderer renderer = beacon.GetComponent<Renderer>();
-            if (renderer != null) renderer.material.color = color;
+            if (renderer != null)
+            {
+                renderer.material.color = color;
+                if (label.Contains("Red")) redBeaconRenderer = renderer;
+                else if (label.Contains("Blue")) blueBeaconRenderer = renderer;
+            }
             Light light = beacon.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = color;
@@ -190,6 +197,8 @@ namespace PakistanStreetRacing
             bool redOn = Mathf.Sin(Time.time * 18f) > 0f;
             if (redBeacon != null) redBeacon.enabled = redOn;
             if (blueBeacon != null) blueBeacon.enabled = !redOn;
+            if (redBeaconRenderer != null) redBeaconRenderer.enabled = redOn;
+            if (blueBeaconRenderer != null) blueBeaconRenderer.enabled = !redOn;
         }
 
         private void CleanupCruiser()
