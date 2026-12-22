@@ -32,6 +32,8 @@ namespace PakistanStreetRacing
         private bool raceStarted;
         private bool finished;
         private bool rewardGranted;
+        private bool lastRaceRewardApplied;
+        public bool LastRaceRewardApplied => lastRaceRewardApplied;
         private bool careerRewardsEnabled = true;
 
         public float ElapsedSeconds => elapsed;
@@ -213,10 +215,8 @@ namespace PakistanStreetRacing
                     Status = "FINISH — " + FormatTime(elapsed);
                     if (!rewardGranted)
                     {
-                        if (careerRewardsEnabled && progression != null)
-                        {
-                            progression.AwardRace(500, 25);
-                        }
+                        lastRaceRewardApplied = careerRewardsEnabled && progression != null &&
+                            progression.AwardRaceResult(GetRacePosition(player));
                         rewardGranted = true;
                     }
                 }
@@ -269,6 +269,7 @@ namespace PakistanStreetRacing
             currentLap = 1;
             finished = false;
             rewardGranted = false;
+            lastRaceRewardApplied = false;
             Status = raceStarted ? "RACE IN PROGRESS" : "GET READY";
             competitors.Clear();
             if (player != null)
