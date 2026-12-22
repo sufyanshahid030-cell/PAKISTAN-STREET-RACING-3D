@@ -532,3 +532,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Each vehicle prefab can tune its own forward ratios, final-drive ratio, reverse ratio and shift thresholds in the Inspector. A runtime configuration method accepts a vehicle-specific ratio array; no universal vehicle database values are fabricated.
 - RPM is bounded around the configured redline and the limiter progressively cuts engine torque above its start threshold. Gear ratios determine the gear-specific speed ceiling and torque multiplication.
 - This remains an arcade drivetrain model, not a full simulation of clutch temperature/wear, engine stall, gearbox damage, synchronisers or torque-converter slip. Verify each car's ratios, manual controls and limiter response in Unity and on Android before release.
+
+
+### Engine ignition, starter, start/stop and manual stall pass
+- Every drivable vehicle now receives an engine-state controller with Off, Starting, Running and Stalled states. Existing gameplay compatibility is preserved by defaulting spawned vehicles to Running; the player can stop and restart the engine from the mobile driving HUD.
+- Starting runs a short crank interval before drive torque is enabled. A generated starter-crank sound plays on the Starting transition, and the engine loop is muted while the engine is Off or Stalled. The transmission RPM display shows a low cranking RPM while Starting and zero while Off/Stalled.
+- Engine stop is rejected while the vehicle is moving. Optional manual-transmission stall logic detects sustained throttle lugging at very low speed with the clutch released; automatic mode is excluded. The stall detector is configurable and can be disabled per vehicle.
+- This is a gameplay ignition model: battery charge, starter wear, key animation, fuel-system integration and vehicle-specific recorded starter sounds are not included. Unity compilation, runtime testing and Android touch/audio verification remain pending.
