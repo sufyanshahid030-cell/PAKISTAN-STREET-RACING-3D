@@ -93,8 +93,12 @@ namespace PakistanStreetRacing
             AudioSource source = root.AddComponent<AudioSource>();
             source.clip = CreateSirenClip();
             source.loop = true;
-            source.volume = 0.28f;
-            source.spatialBlend = 0f;
+            source.volume = 0.42f;
+            source.spatialBlend = 1f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = 8f;
+            source.maxDistance = 110f;
+            source.dopplerLevel = 0.15f;
             source.Play();
             siren = source;
         }
