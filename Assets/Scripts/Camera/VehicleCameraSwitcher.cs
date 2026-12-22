@@ -13,19 +13,26 @@ namespace PakistanStreetRacing
         public void ToggleCamera() { SetCockpit(!IsCockpitView); }
         public void SetCockpit(bool cockpit)
         {
-            IsCockpitView = cockpit;
-            if (chaseCamera != null) chaseCamera.enabled = !cockpit;
-            if (cockpitCamera != null) cockpitCamera.enabled = cockpit;
-            if (chaseCamera != null)
-            {
-                AudioListener listener = chaseCamera.GetComponent<AudioListener>();
-                if (listener != null) listener.enabled = !cockpit;
-            }
-            if (cockpitCamera != null)
-            {
-                AudioListener listener = cockpitCamera.GetComponent<AudioListener>();
-                if (listener != null) listener.enabled = cockpit;
-            }
+            // A single camera cannot represent two views. Prefer the chase camera
+            // when both references accidentally point to the same object.
+            if (chaseCamera != null && chaseCamera == cockpitCamera)
+                cockpitCamera = null;
+
+            // Always leave an available view active if one camera reference is missing.
+            bool useCockpit = cockpit && cockpitCamera != null;
+            if (chaseCamera == null && cockpitCamera != null)
+                useCockpit = true;
+
+            IsCockpitView = useCockpit;
+            if (chaseCamera != null) chaseCamera.enabled = !useCockpit;
+            if (cockpitCamera != null) cockpitCamera.enabled = useCockpit;
+
+            AudioListener chaseListener = chaseCamera != null
+                ? chaseCamera.GetComponent<AudioListener>() : null;
+            AudioListener cockpitListener = cockpitCamera != null
+                ? cockpitCamera.GetComponent<AudioListener>() : null;
+            if (chaseListener != null) chaseListener.enabled = !useCockpit;
+            if (cockpitListener != null) cockpitListener.enabled = useCockpit;
         }
     }
 }
