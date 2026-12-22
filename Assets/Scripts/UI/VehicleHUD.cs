@@ -13,6 +13,7 @@ namespace PakistanStreetRacing
         private VehicleTransmissionController transmission;
         private VehicleEngineController engine;
         private FuelTankController fuelTank;
+        private VehicleLightingController lighting;
 
         public void Configure(ArcadeVehicleController targetVehicle, MobileVehicleInput targetInput, Text targetSpeedText)
         {
@@ -27,6 +28,7 @@ namespace PakistanStreetRacing
             transmission = GetComponent<VehicleTransmissionController>();
             engine = GetComponent<VehicleEngineController>();
             fuelTank = GetComponent<FuelTankController>();
+            lighting = GetComponent<VehicleLightingController>();
         }
 
         private void Update()
@@ -104,6 +106,24 @@ namespace PakistanStreetRacing
                     GUI.color = new Color(1f, 0.25f, 0.15f);
                     GUI.Label(new Rect(Screen.width - 205f, 236f, 205f, 22f), "RPM LIMITER ACTIVE");
                 }
+            }
+            if (lighting != null)
+            {
+                GUI.color = lighting.HeadlightsOn ? new Color(1f, 0.9f, 0.35f) : Color.white;
+                if (GUI.Button(new Rect(12f, Screen.height - 124f, 92f, 30f), lighting.HeadlightsOn ? "LIGHTS ON" : "HEADLIGHTS"))
+                    lighting.ToggleHeadlights();
+                GUI.color = lighting.HazardsOn ? new Color(1f, 0.55f, 0.15f) : Color.white;
+                if (GUI.Button(new Rect(110f, Screen.height - 124f, 82f, 30f), "HAZARDS"))
+                    lighting.ToggleHazards();
+                GUI.color = lighting.LeftIndicatorOn ? new Color(1f, 0.65f, 0.15f) : Color.white;
+                if (GUI.Button(new Rect(12f, Screen.height - 88f, 88f, 30f), "LEFT TURN"))
+                    lighting.ToggleLeftIndicator();
+                GUI.color = lighting.RightIndicatorOn ? new Color(1f, 0.65f, 0.15f) : Color.white;
+                if (GUI.Button(new Rect(106f, Screen.height - 88f, 88f, 30f), "RIGHT TURN"))
+                    lighting.ToggleRightIndicator();
+                GUI.color = Color.white;
+                if (GUI.Button(new Rect(12f, Screen.height - 52f, 182f, 42f), "HORN"))
+                    lighting.Honk();
             }
             GUI.color = Color.white;
         }
