@@ -7,6 +7,7 @@
 
 ## Phase 1 — Driving vertical slice
 - [x] Source: Rigidbody-based car controller.
+- [x] Source: repaired malformed Awake/OnValidate blocks in vehicle, nitro and camera controllers that prevented C# compilation; initialization restored and static regression checks added.
 - [x] Source: touch input bridge and hold controls (steer/throttle/brake/reverse/handbrake).
 - [x] Source: chase and cockpit camera switching.
 - [x] Source: camera follow collision recovery and validated tuning; malformed C# validation declarations corrected with a regression check.
