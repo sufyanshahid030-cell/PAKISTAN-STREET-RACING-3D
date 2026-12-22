@@ -396,3 +396,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - The player can use hospital checkup, treatment, surgery, recovery and fit-to-leave discharge controls while walking; the same HUD exposes arrest case booking and custody release at the assigned station.
 - Hospital and station proximity is detected by the on-foot character, rather than relying only on the disabled vehicle collider. Wallet charging continues through the player's vehicle progression component.
 - Unity trigger/collider behaviour and the full exit/enter/booking flow still require Editor and Android device testing.
+
+
+### Checkpoint inspection safety gate
+- The checkpoint no longer exposes or accepts fine payment as soon as a vehicle enters. The driver must stop and complete the configured document-inspection duration first.
+- Accelerating during inspection resets the inspection timer and clears its completion state. Fine payment becomes available only after the inspection completes and missing documents are confirmed.
+- Inspection state and the previous receipt are reset between vehicles. This prevents premature payment and stale receipt display.
