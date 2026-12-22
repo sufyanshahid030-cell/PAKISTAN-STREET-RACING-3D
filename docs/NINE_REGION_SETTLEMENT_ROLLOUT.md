@@ -145,3 +145,9 @@ The player progression profile has an always-on unlimited-cash mode: the cash di
 - A speed-scaled procedural walk cycle animates both arms and legs while moving; the character returns to a neutral pose when stationary.
 - Android on-foot movement now has a four-direction touch pad using repeat-press input. Desktop keyboard movement remains available.
 - These are placeholder procedural animations and UI controls. They still need Unity compilation, Play Mode checks, and touch testing on the target Android device; they are not motion-captured character animation.
+
+
+### Traffic signal visual and AI compliance pass
+- Every generated city visual-detail pass now adds four approach-specific traffic signal heads, emissive red/yellow/green lamps, and timed opposing/cross-traffic phases.
+- Each approach has a non-trigger stop-line collider carrying `TrafficSignalController`, so `WaypointAIDriver` can detect the signal and brake before treating it as a generic obstacle.
+- Signal geometry is procedural greybox content; approach lane alignment, player stopping distance, signal timing, and visual visibility still require Unity Play Mode/device validation.
