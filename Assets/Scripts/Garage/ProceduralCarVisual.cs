@@ -9,6 +9,8 @@ namespace PakistanStreetRacing
         private readonly List<Renderer> paintParts = new List<Renderer>();
         private readonly List<Renderer> wheelFinishParts = new List<Renderer>();
         private readonly List<Renderer> spoilerPaintParts = new List<Renderer>();
+        private readonly List<Renderer> glassParts = new List<Renderer>();
+        private Transform underglowRoot;
         private Transform spoilerRoot;
         private TextMesh frontPlateText;
         private TextMesh rearPlateText;
@@ -18,12 +20,14 @@ namespace PakistanStreetRacing
         private MaterialPropertyBlock colorBlock;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
         private static Material bodyPaintMaterial;
         private static Material glassMaterial;
         private static Material rubberMaterial;
         private static Material alloyMaterial;
         private static Material headlampMaterial;
         private static Material tailLampMaterial;
+        private static Material underglowMaterial;
         private string builtStyle = string.Empty;
 
         private void Awake()
@@ -41,6 +45,45 @@ namespace PakistanStreetRacing
         {
             for (int i = 0; i < wheelFinishParts.Count; i++)
                 if (wheelFinishParts[i] != null) SetRendererColor(wheelFinishParts[i], finish);
+        }
+
+        public void SetWindowTint(Color tint)
+        {
+            for (int i = 0; i < glassParts.Count; i++)
+                if (glassParts[i] != null) SetRendererColor(glassParts[i], tint);
+        }
+
+        public void SetUnderglow(Color glow)
+        {
+            if (visualRoot == null) return;
+            if (underglowRoot != null) DestroyObject(underglowRoot.gameObject);
+            underglowRoot = null;
+            if (glow.a <= 0.01f) return;
+            underglowRoot = new GameObject("Underglow Lighting").transform;
+            underglowRoot.SetParent(visualRoot, false);
+            CreateUnderglowPart("Underglow Left", new Vector3(-bodyWidth * 0.47f, -0.235f, 0f), new Vector3(0.045f, 0.025f, bodyLength * 0.68f), glow);
+            CreateUnderglowPart("Underglow Right", new Vector3(bodyWidth * 0.47f, -0.235f, 0f), new Vector3(0.045f, 0.025f, bodyLength * 0.68f), glow);
+            CreateUnderglowPart("Underglow Front", new Vector3(0f, -0.235f, bodyLength * 0.47f), new Vector3(bodyWidth * 0.62f, 0.025f, 0.045f), glow);
+            CreateUnderglowPart("Underglow Rear", new Vector3(0f, -0.235f, -bodyLength * 0.47f), new Vector3(bodyWidth * 0.62f, 0.025f, 0.045f), glow);
+        }
+
+        private void CreateUnderglowPart(string label, Vector3 position, Vector3 scale, Color glow)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = label;
+            part.transform.SetParent(underglowRoot, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = scale;
+            Renderer renderer = part.GetComponent<Renderer>();
+            if (underglowMaterial != null) renderer.sharedMaterial = underglowMaterial;
+            if (colorBlock == null) colorBlock = new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(colorBlock);
+            colorBlock.SetColor(BaseColorId, glow);
+            colorBlock.SetColor(LegacyColorId, glow);
+            colorBlock.SetColor(EmissionColorId, glow * 2.2f);
+            renderer.SetPropertyBlock(colorBlock);
+            Collider collider = part.GetComponent<Collider>();
+            if (collider != null) DestroyObject(collider);
         }
 
         public void SetPlateText(string value)
@@ -154,6 +197,7 @@ namespace PakistanStreetRacing
             paintParts.Clear();
             wheelFinishParts.Clear();
             spoilerPaintParts.Clear();
+            glassParts.Clear();
 
             CreatePart("Lower Body", PrimitiveType.Cube, new Vector3(0f, 0.02f, 0f), new Vector3(width, 0.48f, length), bodyColor, true);
             CreatePart("Front Bonnet", PrimitiveType.Cube, new Vector3(0f, 0.31f, length * 0.34f), new Vector3(width * 0.91f, 0.13f, length * 0.25f), bodyColor, true);
@@ -285,6 +329,8 @@ namespace PakistanStreetRacing
             alloyMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Machined Alloy", 0.88f, 0.78f);
             headlampMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Headlamp Lens", 0.28f, 0.9f);
             tailLampMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Tail Lamp Lens", 0.18f, 0.82f);
+            underglowMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Underglow Emission", 0.05f, 0.95f);
+            if (underglowMaterial != null && underglowMaterial.HasProperty("_EmissionColor")) { underglowMaterial.EnableKeyword("_EMISSION"); underglowMaterial.SetColor("_EmissionColor", Color.white * 2f); }
             SetEmission(headlampMaterial, new Color(1f, 0.82f, 0.48f), 0.8f);
             SetEmission(tailLampMaterial, new Color(1f, 0.018f, 0.008f), 0.45f);
         }
@@ -349,6 +395,7 @@ namespace PakistanStreetRacing
             if (surface != null) renderer.sharedMaterial = surface;
             SetRendererColor(renderer, color);
             if (paintable) paintParts.Add(renderer);
+            if (label.IndexOf("Glass", System.StringComparison.OrdinalIgnoreCase) >= 0 || label.IndexOf("Windshield", System.StringComparison.OrdinalIgnoreCase) >= 0) glassParts.Add(renderer);
             Collider collider = part.GetComponent<Collider>();
             if (collider != null) DestroyObject(collider);
             return renderer;
