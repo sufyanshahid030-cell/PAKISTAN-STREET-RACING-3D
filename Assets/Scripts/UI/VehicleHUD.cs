@@ -120,6 +120,7 @@ namespace PakistanStreetRacing
                 GUI.color = lighting.HighBeamOn ? new Color(0.45f, 0.8f, 1f) : Color.white;
                 if (GUI.Button(new Rect(204f, Screen.height - 124f, 92f, 30f), lighting.HighBeamOn ? "HIGH BEAM" : "LOW BEAM"))
                 if (GUI.Button(new Rect(204f, Screen.height - 88f, 92f, 30f), lighting.FogLightsOn ? "FOG LIGHTS ON" : "FOG LIGHTS")) lighting.ToggleFogLights();
+                if (GUI.Button(new Rect(204f, Screen.height - 52f, 92f, 30f), lighting.AutomaticHeadlightsOn ? (lighting.AutomaticHeadlightsActive ? "AUTO LIGHTS ON" : "AUTO LIGHTS") : "AUTO LIGHTS OFF")) lighting.ToggleAutomaticHeadlights();
                     lighting.ToggleHighBeam();
                 GUI.color = lighting.HazardsOn ? new Color(1f, 0.55f, 0.15f) : Color.white;
                 if (GUI.Button(new Rect(110f, Screen.height - 124f, 82f, 30f), "HAZARDS"))
