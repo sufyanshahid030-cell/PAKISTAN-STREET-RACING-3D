@@ -481,3 +481,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Every generated city already has TyreAndPuncture, SpareParts and Workshop shop categories in its shared shop roster. These locations now receive a VehicleWorkshopService component.
 - A car must be within 28 metres of the service point and stopped at or below 1.5 km/h. The player can pay for body repair, tyre replacement or a combined full service. The on-foot HUD can service the parked car without losing the vehicle's condition profile.
 - Service prices are calculated from missing condition and charged through PlayerProgression. Unity collision tuning, actual trigger overlap, vehicle swapping and phone controls still require in-Editor/device testing; this is not a claim of verified physical tyre simulation or detailed mechanic animations.
+
+
+### Vehicle maintenance receipt history
+- Successful body repairs, tyre replacements and combined full services now create a local receipt containing receipt number, workshop, vehicle ID, service type, amount and timestamp.
+- The latest 40 receipts are retained across sessions. Vehicle and on-foot service panels show the latest receipt, total receipt count and cumulative maintenance spending.
+- Failed purchases or failed repairs do not create receipts. The ledger is local to this device and is not a cloud/accounting service.
