@@ -50,6 +50,9 @@ required = [
     "Assets/Scripts/World/DayNightCycle.cs",
     "Assets/Scripts/World/PakistanCityCatalog.cs",
     "Assets/Scripts/World/CitySceneIdentity.cs",
+    "Assets/Scripts/World/PakistanSettlementDatabase.cs",
+    "tools/build_settlement_database.py",
+    "docs/PAKISTAN_SETTLEMENT_DATA.md",
     "Assets/Editor/PakistanCityWorldBuilder.cs",
     "Assets/Editor/PrototypeSceneBuilder.cs",
     "Assets/Editor/AndroidBuildSetup.cs",
@@ -500,6 +503,23 @@ if main_menu_path.is_file():
     main_menu = main_menu_path.read_text(encoding="utf-8")
     if "WELCOME TO SAHIWAL" not in main_menu or "Start in Sahiwal Free Roam" not in main_menu:
         errors.append("main menu does not present Sahiwal as the game starting city")
+
+# Settlement ingestion must retain source provenance and never fabricate coordinates.
+settlement_loader_path = root / "Assets/Scripts/World/PakistanSettlementDatabase.cs"
+if settlement_loader_path.is_file():
+    settlement_loader = settlement_loader_path.read_text(encoding="utf-8")
+    for token in ("PakistanSettlementRecord", "administrativelyVerified", "coordinateVerified",
+                  "PakistanSettlementDatabaseData", "public static PakistanSettlementRecord[] Load(TextAsset jsonAsset)",
+                  "ForDistrict(PakistanSettlementRecord[] records, string district)"):
+        if token not in settlement_loader:
+            errors.append(f"settlement database runtime loader is missing: {token}")
+settlement_import_path = root / "tools/build_settlement_database.py"
+if settlement_import_path.is_file():
+    settlement_import = settlement_import_path.read_text(encoding="utf-8")
+    for token in ("--pbs-csv", "--osm-geojson", "administrativelyVerified", "coordinateVerified",
+                  "No missing coordinate was guessed", "Pakistan Bureau of Statistics", "OpenStreetMap contributors"):
+        if token not in settlement_import:
+            errors.append(f"settlement importer is missing source/provenance safety: {token}")
 
 # Connected Pakistan route graph: Sahiwal is the default hub and all major legs have ordered stops.
 route_catalog_path = root / "Assets/Scripts/World/PakistanRouteCatalog.cs"
