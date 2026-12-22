@@ -230,7 +230,7 @@ namespace PakistanStreetRacing
                         // Keep the current offset until the lane back to the route is safe.
                         targetLaneOffset = currentLaneOffset;
                     }
-                    }
+                }
             }
             else
             {
