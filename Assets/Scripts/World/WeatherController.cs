@@ -9,12 +9,33 @@ namespace PakistanStreetRacing
         [SerializeField] private ParticleSystem rainParticles;
         [SerializeField] private WeatherPreset preset;
         [SerializeField] private float rainRate = 650f;
+        private bool originalFogEnabled;
+        private FogMode originalFogMode;
+        private Color originalFogColor;
+        private float originalFogDensity;
+        private bool capturedFogSettings;
         public WeatherPreset CurrentPreset => preset;
         public string PresetLabel => preset == WeatherPreset.Clear ? "CLEAR" :
             preset == WeatherPreset.Rain ? "RAIN" : "DENSE FOG";
 
+        private void Awake()
+        {
+            CaptureFogSettings();
+        }
+
+        private void CaptureFogSettings()
+        {
+            if (capturedFogSettings) return;
+            originalFogEnabled = RenderSettings.fog;
+            originalFogMode = RenderSettings.fogMode;
+            originalFogColor = RenderSettings.fogColor;
+            originalFogDensity = RenderSettings.fogDensity;
+            capturedFogSettings = true;
+        }
+
         public void Configure(Transform target, ParticleSystem rain)
         {
+            CaptureFogSettings();
             player = target;
             rainParticles = rain;
             Apply(WeatherPreset.Clear);
@@ -55,7 +76,13 @@ namespace PakistanStreetRacing
 
         private void OnDisable()
         {
-            RenderSettings.fog = false;
+            if (capturedFogSettings)
+            {
+                RenderSettings.fog = originalFogEnabled;
+                RenderSettings.fogMode = originalFogMode;
+                RenderSettings.fogColor = originalFogColor;
+                RenderSettings.fogDensity = originalFogDensity;
+            }
             if (rainParticles != null)
                 rainParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
