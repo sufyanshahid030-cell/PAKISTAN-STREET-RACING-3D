@@ -40,8 +40,9 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertIn("case UpgradeType.Suspension: return upgrades.SuspensionLevel(id);", self.selection)
 
     def test_paint_is_persisted_independently_for_each_vehicle(self):
-        self.assertIn("VehiclePaintPrefix = \\"PSR_Garage_Paint_\\"", self.selection)
-        self.assertIn("LoadPaintForSelectedVehicle();", self.selection)
+        self.assertIn('VehiclePaintPrefix = "PSR_Garage_Paint_"', self.selection)
+        self.assertIn("LoadPaintForSelectedVehicle(true);", self.selection)
+        self.assertIn("LoadPaintForSelectedVehicle(false);", self.selection)
         self.assertIn("PlayerPrefs.GetInt(key, fallback)", self.selection)
         self.assertIn("PlayerPrefs.SetInt(key, selectedPaintIndex)", self.selection)
         self.assertIn("SaveSelectedPaint();", self.selection)
