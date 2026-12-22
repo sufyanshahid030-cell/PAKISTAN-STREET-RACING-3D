@@ -22,6 +22,7 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0.1f)] private float laneChangeSpeed = 2.8f;
         [SerializeField, Min(0.1f)] private float laneReturnSpeed = 1.4f;
         [SerializeField, Min(0f)] private float laneReturnHoldSeconds = 1.5f;
+        [SerializeField, Min(0f)] private float laneClearanceLookaheadSeconds = 0.45f;
         [SerializeField, Min(0f)] private float laneChangeCooldown = 1.2f;
         [SerializeField, Min(1f)] private float obstacleDetectionDistance = 9f;
         [SerializeField, Min(0.1f)] private float obstacleDetectionRadius = 0.65f;
@@ -78,6 +79,7 @@ namespace PakistanStreetRacing
             laneChangeSpeed = SafeFinite(laneChangeSpeed, 2.8f, 0.1f, 20f);
             laneReturnSpeed = SafeFinite(laneReturnSpeed, 1.4f, 0.1f, 20f);
             laneReturnHoldSeconds = SafeFinite(laneReturnHoldSeconds, 1.5f, 0f, 10f);
+            laneClearanceLookaheadSeconds = SafeFinite(laneClearanceLookaheadSeconds, 0.45f, 0f, 2f);
             laneChangeCooldown = SafeFinite(laneChangeCooldown, 1.2f, 0f, 30f);
             obstacleDetectionDistance = SafeFinite(obstacleDetectionDistance, 9f, 1f, 100f);
             obstacleDetectionRadius = SafeFinite(obstacleDetectionRadius, 0.65f, 0.1f, 5f);
@@ -217,7 +219,9 @@ namespace PakistanStreetRacing
                     // approaching in the lane the AI is trying to re-enter.
                     Vector3 mergeDirection = (transform.forward + returnDirection).normalized;
                     float forwardMergeClearance = GetSideClearance(returnOrigin, mergeDirection);
-                    float minimumReturnClearance = obstacleDetectionRadius * 2f + 0.5f;
+                    float speedMetersPerSecond = Mathf.Max(0f, vehicle != null ? vehicle.SpeedKph : 0f) / 3.6f;
+                    float minimumReturnClearance = obstacleDetectionRadius * 2f + 0.5f +
+                        speedMetersPerSecond * laneClearanceLookaheadSeconds;
                     if (returnClearance >= minimumReturnClearance &&
                         forwardMergeClearance >= minimumReturnClearance)
                     {
@@ -353,7 +357,9 @@ namespace PakistanStreetRacing
             Vector3 rightMergeDirection = (transform.forward + transform.right).normalized;
             float leftForwardClearance = GetSideClearance(origin, leftMergeDirection);
             float rightForwardClearance = GetSideClearance(origin, rightMergeDirection);
-            float minimumLaneClearance = obstacleDetectionRadius * 2f + 0.5f;
+            float speedMetersPerSecond = Mathf.Max(0f, vehicle != null ? vehicle.SpeedKph : 0f) / 3.6f;
+            float minimumLaneClearance = obstacleDetectionRadius * 2f + 0.5f +
+                speedMetersPerSecond * laneClearanceLookaheadSeconds;
             // Do not steer into a lane when its flank or forward entry corridor is blocked.
             bool leftLaneSafe = leftClearance >= minimumLaneClearance &&
                 leftForwardClearance >= minimumLaneClearance;
