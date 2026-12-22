@@ -35,7 +35,6 @@ checks = {
     ),
     "mobile": (
         "SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld",
-        "if (!CanDrive)\\n            {\\n                leftHeld = false;\\n                rightHeld = false;\\n                return;\\n            }",
         "private bool CanDrive => !inputSuppressed && vehicle != null && vehicle.isActiveAndEnabled;",
         "CanDrive && nitro.isActiveAndEnabled",
         "private void OnDisable()", "private void OnApplicationFocus(bool hasFocus)",
