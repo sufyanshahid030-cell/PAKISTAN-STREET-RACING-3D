@@ -37,6 +37,7 @@ namespace PakistanStreetRacing
         private bool arrested;
         public string Status { get; private set; } = "Police checkpoint: stop for inspection";
         public bool IsPursuing => active && !arrested;
+        public bool IsReadyForStationRelease => arrested && !active && !escortingToStation && target != null;
 
         public void Configure(Transform policeStationArrival) { stationArrival = policeStationArrival; }
 
