@@ -15,6 +15,7 @@ namespace PakistanStreetRacing
         [SerializeField, Min(1f)] private float redDuration = 12f;
         [SerializeField, Min(0f)] private float startOffset;
         [SerializeField] private bool startOnGreen = true;
+        [SerializeField] private string junctionGroupId = "default";
         [SerializeField] private GameObject greenLamp;
         [SerializeField] private GameObject yellowLamp;
         [SerializeField] private GameObject redLamp;
@@ -24,11 +25,18 @@ namespace PakistanStreetRacing
         private static TrafficSignalController prioritySignal;
         private static UnityEngine.Object priorityOwner;
 
-        public TrafficSignalState State => prioritySignal != null
+        public TrafficSignalState State => prioritySignal != null &&
+            prioritySignal.junctionGroupId == junctionGroupId
             ? (prioritySignal == this ? TrafficSignalState.Green : TrafficSignalState.Red)
             : state;
         public bool RequiresStop => State != TrafficSignalState.Green;
         public bool HasEmergencyPriority => prioritySignal == this;
+
+        public void SetJunctionGroup(string groupId)
+        {
+            junctionGroupId = string.IsNullOrWhiteSpace(groupId) ? "default" : groupId.Trim();
+            ApplyLampState();
+        }
 
         public bool RequestEmergencyPriority(UnityEngine.Object owner)
         {
