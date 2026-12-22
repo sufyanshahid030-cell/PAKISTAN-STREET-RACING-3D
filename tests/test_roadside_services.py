@@ -1447,3 +1447,36 @@ def test_vehicle_audio_tracks_speed_throttle_overheat_and_oil_condition():
     assert "condition.OilHealth" in audio
     assert "condition.EngineTemperatureC" in audio
     assert "OnDestroy()" in audio and "Destroy(engineClip)" in audio
+
+
+def test_vehicle_transmission_supports_automatic_manual_gears_reverse_neutral_and_rpm():
+    gearbox = read("Assets/Scripts/Vehicle/VehicleTransmissionController.cs")
+    arcade = read("Assets/Scripts/Vehicle/ArcadeVehicleController.cs")
+    assert "forwardGearCount = 6" in gearbox
+    assert "public bool IsAutomatic" in gearbox
+    assert "public int CurrentGear" in gearbox
+    assert "public float EngineRpm" in gearbox
+    assert "shiftUpSpeedKph" in gearbox and "shiftDownSpeedKph" in gearbox
+    assert "if (speed < 2f && throttle < -0.1f) gear = -1" in gearbox
+    assert "public bool SelectNeutral()" in gearbox
+    assert "public bool ShiftUp()" in gearbox and "public bool ShiftDown()" in gearbox
+    assert "transmission.TorqueMultiplier" in arcade
+    assert "transmission.GearSpeedLimitKph(maxSpeedKph)" in arcade
+
+
+def test_driving_hud_shows_gear_rpm_and_manual_shift_buttons():
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    assert "VehicleTransmissionController transmission" in hud
+    assert '"GEAR " + transmission.GearLabel' in hud
+    assert '"RPM " + new string' in hud
+    assert 'transmission.IsAutomatic ? "AUTO" : "MANUAL"' in hud
+    assert "transmission.ShiftDown()" in hud and "transmission.ShiftUp()" in hud
+
+
+def test_engine_audio_follows_transmission_rpm_and_plays_shift_sound():
+    audio = read("Assets/Scripts/Vehicle/VehicleEngineAudio.cs")
+    assert "transmission.EngineRpm" in audio
+    assert "transmission.CurrentGear != previousGear" in audio
+    assert "engineSource.PlayOneShot(shiftClip" in audio
+    assert "CreateShiftClip()" in audio
+    assert "Destroy(shiftClip)" in audio
