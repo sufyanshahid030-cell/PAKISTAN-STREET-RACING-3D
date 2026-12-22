@@ -55,9 +55,7 @@ namespace PakistanStreetRacing
             if (owner == null || priorityOwner != owner) return;
             priorityOwner = null;
             prioritySignal = null;
-            TrafficSignalController[] signals = FindObjectsOfType<TrafficSignalController>();
-            for (int i = 0; i < signals.Length; i++)
-                if (signals[i] != null) signals[i].ApplyLampState();
+            RefreshRegisteredSignals();
         }
         public float CycleDuration => Mathf.Max(1f, greenDuration) + Mathf.Max(1f, yellowDuration) + Mathf.Max(1f, redDuration);
 
