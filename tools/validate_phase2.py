@@ -35,7 +35,7 @@ checks = {
         "throttleInput = SafeRange(value, 0f, -1f, 1f)",
     ),
     "mobile": (
-        "SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld",
+        "SetLeftHeld", "SetRightHeld", "SetSteeringHeld(int sourceId", "leftSources.Count > 0", "rightSources.Count > 0", "throttleSources", "forward && reverse ? 0f : strongest",
         "private bool CanDrive => !inputSuppressed && vehicle != null && vehicle.isActiveAndEnabled;",
         "CanDrive && nitro.isActiveAndEnabled",
         "private void OnDisable()", "private void OnApplicationFocus(bool hasFocus)",
@@ -100,13 +100,14 @@ if "mobile" in src:
     left = extract_method(mobile, "public void SetLeftHeld(bool held)")
     right = extract_method(mobile, "public void SetRightHeld(bool held)")
     steer_input = extract_method(mobile, "public void SetSteer(float value)")
-    nitro_input = extract_method(mobile, "public void SetNitro(float value)")
-    for label, held_method in (("left", left), ("right", right)):
-        if "if (!CanDrive)" not in held_method or "leftHeld = false;" not in held_method or "rightHeld = false;" not in held_method:
-            errors.append(f"{label} steering input must clear stale held state while vehicle controller is disabled")
-    if "CanDrive && nitro.isActiveAndEnabled" not in nitro_input:
+    nitro_refresh = extract_method(mobile, "private void RefreshNitro()")
+    if "leftHeld = CanDrive && held;" not in left:
+        errors.append("left steering input must clear stale held state while vehicle controller is disabled")
+    if "rightHeld = CanDrive && held;" not in right:
+        errors.append("right steering input must clear stale held state while vehicle controller is disabled")
+    if "CanDrive && nitro.isActiveAndEnabled" not in nitro_refresh:
         errors.append("mobile nitro request must require an active vehicle and nitro controller")
-    if "if (!CanDrive)" not in steer_input or "leftHeld = false;" not in steer_input or "rightHeld = false;" not in steer_input:
+    if "leftHeld = false;" not in steer_input or "rightHeld = false;" not in steer_input or "if (CanDrive)" not in steer_input:
         errors.append("direct steering input must clear stale held-button state while vehicle is disabled")
     focus = extract_method(mobile, "private void OnApplicationFocus(bool hasFocus)")
     pause = extract_method(mobile, "private void OnApplicationPause(bool paused)")
