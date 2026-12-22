@@ -42,7 +42,6 @@ public static class PakistanCityWorldBuilder
         EnsureFolder("Assets/Scenes");
         EnsureFolder("Assets/Scenes/Cities");
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        scene.name = city.displayName + " Street Racing";
         RenderSettings.ambientLight = new Color(0.52f, 0.54f, 0.57f);
         GameObject sun = new GameObject("Sun - " + city.displayName);
         Light light = sun.AddComponent<Light>();
@@ -78,6 +77,7 @@ public static class PakistanCityWorldBuilder
             Vector3 centre = new Vector3((col - 1) * cell, 0f, (1 - row) * cell);
             BuildDistrict(city, d, centre, cell * 0.72f);
         }
+        BuildRegionalFeatures(city, half);
         BuildLandmarks(city, half);
         CreateCityLabel(city);
         string path = "Assets/Scenes/Cities/" + city.displayName.Replace(" ", "") + "StreetRacing.unity";
@@ -104,6 +104,54 @@ public static class PakistanCityWorldBuilder
         }
     }
 
+
+    private static void BuildRegionalFeatures(PakistanCityDefinition city, float half)
+    {
+        if (city.id == "karachi")
+        {
+            GameObject sea = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            sea.name = "Arabian Sea Coastal Water";
+            sea.transform.position = new Vector3(0f, -0.82f, -half * 0.78f);
+            sea.transform.localScale = new Vector3(city.worldSize, 0.18f, city.worldSize * 0.34f);
+            SetColor(sea, new Color(0.055f, 0.24f, 0.36f));
+            for (int i = 0; i < 5; i++)
+                CreateRoad("Port Freight Pier " + (i + 1), new Vector3(-half * 0.55f + i * 22f, -0.28f, -half * 0.55f),
+                    new Vector3(5f, 0.45f, 42f), new Color(0.38f, 0.39f, 0.37f));
+        }
+        else if (city.id == "murree" || city.id == "islamabad" || city.id == "peshawar")
+        {
+            int ridges = city.id == "murree" ? 12 : 7;
+            for (int i = 0; i < ridges; i++)
+            {
+                float angle = i * Mathf.PI * 2f / ridges;
+                Vector3 pos = new Vector3(Mathf.Cos(angle) * half * 0.78f, city.id == "murree" ? 20f : 9f,
+                    Mathf.Sin(angle) * half * 0.78f);
+                GameObject ridge = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                ridge.name = city.displayName + " Mountain Ridge " + (i + 1);
+                ridge.transform.position = pos;
+                ridge.transform.rotation = Quaternion.Euler(0f, -angle * Mathf.Rad2Deg, city.id == "murree" ? 18f : 8f);
+                ridge.transform.localScale = new Vector3(city.id == "murree" ? 100f : 125f,
+                    city.id == "murree" ? 46f : 22f, 75f);
+                SetColor(ridge, city.id == "murree" ? new Color(0.16f, 0.25f, 0.16f) : new Color(0.28f, 0.34f, 0.29f));
+            }
+        }
+        else if (city.id == "lahore")
+        {
+            CreateRoad("Lahore Canal Waterway", new Vector3(-half * 0.32f, -0.78f, 0f),
+                new Vector3(11f, 0.16f, city.worldSize * 0.92f), new Color(0.08f, 0.29f, 0.39f));
+        }
+        else if (city.id == "sahiwal" || city.id == "samundri" || city.id == "faisalabad")
+        {
+            for (int row = 0; row < 7; row++)
+            {
+                float z = -half * 0.82f + row * 18f;
+                CreateRoad("Agricultural Irrigation Channel " + (row + 1),
+                    new Vector3(half * 0.68f, -0.86f, z), new Vector3(2.4f, 0.12f, 13f),
+                    new Color(0.11f, 0.32f, 0.22f));
+            }
+        }
+    }
+
     private static void BuildLandmarks(PakistanCityDefinition city, float half)
     {
         if (city.landmarks == null) return;
@@ -121,6 +169,14 @@ public static class PakistanCityWorldBuilder
             tower.transform.position = position + Vector3.up * 9f;
             tower.transform.localScale = city.id == "islamabad" ? new Vector3(5f, 14f, 5f) : new Vector3(8f, 13f, 8f);
             SetColor(tower, new Color(0.79f, 0.73f, 0.61f));
+            if (city.id == "multan" || city.id == "peshawar")
+            {
+                GameObject dome = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                dome.name = city.landmarks[i] + " Heritage Dome";
+                dome.transform.position = position + new Vector3(0f, 14f, 0f);
+                dome.transform.localScale = new Vector3(10f, 7f, 10f);
+                SetColor(dome, city.id == "multan" ? new Color(0.14f, 0.43f, 0.58f) : new Color(0.72f, 0.64f, 0.48f));
+            }
         }
     }
 
@@ -144,8 +200,10 @@ public static class PakistanCityWorldBuilder
     {
         Renderer renderer = target.GetComponent<Renderer>();
         if (renderer == null) return;
-        Material material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-        if (material.shader == null) material.shader = Shader.Find("Standard");
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        if (shader == null) return;
+        Material material = new Material(shader);
         material.color = color;
         renderer.sharedMaterial = material;
     }
@@ -160,12 +218,4 @@ public static class PakistanCityWorldBuilder
     }
 }
 
-public sealed class CitySceneIdentity : MonoBehaviour
-{
-    [SerializeField] private string cityId;
-    [SerializeField] private string cityName;
-    public string CityId => cityId;
-    public string CityName => cityName;
-    public void Configure(string id, string name) { cityId = id; cityName = name; }
-}
 #endif
