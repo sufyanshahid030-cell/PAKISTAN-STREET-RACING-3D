@@ -22,19 +22,27 @@ class SettlementCoverageAuditTests(unittest.TestCase):
             text=True,
         )
 
+    @staticmethod
+    def verified_row(**overrides):
+        row = {
+            "id": "sahiwal-sahiwal-sahiwal",
+            "name": "Sahiwal",
+            "district": "Sahiwal",
+            "tehsil": "Sahiwal",
+            "latitude": 30.66,
+            "longitude": 73.10,
+            "coordinateVerified": True,
+            "administrativelyVerified": True,
+            "source": "PBS; OpenStreetMap contributors",
+        }
+        row.update(overrides)
+        return row
+
     def test_complete_verified_coverage_passes(self):
         result = self.run_audit(
-            {
-                "schemaVersion": 1,
-                "settlements": [{
-                    "name": "Sahiwal", "district": "Sahiwal", "tehsil": "Sahiwal",
-                    "latitude": 30.66, "longitude": 73.10,
-                    "coordinateVerified": True, "administrativelyVerified": True,
-                    "source": "PBS; OpenStreetMap contributors",
-                }],
-            },
-            "--expected-district", "Sahiwal",
-            "--expected-tehsil", "Sahiwal:Sahiwal",
+            {"schemaVersion": 1, "settlements": [self.verified_row()]},
+            "--expected-district", "sahiwal",
+            "--expected-tehsil", "SAHIWAL:Sahiwal",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(json.loads(result.stdout)["readyForWorldPlacement"])
@@ -43,12 +51,10 @@ class SettlementCoverageAuditTests(unittest.TestCase):
         result = self.run_audit(
             {
                 "schemaVersion": 1,
-                "settlements": [{
-                    "name": "Unmapped Chak", "district": "Sahiwal", "tehsil": "Sahiwal",
-                    "latitude": None, "longitude": None,
-                    "coordinateVerified": False, "administrativelyVerified": True,
-                    "source": "Pakistan Bureau of Statistics",
-                }],
+                "settlements": [self.verified_row(
+                    id="unmapped-chak", name="Unmapped Chak",
+                    latitude=None, longitude=None, coordinateVerified=False,
+                )],
             },
             "--expected-district", "Sahiwal",
             "--expected-district", "Lahore",
@@ -58,6 +64,27 @@ class SettlementCoverageAuditTests(unittest.TestCase):
         self.assertFalse(report["readyForWorldPlacement"])
         self.assertEqual(report["missingCoordinatesCount"], 1)
         self.assertEqual(report["missingExpectedDistricts"], ["Lahore"])
+
+    def test_out_of_country_coordinate_is_rejected(self):
+        result = self.run_audit({
+            "schemaVersion": 1,
+            "settlements": [self.verified_row(latitude=40.0, longitude=73.1)],
+        })
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(
+            json.loads(result.stdout)["coordinatesOutsidePakistanBoundsCount"], 1
+        )
+
+    def test_duplicate_ids_and_missing_source_are_rejected(self):
+        first = self.verified_row()
+        second = self.verified_row(name="Harappa", id=first["id"], source="")
+        result = self.run_audit({
+            "schemaVersion": 1, "settlements": [first, second],
+        })
+        self.assertEqual(result.returncode, 2)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["duplicateIdsCount"], 1)
+        self.assertEqual(report["missingSourceCount"], 1)
 
 
 if __name__ == "__main__":
