@@ -49,7 +49,8 @@
 - [x] Source: 24 sequential Pakistan career events across eight chapters, with districts and escalating cash/reputation rewards.
 - [x] Source: career/story controllers and both HUDs fail safely when catalog data is invalid, without dereferencing missing event/chapter data.
 - [x] Source: race completion advances the next career event and persists chapter progress.
-- [ ] Career event selection graph, save migration and reward balancing.
+- [ ] Career event selection graph and reward balancing.
+- [x] Source: versioned player-profile save schema migrates legacy key-based profiles without discarding existing cash, reputation, chapter, win or career-event progress; regression checks cover migration ordering and version stamping.
 - [x] Source: ordered checkpoint validation and timed finish for a single test race.
 - [x] Source: configurable multi-lap checkpoint progression in race session manager.
 - [x] Source: race finish is restricted to the player vehicle; AI cannot trigger player race completion.
