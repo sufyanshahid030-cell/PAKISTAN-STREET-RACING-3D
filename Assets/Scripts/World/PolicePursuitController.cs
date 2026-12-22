@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace PakistanStreetRacing
 {
@@ -11,6 +12,12 @@ namespace PakistanStreetRacing
         [SerializeField, Min(1f)] private float trafficStopDistance = 5f;
         [SerializeField, Min(0.2f)] private float trafficDetectionRadius = 1.25f;
         private readonly RaycastHit[] trafficHits = new RaycastHit[16];
+        [SerializeField, Min(0.5f)] private float roadRouteRefreshSeconds = 2f;
+        [SerializeField, Min(1f)] private float roadWaypointReachRadius = 5f;
+        private AmbulanceRoadLink[] roadLinks;
+        private readonly List<Vector3> pursuitRoadPath = new List<Vector3>();
+        private int pursuitPathIndex;
+        private float routeRefreshTimer;
         [SerializeField, Min(0.1f)] private float arrestDelay = 1.5f;
         [SerializeField, Min(1)] private int evasionFine = 5000;
         private PlayerProgression progression;
@@ -37,7 +44,9 @@ namespace PakistanStreetRacing
             progression = FindObjectOfType<PlayerProgression>();
             active = true;
             Status = "POLICE PURSUIT! Siren on - pull over!";
+            ResolveRoadNetwork();
             SpawnCruiser();
+            TryBuildRoadPursuitPath();
         }
 
         private void SpawnCruiser()
@@ -147,7 +156,15 @@ namespace PakistanStreetRacing
                 Status = "Police pursuit ended - vehicle unavailable";
                 return;
             }
+            routeRefreshTimer += Time.deltaTime;
+            if (routeRefreshTimer >= roadRouteRefreshSeconds)
+            {
+                routeRefreshTimer = 0f;
+                TryBuildRoadPursuitPath();
+            }
             Vector3 destination = target.transform.position - target.transform.forward * 3.2f;
+            if (pursuitRoadPath.Count > 0 && pursuitPathIndex < pursuitRoadPath.Count)
+                destination = pursuitRoadPath[pursuitPathIndex];
             destination.y = cruiser.position.y;
             Vector3 delta = destination - cruiser.position;
             if (delta.sqrMagnitude > 0.01f)
@@ -163,6 +180,9 @@ namespace PakistanStreetRacing
                     float targetSpeed = target.SpeedKph / 3.6f;
                     float effectiveSpeed = Mathf.Max(pursuitSpeed, targetSpeed * 1.35f);
                     cruiser.position = Vector3.MoveTowards(cruiser.position, destination, effectiveSpeed * Time.deltaTime);
+                    if (pursuitRoadPath.Count > 0 &&
+                        Vector3.Distance(cruiser.position, destination) <= roadWaypointReachRadius)
+                        pursuitPathIndex++;
                 }
             }
             if (Vector3.Distance(cruiser.position, target.transform.position) <= catchDistance)
@@ -172,6 +192,123 @@ namespace PakistanStreetRacing
                 Status = "Police ne car rok li - arrest in progress";
                 if (arrestTimer >= arrestDelay) ArrestAtStation();
             }
+        }
+
+
+        private void ResolveRoadNetwork()
+        {
+            AmbulanceRoadNetwork[] networks = FindObjectsOfType<AmbulanceRoadNetwork>();
+            for (int i = 0; i < networks.Length; i++)
+            {
+                if (networks[i] == null || networks[i].Links == null || networks[i].Links.Length == 0) continue;
+                roadLinks = networks[i].Links;
+                return;
+            }
+        }
+
+        private bool TryBuildRoadPursuitPath()
+        {
+            pursuitRoadPath.Clear();
+            pursuitPathIndex = 0;
+            if (cruiser == null || target == null) return false;
+            if (roadLinks == null || roadLinks.Length == 0) ResolveRoadNetwork();
+            if (roadLinks == null || roadLinks.Length == 0 || roadLinks.Length > 4096) return false;
+
+            List<Transform> nodes = new List<Transform>();
+            List<List<int>> neighbours = new List<List<int>>();
+            List<List<float>> costs = new List<List<float>>();
+            for (int i = 0; i < roadLinks.Length; i++)
+            {
+                Transform a = roadLinks[i].pointA;
+                Transform b = roadLinks[i].pointB;
+                if (a == null || b == null || a == b) continue;
+                int ai = GetRoadNode(a, nodes, neighbours, costs);
+                int bi = GetRoadNode(b, nodes, neighbours, costs);
+                float length = Vector3.Distance(a.position, b.position);
+                if (length <= 0.1f) continue;
+                AddRoadEdge(ai, bi, length, neighbours, costs);
+                AddRoadEdge(bi, ai, length, neighbours, costs);
+            }
+            if (nodes.Count < 2) return false;
+            int start = NearestRoadNode(cruiser.position, nodes);
+            int finish = NearestRoadNode(target.transform.position, nodes);
+            if (start < 0 || finish < 0 || start == finish ||
+                (nodes[start].position - cruiser.position).sqrMagnitude > 45f * 45f ||
+                (nodes[finish].position - target.transform.position).sqrMagnitude > 45f * 45f)
+                return false;
+
+            float[] distance = new float[nodes.Count];
+            int[] previous = new int[nodes.Count];
+            bool[] visited = new bool[nodes.Count];
+            for (int i = 0; i < nodes.Count; i++) { distance[i] = float.MaxValue; previous[i] = -1; }
+            distance[start] = 0f;
+            for (int pass = 0; pass < nodes.Count; pass++)
+            {
+                int current = -1;
+                float best = float.MaxValue;
+                for (int i = 0; i < nodes.Count; i++)
+                    if (!visited[i] && distance[i] < best) { current = i; best = distance[i]; }
+                if (current < 0 || current == finish) break;
+                visited[current] = true;
+                for (int e = 0; e < neighbours[current].Count; e++)
+                {
+                    int next = neighbours[current][e];
+                    float candidate = distance[current] + costs[current][e];
+                    if (!visited[next] && candidate < distance[next])
+                    {
+                        distance[next] = candidate;
+                        previous[next] = current;
+                    }
+                }
+            }
+            if (distance[finish] == float.MaxValue) return false;
+            List<int> reverse = new List<int>();
+            int cursor = finish;
+            while (cursor >= 0 && reverse.Count <= nodes.Count)
+            {
+                reverse.Add(cursor);
+                if (cursor == start) break;
+                cursor = previous[cursor];
+            }
+            if (reverse.Count == 0 || reverse[reverse.Count - 1] != start) return false;
+            pursuitRoadPath.Add(cruiser.position);
+            for (int i = reverse.Count - 1; i >= 0; i--)
+                pursuitRoadPath.Add(nodes[reverse[i]].position);
+            pursuitRoadPath.Add(target.transform.position);
+            pursuitPathIndex = pursuitRoadPath.Count > 1 ? 1 : 0;
+            return true;
+        }
+
+        private static int GetRoadNode(Transform point, List<Transform> nodes,
+            List<List<int>> neighbours, List<List<float>> costs)
+        {
+            int index = nodes.IndexOf(point);
+            if (index >= 0) return index;
+            nodes.Add(point);
+            neighbours.Add(new List<int>());
+            costs.Add(new List<float>());
+            return nodes.Count - 1;
+        }
+
+        private static void AddRoadEdge(int from, int to, float cost,
+            List<List<int>> neighbours, List<List<float>> costs)
+        {
+            int index = neighbours[from].IndexOf(to);
+            if (index >= 0) { if (cost < costs[from][index]) costs[from][index] = cost; return; }
+            neighbours[from].Add(to);
+            costs[from].Add(cost);
+        }
+
+        private static int NearestRoadNode(Vector3 position, List<Transform> nodes)
+        {
+            int nearest = -1;
+            float best = float.MaxValue;
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                float d = (nodes[i].position - position).sqrMagnitude;
+                if (d < best) { best = d; nearest = i; }
+            }
+            return nearest;
         }
 
         private bool HasTrafficVehicleAhead(Vector3 direction)
@@ -216,6 +353,8 @@ namespace PakistanStreetRacing
                 Destroy(cruiser.gameObject);
                 cruiser = null;
             }
+            pursuitRoadPath.Clear();
+            pursuitPathIndex = 0;
         }
 
         private void ArrestAtStation()
