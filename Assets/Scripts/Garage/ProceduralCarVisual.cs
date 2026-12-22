@@ -7,6 +7,7 @@ namespace PakistanStreetRacing
     {
         [SerializeField] private Color bodyColor = new Color(0.08f, 0.28f, 0.62f);
         private readonly List<Renderer> paintParts = new List<Renderer>();
+        private readonly List<Renderer> wheelFinishParts = new List<Renderer>();
         private Transform visualRoot;
         private MaterialPropertyBlock colorBlock;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -29,6 +30,12 @@ namespace PakistanStreetRacing
         }
 
         public Renderer[] GetPaintRenderers() => paintParts.ToArray();
+
+        public void SetWheelFinish(Color finish)
+        {
+            for (int i = 0; i < wheelFinishParts.Count; i++)
+                if (wheelFinishParts[i] != null) SetRendererColor(wheelFinishParts[i], finish);
+        }
 
         public void ApplyDefinition(VehicleDefinition definition, Color paint)
         {
@@ -69,6 +76,7 @@ namespace PakistanStreetRacing
             visualRoot = root.transform;
             visualRoot.SetParent(transform, false);
             paintParts.Clear();
+            wheelFinishParts.Clear();
 
             CreatePart("Lower Body", PrimitiveType.Cube, new Vector3(0f, 0.02f, 0f), new Vector3(width, 0.48f, length), bodyColor, true);
             CreatePart("Front Bonnet", PrimitiveType.Cube, new Vector3(0f, 0.31f, length * 0.34f), new Vector3(width * 0.91f, 0.13f, length * 0.25f), bodyColor, true);
@@ -149,7 +157,7 @@ namespace PakistanStreetRacing
             SetRendererColor(renderer, new Color(0.025f,0.03f,0.04f));
             Collider collider = wheel.GetComponent<Collider>();
             if (collider != null) DestroyObject(collider);
-            CreatePart("Wheel Hub", PrimitiveType.Cylinder, position + new Vector3(Mathf.Sign(position.x)*0.09f,0f,0f), new Vector3(0.30f,0.17f,0.30f), new Color(0.48f,0.5f,0.53f), false);
+            wheelFinishParts.Add(CreatePart("Wheel Hub", PrimitiveType.Cylinder, position + new Vector3(Mathf.Sign(position.x)*0.09f,0f,0f), new Vector3(0.30f,0.17f,0.30f), new Color(0.48f,0.5f,0.53f), false));
         }
 
         private static void DestroyObject(UnityEngine.Object target)
@@ -234,7 +242,7 @@ namespace PakistanStreetRacing
             return null;
         }
 
-        private void CreatePart(string label, PrimitiveType type, Vector3 position, Vector3 scale, Color color, bool paintable)
+        private Renderer CreatePart(string label, PrimitiveType type, Vector3 position, Vector3 scale, Color color, bool paintable)
         {
             GameObject part = GameObject.CreatePrimitive(type);
             part.name = label;
@@ -248,6 +256,7 @@ namespace PakistanStreetRacing
             if (paintable) paintParts.Add(renderer);
             Collider collider = part.GetComponent<Collider>();
             if (collider != null) DestroyObject(collider);
+            return renderer;
         }
     }
 }
