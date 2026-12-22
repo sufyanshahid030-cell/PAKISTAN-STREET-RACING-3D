@@ -332,6 +332,8 @@ namespace PakistanStreetRacing
                 cursor = previous[cursor];
             }
             if (reversed.Count == 0 || reversed[reversed.Count - 1] != startIndex) return false;
+            if (Vector3.Distance(start, nodes[startIndex].position) > 1f)
+                activeRoadPath.Add(start);
             for (int i = reversed.Count - 1; i >= 0; i--)
                 activeRoadPath.Add(nodes[reversed[i]].position);
 
