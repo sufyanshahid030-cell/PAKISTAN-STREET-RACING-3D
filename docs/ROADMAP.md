@@ -26,6 +26,7 @@
 - [x] Source: starter cash grant for first-time profiles.
 - [ ] Garage showroom presentation and model-accurate manufacturer meshes.
 - [x] Source: offline cash, reputation, win count and eight-chapter unlock progression saved locally.
+- [x] Source: local profile values are normalized on load/save; corrupt career progress is clamped to the validated 24-event catalog.
 - [x] Source: race-finish reward grants cash and reputation once per completed race.
 - [x] Source: 24 sequential Pakistan career events across eight chapters, with districts and escalating cash/reputation rewards.
 - [x] Source: race completion advances the next career event and persists chapter progress.
@@ -63,6 +64,7 @@
 - [x] Source: data catalog for all 15 planned game modes.
 - [ ] Implement mode-specific gameplay, menus and event rules.
 - [ ] Drift, drag and time trial.
+- [x] Source: offline championship standings, bounded event counts/rewards, one-time series completion rewards and duplicate-result protection.
 - [ ] Police chase, championship and driving challenges.
 - [ ] Parking mode.
 - [ ] Mode-specific QA and balancing.
