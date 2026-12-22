@@ -87,6 +87,7 @@ if "driver" in sources:
         errors.append("expected one obstacle detection method")
     for token in ("QueryTriggerInteraction.Ignore", "if (hitCount >= obstacleHits.Length)",
                   "Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward",
+                  "private TrafficSignalController GetTrafficSignalAhead()", "RaycastHit[] hits = obstacleHits",
                   "if (hitCount >= sideHits.Length)",
                   "Physics.SphereCastAll(origin, obstacleDetectionRadius, direction",
                   "hitCollider.GetComponentInParent<TrafficSignalController>()",
