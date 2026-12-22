@@ -341,3 +341,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Corrected a stale source-regression assertion after replacing status-string matching with explicit arrest readiness.
 - Arrest registration now also checks the exact station arrival Transform assigned to the pursuit. A different police station cannot accidentally claim the same arrested player.
 - Added regression coverage for station assignment.
+
+
+### Police station on-foot custody handoff
+- After the police escort reaches its assigned station and the vehicle is positioned at the arrival point, the pursuit controller asks the player's `PlayerVehicleExitController` to move the player into the existing on-foot character mode.
+- Station arrest registration follows the arrival handoff. If the player vehicle has no exit controller, the arrest remains registered in the existing vehicle-based fallback state.
+- This reuses the current mobile on-foot controls and walk animation; it does not yet add a dedicated custody room cutscene, officer escort animation, or Unity runtime verification.
+- Regression coverage checks that the handoff occurs during station arrival.
