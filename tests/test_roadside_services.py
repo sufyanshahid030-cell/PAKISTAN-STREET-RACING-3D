@@ -35,7 +35,7 @@ def test_police_checkpoint_checks_all_documents_and_holds_vehicle():
     police = read("Assets/Scripts/World/TrafficPoliceCheckpoint.cs")
     for token in ("HasDrivingLicence", "HasRegistration", "HasInsurance", "HasVehicleFitness", "AllClear"):
         assert token in docs
-    assert "vehicle.SetBrake(1f)" in police
+    assert "vehicle.SetTrafficStop(true)" in police
     assert "documents.AllClear" in police
     assert "missingDocumentFine" in police
     assert "SetDocuments" in docs
