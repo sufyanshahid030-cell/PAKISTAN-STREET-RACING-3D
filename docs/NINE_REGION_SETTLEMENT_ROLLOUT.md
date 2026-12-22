@@ -567,3 +567,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Every ArcadeVehicleController automatically attaches VehicleLightingController. It creates paired front spot headlights, rear tail/brake lamps and front/rear left/right indicator lamps using vehicle bounds.
 - Mobile HUD controls toggle headlights, hazards, left/right turn indicators and horn. Brake lamps follow brake input; indicators flash on a timed cycle. Horn is a generated spatial audio tone (placeholder, not a recorded Pakistani vehicle horn).
 - Generated lamp placement is a generic bounds-based fallback. Per-model authored lamp anchors, lens meshes/emissive materials, high/low beam switching, indicator auto-cancel, reverse lamps, bulb/fuse failure and recorded horn variations remain future work. Unity compilation, visual alignment, audio mixing and Android touch-layout verification remain pending.
+
+
+### Reverse lamps and selectable high/low beam pass
+- Reverse white lamps now activate from transmission reverse gear; they turn off when leaving reverse.
+- Headlight control now includes selectable low/high beam intensity, range and spot angle. A mobile HUD toggle selects the beam mode.
+- These are generated Light components only; per-vehicle lamp meshes, beam projection/shader tuning, glare controls and night-road validation require Unity scene and device testing.
