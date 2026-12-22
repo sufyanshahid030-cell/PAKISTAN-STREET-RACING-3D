@@ -75,7 +75,10 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         scene = (ROOT / "Assets/Editor/PrototypeSceneBuilder.cs").read_text(encoding="utf-8")
         self.assertIn("SpoilerPrefix", self.selection)
         self.assertIn("PlatePrefix", self.selection)
-        self.assertIn("LoadCosmeticsForSelectedVehicle();", self.selection)
+        self.assertGreaterEqual(self.selection.count("LoadCosmeticsForSelectedVehicle();"), 2)
+        apply_selection = self.selection.split("private void ApplySelection()", 1)[1].split("private void ApplySpoilerStyle()", 1)[0]
+        self.assertIn("ApplySpoilerStyle();", apply_selection)
+        self.assertIn("ApplyPlateText();", apply_selection)
         self.assertIn("SetPlateText(string value)", self.selection)
         self.assertIn("SelectSpoilerStyle(int index)", self.selection)
         self.assertIn("PlayerPrefs.SetString(PlatePrefix + SelectedVehicle.id, selectedPlateText)", self.selection)
