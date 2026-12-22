@@ -5,6 +5,7 @@
 - Focus and pause are tracked independently. Regaining window focus cannot accidentally re-enable driving input while Android still reports the app as paused.
 - Input is cleared when suppression begins, releasing held steering/throttle/brake/nitro state.
 - Disabling the vehicle controller clears its stored controls; mobile input also refuses to write new controls while that controller is disabled, preventing a stale throttle command on re-enable.
+- Right-steering and nitro input are gated by the active vehicle state. The nitro physics controller independently cancels a pending boost if the vehicle controller becomes disabled, so boost force cannot continue without active driving control.
 - Camera switching rejects duplicate chase/cockpit references, falls back to the available camera when one reference is missing, and keeps the active camera's AudioListener synchronized.
 - The Phase 2 static validator checks the combined lifecycle and camera fallback contracts.
 
