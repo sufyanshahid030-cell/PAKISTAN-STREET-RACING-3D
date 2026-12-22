@@ -40,7 +40,11 @@ namespace PakistanStreetRacing
         public bool ReleasePlayer()
         {
             if (pursuit == null) return false;
-            pursuit.ReleaseAtStation();
+            if (!pursuit.ReleaseAtStation())
+            {
+                Status = pursuit.Status;
+                return false;
+            }
             TrafficPoliceCheckpoint[] checkpoints = FindObjectsOfType<TrafficPoliceCheckpoint>();
             for (int i = 0; i < checkpoints.Length; i++)
                 if (checkpoints[i] != null) checkpoints[i].ResetAfterRelease();
