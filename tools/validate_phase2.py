@@ -23,6 +23,7 @@ for key, path in FILES.items():
 checks = {
     "vehicle": (
         "RigidbodyInterpolation.Interpolate", "CollisionDetectionMode.ContinuousDynamic",
+        "private void OnDisable()", "ClearInputs();",
         "requestingReverseWhileMovingForward", "requestingForwardWhileMovingBackward",
         "body.AddForce(-planarVelocity.normalized", "aerodynamicDrag", "downforce",
         "rollingResistance", "highSpeedSteeringScale", "handbrakeGrip",
@@ -34,6 +35,8 @@ checks = {
     ),
     "mobile": (
         "SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld",
+        "private bool CanDrive => !inputSuppressed && vehicle != null && vehicle.isActiveAndEnabled;",
+        "if (!CanDrive) return;",
         "private void OnDisable()", "private void OnApplicationFocus(bool hasFocus)",
         "private void OnApplicationPause(bool paused)", "nitro.SetBoost(false)",
         "private bool applicationFocused = true", "private bool applicationPaused",
@@ -112,6 +115,9 @@ if "switcher" in src:
 
 if "vehicle" in src:
     vehicle = src["vehicle"]
+    disable = extract_method(vehicle, "private void OnDisable()")
+    if "ClearInputs();" not in disable:
+        errors.append("vehicle controller must clear held controls when disabled")
     if vehicle.count("float planarSpeed = planarVelocity.magnitude;") != 1:
         errors.append("expected one planar speed value for braking and speed limit")
     if "body.AddForce(-body.velocity.normalized" in vehicle:
