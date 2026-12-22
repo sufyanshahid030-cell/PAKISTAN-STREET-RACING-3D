@@ -694,3 +694,8 @@ Pedestrian safety detection now checks nearby vehicles in a local radius rather 
 ## Traffic signal registry optimization
 
 Traffic signals now register and unregister with their enabled lifecycle. Emergency priority lamp refresh iterates this active registry rather than allocating a scene-wide `FindObjectsOfType` array on each request/release. Priority ownership and junction-group state remain enforced. The registry prunes destroyed Unity objects while refreshing. Regression coverage is in `tests/test_traffic_signal_registry.py`.
+
+
+### Pedestrian clearance hold and ground-query filtering
+
+Pedestrians now retain a short configurable 0.65-second yield after a vehicle stops closing, reducing rapid stop/start flicker as a car passes. Ground snapping explicitly ignores colliders belonging to drivable vehicles so a passing vehicle body cannot become the pedestrian's temporary ground surface. Tests cover both behaviours. The value remains a local safety heuristic and needs play-mode tuning with the generated sidewalk geometry.
