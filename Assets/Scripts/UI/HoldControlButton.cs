@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+
 namespace PakistanStreetRacing
 {
     public sealed class HoldControlButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
@@ -7,18 +9,51 @@ namespace PakistanStreetRacing
         public enum Control { Left, Right, Throttle, Brake, Reverse, Handbrake, Nitro }
         [SerializeField] private MobileVehicleInput input;
         [SerializeField] private Control control;
+        private readonly HashSet<int> activePointerIds = new HashSet<int>();
         public MobileVehicleInput Input => input;
         public Control AssignedControl => control;
 
         public void Configure(MobileVehicleInput target, Control type)
         {
-            Release();
+            ReleaseAllPointers();
             input = target;
             control = type;
         }
 
-        private void OnDisable() { Release(); }
+        private void OnDisable() { ReleaseAllPointers(); }
+
         public void OnPointerDown(PointerEventData eventData)
+        {
+            if (input == null || eventData == null) return;
+            bool wasHeld = activePointerIds.Count > 0;
+            activePointerIds.Add(eventData.pointerId);
+            if (!wasHeld) ApplyPressed();
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (eventData != null) ReleasePointer(eventData.pointerId);
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            if (eventData != null) ReleasePointer(eventData.pointerId);
+        }
+
+        private void ReleasePointer(int pointerId)
+        {
+            if (!activePointerIds.Remove(pointerId)) return;
+            if (activePointerIds.Count == 0) ApplyReleased();
+        }
+
+        private void ReleaseAllPointers()
+        {
+            bool wasHeld = activePointerIds.Count > 0;
+            activePointerIds.Clear();
+            if (wasHeld) ApplyReleased();
+        }
+
+        private void ApplyPressed()
         {
             if (input == null) return;
             switch (control)
@@ -32,9 +67,8 @@ namespace PakistanStreetRacing
                 case Control.Nitro: input.SetNitro(1f); break;
             }
         }
-        public void OnPointerUp(PointerEventData eventData) { Release(); }
-        public void OnPointerExit(PointerEventData eventData) { Release(); }
-        private void Release()
+
+        private void ApplyReleased()
         {
             if (input == null) return;
             switch (control)
