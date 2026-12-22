@@ -311,11 +311,12 @@ def test_ambulance_uses_connected_road_graph_and_shortest_path():
     assert "int[] previous = new int[count]" in ambulance
     assert "bool[] visited = new bool[count]" in ambulance
     assert "if (distances[endIndex] == float.MaxValue) return false;" in ambulance
-    assert "BuildRoadPath(GetHospitalAccessPoint(destination), transform.position) in ambulance
+    assert "BuildRoadPath(GetHospitalAccessPoint(destination), transform.position)" in ambulance
     assert "BuildRoadPath(ambulance.position, GetHospitalAccessPoint(destination))" in ambulance
     assert "startIndex == endIndex" in ambulance
     assert "45f * 45f" in ambulance
     assert "activeRoadPath.Add(end);" in ambulance
+    assert "activeRoadPath.Add(start)" in ambulance
     assert "MoveAlongRoadPath();" in ambulance
     assert "roadLinks.Length > 4096" in ambulance
     assert "MoveAmbulanceTowards" not in ambulance
