@@ -82,6 +82,15 @@ namespace PakistanStreetRacing
             return true;
         }
 
+        public void CopyStateTo(PlayerMedicalProfile target)
+        {
+            if (target == null || target == this) return;
+            target.health = health;
+            target.injurySeverity = injurySeverity;
+            target.IsHospitalized = IsHospitalized;
+            target.Save();
+        }
+
         private void Save()
         {
             PlayerPrefs.SetInt(HealthKey, health);
