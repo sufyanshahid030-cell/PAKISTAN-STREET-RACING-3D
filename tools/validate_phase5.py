@@ -175,7 +175,9 @@ if ai_driver_path.is_file():
                   "raceSession.GetRacePosition(transform)",
                   "driver.SetRaceSession(this)",
                   "cornerBrake * Mathf.InverseLerp(0.55f, 1f, cornerSeverity)",
-                  "vehicle.SetThrottle(cornerThrottleTarget)"):
+                  "vehicle.SetThrottle(cornerThrottleTarget)",
+                  "float raceCruiseThrottle = Mathf.Clamp01(cruiseThrottle * GetRacePaceMultiplier())",
+                  "Mathf.Lerp(raceCruiseThrottle, obstacleCrawlThrottle, slowFactor)"):
         if token not in ai_driver_source:
             errors.append(f"AI progressive corner control is missing: {token}")
 
