@@ -55,6 +55,8 @@ namespace PakistanStreetRacing
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            if (GetComponent<VehicleConditionController>() == null)
+                gameObject.AddComponent<VehicleConditionController>();
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             if (centerOfMass != null) body.centerOfMass = transform.InverseTransformPoint(centerOfMass.position);
