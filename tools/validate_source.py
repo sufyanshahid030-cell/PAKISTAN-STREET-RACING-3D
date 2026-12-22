@@ -49,6 +49,7 @@ required = [
     "Assets/Scripts/UI/HeadlightHUD.cs",
     "Assets/Scripts/World/DayNightCycle.cs",
     "Assets/Scripts/World/PakistanCityCatalog.cs",
+    "Assets/Scripts/World/PakistanCityExperienceContract.cs",
     "Assets/Scripts/World/CitySceneIdentity.cs",
     "Assets/Scripts/World/PakistanSettlementDatabase.cs",
     "tools/build_settlement_database.py",
@@ -81,6 +82,20 @@ required = [
 for relative in required:
     if not (root / relative).is_file():
         errors.append(f"missing required source: {relative}")
+
+# All nine hubs must use one shared minimum city-content contract.
+city_contract_path = root / "Assets/Scripts/World/PakistanCityExperienceContract.cs"
+city_builder_path = root / "Assets/Editor/PakistanCityWorldBuilder.cs"
+if city_contract_path.is_file():
+    city_contract = city_contract_path.read_text(encoding="utf-8")
+    for token in ("RequiredCityCount = 9", "DistrictsPerCity = 9", "LandmarksPerCity = 6", "BuildingsPerDistrict = 8", "SharedGameplaySystems", "ValidateCatalog()"):
+        if token not in city_contract:
+            errors.append(f"shared city experience contract is missing: {token}")
+if city_builder_path.is_file():
+    city_builder = city_builder_path.read_text(encoding="utf-8")
+    for token in ("PakistanCityExperienceContract.ValidateCatalog()", "PakistanCityExperienceContract.BuildingsPerDistrict", "BuildDistrict(city", "BuildLandmarks(city", "BuildRegionalFeatures(city"):
+        if token not in city_builder:
+            errors.append(f"city scene builder does not enforce shared content parity: {token}")
 
 # Unverified or ungeocoded research records must never be sent to world placement.
 settlement_loader_path = root / "Assets/Scripts/World/PakistanSettlementDatabase.cs"
