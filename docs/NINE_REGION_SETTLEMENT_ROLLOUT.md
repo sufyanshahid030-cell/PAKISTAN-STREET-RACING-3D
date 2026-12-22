@@ -444,3 +444,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Custody mode disables walking input and hides the enter-car action. The player cannot leave the station or drive away before completing the case registration and successful release process.
 - The lock is cleared only after the station release succeeds (including payment of any outstanding evasion fine). A failed/insufficient-funds release leaves the player in custody.
 - This is a gameplay confinement gate; animated officer escort and a detailed custody/interview sequence remain separate future work.
+
+
+### On-foot roadside shop purchase interaction
+- The on-foot character now detects nearby roadside shops and displays their product names, stock, owned quantity and prices.
+- Players can buy products while walking; purchases use the existing wallet and device-persistent PlayerRoadsideInventory, so the same inventory is visible after returning to the car.
+- The shop detected by the vehicle HUD is passed into the on-foot HUD at exit time, avoiding a missed initial trigger when the character spawns inside the shop area.
+- Petrol refuelling remains vehicle-only; this patch adds shop shopping on foot, not fuel-can refuelling.
