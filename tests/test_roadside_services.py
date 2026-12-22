@@ -340,6 +340,23 @@ def test_ambulance_obeys_red_yellow_and_green_traffic_signals():
     assert "TrafficSignalState.Red" in signal
     assert "public bool RequiresStop => state != TrafficSignalState.Green" in signal
 
+def test_ambulance_requests_and_releases_emergency_signal_priority():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    signal = read("Assets/Scripts/AI/TrafficSignalController.cs")
+    assert "private TrafficSignalController prioritySignal" in ambulance
+    assert "signal.RequestEmergencyPriority(this)" in ambulance
+    assert "prioritySignal.ReleaseEmergencyPriority(this)" in ambulance
+    assert "if (!hasSignal || prioritySignal != signal)" in ambulance
+    assert "private static TrafficSignalController prioritySignal" in signal
+    assert "private static UnityEngine.Object priorityOwner" in signal
+    assert "public bool RequestEmergencyPriority(UnityEngine.Object owner)" in signal
+    assert "public void ReleaseEmergencyPriority(UnityEngine.Object owner)" in signal
+    assert "prioritySignal == this ? TrafficSignalState.Green : TrafficSignalState.Red" in signal
+    assert "for (int i = 0; i < signals.Length; i++)" in signal
+    assert "if (prioritySignal == this)" in signal
+    assert "private void OnDisable()" in signal
+    assert "private void OnDestroy()" in ambulance
+
 class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
         test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
@@ -421,4 +438,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_27_ambulance_stops_for_red_and_yellow_signals(self):
         test_ambulance_obeys_red_yellow_and_green_traffic_signals()
+
+    def test_source_28_ambulance_emergency_signal_priority_is_released(self):
+        test_ambulance_requests_and_releases_emergency_signal_priority()
 
