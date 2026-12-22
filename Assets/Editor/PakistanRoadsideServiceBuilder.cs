@@ -44,6 +44,8 @@ public static class PakistanRoadsideServiceBuilder
             shop.transform.localScale = new Vector3(15f, 4.2f, 11f);
             SetColor(shop, i % 2 == 0 ? new Color(0.69f, 0.47f, 0.27f) : new Color(0.31f, 0.48f, 0.55f));
             BuildShopFront(shop.transform, Categories[i].ToString().ToUpperInvariant());
+            Collider visualCollider = shop.GetComponent<Collider>();
+            if (visualCollider != null) Object.DestroyImmediate(visualCollider);
             BoxCollider shopRange = shop.AddComponent<BoxCollider>();
             shopRange.isTrigger = true;
             shopRange.size = new Vector3(24f, 5f, 22f);
