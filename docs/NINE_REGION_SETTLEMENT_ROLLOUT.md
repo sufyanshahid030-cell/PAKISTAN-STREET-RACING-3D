@@ -216,3 +216,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - The controller builds a weighted graph from the linked transforms and runs a shortest-path search using measured segment lengths. Branches and intersections are supported; disconnected road components fail safely rather than allowing a cross-country straight-line shortcut.
 - Both the patient pickup leg and the hospital leg use the same graph search. The nearest graph nodes must be within the configured 45-metre snap guard, and the destination is appended only after a valid connected route is found.
 - Scene authors must still assign the road-link graph in each supported city/corridor. The graph is not automatically populated from GIS yet; obstacle-aware lane navigation, traffic-light compliance, dynamic detours and road-side direction restrictions are still outstanding. Unity and Android runtime tests remain required.
+
+
+### Ambulance traffic-signal compliance pass
+
+- Ambulance route movement now performs a forward sphere-cast for authored traffic-signal stop-line colliders. It uses the same `TrafficSignalController` state as AI traffic.
+- Red and yellow phases cause the ambulance to brake and hold before the detected stop line; green allows it to resume along the existing connected road path. Trigger colliders are ignored to avoid false stops.
+- This is a first-pass physical stop-line check, not a complete emergency-vehicle traffic system. Signals must be present and correctly positioned on the ambulance road path; junction lane selection, signal priority/pre-emption, cross-traffic negotiation, dynamic detours and runtime verification remain outstanding. Unity and Android runtime tests are required.
