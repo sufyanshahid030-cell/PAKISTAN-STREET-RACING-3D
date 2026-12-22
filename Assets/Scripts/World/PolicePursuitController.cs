@@ -447,6 +447,16 @@ namespace PakistanStreetRacing
             Status = evasionFinePaid
                 ? "ARRESTED - Rs " + evasionFine + " evasion fine paid. Police escort reached station."
                 : "ARRESTED - Rs " + evasionFine + " fine outstanding. Pay at station before release.";
+
+            // On arrival, move the player out of the stopped vehicle so the station
+            // interaction represents custody on foot rather than a driver trapped in the car.
+            if (target != null)
+            {
+                PlayerVehicleExitController exitController =
+                    target.GetComponent<PlayerVehicleExitController>();
+                if (exitController != null) exitController.ExitVehicle();
+            }
+
             PoliceStationFacility facility = destination.GetComponentInParent<PoliceStationFacility>();
             if (facility != null) facility.RegisterArrest(this);
             CleanupCruiser();
