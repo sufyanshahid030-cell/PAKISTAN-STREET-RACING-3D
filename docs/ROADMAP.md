@@ -189,3 +189,11 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: standings summary includes finishing place and formatted time when available.
 - [x] Source: race HUD passes the measured race elapsed time to the series controller.
 - [ ] Unity scene race-resume and HUD layout validation remain pending.
+
+
+## Free-race placement rewards and result receipt
+- [x] Free-race payouts now scale by finishing place: 1st Rs 500 / 25 reputation; 2nd Rs 300 / 15; 3rd Rs 150 / 8; other valid finishes Rs 50 / 2.
+- [x] Wins increase only for first place; lower finishing positions no longer count as wins.
+- [x] Last race position and payout are saved in profile schema version 3 and displayed on rewarded free-race result screens.
+- [x] Invalid finishing positions are rejected; career events keep their separate reward path.
+- [ ] Unity race simulation, result-panel layout and on-device save/reload checks remain pending.
