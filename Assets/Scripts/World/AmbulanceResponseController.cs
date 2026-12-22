@@ -174,8 +174,18 @@ namespace PakistanStreetRacing
         private void CompleteHospitalTransfer()
         {
             bool treated = destination.ReceiveAmbulance(patient);
+            Rigidbody patientBody = GetComponent<Rigidbody>();
+            Vector3 hospitalArrival = destination.transform.position + new Vector3(0f, -2.2f, -5f);
+            if (patientBody != null)
+            {
+                patientBody.velocity = Vector3.zero;
+                patientBody.angularVelocity = Vector3.zero;
+                patientBody.position = hospitalArrival;
+                patientBody.rotation = destination.transform.rotation;
+            }
+            else transform.position = hospitalArrival;
             if (vehicle != null) vehicle.SetTrafficStop(false);
-            status = treated ? "Hospital arrival - emergency triage completed" : "Hospital arrival - doctor checkup required";
+            status = treated ? "Hospital arrival - " + destination.Status : "Hospital arrival - doctor checkup required";
             state = ResponseState.Idle;
             if (siren != null) siren.Stop();
             if (ambulance != null) Destroy(ambulance.gameObject);
