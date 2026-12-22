@@ -761,3 +761,12 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_51_station_registers_completed_police_escort(self):
         test_police_escort_arrival_registers_arrest_with_station_directly()
 
+
+
+def test_police_station_only_registers_arrests_after_escort_arrival():
+    pursuit = read("Assets/Scripts/World/PolicePursuitController.cs")
+    station = read("Assets/Scripts/World/PoliceStationFacility.cs")
+    assert "IsReadyForStationRelease => arrested && !active && !escortingToStation && target != null" in pursuit
+    assert "arrestedPursuit.IsReadyForStationRelease" in station
+    assert "pursuits[i].IsReadyForStationRelease" in station
+    assert 'Status.Contains("Police escort reached station")' not in station
