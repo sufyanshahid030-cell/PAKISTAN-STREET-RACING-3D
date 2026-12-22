@@ -154,6 +154,7 @@ public static class PrototypeSceneValidator
 
             if (race.PlayerTransform == null || race.CompetitorCount != 3)
                 throw new InvalidOperationException("Race session must bind exactly one player and two AI competitors.");
+            PlayerProgression progression = Require<PlayerProgression>(roots, "player progression");
 
             // Validate the critical player-to-HUD/camera/world references, not only
             // the presence of components. A generated scene with null references
@@ -214,9 +215,6 @@ public static class PrototypeSceneValidator
                     policeVehicle.GetComponent<ArcadeVehicleController>() == null)
                     throw new InvalidOperationException("Each police vehicle needs a Rigidbody and vehicle controller.");
             }
-            PlayerProgression progression = Require<PlayerProgression>(roots, "player progression");
-            if (progression == null)
-                throw new InvalidOperationException("Player progression component is missing.");
             if (race.PlayerTransform.GetComponent<PlayerProgression>() != progression)
                 throw new InvalidOperationException("Race session player must reference the same progression component.");
 
