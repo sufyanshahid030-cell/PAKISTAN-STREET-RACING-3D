@@ -37,7 +37,7 @@ if catalog_path.is_file():
 
 if selection_path.is_file():
     source = selection_path.read_text(encoding="utf-8")
-    for token in ("BuySelectedVehicle", "TrySpendCash", "PlayerPrefs.Save()", "ApplySelection", "SelectPaint", "data.handling"):
+    for token in ("BuySelectedVehicle", "TryPurchaseUnlock", "PlayerPrefs.Save()", "ApplySelection", "SelectPaint", "data.handling"):
         if token not in source:
             errors.append(f"garage ownership/paint persistence missing: {token}")
     if "upgrades.ApplyTo(vehicleController, SelectedVehicle)" not in source:
@@ -49,7 +49,7 @@ if selection_path.is_file():
 
 if upgrade_path.is_file():
     source = upgrade_path.read_text(encoding="utf-8")
-    for token in ("TryUpgrade", "EngineLevel", "HandlingLevel", "BrakesLevel", "PlayerPrefs.Save()", "ApplyTo", "UpgradeType", "System.Enum.IsDefined(typeof(UpgradeType), type)", "string.IsNullOrWhiteSpace(vehicleId)"):
+    for token in ("TryUpgrade", "TryPurchaseUpgrade", "EngineLevel", "HandlingLevel", "BrakesLevel", "ApplyTo", "UpgradeType", "System.Enum.IsDefined(typeof(UpgradeType), type)", "string.IsNullOrWhiteSpace(vehicleId)"):
         if token not in source:
             errors.append(f"vehicle upgrade contract missing: {token}")
 
