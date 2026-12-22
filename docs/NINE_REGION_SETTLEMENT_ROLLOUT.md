@@ -271,3 +271,12 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - The cruiser follows ordered road waypoints instead of steering directly across buildings and blocks; the target route is refreshed at a configurable interval as the player moves.
 - Pursuit routing rejects missing, disconnected, or oversized graph data and retains the existing traffic-obstacle slowdown, siren, emergency light, arrest and cleanup behavior.
 - This uses the current authored city road graph as a first routing layer. It is not yet a verified full GIS street network, lane-level traffic navigation, or a Unity-tested police chase. If a route cannot be built, the existing direct pursuit steering remains as a fallback so the encounter does not silently freeze.
+
+
+## Police arrest and station escort pass
+
+- When the cruiser catches a fleeing player, the vehicle is held and the evasion fine is processed once; the player vehicle is then escorted behind the police cruiser toward the configured station arrival point.
+- The escort reuses the city's connected road-link graph and follows its ordered shortest-path waypoints. The escort cruiser respects the existing traffic-vehicle obstruction check.
+- At the station arrival point the vehicle is secured, the cruiser siren/object are cleaned up, and the station receives the existing arrested status for its release interaction.
+- If no usable road graph or station arrival point is configured, the controller retains a safe fallback to the configured station point; this fallback is not a verified road route.
+- This is source-level behavior plus regression coverage. Unity scene wiring, road graph coverage and physical gameplay still require Unity/device verification.
