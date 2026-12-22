@@ -32,7 +32,13 @@ namespace PakistanStreetRacing
         }
 
         public static int VehicleIndexForSlot(int slot)
-        {\n            // Skip the starter Mehran and the already-owned default car; showroom stock stays unowned.\n            int mapped = slot < 59 ? slot + 1 : slot + 2;\n            return Mathf.Clamp(mapped, 0, GarageCatalog.VehicleCount - 1);\n        }\n\n        public bool BuyVehicle(int slot, GarageSelection garage)
+        {
+            // Skip the starter Mehran and the already-owned default car; showroom stock stays unowned.
+            int mapped = slot < 59 ? slot + 1 : slot + 2;
+            return Mathf.Clamp(mapped, 0, GarageCatalog.VehicleCount - 1);
+        }
+
+        public bool BuyVehicle(int slot, GarageSelection garage)
         {
             if (slot < 0 || slot >= vehicleIndices.Length || garage == null) return false;
             int index = vehicleIndices[slot];
