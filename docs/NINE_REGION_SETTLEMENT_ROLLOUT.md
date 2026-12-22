@@ -122,3 +122,12 @@ The player progression profile has an always-on unlimited-cash mode: the cash di
 - Showroom stock is assigned from the 90-entry garage catalog while skipping the two default/starting vehicles; purchases reuse the persistent garage ownership and unlimited-cash transaction. Buying a car selects it for the garage.
 - The prototype player vehicle now receives `PlayerVehicleExitController`: stop the car, exit to a generated third-person human character, walk with the character controller, buy/select showroom vehicles, then use ENTER CAR to return. The follow camera switches targets.
 - Human and showroom visuals are currently procedural greybox models, not finished photorealistic character art or premium dealership interiors. The showroom generator and interaction source require Unity scene generation, compile, Play Mode and Android touch testing; these have not been verified in this environment.
+
+
+## Tour mode, scenic photos and selfies
+
+- Prototype scene now attaches a Tour Mode controller to the player vehicle. Tour mode is a relaxed free-roam option and can be started/ended from its on-screen panel.
+- The player can stop the car, exit at the current safe stopping location, walk around and use the photo panel to capture a scenery frame or a selfie.
+- Photo composition switches the follow camera to a wide scenic framing or a front-facing selfie framing; the return-camera action restores the normal player follow view.
+- Captures are written as PNG files under Unity `Application.persistentDataPath` on the device. They are app-private files at this stage; automatic export to the Android gallery/share sheet is not yet integrated.
+- This controller does not create new high-detail scenic art by itself. Final scenic destinations, authored viewpoints, terrain/landmark dressing and photo testing in all nine generated city scenes remain dependent on Unity scene generation and runtime validation.
