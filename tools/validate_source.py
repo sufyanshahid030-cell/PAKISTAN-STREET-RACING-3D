@@ -46,6 +46,7 @@ required = [
     "ProjectSettings/ProjectVersion.txt",
     "Assets/Scripts/Vehicle/ArcadeVehicleController.cs",
     "Assets/Scripts/Vehicle/FuelTankController.cs",
+    "Assets/Scripts/UI/RoadsideInteractionHUD.cs",
     "Assets/Scripts/World/RoadsideShop.cs",
     "Assets/Scripts/World/PetrolStation.cs",
     "Assets/Scripts/World/VehicleDocumentProfile.cs",
@@ -654,3 +655,9 @@ for token in ("BuildShops(city)", "BuildPetrolStations(city)", "BuildPoliceCheck
         errors.append(f"roadside scene generation is missing: {token}")
 if city_builder_path.is_file() and "PakistanRoadsideServiceBuilder.BuildCity(city);" not in city_builder_path.read_text(encoding="utf-8"):
     errors.append("city world builder does not generate roadside service locations")
+
+# Player prototype must include fuel, papers, inventory and mobile roadside interaction.
+prototype_text = (root / "Assets/Editor/PrototypeSceneBuilder.cs").read_text(encoding="utf-8")
+for token in ("AddComponent<FuelTankController>()", "AddComponent<VehicleDocumentProfile>()", "AddComponent<PlayerRoadsideInventory>()", "AddComponent<RoadsideInteractionHUD>()"):
+    if token not in prototype_text:
+        errors.append(f"player prototype is missing roadside service component: {token}")
