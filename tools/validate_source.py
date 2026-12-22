@@ -45,6 +45,11 @@ required = [
     "Packages/manifest.json",
     "ProjectSettings/ProjectVersion.txt",
     "Assets/Scripts/Vehicle/ArcadeVehicleController.cs",
+    "Assets/Scripts/Vehicle/FuelTankController.cs",
+    "Assets/Scripts/World/RoadsideShop.cs",
+    "Assets/Scripts/World/PetrolStation.cs",
+    "Assets/Scripts/World/VehicleDocumentProfile.cs",
+    "Assets/Scripts/World/TrafficPoliceCheckpoint.cs",
     "Assets/Scripts/Vehicle/VehicleHeadlightController.cs",
     "Assets/Scripts/UI/HeadlightHUD.cs",
     "Assets/Scripts/World/DayNightCycle.cs",
@@ -619,3 +624,23 @@ if errors:
 
 print(f"Source hygiene checks passed for {len(sources)} C# files.")
 print("Note: Unity Editor compilation and Android runtime tests are still required.")
+
+# Roadside service gameplay must share the same minimum contract across all hubs.
+roadside_requirements = {
+    "Assets/Scripts/Vehicle/FuelTankController.cs": ("litresPer100Km", "idleLitresPerMinute", "vehicle.SetFuelCutoff(!HasFuel)"),
+    "Assets/Scripts/World/RoadsideShop.cs": ("RoadsideShopCategory", "progression.TrySpendCash(product.price)", "inventory.Add(product.itemId, 1)"),
+    "Assets/Scripts/World/PetrolStation.cs": ("CanRefuel", "maximumRefuelSpeedKph", "progression.TrySpendCash(totalCost)", "nearbyTank.AddFuel(litres)"),
+    "Assets/Scripts/World/VehicleDocumentProfile.cs": ("HasDrivingLicence", "HasRegistration", "HasInsurance", "HasVehicleFitness", "AllClear"),
+    "Assets/Scripts/World/TrafficPoliceCheckpoint.cs": ("documents.AllClear", "vehicle.SetBrake(1f)", "missingDocumentFine", "if (found == null || found != vehicle || !released) return;"),
+}
+for relative, tokens in roadside_requirements.items():
+    path = root / relative
+    if path.is_file():
+        source = path.read_text(encoding="utf-8")
+        for token in tokens:
+            if token not in source:
+                errors.append(f"roadside service requirement missing in {relative}: {token}")
+contract_text = city_contract_path.read_text(encoding="utf-8") if city_contract_path.is_file() else ""
+for token in ("Local Shops and Roadside Businesses", "Petrol Stations and Fuel Refilling", "Traffic Police Document Checkpoints"):
+    if token not in contract_text:
+        errors.append(f"all-city roadside service parity missing: {token}")
