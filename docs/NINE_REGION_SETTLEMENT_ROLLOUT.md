@@ -573,3 +573,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Reverse white lamps now activate from transmission reverse gear; they turn off when leaving reverse.
 - Headlight control now includes selectable low/high beam intensity, range and spot angle. A mobile HUD toggle selects the beam mode.
 - These are generated Light components only; per-vehicle lamp meshes, beam projection/shader tuning, glare controls and night-road validation require Unity scene and device testing.
+
+
+### Indicator auto-cancel and battery-powered lighting pass
+- Corrected indicator placement to create one independent lamp at each front/rear corner; left and right signals no longer each create duplicate lamps on both sides.
+- Turn indicators now cancel after a substantial heading change (65 degrees), after 12 seconds, or after 0.18 km of travel. Hazards remain manually controlled.
+- Parked engine-off accessories consume battery charge. Low battery scales headlight brightness and a fully depleted battery disables powered lamps; engine running is exempt from parked accessory drain.
+- Battery use is a simplified percentage model, not a measured electrical load. Lamp positioning is still generated from model bounds, and Unity scene/device testing is required for visual fit, touch layout and night visibility.
