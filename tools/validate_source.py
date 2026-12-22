@@ -270,6 +270,14 @@ if nitro_path.is_file():
         if token not in nitro_source:
             errors.append(f"nitro boost/recharge behaviour is missing: {token}")
 
+# Drift scoring must reject reverse skids and bank earned combo points on teardown.
+drift_path = root / "Assets/Scripts/Modes/DriftScoreController.cs"
+if drift_path.is_file():
+    drift_source = drift_path.read_text(encoding="utf-8")
+    for token in ("private void NormalizeSettings()", "private void OnValidate()", "Vector3.SignedAngle(planarForward, velocity.normalized, Vector3.up)", "forwardSpeed > 0.5f", "if (body == null) return;", "if (IsDrifting || comboScore > 0) BankCombo()"):
+        if token not in drift_source:
+            errors.append(f"drift scoring safety is missing: {token}")
+
 mobile_path = root / "Assets/Scripts/Vehicle/MobileVehicleInput.cs"
 if mobile_path.is_file():
     mobile_source = mobile_path.read_text(encoding="utf-8")
