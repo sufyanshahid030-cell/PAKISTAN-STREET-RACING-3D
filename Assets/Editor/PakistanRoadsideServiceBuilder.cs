@@ -308,14 +308,8 @@ public static class PakistanRoadsideServiceBuilder
             hospital.name = city.displayName + " " + names[i];
             hospital.transform.position = position + Vector3.up * 3f;
             hospital.transform.localScale = Vector3.one;
-            GameObject hospitalShell = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            hospitalShell.name = "Hospital Building Shell";
-            hospitalShell.transform.SetParent(hospital.transform, false);
-            hospitalShell.transform.localPosition = Vector3.zero;
-            hospitalShell.transform.localScale = new Vector3(23f, 6f, 17f);
-            SetColor(hospitalShell, i == 0 ? new Color(0.78f, 0.82f, 0.78f) : new Color(0.72f, 0.76f, 0.84f));
-            Collider shellCollider = hospitalShell.GetComponent<Collider>();
-            if (shellCollider != null) Object.DestroyImmediate(shellCollider);
+            Color shellColor = i == 0 ? new Color(0.78f, 0.82f, 0.78f) : new Color(0.72f, 0.76f, 0.84f);
+            BuildHospitalShell(hospital.transform, shellColor);
             BoxCollider range = hospital.AddComponent<BoxCollider>();
             range.isTrigger = true;
             range.size = new Vector3(29f, 7f, 24f);
@@ -343,6 +337,26 @@ public static class PakistanRoadsideServiceBuilder
         }
     }
 
+
+
+    private static void BuildHospitalShell(Transform hospital, Color wallColor)
+    {
+        // Build an open-front shell so reception, ward beds and operating room props remain visible.
+        CreateInteriorCube(hospital, "Hospital Left Exterior Wall", new Vector3(-11.2f, 0f, 0f),
+            new Vector3(0.6f, 6f, 17f), wallColor);
+        CreateInteriorCube(hospital, "Hospital Right Exterior Wall", new Vector3(11.2f, 0f, 0f),
+            new Vector3(0.6f, 6f, 17f), wallColor);
+        CreateInteriorCube(hospital, "Hospital Rear Exterior Wall", new Vector3(0f, 0f, 8.2f),
+            new Vector3(23f, 6f, 0.6f), wallColor);
+        CreateInteriorCube(hospital, "Hospital Front Left Wing", new Vector3(-7.5f, 0f, -8.2f),
+            new Vector3(8f, 6f, 0.6f), wallColor);
+        CreateInteriorCube(hospital, "Hospital Front Right Wing", new Vector3(7.5f, 0f, -8.2f),
+            new Vector3(8f, 6f, 0.6f), wallColor);
+        CreateInteriorCube(hospital, "Hospital Entrance Lintel", new Vector3(0f, 2.65f, -8.2f),
+            new Vector3(7f, 0.7f, 0.6f), wallColor);
+        CreateInteriorCube(hospital, "Hospital Roof", new Vector3(0f, 3.1f, 0f),
+            new Vector3(23.5f, 0.35f, 17.5f), new Color(0.28f, 0.34f, 0.38f));
+    }
 
     private static void BuildHospitalInterior(Transform hospital, int variant)
     {
