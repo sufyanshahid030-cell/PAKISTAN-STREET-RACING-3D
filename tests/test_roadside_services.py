@@ -1280,3 +1280,40 @@ def test_vehicle_and_onfoot_huds_offer_body_repair_and_tyre_replacement():
     assert "VehicleConditionController vehicleCondition = null" in foot_hud
     assert "TryRepairVehicle(parkedVehicleCondition, wallet)" in foot_hud
     assert "TryReplaceTyresVehicle(parkedVehicleCondition, wallet)" in foot_hud
+
+
+def test_vehicle_service_ledger_persists_bounded_repair_receipts_and_totals():
+    ledger = read("Assets/Scripts/World/VehicleServiceLedger.cs")
+    assert "StorageKey = \"PSR_VEHICLE_SERVICE_LEDGER_V1\"" in ledger
+    assert "MaximumReceipts = 40" in ledger
+    assert "public static int Count" in ledger
+    assert "public static long TotalSpent" in ledger
+    assert "public static VehicleServiceReceipt Recent(int newestFirstIndex)" in ledger
+    assert "public static void Record(" in ledger
+    assert "PlayerPrefs.SetString(StorageKey, JsonUtility.ToJson(Store))" in ledger
+    assert "servicedAt = DateTime.Now.ToString" in ledger
+
+
+def test_workshop_records_receipt_only_after_successful_paid_service():
+    workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
+    for method, receipt in [("TryRepairVehicle", "Body repair"),
+                            ("TryReplaceTyresVehicle", "Tyre replacement"),
+                            ("TryFullServiceVehicle", "Full vehicle service")]:
+        start = workshop.index("public bool " + method)
+        end = workshop.find("\n        public ", start + 12)
+        if end < 0: end = workshop.index("\n    }", start)
+        body = workshop[start:end]
+        assert "if (!target." in body
+        assert "VehicleServiceLedger.Record" in body
+        assert body.index("if (!target.") < body.index("VehicleServiceLedger.Record")
+    assert "target.VehicleId" in workshop
+
+
+def test_vehicle_service_history_is_visible_in_vehicle_and_onfoot_huds():
+    for path in ["Assets/Scripts/UI/RoadsideInteractionHUD.cs",
+                 "Assets/Scripts/World/PlayerOnFootServiceHUD.cs"]:
+        hud = read(path)
+        assert "VEHICLE SERVICE HISTORY:" in hud
+        assert "VehicleServiceLedger.Count" in hud
+        assert "VehicleServiceLedger.TotalSpent" in hud
+        assert "VehicleServiceLedger.Latest" in hud
