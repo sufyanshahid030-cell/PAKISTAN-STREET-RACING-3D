@@ -52,7 +52,7 @@ namespace PakistanStreetRacing
             if (championship == null) return;
             if (statusText != null)
                 statusText.text = "CHAMPIONSHIP | " + championship.Status +
-                    " | BEST " + championship.BestSeriesPoints + " PTS";
+                    " | BEST " + championship.BestSeriesPoints + " PTS | " + championship.StandingsSummary;
             if (startButton != null)
             {
                 Text label = startButton.GetComponentInChildren<Text>();
