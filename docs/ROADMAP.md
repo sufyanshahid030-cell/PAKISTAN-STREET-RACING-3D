@@ -202,3 +202,10 @@ A phase is complete only after its code exists, relevant checks pass, and device
 ## Race reward regression validation
 - [x] Static Phase 6 validator now expects the position-based free-race reward entry point rather than the old fixed payout call.
 - [x] Profile save-migration regression test updated to schema version 3 and verifies the new last-race receipt keys.
+
+
+## Per-vehicle customization pass
+- [x] Source: paint selection is saved independently for each vehicle, so each owned car restores its own custom color when selected.
+- [x] Source: legacy single-paint profiles migrate the previous color to the saved current vehicle without copying it to every other car.
+- [x] Static regression checks cover per-vehicle keys, save/load paths and migration behavior.
+- [ ] Unity garage preview, paint renderer appearance and save/reload behavior remain to be verified in Play Mode and on Android.
