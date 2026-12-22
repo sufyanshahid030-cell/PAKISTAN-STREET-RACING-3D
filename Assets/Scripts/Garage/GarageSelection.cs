@@ -13,6 +13,8 @@ namespace PakistanStreetRacing
         private const string PlatePrefix = "PSR_Garage_Plate_";
         private const string TintPrefix = "PSR_Garage_WindowTint_";
         private const string GlowPrefix = "PSR_Garage_Underglow_";
+        private const string ExhaustPrefix = "PSR_Garage_Exhaust_";
+        private const string BodyKitPrefix = "PSR_Garage_BodyKit_";
         private const string OwnedPrefix = "PSR_Garage_Owned_";
         [SerializeField] private ArcadeVehicleController vehicleController;
         [SerializeField] private Renderer[] paintRenderers;
@@ -26,6 +28,8 @@ namespace PakistanStreetRacing
         [SerializeField] private string selectedPlateText = "PSR 0001";
         [SerializeField] private int selectedWindowTintIndex;
         [SerializeField] private int selectedUnderglowIndex;
+        [SerializeField] private int selectedExhaustStyle;
+        [SerializeField] private int selectedBodyKitStyle;
         private MaterialPropertyBlock paintBlock;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
@@ -37,6 +41,8 @@ namespace PakistanStreetRacing
         public string SelectedPlateText => selectedPlateText;
         public int SelectedWindowTintIndex => selectedWindowTintIndex;
         public int SelectedUnderglowIndex => selectedUnderglowIndex;
+        public int SelectedExhaustStyle => selectedExhaustStyle;
+        public int SelectedBodyKitStyle => selectedBodyKitStyle;
         public int SelectedVehicleIndex => selectedVehicleIndex;
         public bool SelectedVehicleOwned => IsOwned(selectedVehicleIndex);
         public int Cash => progression != null ? progression.Cash : 0;
@@ -181,6 +187,26 @@ public void SelectSpoilerStyle(int index)
             PlayerPrefs.SetInt(GlowPrefix + SelectedVehicle.id, selectedUnderglowIndex);
             PlayerPrefs.Save();
             ApplyUnderglow();
+            ApplyExhaustStyle();
+            ApplyBodyKitStyle();
+            SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
+        public void SelectExhaustStyle(int index)
+        {
+            selectedExhaustStyle = (index % 5 + 5) % 5;
+            PlayerPrefs.SetInt(ExhaustPrefix + SelectedVehicle.id, selectedExhaustStyle);
+            PlayerPrefs.Save();
+            ApplyExhaustStyle();
+            SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
+        public void SelectBodyKitStyle(int index)
+        {
+            selectedBodyKitStyle = (index % 5 + 5) % 5;
+            PlayerPrefs.SetInt(BodyKitPrefix + SelectedVehicle.id, selectedBodyKitStyle);
+            PlayerPrefs.Save();
+            ApplyBodyKitStyle();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
         }
 
@@ -224,6 +250,8 @@ private void LoadCosmeticsForSelectedVehicle()
             selectedPlateText = SanitizePlate(PlayerPrefs.GetString(PlatePrefix + id, "PSR " + (selectedVehicleIndex + 1).ToString("0000")));
             selectedWindowTintIndex = Mathf.Clamp(PlayerPrefs.GetInt(TintPrefix + id, 0), 0, GarageCatalog.WindowTints.Length - 1);
             selectedUnderglowIndex = Mathf.Clamp(PlayerPrefs.GetInt(GlowPrefix + id, 0), 0, GarageCatalog.UnderglowColors.Length - 1);
+            selectedExhaustStyle = Mathf.Clamp(PlayerPrefs.GetInt(ExhaustPrefix + id, 0), 0, 4);
+            selectedBodyKitStyle = Mathf.Clamp(PlayerPrefs.GetInt(BodyKitPrefix + id, 0), 0, 4);
             PlayerPrefs.SetString(PlatePrefix + id, selectedPlateText);
             PlayerPrefs.Save();
         }
@@ -263,6 +291,16 @@ private void LoadCosmeticsForSelectedVehicle()
 private void ApplyWindowTint()
         {
             if (carVisual != null) carVisual.SetWindowTint(GarageCatalog.WindowTints[selectedWindowTintIndex]);
+        }
+
+        private void ApplyExhaustStyle()
+        {
+            if (carVisual != null) carVisual.SetExhaustStyle(selectedExhaustStyle);
+        }
+
+        private void ApplyBodyKitStyle()
+        {
+            if (carVisual != null) carVisual.SetBodyKitStyle(selectedBodyKitStyle);
         }
 
         private void ApplyUnderglow()
