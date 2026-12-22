@@ -131,14 +131,25 @@ namespace PakistanStreetRacing
         {
             if (!CanBeginSession() || transport == null)
                 return Fail("Online service is not configured. Offline play remains available.");
+            if (settings == null) return Fail("Room settings are missing.");
+            // Keep an immutable-by-caller snapshot: the UI or another component may
+            // reuse its input object after creation, but must not mutate live room limits.
+            MultiplayerRoomSettings roomSnapshot = new MultiplayerRoomSettings
+            {
+                roomCode = settings.roomCode,
+                trackId = settings.trackId,
+                maxPlayers = settings.maxPlayers,
+                laps = settings.laps,
+                isPrivate = settings.isPrivate
+            };
             string error;
-            if (settings == null || !settings.IsValid(out error)) return Fail(settings == null ? "Room settings are missing." : error);
-            settings.roomCode = settings.roomCode.Trim().ToUpperInvariant();
-            settings.trackId = settings.trackId.Trim();
+            if (!roomSnapshot.IsValid(out error)) return Fail(error);
+            roomSnapshot.roomCode = roomSnapshot.roomCode.Trim().ToUpperInvariant();
+            roomSnapshot.trackId = roomSnapshot.trackId.Trim();
             State = MultiplayerSessionState.Hosting;
-            if ((!transport.IsConnected && !transport.Connect(out error)) || !transport.CreateRoom(settings, out error))
+            if ((!transport.IsConnected && !transport.Connect(out error)) || !transport.CreateRoom(roomSnapshot, out error))
                 return Fail(string.IsNullOrEmpty(error) ? "Could not create room." : error);
-            CurrentRoom = settings;
+            CurrentRoom = roomSnapshot;
             IsHost = true;
             players.Clear();
             AddLocalPlayer();
