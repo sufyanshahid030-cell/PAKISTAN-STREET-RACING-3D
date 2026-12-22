@@ -1052,3 +1052,16 @@ def test_on_foot_medical_changes_sync_back_to_vehicle_before_character_destroy()
     enter = exit_controller[exit_controller.index("public void EnterVehicle()"):exit_controller.index("private void OnGUI()")]
     assert "walkingMedical.CopyStateTo(vehicleMedical)" in enter
     assert enter.index("CopyStateTo") < enter.index("Destroy(human)")
+
+
+def test_on_foot_service_hud_inherits_facilities_detected_before_exit():
+    vehicle_hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "public HospitalFacility NearbyHospital => nearbyHospital" in vehicle_hud
+    assert "public PoliceStationFacility NearbyPoliceStation => nearbyPoliceStation" in vehicle_hud
+    foot_hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert "HospitalFacility nearbyHospital = null, PoliceStationFacility nearbyPoliceStation = null" in foot_hud
+    assert "hospital = nearbyHospital" in foot_hud
+    assert "policeStation = nearbyPoliceStation" in foot_hud
+    exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    assert "vehicleServices.NearbyHospital" in exit_controller
+    assert "vehicleServices.NearbyPoliceStation" in exit_controller
