@@ -445,6 +445,8 @@ namespace PakistanStreetRacing
             Status = evasionFinePaid
                 ? "ARRESTED - Rs " + evasionFine + " evasion fine paid. Police escort reached station."
                 : "ARRESTED - Rs " + evasionFine + " fine outstanding. Pay at station before release.";
+            PoliceStationFacility facility = destination.GetComponentInParent<PoliceStationFacility>();
+            if (facility != null) facility.RegisterArrest(this);
             CleanupCruiser();
         }
 
