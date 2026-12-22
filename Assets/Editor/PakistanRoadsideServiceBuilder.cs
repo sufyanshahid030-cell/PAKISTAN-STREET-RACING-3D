@@ -201,7 +201,7 @@ public static class PakistanRoadsideServiceBuilder
         BoxCollider trigger = checkpoint.AddComponent<BoxCollider>();
         trigger.isTrigger = true;
         trigger.size = new Vector3(city.roadWidth * 1.45f, 4f, 16f);
-        checkpoint.AddComponent<TrafficPoliceCheckpoint>();
+        TrafficPoliceCheckpoint checkpointController = checkpoint.AddComponent<TrafficPoliceCheckpoint>();
         PolicePursuitController pursuit = checkpoint.AddComponent<PolicePursuitController>();
         Transform stationArrival = BuildPoliceStations(city);
         pursuit.Configure(stationArrival);
@@ -222,6 +222,8 @@ public static class PakistanRoadsideServiceBuilder
         barrier.name = "Traffic Police Boom Barrier";
         barrier.transform.position = position + new Vector3(0f, 1.35f, -5.5f);
         barrier.transform.localScale = new Vector3(city.roadWidth * 1.25f, 0.22f, 0.28f);
+        barrier.transform.SetParent(checkpoint.transform, true);
+        checkpointController.ConfigureBarrier(barrier.transform);
         SetColor(barrier, new Color(0.92f, 0.82f, 0.12f));
         for (int cone = -2; cone <= 2; cone++)
         {
