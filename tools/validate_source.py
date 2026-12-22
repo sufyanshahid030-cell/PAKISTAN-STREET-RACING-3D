@@ -141,6 +141,11 @@ if ai_driver_path.is_file():
     for token in ("private bool TrySelectWaypoint()", "if (!TrySelectWaypoint())", "private float GetObstacleDistance(out float avoidanceSteer)", "vehicle.SetSteering(avoidanceSteer)", "laneShiftSteer", "nearestSteer = side", "GetSideClearance(origin, -transform.right)", "GetSideClearance(origin, transform.right)", "private float GetSideClearance(Vector3 origin, Vector3 direction)"):
         if token not in ai_driver:
             errors.append(f"AI waypoint/obstacle handling is missing: {token}")
+    for token in ("public void ResetForRace()", "targetLaneOffset = 0f", "junctionAllowed = true", "body.velocity = Vector3.zero", "body.angularVelocity = Vector3.zero", "vehicle.ClearInputs()"):
+        if token not in ai_driver:
+            errors.append(f"reused AI vehicle reset is incomplete: {token}")
+        if token not in ai_driver:
+            errors.append(f"AI waypoint/obstacle handling is missing: {token}")
 results_hud_path = root / "Assets/Scripts/UI/RaceResultsHUD.cs"
 if results_hud_path.is_file():
     results_hud = results_hud_path.read_text(encoding="utf-8")
