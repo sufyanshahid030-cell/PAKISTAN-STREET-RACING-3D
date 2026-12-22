@@ -12,6 +12,7 @@ namespace PakistanStreetRacing
         private VehicleConditionController condition;
         private VehicleTransmissionController transmission;
         private VehicleEngineController engine;
+        private FuelTankController fuelTank;
 
         public void Configure(ArcadeVehicleController targetVehicle, MobileVehicleInput targetInput, Text targetSpeedText)
         {
@@ -25,6 +26,7 @@ namespace PakistanStreetRacing
             condition = GetComponent<VehicleConditionController>();
             transmission = GetComponent<VehicleTransmissionController>();
             engine = GetComponent<VehicleEngineController>();
+            fuelTank = GetComponent<FuelTankController>();
         }
 
         private void Update()
@@ -58,10 +60,16 @@ namespace PakistanStreetRacing
             GUI.Label(new Rect(Screen.width - 205f, 42f, 205f, 26f),
                 "ENGINE " + Mathf.RoundToInt(temperature) + " C | COOLANT " +
                 Mathf.RoundToInt(coolant) + "%" + thermalWarning);
+            if (fuelTank != null)
+            {
+                float fuel = fuelTank.Fuel01 * 100f;
+                GUI.color = fuel < 12f ? new Color(1f, 0.28f, 0.18f) : (fuel < 25f ? new Color(1f, 0.72f, 0.25f) : Color.white);
+                GUI.Label(new Rect(Screen.width - 205f, 266f, 205f, 20f), "FUEL " + fuel.ToString("0") + "% (" + fuelTank.CurrentLitres.ToString("0.0") + " L)");
+            }
             if (engine != null)
             {
                 GUI.color = engine.CanDrive ? new Color(0.35f, 1f, 0.48f) : new Color(1f, 0.55f, 0.25f);
-                GUI.Label(new Rect(Screen.width - 205f, 112f, 205f, 22f), "ENGINE " + engine.StatusLabel);
+                GUI.Label(new Rect(Screen.width - 205f, 112f, 205f, 22f), "ENGINE " + engine.StatusLabel + " | BATTERY " + engine.BatteryChargePercent.ToString("0") + "%");
                 GUI.color = Color.white;
                 if (GUI.Button(new Rect(Screen.width - 205f, 136f, 205f, 30f), engine.IsStarting ? "STARTING..." : (engine.CanDrive ? "STOP ENGINE" : "START ENGINE")))
                     engine.ToggleEngine();
