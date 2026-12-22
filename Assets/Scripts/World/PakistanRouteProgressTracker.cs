@@ -50,7 +50,7 @@ namespace PakistanStreetRacing
 
             if (float.IsInfinity(bestSqr)) return;
             // Progress is monotonic so reversing or a temporary GPS snap cannot rewind signs.
-            routeProgressKm = Mathf.Max(routeProgressKm, bestKm);
+            routeProgressKm = bestKm;
             offRouteDistanceMeters = Mathf.Sqrt(bestSqr);
         }
 
