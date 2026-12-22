@@ -86,8 +86,10 @@ namespace PakistanStreetRacing
 
         public static bool ValidateCatalog(out string error)
         {
-            if (All == null || All.Length != 15) { error = "Expected exactly 15 game modes."; return false; }
-            bool[] seen = new bool[Enum.GetValues(typeof(GameMode)).Length];
+            int enumCount = Enum.GetValues(typeof(GameMode)).Length;
+            if (All == null || All.Length != 15 || enumCount != All.Length)
+            { error = "Expected exactly 15 game modes with one catalog entry per enum value."; return false; }
+            bool[] seen = new bool[enumCount];
             for (int i = 0; i < All.Length; i++)
             {
                 GameModeInfo item = All[i];
