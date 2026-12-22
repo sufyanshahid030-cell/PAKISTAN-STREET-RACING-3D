@@ -31,7 +31,11 @@ for path in sources:
         errors.append(f"{path.relative_to(root)}: unbalanced braces (final depth {depth})")
     if re.search(r'(?m)^\s*(?:private|public|protected|internal)\s+[^;{}]+\([^;{}]*\)\s*\n\s*(?:private|public|protected|internal)\s+', clean):
         errors.append(f"{path.relative_to(root)}: method declaration is immediately followed by another declaration without a body")
-    if re.search(r'(?m)^ {8}\}\s*\n\s*\n {8}\{\s*
+    if re.search(r'(?m)^ {8}\}\s*\n\s*\n {8}\{\s*$', clean):
+        errors.append(f"{path.relative_to(root)}: orphaned class-level code block after a method")
+    for match in re.finditer(r'\b(?:class|struct|enum)\s+(\w+)', clean):
+        name = match.group(1)
+        classes.setdefault(name, []).append(str(path.relative_to(root)))
 
 for name, paths in classes.items():
     if len(paths) > 1:
