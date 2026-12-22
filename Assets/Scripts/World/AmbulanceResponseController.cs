@@ -74,7 +74,7 @@ namespace PakistanStreetRacing
             for (int i = 0; i < hospitals.Length; i++)
             {
                 HospitalFacility candidate = hospitals[i];
-                if (candidate == null || !BuildRoadPath(candidate.transform.position, transform.position)) continue;
+                if (candidate == null || !BuildRoadPath(GetHospitalAccessPoint(candidate), transform.position)) continue;
                 float routeDistance = MeasureActivePathDistance();
                 if (routeDistance < bestRoadDistance)
                 {
@@ -110,6 +110,14 @@ namespace PakistanStreetRacing
             legElapsed = 0f;
             status = "Ambulance dispatched - follow the siren";
             return true;
+        }
+
+        private static Vector3 GetHospitalAccessPoint(HospitalFacility hospital)
+        {
+            if (hospital == null) return Vector3.zero;
+            Vector3 point = hospital.transform.position - hospital.transform.forward * 12f;
+            point.y = 0.15f;
+            return point;
         }
 
         private float MeasureActivePathDistance()
@@ -465,7 +473,7 @@ namespace PakistanStreetRacing
                 GUI.enabled = stopped;
                 if (GUILayout.Button("LOAD PATIENT - GO TO HOSPITAL", GUILayout.Height(42f)))
                 {
-                    if (!BuildRoadPath(ambulance.position, destination.transform.position))
+                    if (!BuildRoadPath(ambulance.position, GetHospitalAccessPoint(destination)))
                     {
                         status = "Hospital road route unavailable - patient not loaded";
                     }
