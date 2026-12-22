@@ -8,6 +8,7 @@ namespace PakistanStreetRacing
         private PetrolStation nearbyStation;
         private RoadsideShop nearbyShop;
         private TrafficPoliceCheckpoint nearbyCheckpoint;
+        private TollPlaza nearbyToll;
         private PlayerProgression progression;
         private PlayerRoadsideInventory inventory;
         private string feedback = "";
@@ -26,6 +27,8 @@ namespace PakistanStreetRacing
             if (shop != null) nearbyShop = shop;
             TrafficPoliceCheckpoint checkpoint = other.GetComponentInParent<TrafficPoliceCheckpoint>();
             if (checkpoint != null) nearbyCheckpoint = checkpoint;
+            TollPlaza toll = other.GetComponentInParent<TollPlaza>();
+            if (toll != null) nearbyToll = toll;
         }
 
         private void OnTriggerExit(Collider other)
@@ -36,18 +39,21 @@ namespace PakistanStreetRacing
             if (shop != null && shop == nearbyShop) nearbyShop = null;
             TrafficPoliceCheckpoint checkpoint = other.GetComponentInParent<TrafficPoliceCheckpoint>();
             if (checkpoint != null && checkpoint == nearbyCheckpoint) nearbyCheckpoint = null;
-            if (nearbyStation == null && nearbyShop == null && nearbyCheckpoint == null) feedback = "";
+            TollPlaza toll = other.GetComponentInParent<TollPlaza>();
+            if (toll != null && toll == nearbyToll) nearbyToll = null;
+            if (nearbyStation == null && nearbyShop == null && nearbyCheckpoint == null && nearbyToll == null) feedback = "";
         }
 
         private void OnGUI()
         {
-            if (nearbyStation == null && nearbyShop == null && nearbyCheckpoint == null) return;
+            if (nearbyStation == null && nearbyShop == null && nearbyCheckpoint == null && nearbyToll == null) return;
             float width = Mathf.Min(340f, Screen.width * 0.42f);
             float x = Screen.width - width - 18f;
             float y = Screen.height * 0.34f;
-            GUI.Box(new Rect(x, y, width, 238f), "ROADSIDE SERVICES");
-            GUILayout.BeginArea(new Rect(x + 10f, y + 28f, width - 20f, 202f));
+            GUI.Box(new Rect(x, y, width, 270f), "ROADSIDE SERVICES");
+            GUILayout.BeginArea(new Rect(x + 10f, y + 28f, width - 20f, 234f));
             if (nearbyCheckpoint != null) GUILayout.Label(nearbyCheckpoint.Status);
+            if (nearbyToll != null) GUILayout.Label(nearbyToll.PlazaName + " | " + nearbyToll.Status + " | Rs " + nearbyToll.TollFee);
             if (nearbyStation != null)
             {
                 GUILayout.Label(nearbyStation.StationName + " - Rs " + nearbyStation.PricePerLitre + "/L");
