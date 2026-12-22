@@ -65,6 +65,13 @@ public static class PakistanRoadsideServiceBuilder
                 new RoadsideShopProduct { itemId = "snack_pack", displayName = "Snack Pack", price = 120, stock = 35 },
                 new RoadsideShopProduct { itemId = "basic_toolkit", displayName = "Basic Toolkit", price = 650, stock = 12 }
             });
+            if (Categories[i] == RoadsideShopCategory.Workshop ||
+                Categories[i] == RoadsideShopCategory.TyreAndPuncture ||
+                Categories[i] == RoadsideShopCategory.SpareParts)
+            {
+                VehicleWorkshopService workshop = shop.AddComponent<VehicleWorkshopService>();
+                workshop.Configure(city.districts[i] + " " + Categories[i] + " Service", true);
+            }
             CreateLabel("Shop Sign", position + new Vector3(0f, 4.55f, -6.2f), Categories[i].ToString().ToUpperInvariant());
         }
     }
