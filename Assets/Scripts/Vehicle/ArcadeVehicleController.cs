@@ -120,7 +120,8 @@ namespace PakistanStreetRacing
             }
             else if (throttleInput < 0f && forwardSpeed >= -8f)
             {
-                body.AddForce(-transform.forward * (-throttleInput * reverseAcceleration * bodyConditionMultiplier), ForceMode.Force);
+                body.AddForce(-transform.forward * (-throttleInput * reverseAcceleration * bodyConditionMultiplier *
+                    (transmission != null ? transmission.ClutchEngagement * transmission.RpmTorqueMultiplier : 1f)), ForceMode.Force);
             }
             // Enforce the configured speed limit without clamping vertical motion.
             if (planarVelocity.sqrMagnitude > speedLimit * speedLimit)
