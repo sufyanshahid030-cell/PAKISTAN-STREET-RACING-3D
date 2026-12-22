@@ -69,6 +69,12 @@ for relative in required:
         errors.append(f"missing required source: {relative}")
 
 # Weather effects must not permanently overwrite the scene lighting configuration.
+time_trial_path = root / "Assets/Scripts/Modes/TimeTrialController.cs"
+if time_trial_path.is_file():
+    time_trial_source = time_trial_path.read_text(encoding="utf-8")
+    for token in ("float.IsNaN(elapsed)", "float.IsInfinity(elapsed)", "resultTime > 0f && resultTime <= targetSeconds"):
+        if token not in time_trial_source:
+            errors.append(f"time trial accepts an invalid result: {token}")
 weather_path = root / "Assets/Scripts/World/WeatherController.cs"
 if weather_path.is_file():
     weather_source = weather_path.read_text(encoding="utf-8")
