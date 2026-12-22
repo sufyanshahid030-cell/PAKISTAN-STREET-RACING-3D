@@ -54,6 +54,7 @@ namespace PakistanStreetRacing
         public void SpawnTraffic()
         {
             ClearTraffic();
+            skippedSpawnCount = 0;
             if (vehiclePrefab == null || route == null || route.Length < 2) return;
             if (pooledPrefab != vehiclePrefab)
             {
