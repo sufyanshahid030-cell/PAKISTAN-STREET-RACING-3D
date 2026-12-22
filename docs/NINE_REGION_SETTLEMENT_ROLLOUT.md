@@ -509,3 +509,6 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Vehicle condition now creates a thermal visual controller automatically. When engine temperature crosses the overheating threshold, it emits world-space steam particles above the engine-bay effect anchor; low coolant combined with elevated temperature emits a separate radiator coolant mist.
 - Existing model transforms named engine bay / radiator / hood and cooling fan / radiator fan are discovered automatically. The fan rotates faster as engine temperature rises. If a model has no named engine anchor, a conservative generated anchor is placed from its renderer bounds; a fan is animated only when a matching fan transform exists.
 - Particle effects are runtime-generated placeholders. Exact placement, particle look, fan axis, smoke/steam intensity and performance must be checked against each vehicle prefab in Unity and on Android. No real radiator leak physics or detailed engine-bay mesh is claimed.
+
+ 
+- Driving HUD now shows live engine temperature and coolant percentage on a separate line below body/tyre condition. It displays an overheating stop warning or low-coolant warning using threshold-based colour changes.
