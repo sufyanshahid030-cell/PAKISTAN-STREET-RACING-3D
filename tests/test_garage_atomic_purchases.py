@@ -92,6 +92,26 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertIn("NEXT SPOILER", scene)
         self.assertIn("garageHud.BindPlateInput(plateInput)", scene)
 
+    def test_window_tint_and_underglow_profiles_are_saved_and_rendered(self):
+        catalog = (ROOT / "Assets/Scripts/Garage/GarageCatalog.cs").read_text(encoding="utf-8")
+        visual = (ROOT / "Assets/Scripts/Garage/ProceduralCarVisual.cs").read_text(encoding="utf-8")
+        hud = (ROOT / "Assets/Scripts/Garage/GarageHUD.cs").read_text(encoding="utf-8")
+        scene = (ROOT / "Assets/Editor/PrototypeSceneBuilder.cs").read_text(encoding="utf-8")
+        self.assertIn("TintPrefix", self.selection)
+        self.assertIn("GlowPrefix", self.selection)
+        self.assertIn("SelectWindowTint(int index)", self.selection)
+        self.assertIn("SelectUnderglow(int index)", self.selection)
+        self.assertIn("WindowTints", catalog)
+        self.assertIn("UnderglowColors", catalog)
+        self.assertIn("glassParts", visual)
+        self.assertIn("SetWindowTint(Color tint)", visual)
+        self.assertIn("SetUnderglow(Color glow)", visual)
+        self.assertIn("EmissionColorId", visual)
+        self.assertIn("NextWindowTint()", hud)
+        self.assertIn("NextUnderglow()", hud)
+        self.assertIn("NEXT WINDOW TINT", scene)
+        self.assertIn("NEXT UNDERGLOW", scene)
+
     def test_purchase_methods_reject_invalid_or_duplicate_transactions(self):
         self.assertIn("PlayerPrefs.GetInt(ownershipKey, 0) > 0", self.progression)
         self.assertIn("newLevel != Mathf.Max(0, PlayerPrefs.GetInt(upgradeKey, 0)) + 1 || newLevel > 5", self.progression)
