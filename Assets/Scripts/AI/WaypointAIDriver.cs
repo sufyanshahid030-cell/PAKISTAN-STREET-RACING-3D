@@ -12,6 +12,7 @@ namespace PakistanStreetRacing
         [SerializeField, Range(0f, 1f)] private float cornerThrottle = 0.38f;
         [SerializeField, Range(0f, 0.08f)] private float raceCatchUpPerPosition = 0.025f;
         private RaceSessionManager raceSession;
+        private float raceDifficultyMultiplier = 1f;
         [SerializeField, Min(10f)] private float fullCornerAngle = 65f;
         [SerializeField] private float steeringSensitivity = 1.8f;
         [SerializeField, Range(0.2f, 1f)] private float obstacleCrawlThrottle = 0.28f;
@@ -491,14 +492,25 @@ namespace PakistanStreetRacing
             raceSession = session;
         }
 
+        public void SetRaceDifficulty(float multiplier)
+        {
+            raceDifficultyMultiplier = SafeFinite(multiplier, 1f, 0.75f, 1.25f);
+        }
+
         private float GetRacePaceMultiplier()
         {
-            if (raceSession == null || raceCatchUpPerPosition <= 0f) return 1f;
-            int position = raceSession.GetRacePosition(transform);
-            int fieldSize = raceSession.CompetitorCount;
-            if (position <= 0 || fieldSize <= 1) return 1f;
-            int placesBehindLeader = Mathf.Clamp(position - 1, 0, fieldSize - 1);
-            return 1f + Mathf.Min(0.12f, placesBehindLeader * raceCatchUpPerPosition);
+            float catchUpMultiplier = 1f;
+            if (raceSession != null && raceCatchUpPerPosition > 0f)
+            {
+                int position = raceSession.GetRacePosition(transform);
+                int fieldSize = raceSession.CompetitorCount;
+                if (position > 0 && fieldSize > 1)
+                {
+                    int placesBehindLeader = Mathf.Clamp(position - 1, 0, fieldSize - 1);
+                    catchUpMultiplier += Mathf.Min(0.12f, placesBehindLeader * raceCatchUpPerPosition);
+                }
+            }
+            return Mathf.Clamp(raceDifficultyMultiplier * catchUpMultiplier, 0.75f, 1.35f);
         }
 
         public void Configure(Transform[] route, bool shouldLoop = true)
