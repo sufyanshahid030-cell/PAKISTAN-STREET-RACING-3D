@@ -69,8 +69,7 @@ namespace PakistanStreetRacing
 
         private Transform FindAuthoredLampAnchor(string label)
         {
-            string key = label.ToLowerInvariant().Replace("front", "").Replace("rear", "")
-                .Replace("left", "").Replace("right", "").Replace("_", "").Replace("-", "");
+            string key = label.ToLowerInvariant().Replace("left", "").Replace("right", "").Replace("_", "").Replace("-", "");
             bool wantsLeft = label.ToLowerInvariant().Contains("left") || label.EndsWith("_L");
             bool wantsRight = label.ToLowerInvariant().Contains("right") || label.EndsWith("_R");
             Transform[] children = GetComponentsInChildren<Transform>(true);
