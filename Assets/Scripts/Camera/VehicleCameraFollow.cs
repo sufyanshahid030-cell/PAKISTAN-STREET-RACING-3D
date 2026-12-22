@@ -12,7 +12,29 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float collisionPadding = 0.18f;
         [SerializeField] private LayerMask collisionMask = ~0;
         private static readonly RaycastHit[] CollisionHits = new RaycastHit[16];
-        public void SetTarget(Transform newTarget) => target = newTarget;
+        private bool photoComposition;
+        private bool selfieComposition;
+        private Vector3 savedOffset;
+        public void SetTarget(Transform newTarget)
+        {
+            target = newTarget;
+            photoComposition = false;
+            selfieComposition = false;
+        }
+        public void SetPhotoComposition(Transform newTarget, bool selfie)
+        {
+            if (!photoComposition) savedOffset = localOffset;
+            target = newTarget;
+            photoComposition = true;
+            selfieComposition = selfie;
+            localOffset = selfie ? new Vector3(0f, 2.05f, 3.6f) : new Vector3(0f, 3.1f, -5.8f);
+        }
+        public void EndPhotoComposition()
+        {
+            photoComposition = false;
+            selfieComposition = false;
+            localOffset = savedOffset;
+        }
 
         private static float SafeFinite(float value, float fallback, float minimum, float maximum)
         {
@@ -88,7 +110,9 @@ namespace PakistanStreetRacing
             }
             float p = 1f - Mathf.Exp(-positionSmooth * Time.deltaTime);
             transform.position = Vector3.Lerp(transform.position, desiredPosition, p);
-            Vector3 lookPoint = target.position + target.forward * lookAhead + Vector3.up * 1.1f;
+            Vector3 lookPoint = photoComposition
+                ? target.position + Vector3.up * (selfieComposition ? 1.45f : 1.1f) + (selfieComposition ? -target.forward * 0.7f : target.forward * 1.5f)
+                : target.position + target.forward * lookAhead + Vector3.up * 1.1f;
             Vector3 direction = lookPoint - transform.position;
             if (direction.sqrMagnitude < 0.001f) return;
             Quaternion desiredRotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
