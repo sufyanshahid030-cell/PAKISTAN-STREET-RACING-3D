@@ -25,6 +25,7 @@ checks = {
                "laneChangeDistance", "currentLaneOffset", "targetLaneOffset", "laneChangeCooldownTimer",
                "laneReturnSpeed", "Vector3 laneTarget", "laneShiftSteer", "avoidanceSteer", "junctionPriority",
                "SetJunctionPermission", "SetJunctionPriority", "if (!junctionAllowed)",
+                "private void OnValidate() { NormalizeSettings(); }", "private void OnDisable()", "vehicle.ClearInputs();",
                "private static float SafeFinite", "reachDistance = SafeFinite(reachDistance, 7f, 0.5f, 100f)",
                "cruiseThrottle = SafeFinite(cruiseThrottle, 0.72f, 0f, 1f)",
                "obstacleAvoidanceStrength = SafeFinite(obstacleAvoidanceStrength, 0.7f, 0f, 1f)",
@@ -93,7 +94,7 @@ if "driver" in sources:
     for token in ("stuckTimer = 0f;", "reverseRecoveryTimer = 0f;", "lastPosition = transform.position;", "vehicle.SetBrake(1f);"):
         if token not in sources["driver"][signal_stop:recovery]:
             errors.append(f"red-light wait must clear recovery state: {token}")
-    if sources["driver"].count("private void ScanForward") != 1:
+    if sources["driver"].count("private void ScanForward") != 1 or sources["driver"].count("ScanForward(out signal, out obstacleDistance, out obstacleSteering);") != 1:
         errors.append("expected one shared forward-sensing method")
     for token in ("QueryTriggerInteraction.Ignore", "if (hitCount >= obstacleHits.Length)",
                   "Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward",
@@ -104,6 +105,8 @@ if "driver" in sources:
                   "hits[i].distance < nearest"):
         if token not in sources["driver"]:
             errors.append(f"AI side-clearance filtering missing: {token}")
+    if "GetTrafficSignalAhead" in sources["driver"] or "GetObstacleDistance" in sources["driver"]:
+        errors.append("duplicate forward physics queries must remain consolidated")
     for token in ("ScanForward", "signal.RequiresStop",
                   "hitCollider.GetComponentInParent<TrafficSignalController>()"):
         if token not in sources["driver"]:
