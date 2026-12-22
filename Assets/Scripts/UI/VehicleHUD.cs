@@ -11,6 +11,7 @@ namespace PakistanStreetRacing
         [SerializeField] private Text speedText;
         private VehicleConditionController condition;
         private VehicleTransmissionController transmission;
+        private VehicleEngineController engine;
 
         public void Configure(ArcadeVehicleController targetVehicle, MobileVehicleInput targetInput, Text targetSpeedText)
         {
@@ -23,6 +24,7 @@ namespace PakistanStreetRacing
         {
             condition = GetComponent<VehicleConditionController>();
             transmission = GetComponent<VehicleTransmissionController>();
+            engine = GetComponent<VehicleEngineController>();
         }
 
         private void Update()
@@ -56,6 +58,14 @@ namespace PakistanStreetRacing
             GUI.Label(new Rect(Screen.width - 205f, 42f, 205f, 26f),
                 "ENGINE " + Mathf.RoundToInt(temperature) + " C | COOLANT " +
                 Mathf.RoundToInt(coolant) + "%" + thermalWarning);
+            if (engine != null)
+            {
+                GUI.color = engine.CanDrive ? new Color(0.35f, 1f, 0.48f) : new Color(1f, 0.55f, 0.25f);
+                GUI.Label(new Rect(Screen.width - 205f, 112f, 205f, 22f), "ENGINE " + engine.StatusLabel);
+                GUI.color = Color.white;
+                if (GUI.Button(new Rect(Screen.width - 205f, 136f, 205f, 30f), engine.IsStarting ? "STARTING..." : (engine.CanDrive ? "STOP ENGINE" : "START ENGINE")))
+                    engine.ToggleEngine();
+            }
             if (transmission != null)
             {
                 GUI.color = Color.white;
@@ -64,27 +74,27 @@ namespace PakistanStreetRacing
                 GUI.Label(new Rect(Screen.width - 205f, 90f, 205f, 18f),
                     "RPM " + new string('|', Mathf.Clamp(Mathf.RoundToInt(transmission.EngineRpm /
                     transmission.RedlineRpm * 18f), 0, 18)));
-                if (GUI.Button(new Rect(Screen.width - 205f, 112f, 92f, 28f),
+                if (GUI.Button(new Rect(Screen.width - 205f, 174f, 92f, 28f),
                     transmission.IsAutomatic ? "AUTO" : "MANUAL"))
                     transmission.SetAutomatic(!transmission.IsAutomatic);
                 if (!transmission.IsAutomatic)
                 {
-                    if (GUI.Button(new Rect(Screen.width - 108f, 112f, 50f, 28f), "G -")) transmission.ShiftDown();
-                    if (GUI.Button(new Rect(Screen.width - 54f, 112f, 50f, 28f), "G +")) transmission.ShiftUp();
+                    if (GUI.Button(new Rect(Screen.width - 108f, 174f, 50f, 28f), "G -")) transmission.ShiftDown();
+                    if (GUI.Button(new Rect(Screen.width - 54f, 174f, 50f, 28f), "G +")) transmission.ShiftUp();
                     GUI.color = transmission.IsClutchPressed ? new Color(1f, 0.65f, 0.2f) : Color.white;
-                    if (GUI.Button(new Rect(Screen.width - 205f, 144f, 92f, 28f),
+                    if (GUI.Button(new Rect(Screen.width - 205f, 206f, 92f, 28f),
                         transmission.IsClutchPressed ? "CLUTCH IN" : "CLUTCH"))
                         transmission.ToggleClutch();
                     GUI.color = Color.white;
-                    if (GUI.Button(new Rect(Screen.width - 108f, 144f, 50f, 28f), "N"))
+                    if (GUI.Button(new Rect(Screen.width - 108f, 206f, 50f, 28f), "N"))
                         transmission.SelectNeutral();
-                    if (GUI.Button(new Rect(Screen.width - 54f, 144f, 50f, 28f), "R"))
+                    if (GUI.Button(new Rect(Screen.width - 54f, 206f, 50f, 28f), "R"))
                         transmission.SelectReverse();
                 }
                 if (transmission.IsRevLimiterActive)
                 {
                     GUI.color = new Color(1f, 0.25f, 0.15f);
-                    GUI.Label(new Rect(Screen.width - 205f, 174f, 205f, 22f), "RPM LIMITER ACTIVE");
+                    GUI.Label(new Rect(Screen.width - 205f, 236f, 205f, 22f), "RPM LIMITER ACTIVE");
                 }
             }
             GUI.color = Color.white;
