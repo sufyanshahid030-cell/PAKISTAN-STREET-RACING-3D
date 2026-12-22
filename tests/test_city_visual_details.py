@@ -16,6 +16,13 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("PSR Shared Facade Glass", self.source)
         self.assertIn("MaterialCache", self.source)
 
+    def test_main_intersections_have_zebra_crossings_and_stop_lines(self):
+        self.assertIn("BuildIntersectionMarkings(city, roadHalf)", self.source)
+        self.assertIn("Zebra Crossing NS", self.source)
+        self.assertIn("Zebra Crossing EW", self.source)
+        self.assertIn("Arterial Stop Line NS", self.source)
+        self.assertIn("Arterial Stop Line EW", self.source)
+
     def test_decorative_meshes_are_static_and_have_no_colliders(self):
         self.assertIn("PrepareDecorative(obj)", self.source)
         self.assertIn("Object.DestroyImmediate(collider)", self.source)
