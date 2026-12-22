@@ -228,12 +228,19 @@ namespace PakistanStreetRacing
             if (player != null)
             {
                 competitors[player] = new CompetitorProgress();
-                player.SetPositionAndRotation(spawnPosition, spawnRotation);
                 Rigidbody body = player.GetComponent<Rigidbody>();
                 if (body != null)
                 {
+                    // Keep the physics pose in sync when restarting a race; moving
+                    // only the Transform can leave a stale Rigidbody pose for a step.
+                    body.position = spawnPosition;
+                    body.rotation = spawnRotation;
                     body.velocity = Vector3.zero;
                     body.angularVelocity = Vector3.zero;
+                }
+                else
+                {
+                    player.SetPositionAndRotation(spawnPosition, spawnRotation);
                 }
                 ArcadeVehicleController playerVehicle = player.GetComponent<ArcadeVehicleController>();
                 if (playerVehicle != null) playerVehicle.ClearInputs();
