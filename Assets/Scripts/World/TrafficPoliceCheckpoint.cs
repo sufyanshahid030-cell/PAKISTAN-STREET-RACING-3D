@@ -20,6 +20,7 @@ namespace PakistanStreetRacing
         private PlayerProgression progression;
         private float stoppedTimer;
         private bool fineProcessed;
+        private bool inspectionComplete;
         private bool released;
         private Transform boomBarrier;
         private Vector3 barrierClosedLocalPosition;
@@ -27,7 +28,7 @@ namespace PakistanStreetRacing
         private bool barrierOpen;
 
         public string Status { get; private set; } = "Police checkpoint ahead";
-        public int OutstandingFine => vehicle != null && !released && documents != null && !documents.AllClear && !fineProcessed ? missingDocumentFine : 0;
+        public int OutstandingFine => vehicle != null && inspectionComplete && !released && documents != null && !documents.AllClear && !fineProcessed ? missingDocumentFine : 0;
         public PoliceFineReceipt LastReceipt { get; private set; }
         private void Awake() { pursuit = GetComponent<PolicePursuitController>(); }
         public bool IsHoldingVehicle => vehicle != null && !released;
@@ -68,6 +69,8 @@ namespace PakistanStreetRacing
             progression = FindObjectOfType<PlayerProgression>();
             stoppedTimer = 0f;
             fineProcessed = false;
+            inspectionComplete = false;
+            LastReceipt = null;
             released = false;
             Status = "Traffic police: please stop for document checking";
         }
@@ -84,11 +87,13 @@ namespace PakistanStreetRacing
             {
                 Status = "Please stop at the police checkpoint";
                 stoppedTimer = 0f;
+                inspectionComplete = false;
                 return;
             }
 
             stoppedTimer += Time.deltaTime;
             if (stoppedTimer < inspectionSeconds) { Status = "Checking driving licence and vehicle papers..."; return; }
+            inspectionComplete = true;
 
             if (documents != null && documents.AllClear)
             {
@@ -108,7 +113,7 @@ namespace PakistanStreetRacing
 
         public bool TryPayInspectionFine()
         {
-            if (vehicle == null || released || evaded || fineProcessed ||
+            if (vehicle == null || !inspectionComplete || released || evaded || fineProcessed ||
                 documents == null || documents.AllClear || progression == null)
                 return false;
             if (!progression.TrySpendCash(missingDocumentFine))
@@ -136,6 +141,8 @@ namespace PakistanStreetRacing
             progression = null;
             stoppedTimer = 0f;
             fineProcessed = false;
+            inspectionComplete = false;
+            LastReceipt = null;
             released = false;
             evaded = false;
             SetBarrierOpen(false);
@@ -152,6 +159,8 @@ namespace PakistanStreetRacing
             progression = null;
             released = false;
             evaded = false;
+            inspectionComplete = false;
+            stoppedTimer = 0f;
         }
 
 #if UNITY_EDITOR
