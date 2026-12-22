@@ -165,3 +165,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: championship completion rewards use a profile-level unique reward claim, so a reload between reward save and series bookkeeping cannot pay the same completion twice.
 - [x] Source: vehicle unlock purchases and per-car engine/handling/brake upgrades now write payment and ownership/level in one profile save transaction.
 - [ ] Unity Play Mode verification of championship reload/reward recovery and garage purchase persistence on device.
+
+- [x] Source: player profile schema is now version 2; legacy version-1 profiles are normalized on load and gain the persistent unique-reward claim ledger without losing career/story progress.
