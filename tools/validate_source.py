@@ -440,7 +440,7 @@ if ai_driver_path.is_file():
     for token in ("reverseSafetyDistance", "private bool IsRearPathClear()", "if (!IsRearPathClear())",
                   "Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, -transform.forward",
                   "Physics.SphereCastAll(origin, obstacleDetectionRadius, -transform.forward",
-                  "vehicle.SetBrake(1f)"):
+                  "vehicle.SetTrafficStop(true)"):
         if token not in ai_driver_source:
             errors.append(f"AI reverse recovery rear-clearance safety is missing: {token}")
 
