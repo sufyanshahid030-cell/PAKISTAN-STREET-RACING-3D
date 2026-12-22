@@ -1,5 +1,13 @@
 # Phase 2 — Driving and Mobile Input
 
+## Editor-time tuning safeguards
+
+Vehicle handling, nitro, and chase-camera serialized tuning values are now sanitized
+in `OnValidate` as well as at runtime. This catches invalid Inspector values earlier
+and keeps NaN/Infinity or out-of-range tuning from silently entering a scene.
+The Phase 2 source validator checks these editor guards. Unity Inspector behavior,
+Play Mode handling, and physical Android tuning still require Unity/device testing.
+
 ## Implemented source safeguards
 - Mobile input ignores steering, throttle, braking, handbrake and nitro commands while the component is disabled or the application is unfocused/paused.
 - Focus and pause are tracked independently. Regaining window focus cannot accidentally re-enable driving input while Android still reports the app as paused.
