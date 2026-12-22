@@ -40,6 +40,13 @@ namespace PakistanStreetRacing
         public RoadsideShopCategory Category => category;
         public IReadOnlyList<RoadsideShopProduct> Products => products ?? Array.Empty<RoadsideShopProduct>();
 
+        public void Configure(string displayName, RoadsideShopCategory shopCategory, RoadsideShopProduct[] stockList)
+        {
+            shopName = string.IsNullOrWhiteSpace(displayName) ? "Local Shop" : displayName;
+            category = shopCategory;
+            products = stockList ?? Array.Empty<RoadsideShopProduct>();
+        }
+
         public bool TryBuy(int productIndex, PlayerProgression progression, PlayerRoadsideInventory inventory)
         {
             if (progression == null || inventory == null || products == null ||
