@@ -655,3 +655,8 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Switching vehicles saves the previous vehicle's electrical state, then loads the new vehicle's saved values. A vehicle with insufficient saved battery charge cannot remain running after selection.
 - The engine controller subscribes/unsubscribes to the garage selection event and saves electrical state on disable and Android pause.
 - Added regression checks for selection lifecycle, per-vehicle battery/alternator/wiring keys and low-battery engine gating.
+
+
+## Per-vehicle condition persistence pass
+
+Vehicle switching now saves the outgoing vehicle's body condition, tyre condition, oil health, odometer, coolant health and engine temperature before loading the selected vehicle's stored values. Engine temperature is stored per vehicle and clamped to the supported 20–130 C range on load. The switch path reapplies handling immediately after loading, preventing the previous vehicle's degraded handling from leaking into the newly selected vehicle. Regression coverage is included in `tests/test_vehicle_electrical_persistence.py`. This is local PlayerPrefs persistence; cloud sync and Unity runtime verification remain separate work.
