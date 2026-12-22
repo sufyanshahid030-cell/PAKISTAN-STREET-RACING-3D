@@ -18,6 +18,9 @@ namespace PakistanStreetRacing
         private AudioClip fanClip;
         private AudioClip shiftClip;
         private VehicleTransmissionController transmission;
+        private VehicleEngineController engine;
+        private AudioClip starterClip;
+        private VehicleEngineState previousEngineState;
         private int previousGear = 1;
 
         private void Awake()
@@ -25,6 +28,9 @@ namespace PakistanStreetRacing
             vehicle = GetComponent<ArcadeVehicleController>();
             condition = GetComponent<VehicleConditionController>();
             transmission = GetComponent<VehicleTransmissionController>();
+            engine = GetComponent<VehicleEngineController>();
+            starterClip = CreateStarterClip();
+            previousEngineState = engine != null ? engine.State : VehicleEngineState.Running;
             shiftClip = CreateShiftClip();
             engineClip = CreateLoopClip("PSR_Procedural_Engine_Loop", 110f, 0.58f);
             fanClip = CreateLoopClip("PSR_Procedural_Radiator_Fan", 310f, 0.16f);
@@ -37,9 +43,16 @@ namespace PakistanStreetRacing
         {
             if (vehicle == null || engineSource == null) return;
             float speedLoad = Mathf.Clamp01(vehicle.SpeedKph / 190f);
+            if (engine != null && engine.State != previousEngineState)
+            {
+                if (engine.State == VehicleEngineState.Starting && starterClip != null)
+                    engineSource.PlayOneShot(starterClip, 0.55f);
+                previousEngineState = engine.State;
+            }
+            bool engineRunning = engine == null || engine.CanDrive;
             if (transmission != null && transmission.CurrentGear != previousGear)
             {
-                if (shiftClip != null) engineSource.PlayOneShot(shiftClip, 0.22f);
+                if (engineRunning && shiftClip != null) engineSource.PlayOneShot(shiftClip, 0.22f);
                 previousGear = transmission.CurrentGear;
             }
             float throttleLoad = vehicle.EngineLoad01;
@@ -51,7 +64,7 @@ namespace PakistanStreetRacing
             float rpmLoad = transmission != null ? transmission.EngineRpm / Mathf.Max(1f, transmission.RedlineRpm) : engineLoad;
             engineSource.pitch = Mathf.Lerp(engineMinPitch, engineMaxPitch,
                 Mathf.Clamp01(rpmLoad * 0.82f + engineLoad * 0.12f + overheating * 0.04f + oilWear * 0.02f));
-            engineSource.volume = engineVolume * Mathf.Lerp(0.58f, 1f, engineLoad) *
+            engineSource.volume = (engineRunning ? engineVolume : 0f) * Mathf.Lerp(0.58f, 1f, engineLoad) *
                 Mathf.Lerp(1f, 0.72f, overheating);
             if (fanSource != null)
             {
@@ -119,6 +132,23 @@ namespace PakistanStreetRacing
             return clip;
         }
 
+        private static AudioClip CreateStarterClip()
+        {
+            const int sampleRate = 22050;
+            const int sampleCount = 13230;
+            AudioClip clip = AudioClip.Create("PSR_Starter_Crank", sampleCount, 1, sampleRate, false);
+            float[] samples = new float[sampleCount];
+            for (int i = 0; i < sampleCount; i++)
+            {
+                float t = (float)i / sampleRate;
+                float envelope = Mathf.Clamp01(1f - t / 0.6f);
+                float frequency = 72f + 18f * Mathf.Sin(t * 24f);
+                samples[i] = Mathf.Sin(2f * Mathf.PI * frequency * t) * envelope * 0.24f;
+            }
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
         private void OnDestroy()
         {
             if (engineSource != null) engineSource.Stop();
@@ -126,6 +156,7 @@ namespace PakistanStreetRacing
             if (engineClip != null) Destroy(engineClip);
             if (fanClip != null) Destroy(fanClip);
             if (shiftClip != null) Destroy(shiftClip);
+            if (starterClip != null) Destroy(starterClip);
         }
     }
 }
