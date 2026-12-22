@@ -280,3 +280,11 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - At the station arrival point the vehicle is secured, the cruiser siren/object are cleaned up, and the station receives the existing arrested status for its release interaction.
 - If no usable road graph or station arrival point is configured, the controller retains a safe fallback to the configured station point; this fallback is not a verified road route.
 - This is source-level behavior plus regression coverage. Unity scene wiring, road graph coverage and physical gameplay still require Unity/device verification.
+
+
+## Police station fine settlement gate
+
+- The checkpoint-evasion fine is charged immediately when the player is arrested if the wallet can cover it.
+- If the wallet cannot cover the fine, the case remains outstanding and the station refuses release until the player can pay the full amount.
+- Station UI/status now receives the actual refusal reason instead of reporting a false successful release. The release path only clears the arrest and resets checkpoints after settlement succeeds.
+- Regression coverage checks both the pursuit fine gate and the station release guard.
