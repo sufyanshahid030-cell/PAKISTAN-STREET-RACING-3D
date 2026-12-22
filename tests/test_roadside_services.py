@@ -148,6 +148,8 @@ def test_speeding_through_checkpoint_triggers_police_pursuit_and_station_arrest(
     assert "POLICE PURSUIT" in pursuit
     assert "target.SetTrafficStop(true)" in pursuit
     assert "ArrestAtStation()" in pursuit
+    assert "evasionFine" in pursuit
+    assert "progression.TrySpendCash(evasionFine)" in pursuit
     assert "body.position = destination.position" in pursuit
     assert "ReleaseAtStation()" in pursuit
     assert "ReleasePlayer()" in station
