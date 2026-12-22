@@ -36,7 +36,7 @@ checks = {
     "mobile": (
         "SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld",
         "private bool CanDrive => !inputSuppressed && vehicle != null && vehicle.isActiveAndEnabled;",
-        "if (!CanDrive) return;",
+        "if (!CanDrive) return;", "CanDrive && nitro.isActiveAndEnabled",
         "private void OnDisable()", "private void OnApplicationFocus(bool hasFocus)",
         "private void OnApplicationPause(bool paused)", "nitro.SetBoost(false)",
         "private bool applicationFocused = true", "private bool applicationPaused",
@@ -50,6 +50,7 @@ checks = {
     ),
     "nitro": (
         "charge = Mathf.Max(0f", "charge = Mathf.Min(1f",
+        "vehicle = GetComponent<ArcadeVehicleController>();", "if (vehicle != null && !vehicle.isActiveAndEnabled)",
         "body.AddForce(transform.forward * boostForce",
         "Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f",
     ),
@@ -86,6 +87,13 @@ def extract_method(source, signature):
 
 if "mobile" in src:
     mobile = src["mobile"]
+    right = extract_method(mobile, "public void SetRightHeld(bool held)")
+    nitro_input = extract_method(mobile, "public void SetNitro(float value)")
+    if "if (!CanDrive) return;" not in right:
+        errors.append("right steering input must reject input while vehicle controller is disabled")
+    if "CanDrive && nitro.isActiveAndEnabled" not in nitro_input:
+        errors.append("mobile nitro request must require an active vehicle and nitro controller")
+
     focus = extract_method(mobile, "private void OnApplicationFocus(bool hasFocus)")
     pause = extract_method(mobile, "private void OnApplicationPause(bool paused)")
     refresh = extract_method(mobile, "private void RefreshApplicationInputState()")
@@ -115,6 +123,10 @@ if "switcher" in src:
 
 if "vehicle" in src:
     vehicle = src["vehicle"]
+    nitro = src["nitro"]
+    nitro_fixed = extract_method(nitro, "private void FixedUpdate()")
+    if "vehicle != null && !vehicle.isActiveAndEnabled" not in nitro_fixed or "requested = false;" not in nitro_fixed:
+        errors.append("nitro must stop and clear its request when the vehicle controller is disabled")
     disable = extract_method(vehicle, "private void OnDisable()")
     if "ClearInputs();" not in disable:
         errors.append("vehicle controller must clear held controls when disabled")
