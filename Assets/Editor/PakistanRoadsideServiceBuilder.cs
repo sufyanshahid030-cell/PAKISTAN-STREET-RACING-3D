@@ -405,6 +405,73 @@ public static class PakistanRoadsideServiceBuilder
             new Vector3(0.12f, 0.04f, 6f), Color.white);
         CreateInteriorCube(hospital, "Ambulance Bay Stop Marking", new Vector3(0f, -2.78f, -14.9f),
             new Vector3(14.4f, 0.04f, 0.12f), Color.white);
+        BuildHospitalStaff(hospital);
+        CreatePatientMonitor(hospital);
+    }
+
+    private static void BuildHospitalStaff(Transform hospital)
+    {
+        // Four visible staff stations per hospital: reception, doctor, nurse and surgeon.
+        CreateHospitalStaffMember(hospital, "Hospital Receptionist", new Vector3(-7f, -0.2f, -6.7f),
+            new Color(0.12f, 0.24f, 0.42f), new Color(0.82f, 0.61f, 0.46f), false);
+        CreateHospitalStaffMember(hospital, "Emergency Doctor", new Vector3(-8.2f, -1.2f, -1.2f),
+            Color.white, new Color(0.72f, 0.49f, 0.36f), true);
+        CreateHospitalStaffMember(hospital, "Emergency Nurse", new Vector3(-1.9f, -1.2f, -3.6f),
+            new Color(0.12f, 0.55f, 0.62f), new Color(0.88f, 0.66f, 0.52f), false);
+        CreateHospitalStaffMember(hospital, "Operating Surgeon", new Vector3(5.7f, -1.2f, -2.8f),
+            new Color(0.12f, 0.48f, 0.42f), new Color(0.65f, 0.43f, 0.34f), true);
+    }
+
+    private static void CreateHospitalStaffMember(Transform parent, string role, Vector3 localPosition,
+        Color uniform, Color skin, bool hasMask)
+    {
+        GameObject staff = new GameObject(role);
+        staff.transform.SetParent(parent, false);
+        staff.transform.localPosition = localPosition;
+        staff.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        CreateStaffPart(staff.transform, "Uniform Body", PrimitiveType.Capsule,
+            new Vector3(0f, 0.92f, 0f), new Vector3(0.52f, 0.72f, 0.32f), uniform);
+        CreateStaffPart(staff.transform, "Head", PrimitiveType.Sphere,
+            new Vector3(0f, 1.95f, 0f), new Vector3(0.38f, 0.44f, 0.36f), skin);
+        CreateStaffPart(staff.transform, "Left Arm", PrimitiveType.Capsule,
+            new Vector3(-0.39f, 1.02f, 0f), new Vector3(0.16f, 0.53f, 0.16f), uniform);
+        CreateStaffPart(staff.transform, "Right Arm", PrimitiveType.Capsule,
+            new Vector3(0.39f, 1.02f, 0f), new Vector3(0.16f, 0.53f, 0.16f), uniform);
+        CreateStaffPart(staff.transform, "Left Shoe", PrimitiveType.Cube,
+            new Vector3(-0.17f, 0.12f, -0.04f), new Vector3(0.22f, 0.16f, 0.42f), new Color(0.12f, 0.13f, 0.15f));
+        CreateStaffPart(staff.transform, "Right Shoe", PrimitiveType.Cube,
+            new Vector3(0.17f, 0.12f, -0.04f), new Vector3(0.22f, 0.16f, 0.42f), new Color(0.12f, 0.13f, 0.15f));
+        if (hasMask)
+            CreateStaffPart(staff.transform, "Medical Face Mask", PrimitiveType.Cube,
+                new Vector3(0f, 1.88f, -0.19f), new Vector3(0.25f, 0.13f, 0.035f), Color.white);
+        CreateLabel(role + " Nameplate", staff.transform.position + Vector3.up * 2.45f, role.ToUpperInvariant());
+    }
+
+    private static void CreateStaffPart(Transform parent, string label, PrimitiveType shape,
+        Vector3 localPosition, Vector3 scale, Color color)
+    {
+        GameObject part = GameObject.CreatePrimitive(shape);
+        part.name = label;
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = localPosition;
+        part.transform.localScale = scale;
+        SetColor(part, color);
+        Collider collider = part.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
+        GameObjectUtility.SetStaticEditorFlags(part, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+    }
+
+    private static void CreatePatientMonitor(Transform hospital)
+    {
+        GameObject monitor = new GameObject("Emergency Patient Monitor");
+        monitor.transform.SetParent(hospital, false);
+        monitor.transform.localPosition = new Vector3(-1.8f, 0.15f, 3.8f);
+        CreateStaffPart(monitor.transform, "Monitor Screen", PrimitiveType.Cube,
+            new Vector3(0f, 1.05f, 0f), new Vector3(1.05f, 0.78f, 0.16f), new Color(0.025f, 0.09f, 0.12f));
+        CreateStaffPart(monitor.transform, "Monitor ECG Trace", PrimitiveType.Cube,
+            new Vector3(0f, 1.08f, -0.09f), new Vector3(0.72f, 0.035f, 0.025f), new Color(0.1f, 1f, 0.45f));
+        CreateStaffPart(monitor.transform, "Monitor Stand", PrimitiveType.Cylinder,
+            new Vector3(0f, 0.42f, 0f), new Vector3(0.09f, 0.38f, 0.09f), new Color(0.35f, 0.4f, 0.43f));
     }
 
     private static void CreateInteriorCube(Transform parent, string label, Vector3 localPosition, Vector3 scale, Color color)
