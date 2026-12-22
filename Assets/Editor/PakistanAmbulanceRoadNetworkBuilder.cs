@@ -7,9 +7,12 @@ using PakistanStreetRacing;
 /// <summary>
 /// Authors a connected local ambulance road graph over the generated arterial grid
 /// and adds dedicated access spurs to each generated hospital emergency entrance.
+/// Road graph nodes are spaced closely enough for roadside dispatch snapping.
 /// </summary>
 public static class PakistanAmbulanceRoadNetworkBuilder
 {
+    private const float MaximumNodeSpacing = 25f;
+
     public static void BuildCity(PakistanCityDefinition city)
     {
         if (city == null) return;
@@ -22,26 +25,20 @@ public static class PakistanAmbulanceRoadNetworkBuilder
         for (int x = 0; x < offsets.Length; x++)
         for (int z = 0; z < offsets.Length; z++)
         {
-            GameObject node = new GameObject("Ambulance Road Node " + x + "-" + z);
+            GameObject node = new GameObject("Ambulance Road Junction " + x + "-" + z);
             node.transform.SetParent(root.transform, false);
             node.transform.position = new Vector3(offsets[x] * city.worldSize, 0.15f,
                 offsets[z] * city.worldSize);
             grid[x, z] = node.transform;
-            if (x < offsets.Length - 1)
-                links.Add(new AmbulanceRoadLink { pointA = grid[x, z], pointB = null });
-            if (z < offsets.Length - 1)
-                links.Add(new AmbulanceRoadLink { pointA = grid[x, z], pointB = null });
         }
 
-        // Complete the grid links after all node transforms exist.
-        links.Clear();
         for (int x = 0; x < offsets.Length; x++)
         for (int z = 0; z < offsets.Length; z++)
         {
             if (x < offsets.Length - 1)
-                links.Add(new AmbulanceRoadLink { pointA = grid[x, z], pointB = grid[x + 1, z] });
+                AddRoadConnection(root.transform, grid[x, z], grid[x + 1, z], "District NS", links);
             if (z < offsets.Length - 1)
-                links.Add(new AmbulanceRoadLink { pointA = grid[x, z], pointB = grid[x, z + 1] });
+                AddRoadConnection(root.transform, grid[x, z], grid[x, z + 1], "District EW", links);
         }
 
         HospitalFacility[] hospitals = Object.FindObjectsOfType<HospitalFacility>();
@@ -57,12 +54,35 @@ public static class PakistanAmbulanceRoadNetworkBuilder
             GameObject access = new GameObject(hospital.HospitalName + " Ambulance Entrance Node");
             access.transform.SetParent(root.transform, false);
             access.transform.position = entrance;
-            links.Add(new AmbulanceRoadLink { pointA = nearest, pointB = access.transform });
+            AddRoadConnection(root.transform, nearest, access.transform, "Hospital Access", links);
             BuildAccessRoad(city, nearest.position, entrance, hospital.HospitalName);
         }
 
         network.Configure(links.ToArray());
         EditorUtility.SetDirty(network);
+    }
+
+    private static void AddRoadConnection(Transform root, Transform start, Transform end,
+        string label, List<AmbulanceRoadLink> links)
+    {
+        Vector3 delta = end.position - start.position;
+        float distance = delta.magnitude;
+        int segments = Mathf.Max(1, Mathf.CeilToInt(distance / MaximumNodeSpacing));
+        Transform previous = start;
+        for (int segment = 1; segment <= segments; segment++)
+        {
+            Transform next;
+            if (segment == segments) next = end;
+            else
+            {
+                GameObject node = new GameObject("Ambulance " + label + " Node " + segment);
+                node.transform.SetParent(root, false);
+                node.transform.position = Vector3.Lerp(start.position, end.position, segment / (float)segments);
+                next = node.transform;
+            }
+            links.Add(new AmbulanceRoadLink { pointA = previous, pointB = next });
+            previous = next;
+        }
     }
 
     private static Transform FindNearestGridNode(Vector3 position, Transform[,] grid)
