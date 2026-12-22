@@ -18,6 +18,11 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertIn("TryPurchaseUnlock(data.unlockCost, OwnedPrefix + data.id)", self.selection)
         self.assertNotIn("PlayerPrefs.SetInt(OwnedPrefix + data.id, 1)", self.selection)
 
+    def test_invalid_or_unowned_saved_selection_is_normalized_and_persisted(self):
+        self.assertIn("if (!IsOwned(selectedVehicleIndex)) selectedVehicleIndex = 60;", self.selection)
+        self.assertIn("PlayerPrefs.GetInt(SelectedKey, -1) != selectedVehicleIndex", self.selection)
+        self.assertIn("PlayerPrefs.GetInt(PaintKey, -1) != selectedPaintIndex", self.selection)
+
     def test_upgrade_level_and_payment_share_one_save(self):
         method = self.progression.split("public bool TryPurchaseUpgrade", 1)[1].split("public bool TrySpendCash", 1)[0]
         self.assertIn("PlayerPrefs.SetInt(upgradeKey, newLevel)", method)
