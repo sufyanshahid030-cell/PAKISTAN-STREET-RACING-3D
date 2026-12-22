@@ -12,6 +12,7 @@
 - [x] Source: chase and cockpit camera switching.
 - [x] Source: camera follow collision recovery and validated tuning; malformed C# validation declarations corrected with a regression check.
 - [x] Source: speedometer HUD.
+- [x] Source: speed-responsive camera FOV restores the original lens value on disable/reconfigure, clamps all runtime FOV output, and sanitizes non-finite tuning values.
 - [x] Source: editor-generated test road and ordered checkpoint/finish gates.
 - [x] Source: race timer and checkpoint progression HUD.
 - [ ] Unity compile and generated-scene play test.
