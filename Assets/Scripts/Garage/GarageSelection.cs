@@ -36,7 +36,9 @@ namespace PakistanStreetRacing
             if (!PlayerPrefs.HasKey(OwnedPrefix + GarageCatalog.GetVehicle(0).id))
                 PlayerPrefs.SetInt(OwnedPrefix + GarageCatalog.GetVehicle(0).id, 1);
             if (!IsOwned(selectedVehicleIndex)) selectedVehicleIndex = 60;
-            if (!PlayerPrefs.HasKey(SelectedKey)) PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
+            if (PlayerPrefs.GetInt(SelectedKey, -1) != selectedVehicleIndex) PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
+            if (PlayerPrefs.GetInt(PaintKey, -1) != selectedPaintIndex) PlayerPrefs.SetInt(PaintKey, selectedPaintIndex);
+            PlayerPrefs.Save();
             ApplySelection();
         }
 
