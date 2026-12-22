@@ -4,7 +4,6 @@ namespace PakistanStreetRacing
 {
     public sealed class StoryChapterController : MonoBehaviour
     {
-        private const string StoryProgressKey = "PSR_Story_CompletedChapters";
         [SerializeField] private RaceSessionManager race;
         [SerializeField] private PlayerProgression progression;
         private int completedChapters;
@@ -35,7 +34,8 @@ namespace PakistanStreetRacing
             race = raceSession;
             progression = playerProgression;
             int chapterCount = HasValidCatalog ? StoryChapterCatalog.Chapters.Length : 0;
-            completedChapters = Mathf.Clamp(PlayerPrefs.GetInt(StoryProgressKey, 0), 0, chapterCount);
+            completedChapters = progression != null
+                ? Mathf.Clamp(progression.CompletedStoryChapters, 0, chapterCount) : 0;
             if (completedChapters > 0 && progression != null)
                 progression.UnlockChapter(Mathf.Min(8, completedChapters + 1));
         }
@@ -72,11 +72,15 @@ namespace PakistanStreetRacing
                 race.SetResultLabel("STORY FAILED - FINISH FIRST");
                 return;
             }
-            completedChapters++;
-            progression.AwardDrift(chapter.cashReward, chapter.reputationReward);
-            progression.UnlockChapter(Mathf.Min(8, completedChapters + 1));
-            PlayerPrefs.SetInt(StoryProgressKey, completedChapters);
-            PlayerPrefs.Save();
+            int nextChapterCount = completedChapters + 1;
+            if (!progression.CompleteStoryChapter(chapter.cashReward, chapter.reputationReward, nextChapterCount))
+            {
+                chapterStarted = false;
+                race.SetCareerRewardsEnabled(true);
+                race.SetResultLabel("STORY SAVE ERROR - PROGRESS NOT ADVANCED");
+                return;
+            }
+            completedChapters = nextChapterCount;
             chapterRewarded = true;
             chapterStarted = false;
             race.SetCareerRewardsEnabled(true);
