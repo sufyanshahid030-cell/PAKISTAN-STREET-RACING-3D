@@ -48,6 +48,9 @@ required = [
     "Assets/Scripts/Vehicle/VehicleHeadlightController.cs",
     "Assets/Scripts/UI/HeadlightHUD.cs",
     "Assets/Scripts/World/DayNightCycle.cs",
+    "Assets/Scripts/World/PakistanCityCatalog.cs",
+    "Assets/Scripts/World/CitySceneIdentity.cs",
+    "Assets/Editor/PakistanCityWorldBuilder.cs",
     "Assets/Editor/PrototypeSceneBuilder.cs",
     "Assets/Editor/AndroidBuildSetup.cs",
     "Assets/Scripts/Vehicle/NitroBoostController.cs",
@@ -463,6 +466,28 @@ if ai_driver_path.is_file():
                   "Mathf.Clamp(raceDifficultyMultiplier * catchUpMultiplier, 0.75f, 1.35f)"):
         if token not in ai_driver_source:
             errors.append(f"AI progressive corner control is missing: {token}")
+
+
+# Nine city profiles must remain distinct and individually addressable.
+city_catalog_path = root / "Assets/Scripts/World/PakistanCityCatalog.cs"
+if city_catalog_path.is_file():
+    city_catalog = city_catalog_path.read_text(encoding="utf-8")
+    city_ids = ("lahore", "islamabad", "karachi", "faisalabad", "sahiwal",
+                "samundri", "murree", "multan", "peshawar")
+    for city_id in city_ids:
+        if '"'+city_id+'"' not in city_catalog:
+            errors.append(f"Pakistan city catalog is missing city id: {city_id}")
+    if "RequiredCityCount = 9" not in city_catalog or "public static readonly PakistanCityDefinition[] Cities" not in city_catalog:
+        errors.append("Pakistan city catalog does not declare the nine-city collection.")
+    for token in ("visualIdentity", "terrainStyle", "mainRoadCharacter", "districts", "landmarks", "worldSize", "roadWidth", "IndexOf(string cityId)"):
+        if token not in city_catalog:
+            errors.append(f"Pakistan city profile is missing data field or lookup: {token}")
+city_builder_path = root / "Assets/Editor/PakistanCityWorldBuilder.cs"
+if city_builder_path.is_file():
+    city_builder = city_builder_path.read_text(encoding="utf-8")
+    for token in ("GenerateAllCities()", "Assets/Scenes/Cities", "BuildDistrict(city", "BuildLandmarks(city", "BuildRegionalFeatures(city", "EditorSceneManager.SaveScene(scene, path)"):
+        if token not in city_builder:
+            errors.append(f"Pakistan city scene generator is missing: {token}")
 
 # Race-session registration is owned by the race manager, not the AI driver source.
 race_manager_path = root / "Assets/Scripts/Racing/RaceSessionManager.cs"
