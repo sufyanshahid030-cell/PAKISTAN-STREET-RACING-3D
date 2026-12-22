@@ -32,7 +32,6 @@ public static class PakistanRoadsideServiceBuilder
         BuildShops(city);
         BuildPetrolStations(city);
         BuildPoliceCheckpoint(city);
-        BuildPoliceStations(city);
         BuildHospitals(city);
         BuildTollPlaza(city);
     }
@@ -304,9 +303,8 @@ public static class PakistanRoadsideServiceBuilder
             BoxCollider range = station.AddComponent<BoxCollider>();
             range.isTrigger = true;
             range.size = new Vector3(22f, 5f, 18f);
-            GameObject arrival = new GameObject("Police Station Arrest Arrival");
-            arrival.transform.SetParent(station.transform, false);
-            arrival.transform.localPosition = new Vector3(0f, 0f, -11f);
+            GameObject arrival = new GameObject(city.displayName + " Police Arrest Arrival " + (i + 1));
+            arrival.transform.position = position + new Vector3(0f, 0.8f, -14f);
             PoliceStationFacility facility = station.AddComponent<PoliceStationFacility>();
             facility.Configure(city.displayName + " " + labels[i], types[i], arrival.transform);
             CreateLabel("Police Station Sign", position + Vector3.up * 5f, labels[i]);
