@@ -68,6 +68,7 @@ namespace PakistanStreetRacing
 
         public void Configure(Transform target, Transform[] police)
         {
+            DeactivatePolice();
             NormalizeSettings();
             active = false;
             finished = false;
@@ -94,6 +95,7 @@ namespace PakistanStreetRacing
 
         public void StartChase()
         {
+            DeactivatePolice();
             if (player == null || !player.gameObject.activeInHierarchy || policeVehicles == null || policeBodies == null) return;
             finished = false;
             escaped = false;
@@ -124,6 +126,12 @@ namespace PakistanStreetRacing
         private void FixedUpdate()
         {
             if (!IsActive) return;
+            if (policeVehicles == null || policeBodies == null || policeBodies.Length != policeVehicles.Length)
+            {
+                active = false;
+                DeactivatePolice();
+                return;
+            }
             if (player == null || !player.gameObject.activeInHierarchy)
             {
                 active = false;
