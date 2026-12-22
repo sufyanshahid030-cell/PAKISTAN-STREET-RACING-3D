@@ -46,7 +46,8 @@ namespace PakistanStreetRacing
                 handling,
                 11000f * (1f + brakes));
             VehicleSuspensionController suspension = controller.GetComponent<VehicleSuspensionController>();
-            if (suspension != null) suspension.ApplyGarageUpgradeLevel(suspensionLevel);
+            if (suspension == null) suspension = controller.gameObject.AddComponent<VehicleSuspensionController>();
+            suspension.ApplyGarageUpgradeLevel(suspensionLevel);
         }
 
         private static int GetLevel(string prefix, string vehicleId) =>
