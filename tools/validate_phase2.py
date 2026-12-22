@@ -35,6 +35,10 @@ checks = {
         "SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld",
         "private void OnDisable()", "private void OnApplicationFocus(bool hasFocus)",
         "private void OnApplicationPause(bool paused)", "nitro.SetBoost(false)",
+        "private bool applicationFocused = true", "private bool applicationPaused",
+        "SetInputSuppressed(!applicationFocused || applicationPaused)",
+        "applicationFocused = hasFocus", "applicationPaused = paused",
+        "private void RefreshApplicationInputState()",
     ),
     "nitro": (
         "charge = Mathf.Max(0f", "charge = Mathf.Min(1f",
