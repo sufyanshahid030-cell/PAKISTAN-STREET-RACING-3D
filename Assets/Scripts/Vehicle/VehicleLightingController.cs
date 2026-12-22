@@ -9,6 +9,7 @@ namespace PakistanStreetRacing
     {
         [SerializeField] private bool headlightsOn;
         [SerializeField] private bool highBeamOn;
+        [SerializeField] private bool fogLightsOn;
         [SerializeField] private bool hazardsOn;
         [SerializeField] private float indicatorFlashRate = 1.8f;
         private ArcadeVehicleController vehicle;
@@ -16,6 +17,7 @@ namespace PakistanStreetRacing
         private VehicleEngineController engine;
         private VehicleLightingFaultProfile faults;
         private Light[] headlights;
+        private Light[] fogLights;
         private Light[] tailLights;
         private Light[] brakeLights;
         private Light[] reverseLights;
@@ -37,6 +39,7 @@ namespace PakistanStreetRacing
 
         public bool HeadlightsOn => headlightsOn;
         public bool HighBeamOn => highBeamOn;
+        public bool FogLightsOn => fogLightsOn;
         public bool HazardsOn => hazardsOn;
         public bool LeftIndicatorOn => leftOn;
         public bool RightIndicatorOn => rightOn;
@@ -49,6 +52,7 @@ namespace PakistanStreetRacing
             faults = GetComponent<VehicleLightingFaultProfile>();
             if (faults == null) faults = gameObject.AddComponent<VehicleLightingFaultProfile>();
             headlights = CreatePair("Headlight", new Vector3(0.72f, 0.36f, 1f), LightType.Spot, 18f, 38f, Color.white);
+            fogLights = CreatePair("FogLight", new Vector3(0.5f, 0.2f, 0.96f), LightType.Spot, 12f, 22f, new Color(1f, 0.86f, 0.62f));
             tailLights = CreatePair("TailLight", new Vector3(0.72f, 0.32f, -1f), LightType.Point, 2.2f, 4f, new Color(1f, 0.08f, 0.04f));
             brakeLights = CreatePair("BrakeLight", new Vector3(0.72f, 0.32f, -1.02f), LightType.Point, 4f, 5.5f, new Color(1f, 0.02f, 0.01f));
             reverseLights = CreatePair("ReverseLight", new Vector3(0.42f, 0.32f, -1.04f), LightType.Point, 3.5f, 6f, Color.white);
@@ -235,6 +239,7 @@ namespace PakistanStreetRacing
 
         public void ToggleHeadlights() { headlightsOn = !headlightsOn; ApplyLights(); }
         public void ToggleHighBeam() { highBeamOn = !highBeamOn; ApplyLights(); }
+        public void ToggleFogLights() { fogLightsOn = !fogLightsOn; ApplyLights(); }
         public void ToggleHazards()
         {
             hazardsOn = !hazardsOn;
@@ -286,6 +291,7 @@ namespace PakistanStreetRacing
             bool flash = Mathf.Repeat(indicatorClock * indicatorFlashRate, 1f) < 0.5f;
             ApplyHeadlightMode();
             bool braking = vehicle != null && vehicle.BrakeInput > 0.08f;
+            SetEnabled(fogLights, fogLightsOn && HasElectricalPower() && faults != null && faults.HeadlightFuseGood);
             SetEnabled(tailLights, HasElectricalPower() && faults.RearFuseGood);
             SetEnabled(brakeLights, braking && HasElectricalPower() && faults.RearFuseGood);
             SetEnabled(leftIndicators, flash && (hazardsOn || leftOn) && HasElectricalPower() && faults.SignalFuseGood && faults.IndicatorRelayHealth > 5f && faults.IsBulbWorking(0));
@@ -298,6 +304,7 @@ namespace PakistanStreetRacing
         {
             ApplyHeadlightMode();
             SetEnabled(tailLights, HasElectricalPower() && faults != null && faults.RearFuseGood);
+            SetEnabled(fogLights, fogLightsOn && HasElectricalPower() && faults != null && faults.HeadlightFuseGood);
         }
 
         private void ApplyHeadlightMode()
@@ -321,7 +328,7 @@ namespace PakistanStreetRacing
         {
             if (engine == null || engine.State == VehicleEngineState.Running) return;
             float drainPerMinute = (headlightsOn ? (highBeamOn ? 0.55f : 0.3f) : 0f) +
-                (hazardsOn ? 0.12f : 0f) + ((leftOn || rightOn) ? 0.06f : 0f);
+                (hazardsOn ? 0.12f : 0f) + ((leftOn || rightOn) ? 0.06f : 0f) + (fogLightsOn ? 0.4f : 0f);
             if (drainPerMinute > 0f) engine.ConsumeAccessoryPower(drainPerMinute * Time.deltaTime / 60f);
         }
 
