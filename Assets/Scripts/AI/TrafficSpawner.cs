@@ -54,7 +54,13 @@ namespace PakistanStreetRacing
                 pooledPrefab = vehiclePrefab;
             }
             NormalizeSettings();
-            for (int i = 0; i < vehicleCount; i++)
+            float routeLength = CalculateRouteLength();
+            if (routeLength < 0.1f) return;
+            int routeCapacity = loopRoute
+                ? Mathf.Max(1, Mathf.FloorToInt(routeLength / spawnSpacing))
+                : Mathf.Max(1, Mathf.FloorToInt(routeLength / spawnSpacing) + 1);
+            int spawnCount = Mathf.Min(vehicleCount, routeCapacity);
+            for (int i = 0; i < spawnCount; i++)
             {
                 Vector3 spawnPosition;
                 Quaternion spawnRotation;
@@ -77,21 +83,28 @@ namespace PakistanStreetRacing
             }
         }
 
-        private bool TryGetSpawnPose(float distanceAlongRoute, out Vector3 position, out Quaternion rotation)
+        private float CalculateRouteLength()
         {
-            position = transform.position;
-            rotation = transform.rotation;
-            if (route == null || route.Length < 2) return false;
-
+            if (route == null || route.Length < 2) return 0f;
             float totalLength = 0f;
             int segmentCount = loopRoute ? route.Length : route.Length - 1;
             for (int i = 0; i < segmentCount; i++)
             {
                 Transform from = route[i];
                 Transform to = route[(i + 1) % route.Length];
-                if (from == null || to == null) continue;
-                totalLength += Vector3.Distance(from.position, to.position);
+                if (from != null && to != null)
+                    totalLength += Vector3.Distance(from.position, to.position);
             }
+            return totalLength;
+        }
+
+        private bool TryGetSpawnPose(float distanceAlongRoute, out Vector3 position, out Quaternion rotation)
+        {
+            position = transform.position;
+            rotation = transform.rotation;
+            if (route == null || route.Length < 2) return false;
+
+            float totalLength = CalculateRouteLength();
             if (totalLength < 0.1f) return false;
             if (loopRoute) distanceAlongRoute = Mathf.Repeat(distanceAlongRoute, totalLength);
             else if (distanceAlongRoute >= totalLength) return false;
