@@ -180,6 +180,7 @@ namespace PakistanStreetRacing
             if (carVisual != null) carVisual.ApplyDefinition(data, GarageCatalog.Paints[selectedPaintIndex]);
             if (carVisual != null) paintRenderers = carVisual.GetPaintRenderers();
             ApplyPaint();
+            ApplyWheelFinish();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
         }
 
