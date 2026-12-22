@@ -5,6 +5,8 @@ namespace PakistanStreetRacing
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerProgression : MonoBehaviour
     {
+        private const string SaveVersionKey = "PSR_Profile_SaveVersion";
+        private const int CurrentSaveVersion = 1;
         private const string CashKey = "PSR_Profile_Cash";
         public const bool UnlimitedMoneyEnabled = true;
         public const int UnlimitedCashDisplay = int.MaxValue;
@@ -51,13 +53,16 @@ namespace PakistanStreetRacing
         public void Load()
         {
             bool firstProfile = !PlayerPrefs.HasKey(CashKey);
+            int storedSaveVersion = Mathf.Max(0, PlayerPrefs.GetInt(SaveVersionKey, 0));
             Cash = UnlimitedMoneyEnabled ? UnlimitedCashDisplay : (firstProfile ? 15000 : Mathf.Max(0, PlayerPrefs.GetInt(CashKey, 0)));
             Reputation = Mathf.Max(0, PlayerPrefs.GetInt(ReputationKey, 0));
             UnlockedChapter = Mathf.Clamp(PlayerPrefs.GetInt(ChapterKey, 1), 1, 8);
             Wins = Mathf.Max(0, PlayerPrefs.GetInt(WinsKey, 0));
             CompletedCareerEvents = Mathf.Clamp(PlayerPrefs.GetInt(CareerEventsKey, 0), 0, CareerEventCount);
             NormalizeProfile();
-            if (firstProfile) Save();
+            // Version-zero profiles already used these keys. Preserve their progress,
+            // normalize unsafe values, then stamp the current schema exactly once.
+            if (firstProfile || storedSaveVersion < CurrentSaveVersion) Save();
         }
 
         public void AwardRace(int cashReward, int reputationReward)
@@ -107,6 +112,7 @@ namespace PakistanStreetRacing
         public void Save()
         {
             NormalizeProfile();
+            PlayerPrefs.SetInt(SaveVersionKey, CurrentSaveVersion);
             PlayerPrefs.SetInt(CashKey, UnlimitedMoneyEnabled ? UnlimitedCashDisplay : Cash);
             PlayerPrefs.SetInt(ReputationKey, Reputation);
             PlayerPrefs.SetInt(ChapterKey, UnlockedChapter);
