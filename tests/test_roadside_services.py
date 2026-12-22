@@ -1435,6 +1435,8 @@ def test_every_drivable_vehicle_attaches_procedural_spatial_engine_and_fan_audio
     assert "source.spatialBlend = 1f" in audio
     assert "source.minDistance = 4f" in audio
     assert "source.maxDistance = 65f" in audio
+    assert "baseFrequency * 2f" in audio
+    assert "baseFrequency * 4f" in audio
 
 
 def test_vehicle_audio_tracks_speed_throttle_overheat_and_oil_condition():
