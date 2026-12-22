@@ -12,6 +12,7 @@ namespace PakistanStreetRacing
         private PlayerRoadsideInventory inventory;
         private PlayerMedicalProfile medical;
         private string feedback = "";
+        private Vector2 serviceScroll;
 
         public void Configure(PlayerProgression playerWallet, PlayerMedicalProfile profile,
             HospitalFacility nearbyHospital = null, PoliceStationFacility nearbyPoliceStation = null,
@@ -54,6 +55,8 @@ namespace PakistanStreetRacing
             float y = Screen.height * 0.30f;
             GUI.Box(new Rect(x, y, width, Screen.height * 0.56f), "ON-FOOT SERVICES");
             GUILayout.BeginArea(new Rect(x + 10f, y + 28f, width - 20f, Screen.height * 0.56f - 38f));
+            serviceScroll = GUILayout.BeginScrollView(serviceScroll, GUILayout.Width(width - 20f),
+                GUILayout.Height(Screen.height * 0.56f - 38f));
             if (hospital != null)
             {
                 GUILayout.Label(hospital.HospitalName + " | " + hospital.Type);
@@ -114,6 +117,7 @@ namespace PakistanStreetRacing
                     feedback = policeStation.RegisterCase() ? policeStation.Status : "No assigned arrest awaiting booking";
             }
             if (!string.IsNullOrEmpty(feedback)) GUILayout.Label(feedback);
+            GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
     }
