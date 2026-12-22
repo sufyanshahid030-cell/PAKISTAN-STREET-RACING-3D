@@ -26,6 +26,7 @@
 - [x] Source: contradictory simultaneous forward/reverse requests resolve to neutral; remaining held pointers continue to own their controls until their final release.
 - [x] Source: input ownership is cleared on pause, focus loss, disable and destruction; static regression checks cover all five mobile input channels.
 - [x] Source: nitro charge, force, capacity, recharge and minimum-speed values are sanitized at initialization and every physics tick; missing Rigidbody and non-finite road speed shut boost down safely.
+- [x] Source: nitro minimum-speed gating uses signed forward road speed, preventing charge loss while reversing or sliding laterally.
 - [x] Source: race results overlay with replay action and player progression summary.
 - [ ] Unity play-test of generated results overlay.
 
