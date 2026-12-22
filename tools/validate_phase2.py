@@ -39,6 +39,10 @@ checks = {
         "SetInputSuppressed(!applicationFocused || applicationPaused)",
         "applicationFocused = hasFocus", "applicationPaused = paused",
         "private void RefreshApplicationInputState()",
+        "private bool applicationFocused = true", "private bool applicationPaused",
+        "SetInputSuppressed(!applicationFocused || applicationPaused)",
+        "applicationFocused = hasFocus", "applicationPaused = paused",
+        "private void RefreshApplicationInputState()",
     ),
     "nitro": (
         "charge = Mathf.Max(0f", "charge = Mathf.Min(1f",
