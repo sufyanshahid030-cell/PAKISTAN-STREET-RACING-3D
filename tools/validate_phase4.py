@@ -25,7 +25,9 @@ if builder_path.is_file():
 
 if streamer_path.is_file():
     source = streamer_path.read_text(encoding="utf-8")
-    for token in ("loadDistance", "unloadBuffer", "refreshInterval",
+    for token in ("loadDistance", "unloadBuffer", "refreshInterval", "private void OnValidate()",
+                  "private static float SafeFinite", "float.IsNaN(value)", "float.IsInfinity(value)",
+                  "followTarget.IsChildOf(chunk)", "transform.IsChildOf(chunk)",
                   "SetActive(shouldBeActive)", "FindGameObjectWithTag", "Camera.main"):
         if token not in source:
             errors.append(f"world chunk streaming contract missing: {token}")
