@@ -77,6 +77,7 @@ namespace PakistanStreetRacing
             characterCollider.height = 1.75f; characterCollider.radius = 0.32f; characterCollider.center = new Vector3(0f, 0.88f, 0f);
             BuildHuman(human.transform);
             PlayerMedicalProfile humanMedical = human.AddComponent<PlayerMedicalProfile>();
+            TransferHospitalPatientProfile(GetComponent<PlayerMedicalProfile>(), humanMedical);
             onFoot = human.AddComponent<PlayerOnFootController>();
             onFoot.Configure(garage, this);
             PlayerOnFootServiceHUD serviceHud = human.AddComponent<PlayerOnFootServiceHUD>();
@@ -117,6 +118,14 @@ namespace PakistanStreetRacing
             Rect button = new Rect(Screen.width - width - 22f, Screen.height - 104f, width, 62f);
             if (GUI.Button(button, "EXIT VEHICLE"))
                 ExitVehicle();
+        }
+
+        private static void TransferHospitalPatientProfile(PlayerMedicalProfile from, PlayerMedicalProfile to)
+        {
+            if (from == null || to == null) return;
+            HospitalFacility[] hospitals = FindObjectsOfType<HospitalFacility>();
+            for (int i = 0; i < hospitals.Length; i++)
+                if (hospitals[i] != null) hospitals[i].TransferPatientProfile(from, to);
         }
 
         private void SetVehicleVisible(bool visible)
