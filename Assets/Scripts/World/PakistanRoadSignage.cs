@@ -67,7 +67,7 @@ namespace PakistanStreetRacing
             for (int i = 0; i < orderedStopNames.Length && upcoming.Count < maximumSigns; i++)
             {
                 float remaining = cumulativeRoadKm[i] - playerRouteKm;
-                if (remaining < -0.01f) continue;
+                if (remaining <= 0.05f) continue;
                 upcoming.Add(new PakistanRoadSignEntry(
                     orderedStopNames[i], stopKinds[i],
                     Mathf.Max(0f, remaining), roadLabel));
