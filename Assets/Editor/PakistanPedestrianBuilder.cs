@@ -1,0 +1,114 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using PakistanStreetRacing;
+
+/// <summary>Generates low-cost sidewalk pedestrians for each city greybox.</summary>
+public static class PakistanPedestrianBuilder
+{
+    private static readonly Color[] Clothing =
+    {
+        new Color(0.12f, 0.27f, 0.55f), new Color(0.55f, 0.19f, 0.13f),
+        new Color(0.12f, 0.42f, 0.31f), new Color(0.48f, 0.38f, 0.16f)
+    };
+    private static readonly Color[] Skin =
+    {
+        new Color(0.66f, 0.43f, 0.32f), new Color(0.78f, 0.56f, 0.42f),
+        new Color(0.58f, 0.37f, 0.28f), new Color(0.72f, 0.49f, 0.36f)
+    };
+
+    public static void BuildCity(PakistanCityDefinition city)
+    {
+        if (city == null) return;
+        GameObject rootObject = new GameObject(city.displayName + " Sidewalk Pedestrians");
+        Transform root = rootObject.transform;
+        float sidewalkOffset = city.roadWidth * 1.45f * 0.5f + 1.15f;
+        float extent = city.worldSize * 0.32f;
+        BuildSidewalkRoute(root, "North Sidewalk", new Vector3(-extent, -0.22f, sidewalkOffset),
+            new Vector3(extent, -0.22f, sidewalkOffset), 0);
+        BuildSidewalkRoute(root, "South Sidewalk", new Vector3(extent, -0.22f, -sidewalkOffset),
+            new Vector3(-extent, -0.22f, -sidewalkOffset), 1);
+        BuildSidewalkRoute(root, "East Sidewalk", new Vector3(sidewalkOffset, -0.22f, -extent),
+            new Vector3(sidewalkOffset, -0.22f, extent), 2);
+        BuildSidewalkRoute(root, "West Sidewalk", new Vector3(-sidewalkOffset, -0.22f, extent),
+            new Vector3(-sidewalkOffset, -0.22f, -extent), 3);
+    }
+
+    private static void BuildSidewalkRoute(Transform parent, string label, Vector3 start, Vector3 end, int style)
+    {
+        GameObject routeRoot = new GameObject(label + " Waypoints");
+        routeRoot.transform.SetParent(parent, false);
+        Transform a = new GameObject(label + " A").transform;
+        Transform b = new GameObject(label + " B").transform;
+        a.SetParent(routeRoot, false);
+        b.SetParent(routeRoot, false);
+        a.position = start;
+        b.position = end;
+        Transform[] route = { a, b };
+        CreatePedestrian(parent, label + " Pedestrian A", route, 0.22f, 1, style);
+        CreatePedestrian(parent, label + " Pedestrian B", route, 0.78f, -1, (style + 2) % Clothing.Length);
+    }
+
+    private static void CreatePedestrian(Transform parent, string label, Transform[] route, float startT,
+        int direction, int style)
+    {
+        GameObject person = new GameObject(label);
+        person.transform.SetParent(parent, false);
+        PedestrianWalker walker = person.AddComponent<PedestrianWalker>();
+
+        CreatePart(person.transform, "Torso", PrimitiveType.Capsule,
+            new Vector3(0f, 0.98f, 0f), new Vector3(0.43f, 0.65f, 0.28f), Clothing[style]);
+        CreatePart(person.transform, "Head", PrimitiveType.Sphere,
+            new Vector3(0f, 1.83f, 0f), new Vector3(0.32f, 0.38f, 0.31f), Skin[style]);
+        CreatePart(person.transform, "Hair", PrimitiveType.Sphere,
+            new Vector3(0f, 1.98f, 0.025f), new Vector3(0.33f, 0.2f, 0.32f), new Color(0.07f, 0.055f, 0.045f));
+
+        Transform leftArm = CreateLimbPivot(person.transform, "Left Arm", new Vector3(-0.27f, 1.37f, 0f),
+            new Vector3(0f, -0.28f, 0f), new Vector3(0.13f, 0.38f, 0.13f), Clothing[style]);
+        Transform rightArm = CreateLimbPivot(person.transform, "Right Arm", new Vector3(0.27f, 1.37f, 0f),
+            new Vector3(0f, -0.28f, 0f), new Vector3(0.13f, 0.38f, 0.13f), Clothing[style]);
+        Transform leftLeg = CreateLimbPivot(person.transform, "Left Leg", new Vector3(-0.12f, 0.55f, 0f),
+            new Vector3(0f, -0.25f, 0f), new Vector3(0.15f, 0.36f, 0.16f), new Color(0.12f, 0.13f, 0.15f));
+        Transform rightLeg = CreateLimbPivot(person.transform, "Right Leg", new Vector3(0.12f, 0.55f, 0f),
+            new Vector3(0f, -0.25f, 0f), new Vector3(0.15f, 0.36f, 0.16f), new Color(0.12f, 0.13f, 0.15f));
+        walker.Configure(route, 1.05f + style * 0.12f, startT, direction,
+            leftArm, rightArm, leftLeg, rightLeg);
+    }
+
+    private static Transform CreateLimbPivot(Transform parent, string name, Vector3 pivotPosition,
+        Vector3 localPosition, Vector3 scale, Color color)
+    {
+        GameObject pivot = new GameObject(name + " Pivot");
+        pivot.transform.SetParent(parent, false);
+        pivot.transform.localPosition = pivotPosition;
+        CreatePart(pivot.transform, name, PrimitiveType.Capsule, localPosition, scale, color);
+        return pivot.transform;
+    }
+
+    private static void CreatePart(Transform parent, string name, PrimitiveType shape,
+        Vector3 localPosition, Vector3 scale, Color color)
+    {
+        GameObject part = GameObject.CreatePrimitive(shape);
+        part.name = name;
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = localPosition;
+        part.transform.localScale = scale;
+        Renderer renderer = part.GetComponent<Renderer>();
+        if (renderer != null)
+        {
+            renderer.sharedMaterial = CreateMaterial(color);
+        }
+        Collider collider = part.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
+    }
+
+    private static Material CreateMaterial(Color color)
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        Material material = new Material(shader);
+        material.color = color;
+        return material;
+    }
+}
+#endif
