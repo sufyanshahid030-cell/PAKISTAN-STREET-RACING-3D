@@ -217,3 +217,10 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: procedural rim renderers and garage preview controls apply the selected finish.
 - [x] Static regression test covers per-vehicle save/load and UI binding.
 - [ ] Unity preview rendering and Android touch interaction remain unverified.
+
+
+## Garage cosmetic profiles
+- [x] Five per-vehicle spoiler profiles with saved selection.
+- [x] Editable per-vehicle registration plate text with input sanitization and front/rear preview labels.
+- [x] Prototype garage controls, source regression test and static Phase 3 validator updated.
+- [ ] Validate TextMesh orientation, input keyboard/safe-area layout and spoiler fit in Unity/Android.
