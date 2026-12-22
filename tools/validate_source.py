@@ -451,7 +451,10 @@ if ai_driver_path.is_file():
                   "cornerBrake * Mathf.InverseLerp(0.55f, 1f, cornerSeverity)",
                   "vehicle.SetThrottle(cornerThrottleTarget)",
                   "float raceCruiseThrottle = Mathf.Clamp01(cruiseThrottle * GetRacePaceMultiplier())",
-                  "Mathf.Lerp(raceCruiseThrottle, obstacleCrawlThrottle, slowFactor)"):
+                  "Mathf.Lerp(raceCruiseThrottle, obstacleCrawlThrottle, slowFactor)",
+                  "private float raceDifficultyMultiplier = 1f",
+                  "public void SetRaceDifficulty(float multiplier)",
+                  "Mathf.Clamp(raceDifficultyMultiplier * catchUpMultiplier, 0.75f, 1.35f)"):
         if token not in ai_driver_source:
             errors.append(f"AI progressive corner control is missing: {token}")
 
@@ -461,6 +464,11 @@ if race_manager_path.is_file():
     race_manager_source = race_manager_path.read_text(encoding="utf-8")
     if "driver.SetRaceSession(this)" not in race_manager_source:
         errors.append("Race-session driver registration is missing from RaceSessionManager.")
+    for token in ("aiDifficultyMultiplier = IsFinite(aiDifficultyMultiplier)",
+                  "driver.SetRaceDifficulty(aiDifficultyMultiplier)",
+                  "public void SetAIDifficulty(float multiplier)"):
+        if token not in race_manager_source:
+            errors.append(f"Race AI difficulty integration is missing: {token}")
 
 if errors:
     print("\n".join("ERROR: " + item for item in errors))
