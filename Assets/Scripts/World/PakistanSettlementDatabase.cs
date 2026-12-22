@@ -1,0 +1,69 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PakistanStreetRacing
+{
+    [Serializable]
+    public sealed class PakistanSettlementRecord
+    {
+        public string id;
+        public string name;
+        public string kind;
+        public string province;
+        public string district;
+        public string tehsil;
+        public float latitude;
+        public float longitude;
+        public bool administrativelyVerified;
+        public bool coordinateVerified;
+        public string source;
+
+        public bool HasCoordinates
+        {
+            get { return latitude >= -90f && latitude <= 90f && longitude >= -180f && longitude <= 180f && (latitude != 0f || longitude != 0f); }
+        }
+    }
+
+    [Serializable]
+    public sealed class PakistanSettlementDatabaseData
+    {
+        public int schemaVersion;
+        public string coordinateSystem;
+        public PakistanSettlementRecord[] settlements;
+    }
+
+    /// <summary>Loads the verified/attributed settlement export produced by tools/build_settlement_database.py.</summary>
+    public static class PakistanSettlementDatabase
+    {
+        public static PakistanSettlementRecord[] Load(TextAsset jsonAsset)
+        {
+            if (jsonAsset == null) return Array.Empty<PakistanSettlementRecord>();
+            PakistanSettlementDatabaseData data;
+            try { data = JsonUtility.FromJson<PakistanSettlementDatabaseData>(jsonAsset.text); }
+            catch (Exception) { return Array.Empty<PakistanSettlementRecord>(); }
+            if (data == null || data.schemaVersion != 1 || data.settlements == null)
+                return Array.Empty<PakistanSettlementRecord>();
+            var valid = new List<PakistanSettlementRecord>(data.settlements.Length);
+            for (int i = 0; i < data.settlements.Length; i++)
+            {
+                PakistanSettlementRecord item = data.settlements[i];
+                if (item == null || string.IsNullOrWhiteSpace(item.id) || string.IsNullOrWhiteSpace(item.name))
+                    continue;
+                valid.Add(item);
+            }
+            return valid.ToArray();
+        }
+
+        public static PakistanSettlementRecord[] ForDistrict(PakistanSettlementRecord[] records, string district)
+        {
+            if (records == null || string.IsNullOrWhiteSpace(district))
+                return Array.Empty<PakistanSettlementRecord>();
+            var matches = new List<PakistanSettlementRecord>();
+            for (int i = 0; i < records.Length; i++)
+                if (records[i] != null && string.Equals(records[i].district, district, StringComparison.OrdinalIgnoreCase))
+                    matches.Add(records[i]);
+            return matches.ToArray();
+        }
+    }
+}
