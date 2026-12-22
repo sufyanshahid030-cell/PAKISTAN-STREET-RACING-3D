@@ -94,11 +94,13 @@ namespace PakistanStreetRacing
         [SerializeField] private string localVehicleId = "pk-061";
         [SerializeField, Range(0, 19)] private int localPaintIndex;
         private IMultiplayerTransport transport;
+        private MultiplayerRoomSettings currentRoom;
         private readonly List<MultiplayerPlayerRecord> players = new List<MultiplayerPlayerRecord>();
 
         public MultiplayerSessionState State { get; private set; } = MultiplayerSessionState.Offline;
         public string LastError { get; private set; }
-        public MultiplayerRoomSettings CurrentRoom { get; private set; }
+        // Return a copy so callers cannot mutate the authoritative local room limits.
+        public MultiplayerRoomSettings CurrentRoom => CloneRoomSettings(currentRoom);
         public IReadOnlyList<MultiplayerPlayerRecord> Players => players;
         public bool IsHost { get; private set; }
 
@@ -151,7 +153,7 @@ namespace PakistanStreetRacing
             State = MultiplayerSessionState.Hosting;
             if ((!transport.IsConnected && !transport.Connect(out error)) || !transport.CreateRoom(roomSnapshot, out error))
                 return Fail(string.IsNullOrEmpty(error) ? "Could not create room." : error);
-            CurrentRoom = roomSnapshot;
+            currentRoom = roomSnapshot;
             IsHost = true;
             players.Clear();
             AddLocalPlayer();
@@ -215,7 +217,7 @@ namespace PakistanStreetRacing
         public bool ApplyServerRoster(IList<MultiplayerPlayerRecord> roster)
         {
             if (State != MultiplayerSessionState.InRoom || roster == null) return false;
-            int maximumPlayers = CurrentRoom != null ? CurrentRoom.maxPlayers : 8;
+            int maximumPlayers = currentRoom != null ? currentRoom.maxPlayers : 8;
             if (roster.Count < 1 || roster.Count > maximumPlayers) return Fail("Server roster size is invalid.");
             HashSet<string> ids = new HashSet<string>();
             for (int i = 0; i < roster.Count; i++)
@@ -287,6 +289,19 @@ namespace PakistanStreetRacing
             });
         }
 
+        private static MultiplayerRoomSettings CloneRoomSettings(MultiplayerRoomSettings source)
+        {
+            if (source == null) return null;
+            return new MultiplayerRoomSettings
+            {
+                roomCode = source.roomCode,
+                trackId = source.trackId,
+                maxPlayers = source.maxPlayers,
+                laps = source.laps,
+                isPrivate = source.isPrivate
+            };
+        }
+
         private MultiplayerPlayerRecord FindLocalPlayer()
         {
             for (int i = 0; i < players.Count; i++)
@@ -317,7 +332,7 @@ namespace PakistanStreetRacing
         private void ResetSession()
         {
             players.Clear();
-            CurrentRoom = null;
+            currentRoom = null;
             IsHost = false;
             ClearError();
             State = MultiplayerSessionState.Offline;
