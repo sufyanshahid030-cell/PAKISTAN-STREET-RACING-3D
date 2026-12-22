@@ -97,3 +97,14 @@ To enable this in a city scene, the scene authoring/import pipeline must provide
 ### Samundri is a selectable connected travel hub
 
 The route catalog now includes explicit Sahiwal–Samundri and Samundri–Faisalabad legs, so Samundri is represented as a route endpoint as well as a settlement passed on the longer Sahiwal–Faisalabad corridor. Their catalog kilometre values are planning estimates only. They must not be copied to physical roadside boards or presented as verified driving distances; those displays require measured road-chainage profiles.
+
+
+## Roadside shops, petrol pumps and traffic police
+
+The shared roadside-interaction systems are implemented as reusable Unity components for all nine hubs and their connected corridors:
+
+- **Shops:** grocery/general stores, medical stores, tyre and puncture shops, spare-parts shops, workshops, and food/hotel stops. Shop products have names, prices and stock; successful purchases add items to the persistent player inventory and deduct cash.
+- **Petrol stations:** a vehicle fuel tank consumes fuel with distance and idle time. The player must enter a pump trigger and stop the vehicle before the station offers a fill-to-full quote. Refuelling deducts the calculated cost and restores the tank. An empty tank cuts engine propulsion while allowing the car to coast.
+- **Traffic police:** checkpoint triggers hold the vehicle until it stops, then inspect driving licence, vehicle registration, insurance and vehicle fitness. Clear papers allow the player to continue; missing papers result in a fine. The document profile persists locally.
+
+These are gameplay components, not yet evidence that physical shops, pumps and checkpoint prefabs have been placed throughout every city scene. Each location still needs verified map placement, art/signage, colliders, interaction UI and Unity/device testing. Fuel price, shop stock and fine values are tunable game-balance defaults, not claims about current real-world prices or law.
