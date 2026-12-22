@@ -245,3 +245,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 ### Walkable character mobile interaction pass
 - Added an on-screen EXIT VEHICLE control for mobile when the car is stopped. The exit routine checks both sides of the vehicle for a clear character spawn point and raycasts to the road surface before creating the on-foot character.
 - Existing on-foot movement pad and ENTER CAR control remain available. This is a source-level control pass; touch-device layout, camera transitions, and character collision still need Unity/device validation.
+
+
+### Police pursuit traffic/audio pass
+- Police pursuit siren now uses 3D world-space audio with distance falloff. The cruiser performs a forward sphere-cast for other AI/player vehicles and slows its chase movement when traffic blocks the path; the pursued target is excluded from obstacle blocking.
+- Pursuit cleanup now stops and releases its generated siren clip and cruiser object when the arrest completes, the target vehicle disappears, or the controller is destroyed.
+- This is still a simplified pursuit prototype, not a complete road-network police AI or physically simulated police vehicle. Unity/runtime and mobile-device testing remain outstanding.
