@@ -33,14 +33,24 @@ namespace PakistanStreetRacing
 
         public void SetLeftHeld(bool held)
         {
-            if (!CanDrive) return;
+            if (!CanDrive)
+            {
+                leftHeld = false;
+                rightHeld = false;
+                return;
+            }
             leftHeld = held;
             RefreshSteering();
         }
 
         public void SetRightHeld(bool held)
         {
-            if (!CanDrive) return;
+            if (!CanDrive)
+            {
+                leftHeld = false;
+                rightHeld = false;
+                return;
+            }
             rightHeld = held;
             RefreshSteering();
         }
