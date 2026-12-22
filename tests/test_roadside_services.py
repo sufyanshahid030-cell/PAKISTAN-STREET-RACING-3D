@@ -1618,3 +1618,34 @@ def test_jump_start_and_battery_replacement_require_stopped_vehicle_and_payment(
     assert "wallet.TrySpendCash(JumpStartPrice)" in engine
     assert "wallet.TrySpendCash(BatteryReplacementPrice)" in engine
     assert "batteryChargePercent >= minimumStartChargePercent" in engine
+
+
+def test_alternator_and_wiring_faults_damage_on_collision_and_persist_per_vehicle():
+    engine = read("Assets/Scripts/Vehicle/VehicleEngineController.cs")
+    condition = read("Assets/Scripts/World/VehicleConditionController.cs")
+    assert 'AlternatorSavePrefix = "PSR_VehicleAlternator_"' in engine
+    assert 'WiringSavePrefix = "PSR_VehicleWiring_"' in engine
+    assert "ApplyElectricalImpact(impactSpeedKph)" in condition
+    assert "alternatorHealth = Mathf.Max(0f, alternatorHealth - damage)" in engine
+    assert "wiringHealth = Mathf.Max(0f, wiringHealth - damage * 0.65f)" in engine
+    assert "PlayerPrefs.SetFloat(AlternatorSavePrefix + vehicleId" in engine
+    assert "PlayerPrefs.SetFloat(WiringSavePrefix + vehicleId" in engine
+
+
+def test_alternator_failure_stops_charging_and_parked_wiring_fault_drains_battery():
+    engine = read("Assets/Scripts/Vehicle/VehicleEngineController.cs")
+    assert "alternatorChargePerMinute * (alternatorHealth / 100f) * (wiringHealth / 100f)" in engine
+    assert "parkedBatteryDrainPerHour" in engine
+    assert "ALTERNATOR FAULT" in engine
+    assert "WIRING FAULT - BATTERY DRAIN" in engine
+
+
+def test_workshop_can_repair_alternator_and_wiring_faults():
+    engine = read("Assets/Scripts/Vehicle/VehicleEngineController.cs")
+    workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "TryRepairElectricalSystem(PlayerProgression wallet)" in engine
+    assert "alternatorHealth = 100f" in engine and "wiringHealth = 100f" in engine
+    assert "engine.TryRepairElectricalSystem(wallet)" in workshop
+    assert "REPAIR ALTERNATOR / WIRING - Rs " in hud
+    assert "engine.ElectricalWarning" in hud
