@@ -42,7 +42,7 @@ namespace PakistanStreetRacing
         private void OnTriggerExit(Collider other)
         {
             PlayerMedicalProfile found = other.GetComponentInParent<PlayerMedicalProfile>();
-            if (found != null && found == patient) patient = null;
+            if (found != null && found == patient && !operationInProgress) patient = null;
         }
 
         public bool Checkup()
@@ -73,9 +73,19 @@ namespace PakistanStreetRacing
         {
             if (arrivingPatient == null) return false;
             patient = arrivingPatient;
+            patient.SetHospitalized(true);
             procedureStatus = "Ambulance patient admitted - emergency triage";
             if (patient.NeedsSurgery) return Surgery();
             return Treat();
+        }
+
+        public bool DischargePatient()
+        {
+            if (patient == null || operationInProgress) return false;
+            patient.SetHospitalized(false);
+            patient = null;
+            procedureStatus = "Patient discharged";
+            return true;
         }
 
         private void Update()
