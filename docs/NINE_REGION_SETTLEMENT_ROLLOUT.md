@@ -251,3 +251,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Police pursuit siren now uses 3D world-space audio with distance falloff. The cruiser performs a forward sphere-cast for other AI/player vehicles and slows its chase movement when traffic blocks the path; the pursued target is excluded from obstacle blocking.
 - Pursuit cleanup now stops and releases its generated siren clip and cruiser object when the arrest completes, the target vehicle disappears, or the controller is destroyed.
 - This is still a simplified pursuit prototype, not a complete road-network police AI or physically simulated police vehicle. Unity/runtime and mobile-device testing remain outstanding.
+
+
+### Police station interior build pass
+- Replaced the single opaque station block with an open-front shell so the interior is visible in the generated city scene.
+- Each of the three station types in every city now gets reception counter, booking desk and monitor, holding-cell walls/bars, bench, roof and entrance sign.
+- Kept the existing arrest arrival trigger and station release interaction. This is still a static greybox interior: no animated officers, custody dialogue, evidence/booking progression or detailed building art yet. Scene generation and collision/interaction still need Unity runtime testing.
