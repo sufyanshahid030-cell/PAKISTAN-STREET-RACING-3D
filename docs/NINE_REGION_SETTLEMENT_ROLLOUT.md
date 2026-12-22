@@ -647,3 +647,11 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Loading fuel reapplies engine fuel availability/cutoff and notifies HUD listeners, so a saved empty tank cannot silently start with a full tank after reopening.
 - Added regression checks for per-vehicle keys, garage selection changes, pause/disable/refuel saves and engine cutoff propagation.
 - This uses local PlayerPrefs storage; it is not cloud-synchronised across devices.
+
+
+
+### Per-vehicle electrical state switching pass
+- Engine battery charge, alternator health and wiring health now follow the selected garage vehicle ID instead of remaining attached to whichever vehicle was selected when the scene first loaded.
+- Switching vehicles saves the previous vehicle's electrical state, then loads the new vehicle's saved values. A vehicle with insufficient saved battery charge cannot remain running after selection.
+- The engine controller subscribes/unsubscribes to the garage selection event and saves electrical state on disable and Android pause.
+- Added regression checks for selection lifecycle, per-vehicle battery/alternator/wiring keys and low-battery engine gating.
