@@ -10,6 +10,10 @@ namespace PakistanStreetRacing
         [SerializeField] private bool headlightsOn;
         [SerializeField] private bool highBeamOn;
         [SerializeField] private bool fogLightsOn;
+        [SerializeField] private bool automaticHeadlightsOn;
+        [SerializeField, Range(0.05f, 0.5f)] private float autoHeadlightDarkThreshold = 0.22f;
+        [SerializeField, Range(0.1f, 0.7f)] private float autoHeadlightBrightThreshold = 0.32f;
+        private bool ambientIsDark;
         [SerializeField] private bool hazardsOn;
         [SerializeField] private float indicatorFlashRate = 1.8f;
         private ArcadeVehicleController vehicle;
@@ -40,6 +44,8 @@ namespace PakistanStreetRacing
         public bool HeadlightsOn => headlightsOn;
         public bool HighBeamOn => highBeamOn;
         public bool FogLightsOn => fogLightsOn;
+        public bool AutomaticHeadlightsOn => automaticHeadlightsOn;
+        public bool AutomaticHeadlightsActive => automaticHeadlightsOn && ambientIsDark;
         public bool HazardsOn => hazardsOn;
         public bool LeftIndicatorOn => leftOn;
         public bool RightIndicatorOn => rightOn;
@@ -240,6 +246,7 @@ namespace PakistanStreetRacing
         public void ToggleHeadlights() { headlightsOn = !headlightsOn; ApplyLights(); }
         public void ToggleHighBeam() { highBeamOn = !highBeamOn; ApplyLights(); }
         public void ToggleFogLights() { fogLightsOn = !fogLightsOn; ApplyLights(); }
+        public void ToggleAutomaticHeadlights() { automaticHeadlightsOn = !automaticHeadlightsOn; UpdateAmbientHeadlightState(); ApplyLights(); }
         public void ToggleHazards()
         {
             hazardsOn = !hazardsOn;
@@ -285,6 +292,7 @@ namespace PakistanStreetRacing
             indicatorClock += Time.deltaTime;
             UpdateIndicatorAutoCancel();
             UpdateAccessoryPower();
+            UpdateAmbientHeadlightState();
             if (hornTimer > 0f) hornTimer -= Time.deltaTime;
             bool reversing = transmission != null && transmission.CurrentGear == -1;
             SetEnabled(reverseLights, reversing && HasElectricalPower() && faults != null && faults.RearFuseGood);
@@ -313,7 +321,7 @@ namespace PakistanStreetRacing
             for (int i = 0; i < headlights.Length; i++)
             {
                 if (headlights[i] == null) continue;
-                headlights[i].enabled = headlightsOn && HasElectricalPower() && faults != null && faults.HeadlightFuseGood;
+                headlights[i].enabled = (headlightsOn || AutomaticHeadlightsActive) && HasElectricalPower() && faults != null && faults.HeadlightFuseGood;
                 SetLensState(headlights[i], headlights[i].enabled);
                 float batteryScale = engine != null && engine.BatteryChargePercent < 15f ? engine.BatteryChargePercent / 15f : 1f;
                 headlights[i].intensity = (highBeamOn ? 28f : 18f) * batteryScale;
@@ -322,12 +330,23 @@ namespace PakistanStreetRacing
             }
         }
 
+
+        private void UpdateAmbientHeadlightState()
+        {
+            if (!automaticHeadlightsOn) { ambientIsDark = false; return; }
+            float ambient = RenderSettings.ambientLight.grayscale;
+            if (RenderSettings.sun != null)
+                ambient = Mathf.Max(ambient, RenderSettings.sun.intensity * 0.12f);
+            if (!ambientIsDark && ambient <= autoHeadlightDarkThreshold) ambientIsDark = true;
+            else if (ambientIsDark && ambient >= autoHeadlightBrightThreshold) ambientIsDark = false;
+        }
+
         private bool HasElectricalPower() => engine == null || engine.BatteryChargePercent > 0.5f;
 
         private void UpdateAccessoryPower()
         {
             if (engine == null || engine.State == VehicleEngineState.Running) return;
-            float drainPerMinute = (headlightsOn ? (highBeamOn ? 0.55f : 0.3f) : 0f) +
+            float drainPerMinute = ((headlightsOn || AutomaticHeadlightsActive) ? (highBeamOn ? 0.55f : 0.3f) : 0f) +
                 (hazardsOn ? 0.12f : 0f) + ((leftOn || rightOn) ? 0.06f : 0f) + (fogLightsOn ? 0.4f : 0f);
             if (drainPerMinute > 0f) engine.ConsumeAccessoryPower(drainPerMinute * Time.deltaTime / 60f);
         }
