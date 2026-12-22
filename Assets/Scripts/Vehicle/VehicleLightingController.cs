@@ -93,11 +93,20 @@ namespace PakistanStreetRacing
             {
                 Transform candidate = children[i];
                 if (candidate == transform || candidate.name.EndsWith("_VisibleLens")) continue;
-                string candidateName = candidate.name.ToLowerInvariant().Replace("_", "").Replace("-", "").Replace(" ", "");
+                string rawCandidateName = candidate.name.ToLowerInvariant().Trim();
+                string candidateName = rawCandidateName.Replace("_", "").Replace("-", "").Replace(" ", "");
                 string candidateKey = candidateName.Replace("left", "").Replace("right", "");
                 if (!candidateKey.Contains(key)) continue;
-                bool candidateLeft = candidateName.Contains("left") || candidateName.EndsWith("lamp_l") || candidateName.EndsWith("light_l");
-                bool candidateRight = candidateName.Contains("right") || candidateName.EndsWith("lamp_r") || candidateName.EndsWith("light_r");
+                // Preserve side markers before normalising separators: names such as
+                // Headlight_L, FL_Lamp_R and Rear-Fog-Left are all valid prefab sockets.
+                bool candidateLeft = rawCandidateName.Contains("left") ||
+                    rawCandidateName.EndsWith("_l") || rawCandidateName.EndsWith("-l") ||
+                    rawCandidateName.EndsWith(" l") || rawCandidateName.Contains("_l_") ||
+                    rawCandidateName.Contains("-l-") || rawCandidateName.Contains(" l ");
+                bool candidateRight = rawCandidateName.Contains("right") ||
+                    rawCandidateName.EndsWith("_r") || rawCandidateName.EndsWith("-r") ||
+                    rawCandidateName.EndsWith(" r") || rawCandidateName.Contains("_r_") ||
+                    rawCandidateName.Contains("-r-") || rawCandidateName.Contains(" r ");
                 if (wantsLeft && !candidateLeft) continue;
                 if (wantsRight && !candidateRight) continue;
                 return candidate;
