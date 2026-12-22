@@ -1480,3 +1480,41 @@ def test_engine_audio_follows_transmission_rpm_and_plays_shift_sound():
     assert "engineSource.PlayOneShot(shiftClip" in audio
     assert "CreateShiftClip()" in audio
     assert "Destroy(shiftClip)" in audio
+
+
+def test_manual_transmission_requires_clutch_and_uses_per_vehicle_gear_ratios():
+    gearbox = read("Assets/Scripts/Vehicle/VehicleTransmissionController.cs")
+    assert "forwardGearRatios" in gearbox and "finalDriveRatio" in gearbox
+    assert "ConfigureGearRatios(float[] ratios" in gearbox
+    assert "manualClutchPressed" in gearbox
+    assert "automatic || !manualClutchPressed" in gearbox
+    assert "public bool SetClutchPedal(bool pressed)" in gearbox
+    assert "public bool ToggleClutch()" in gearbox
+    assert "public float ClutchEngagement" in gearbox
+    assert "automaticClutchTimer" in gearbox
+
+
+def test_transmission_rpm_limiter_reduces_engine_torque_and_limits_engine_speed():
+    gearbox = read("Assets/Scripts/Vehicle/VehicleTransmissionController.cs")
+    arcade = read("Assets/Scripts/Vehicle/ArcadeVehicleController.cs")
+    assert "limiterStartRpm" in gearbox and "redlineRpm" in gearbox
+    assert "public bool IsRevLimiterActive" in gearbox
+    assert "public float RpmTorqueMultiplier" in gearbox
+    assert "clutchEngagement * RpmTorqueMultiplier" in gearbox
+    assert "engineRpm = Mathf.Clamp(engineRpm, idleRpm, redlineRpm + 250f)" in gearbox
+    assert "transmission.TorqueMultiplier" in arcade
+
+
+def test_mobile_driving_hud_has_clutch_neutral_reverse_and_limiter_controls():
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    assert "transmission.ToggleClutch()" in hud
+    assert 'transmission.IsClutchPressed ? "CLUTCH IN" : "CLUTCH"' in hud
+    assert "transmission.SelectNeutral()" in hud
+    assert "transmission.SelectReverse()" in hud
+    assert "RPM LIMITER ACTIVE" in hud
+
+
+def test_engine_audio_has_one_shift_sound_event_per_gear_change():
+    audio = read("Assets/Scripts/Vehicle/VehicleEngineAudio.cs")
+    assert audio.count("transmission.CurrentGear != previousGear") == 1
+    assert "engineSource.PlayOneShot(shiftClip" in audio
