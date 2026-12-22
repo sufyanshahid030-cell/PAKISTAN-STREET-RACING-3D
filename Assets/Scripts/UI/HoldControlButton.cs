@@ -12,6 +12,7 @@ namespace PakistanStreetRacing
         private readonly HashSet<int> activePointerIds = new HashSet<int>();
         public MobileVehicleInput Input => input;
         public Control AssignedControl => control;
+        private int SourceId => GetInstanceID();
 
         public void Configure(MobileVehicleInput target, Control type)
         {
@@ -21,13 +22,14 @@ namespace PakistanStreetRacing
         }
 
         private void OnDisable() { ReleaseAllPointers(); }
+        private void OnDestroy() { ReleaseAllPointers(); }
 
         public void OnPointerDown(PointerEventData eventData)
         {
             if (input == null || eventData == null) return;
             bool wasHeld = activePointerIds.Count > 0;
             activePointerIds.Add(eventData.pointerId);
-            if (!wasHeld) ApplyPressed();
+            if (!wasHeld && activePointerIds.Count > 0) ApplyPressed();
         }
 
         public void OnPointerUp(PointerEventData eventData)
@@ -58,13 +60,13 @@ namespace PakistanStreetRacing
             if (input == null) return;
             switch (control)
             {
-                case Control.Left: input.SetLeftHeld(true); break;
-                case Control.Right: input.SetRightHeld(true); break;
-                case Control.Throttle: input.SetThrottle(1f); break;
-                case Control.Brake: input.SetBrake(1f); break;
-                case Control.Reverse: input.SetThrottle(-1f); break;
-                case Control.Handbrake: input.SetHandbrake(1f); break;
-                case Control.Nitro: input.SetNitro(1f); break;
+                case Control.Left: input.SetSteeringHeld(SourceId, true, true); break;
+                case Control.Right: input.SetSteeringHeld(SourceId, false, true); break;
+                case Control.Throttle: input.SetThrottleHeld(SourceId, 1f, true); break;
+                case Control.Brake: input.SetBrakeHeld(SourceId, 1f, true); break;
+                case Control.Reverse: input.SetThrottleHeld(SourceId, -1f, true); break;
+                case Control.Handbrake: input.SetHandbrakeHeld(SourceId, true); break;
+                case Control.Nitro: input.SetNitroHeld(SourceId, true); break;
             }
         }
 
@@ -73,13 +75,13 @@ namespace PakistanStreetRacing
             if (input == null) return;
             switch (control)
             {
-                case Control.Left: input.SetLeftHeld(false); break;
-                case Control.Right: input.SetRightHeld(false); break;
-                case Control.Throttle:
-                case Control.Reverse: input.SetThrottle(0f); break;
-                case Control.Brake: input.SetBrake(0f); break;
-                case Control.Handbrake: input.SetHandbrake(0f); break;
-                case Control.Nitro: input.SetNitro(0f); break;
+                case Control.Left: input.SetSteeringHeld(SourceId, true, false); break;
+                case Control.Right: input.SetSteeringHeld(SourceId, false, false); break;
+                case Control.Throttle: input.SetThrottleHeld(SourceId, 1f, false); break;
+                case Control.Brake: input.SetBrakeHeld(SourceId, 1f, false); break;
+                case Control.Reverse: input.SetThrottleHeld(SourceId, -1f, false); break;
+                case Control.Handbrake: input.SetHandbrakeHeld(SourceId, false); break;
+                case Control.Nitro: input.SetNitroHeld(SourceId, false); break;
             }
         }
     }
