@@ -15,3 +15,11 @@
 - Garage UI, unlock economy, save migration and preview scene integration remain to be built.
 - AI currently follows a fixed waypoint route and does not yet avoid other vehicles or dynamic obstacles.
 - Unity compilation and Android device testing have not been performed.
+
+
+## Four-part vehicle tuning
+- Engine, handling, brakes and suspension each have five persistent levels per vehicle.
+- Suspension levels increase spring stiffness, damping and anti-roll response within guarded ranges.
+- The garage HUD exposes a fourth suspension upgrade button in the generated prototype scene.
+- Upgrade purchase uses the existing atomic profile transaction and is applied to the active vehicle.
+- Real vehicle-specific suspension calibration and Unity driving validation remain pending.
