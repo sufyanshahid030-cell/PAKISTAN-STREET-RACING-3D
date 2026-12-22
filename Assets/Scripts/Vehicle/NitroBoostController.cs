@@ -23,7 +23,7 @@ namespace PakistanStreetRacing
                 ? fallback : Mathf.Clamp(value, minimum, maximum);
         }
 
-        private void Awake()
+#if UNITY_EDITOR
         private void OnValidate()
         {
             boostForce = SafeFinite(boostForce, 4200f, 1f, 50000f);
@@ -31,12 +31,10 @@ namespace PakistanStreetRacing
             rechargePerSecond = SafeFinite(rechargePerSecond, 0.65f, 0.1f, 10f);
             minimumSpeedKph = SafeFinite(minimumSpeedKph, 12f, 0f, 300f);
         }
+#endif
 
+        private void Awake()
         {
-            boostForce = SafeFinite(boostForce, 4200f, 1f, 50000f);
-            capacitySeconds = SafeFinite(capacitySeconds, 5f, 1f, 120f);
-            rechargePerSecond = SafeFinite(rechargePerSecond, 0.65f, 0.1f, 10f);
-            minimumSpeedKph = SafeFinite(minimumSpeedKph, 12f, 0f, 300f);
             body = GetComponent<Rigidbody>();
             vehicle = GetComponent<ArcadeVehicleController>();
             charge = SafeFinite(charge, 1f, 0f, 1f);
