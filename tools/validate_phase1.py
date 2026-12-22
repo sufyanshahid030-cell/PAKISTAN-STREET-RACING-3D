@@ -270,6 +270,15 @@ if scene_validator.is_file():
         'RequireReference(championshipHud, "race", race',
         'RequireAssignedReference(careerHud, "startButton"',
         'RequireAssignedReference(championshipHud, "startButton"',
+        'RequireSingle<MainMenuHUD>',
+        'RequireSingle<RaceSessionManager>',
+        'RequireSingle<VehicleHUD>',
+        'RequireSingle<RaceHUD>',
+        'RequireSingle<RaceResultsHUD>',
+        'RequireSingle<RacePauseMenu>',
+        'RequireSingle<VisualQualityManager>',
+        'RequireSingle<WeatherController>',
+        'Expected exactly one ',
     ):
         if token not in source:
             errors.append(f"prototype scene acceptance validator missing check: {token}")
