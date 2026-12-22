@@ -1,5 +1,14 @@
 # Phase 1 — Core Foundation
 
+## Prototype singleton validation
+
+The generated prototype scene validator now requires exactly one instance of each
+single-instance gameplay coordinator and HUD controller, including the race session,
+main menu, pause/results HUDs, quality/weather managers, garage, career and special-mode
+controllers. This catches duplicate managers that could otherwise cause double event
+subscriptions, conflicting UI updates or ambiguous scene bindings. This remains a
+source-level acceptance rule until Unity scene generation and Play Mode validation run.
+
 ## Foundation decisions
 - Engine: Unity 6, editor version 6000.0.38f1.
 - Rendering: Universal Render Pipeline (URP) 17.0.3.
