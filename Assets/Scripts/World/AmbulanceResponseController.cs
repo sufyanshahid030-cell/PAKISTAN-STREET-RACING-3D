@@ -24,6 +24,7 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0.1f)] private float signalDetectionRadius = 1.1f;
         private readonly RaycastHit[] signalHits = new RaycastHit[16];
         private bool waitingAtSignal;
+        private TrafficSignalController prioritySignal;
         [SerializeField, Min(1f)] private float pickupRadius = 7f;
         [SerializeField, Min(1f)] private float hospitalArrivalRadius = 9f;
         private PlayerMedicalProfile patient;
@@ -324,16 +325,27 @@ namespace PakistanStreetRacing
 
             TrafficSignalController signal;
             RaycastHit signalHit;
-            if (TryFindSignalAhead(direction, out signal, out signalHit) && signal.RequiresStop)
+            bool hasSignal = TryFindSignalAhead(direction, out signal, out signalHit);
+            if (prioritySignal != null && (!hasSignal || prioritySignal != signal))
             {
-                waitingAtSignal = true;
-                float safeDistance = Mathf.Max(0f, signalHit.distance - signalStopDistance);
-                Vector3 stopPoint = ambulance.position + direction.normalized * safeDistance;
-                ambulance.rotation = Quaternion.Slerp(ambulance.rotation,
-                    Quaternion.LookRotation(direction.normalized, Vector3.up), Time.deltaTime * 2.8f);
-                ambulance.position = Vector3.MoveTowards(ambulance.position, stopPoint,
-                    responseSpeed * Time.deltaTime);
-                return;
+                prioritySignal.ReleaseEmergencyPriority(this);
+                prioritySignal = null;
+            }
+
+            if (hasSignal && signal.RequiresStop)
+            {
+                if (!signal.RequestEmergencyPriority(this))
+                {
+                    waitingAtSignal = true;
+                    float safeDistance = Mathf.Max(0f, signalHit.distance - signalStopDistance);
+                    Vector3 stopPoint = ambulance.position + direction.normalized * safeDistance;
+                    ambulance.rotation = Quaternion.Slerp(ambulance.rotation,
+                        Quaternion.LookRotation(direction.normalized, Vector3.up), Time.deltaTime * 2.8f);
+                    ambulance.position = Vector3.MoveTowards(ambulance.position, stopPoint,
+                        responseSpeed * Time.deltaTime);
+                    return;
+                }
+                prioritySignal = signal;
             }
 
             waitingAtSignal = false;
@@ -419,6 +431,7 @@ namespace PakistanStreetRacing
             status = treated ? "Hospital arrival - " + destination.Status : "Hospital arrival - doctor checkup required";
             state = ResponseState.Idle;
             waitingAtSignal = false;
+            if (prioritySignal != null) { prioritySignal.ReleaseEmergencyPriority(this); prioritySignal = null; }
             if (siren != null) siren.Stop();
             if (ambulance != null) Destroy(ambulance.gameObject);
             ambulance = null;
@@ -427,6 +440,7 @@ namespace PakistanStreetRacing
 
         private void OnDestroy()
         {
+            if (prioritySignal != null) prioritySignal.ReleaseEmergencyPriority(this);
             if (siren != null && siren.clip != null) Destroy(siren.clip);
         }
     }
