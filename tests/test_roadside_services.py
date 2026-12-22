@@ -1421,3 +1421,27 @@ def test_driving_hud_displays_live_engine_temperature_coolant_and_stop_warning()
     assert "OVERHEATING - STOP" in hud
     assert "COOLANT LOW" in hud
     assert 'new Rect(Screen.width - 205f, 42f' in hud
+
+
+def test_every_drivable_vehicle_attaches_procedural_spatial_engine_and_fan_audio():
+    vehicle = read("Assets/Scripts/Vehicle/ArcadeVehicleController.cs")
+    audio = read("Assets/Scripts/Vehicle/VehicleEngineAudio.cs")
+    assert "GetComponent<VehicleEngineAudio>()" in vehicle
+    assert "gameObject.AddComponent<VehicleEngineAudio>()" in vehicle
+    assert "PSR_Procedural_Engine_Loop" in audio
+    assert "PSR_Procedural_Radiator_Fan" in audio
+    assert "engineSource.pitch" in audio and "engineSource.volume" in audio
+    assert "fanSource.pitch" in audio and "fanSource.volume" in audio
+    assert "source.spatialBlend = 1f" in audio
+    assert "source.minDistance = 4f" in audio
+    assert "source.maxDistance = 65f" in audio
+
+
+def test_vehicle_audio_tracks_speed_throttle_overheat_and_oil_condition():
+    audio = read("Assets/Scripts/Vehicle/VehicleEngineAudio.cs")
+    assert "vehicle.SpeedKph" in audio
+    assert "vehicle.EngineLoad01" in audio
+    assert "condition.IsOverheating" in audio
+    assert "condition.OilHealth" in audio
+    assert "condition.EngineTemperatureC" in audio
+    assert "OnDestroy()" in audio and "Destroy(engineClip)" in audio
