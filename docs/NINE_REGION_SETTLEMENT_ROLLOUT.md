@@ -675,3 +675,8 @@ Every drivable vehicle now auto-attaches a configurable four-point suspension co
 ### Suspension anti-roll force-direction correction
 
 A source review caught and corrected the anti-roll force sign: when one side is more compressed, the stabilizing force now acts upward on that compressed side and downward on the opposite side. A dedicated regression assertion protects the force direction. Final balance still requires in-engine testing on representative car prefabs and uneven road colliders.
+
+
+## Wet-road vehicle traction integration
+
+The weather controller now exposes a global road-grip multiplier: Rain applies a 0.78 grip factor, while Clear and Dense Fog retain normal tyre grip. The arcade vehicle controller applies this factor to lateral tyre grip and braking force, so wet weather changes vehicle handling rather than only adding rain particles. Disabling the weather controller restores neutral grip. This is a simplified global wet-road model; puddles, aquaplaning, per-surface friction maps and tyre compound differences are not yet implemented. Regression coverage is in `tests/test_wet_road_grip.py`.
