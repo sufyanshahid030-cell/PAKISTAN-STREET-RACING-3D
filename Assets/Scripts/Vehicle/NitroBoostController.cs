@@ -14,7 +14,7 @@ namespace PakistanStreetRacing
         private float charge = 1f;
         private bool requested;
 
-        public float Charge01 => charge;
+        public float Charge01 => SafeFinite(charge, 0f, 0f, 1f);
         public bool IsBoosting { get; private set; }
 
         private static float SafeFinite(float value, float fallback, float minimum, float maximum)
@@ -37,12 +37,27 @@ namespace PakistanStreetRacing
         {
             body = GetComponent<Rigidbody>();
             vehicle = GetComponent<ArcadeVehicleController>();
+            boostForce = SafeFinite(boostForce, 4200f, 1f, 50000f);
+            capacitySeconds = SafeFinite(capacitySeconds, 5f, 1f, 120f);
+            rechargePerSecond = SafeFinite(rechargePerSecond, 0.65f, 0.1f, 10f);
+            minimumSpeedKph = SafeFinite(minimumSpeedKph, 12f, 0f, 300f);
             charge = SafeFinite(charge, 1f, 0f, 1f);
         }
 
         private void FixedUpdate()
         {
-            if (body == null) return;
+            if (body == null)
+            {
+                requested = false;
+                IsBoosting = false;
+                return;
+            }
+            // Re-sanitize runtime values as well as editor values before physics arithmetic.
+            boostForce = SafeFinite(boostForce, 4200f, 1f, 50000f);
+            capacitySeconds = SafeFinite(capacitySeconds, 5f, 1f, 120f);
+            rechargePerSecond = SafeFinite(rechargePerSecond, 0.65f, 0.1f, 10f);
+            minimumSpeedKph = SafeFinite(minimumSpeedKph, 12f, 0f, 300f);
+            charge = SafeFinite(charge, 1f, 0f, 1f);
             if (vehicle != null && !vehicle.isActiveAndEnabled)
             {
                 requested = false;
@@ -51,6 +66,7 @@ namespace PakistanStreetRacing
             }
             // Nitro activation is based on road speed, not vertical jump/fall velocity.
             float roadSpeedKph = Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
+            if (float.IsNaN(roadSpeedKph) || float.IsInfinity(roadSpeedKph)) roadSpeedKph = 0f;
             bool canBoost = requested && charge > 0f && roadSpeedKph >= minimumSpeedKph;
             IsBoosting = canBoost;
             if (canBoost)
