@@ -27,6 +27,7 @@ namespace PakistanStreetRacing
         private bool barrierOpen;
 
         public string Status { get; private set; } = "Police checkpoint ahead";
+        public int OutstandingFine => vehicle != null && !released && documents != null && !documents.AllClear && !fineProcessed ? missingDocumentFine : 0;
         private void Awake() { pursuit = GetComponent<PolicePursuitController>(); }
         public bool IsHoldingVehicle => vehicle != null && !released;
 
@@ -100,19 +101,26 @@ namespace PakistanStreetRacing
             if (!fineProcessed)
             {
                 string missing = documents != null ? documents.MissingDocuments() : "Vehicle document profile missing";
-                if (progression != null && progression.TrySpendCash(missingDocumentFine))
-                {
-                    fineProcessed = true;
-                    Status = "Fine paid: " + missing + ". You may go after inspection.";
-                    vehicle.SetTrafficStop(false);
-                    released = true;
-                    SetBarrierOpen(true);
-                }
-                else
-                {
-                    Status = "Missing: " + missing + ". Fine Rs " + missingDocumentFine + " required.";
-                }
+                Status = "Missing: " + missing + ". Pay checkpoint fine Rs " + missingDocumentFine + " to continue.";
             }
+        }
+
+        public bool TryPayInspectionFine()
+        {
+            if (vehicle == null || released || evaded || fineProcessed ||
+                documents == null || documents.AllClear || progression == null)
+                return false;
+            if (!progression.TrySpendCash(missingDocumentFine))
+            {
+                Status = "Fine payment failed - Rs " + missingDocumentFine + " cash required.";
+                return false;
+            }
+            fineProcessed = true;
+            Status = "Fine paid - " + documents.MissingDocuments() + " issue recorded. You may go.";
+            vehicle.SetTrafficStop(false);
+            released = true;
+            SetBarrierOpen(true);
+            return true;
         }
 
         public void ResetAfterRelease()
