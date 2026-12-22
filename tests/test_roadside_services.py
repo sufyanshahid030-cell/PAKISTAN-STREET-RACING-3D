@@ -1518,3 +1518,15 @@ def test_engine_audio_has_one_shift_sound_event_per_gear_change():
     audio = read("Assets/Scripts/Vehicle/VehicleEngineAudio.cs")
     assert audio.count("transmission.CurrentGear != previousGear") == 1
     assert "engineSource.PlayOneShot(shiftClip" in audio
+
+
+def test_neutral_gear_coasts_without_forcing_vehicle_speed_to_zero():
+    gearbox = read("Assets/Scripts/Vehicle/VehicleTransmissionController.cs")
+    assert "if (gear == 0) return vehicleMaxSpeed;" in gearbox
+    assert "if (gear <= 0) return 0f;" in gearbox
+
+
+def test_reverse_drive_torque_obeys_clutch_and_rpm_limiter():
+    arcade = read("Assets/Scripts/Vehicle/ArcadeVehicleController.cs")
+    assert "transmission.ClutchEngagement * transmission.RpmTorqueMultiplier" in arcade
+    assert "reverseAcceleration" in arcade
