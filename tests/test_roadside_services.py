@@ -349,6 +349,10 @@ def test_ambulance_requests_and_releases_emergency_signal_priority():
     assert "if (!hasSignal || prioritySignal != signal)" in ambulance
     assert "private static TrafficSignalController prioritySignal" in signal
     assert "private static UnityEngine.Object priorityOwner" in signal
+    assert "junctionGroupId" in signal
+    assert "SetJunctionGroup" in signal
+    assert "prioritySignal.junctionGroupId == junctionGroupId" in signal
+    assert 'controller.SetJunctionGroup("city-central-arterial")' in read("Assets/Editor/PakistanCityVisualDetailBuilder.cs")
     assert "public bool RequestEmergencyPriority(UnityEngine.Object owner)" in signal
     assert "public void ReleaseEmergencyPriority(UnityEngine.Object owner)" in signal
     assert "prioritySignal == this ? TrafficSignalState.Green : TrafficSignalState.Red" in signal
