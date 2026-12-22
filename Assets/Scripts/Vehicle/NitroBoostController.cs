@@ -78,8 +78,30 @@ namespace PakistanStreetRacing
             IsBoosting = canBoost;
             if (canBoost)
             {
-                body.AddForce(transform.forward * boostForce, ForceMode.Force);
-                charge = Mathf.Max(0f, charge - Time.fixedDeltaTime / capacitySeconds);
+                // Limit this tick's impulse so nitro cannot jump past the vehicle's planar speed cap.
+                float dt = Mathf.Max(Time.fixedDeltaTime, 0.0001f);
+                float maxSpeed = vehicleSpeedLimitKph / 3.6f;
+                float forwardSpeed = Vector3.Dot(planarVelocity, transform.forward);
+                float speedSquared = planarVelocity.sqrMagnitude;
+                float remainingDeltaSpeed = 0f;
+                if (speedSquared < maxSpeed * maxSpeed)
+                {
+                    float discriminant = forwardSpeed * forwardSpeed + maxSpeed * maxSpeed - speedSquared;
+                    remainingDeltaSpeed = Mathf.Max(0f, -forwardSpeed + Mathf.Sqrt(Mathf.Max(0f, discriminant)));
+                }
+                float safeForce = body.mass > 0f
+                    ? Mathf.Min(boostForce, remainingDeltaSpeed * body.mass / dt)
+                    : 0f;
+                if (safeForce > 0.01f)
+                {
+                    body.AddForce(transform.forward * safeForce, ForceMode.Force);
+                    charge = Mathf.Max(0f, charge - dt / capacitySeconds);
+                }
+                else
+                {
+                    IsBoosting = false;
+                    charge = Mathf.Min(1f, charge + rechargePerSecond * dt);
+                }
             }
             else
             {
