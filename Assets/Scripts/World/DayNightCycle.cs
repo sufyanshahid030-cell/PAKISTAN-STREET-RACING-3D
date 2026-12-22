@@ -16,6 +16,7 @@ namespace PakistanStreetRacing
         private Color originalSunColor;
         private float originalSunIntensity;
         private bool capturedLighting;
+        private bool capturedSun;
 
         private static float SafeFinite(float value, float fallback)
         {
@@ -42,22 +43,26 @@ namespace PakistanStreetRacing
 
         private void CaptureOriginalLighting()
         {
-            if (capturedLighting) return;
-            originalAmbientLight = RenderSettings.ambientLight;
-            if (sun != null)
+            if (!capturedLighting)
+            {
+                originalAmbientLight = RenderSettings.ambientLight;
+                capturedLighting = true;
+            }
+            // The prototype builder may assign the sun after AddComponent has invoked Awake.
+            if (sun != null && !capturedSun)
             {
                 originalSunRotation = sun.transform.rotation;
                 originalSunColor = sun.color;
                 originalSunIntensity = sun.intensity;
+                capturedSun = true;
             }
-            capturedLighting = true;
         }
 
         private void OnDisable()
         {
             if (!capturedLighting) return;
             RenderSettings.ambientLight = originalAmbientLight;
-            if (sun != null)
+            if (sun != null && capturedSun)
             {
                 sun.transform.rotation = originalSunRotation;
                 sun.color = originalSunColor;
