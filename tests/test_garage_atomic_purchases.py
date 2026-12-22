@@ -69,6 +69,26 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertIn("NEXT RIM FINISH", scene)
         self.assertIn("garageHud.NextWheelFinish", scene)
 
+    def test_spoiler_styles_and_registration_plate_are_saved_per_vehicle(self):
+        visual = (ROOT / "Assets/Scripts/Garage/ProceduralCarVisual.cs").read_text(encoding="utf-8")
+        hud = (ROOT / "Assets/Scripts/Garage/GarageHUD.cs").read_text(encoding="utf-8")
+        scene = (ROOT / "Assets/Editor/PrototypeSceneBuilder.cs").read_text(encoding="utf-8")
+        self.assertIn("SpoilerPrefix", self.selection)
+        self.assertIn("PlatePrefix", self.selection)
+        self.assertIn("LoadCosmeticsForSelectedVehicle();", self.selection)
+        self.assertIn("SetPlateText(string value)", self.selection)
+        self.assertIn("SelectSpoilerStyle(int index)", self.selection)
+        self.assertIn("PlayerPrefs.SetString(PlatePrefix + SelectedVehicle.id, selectedPlateText)", self.selection)
+        self.assertIn("PlayerPrefs.SetInt(SpoilerPrefix + SelectedVehicle.id, selectedSpoilerStyle)", self.selection)
+        self.assertIn("SetSpoilerStyle(int style)", visual)
+        self.assertIn("CreatePlateText", visual)
+        self.assertIn("SanitizePlate", visual)
+        self.assertIn("InputField", hud)
+        self.assertIn("NextSpoilerStyle()", hud)
+        self.assertIn("CreateInputField", scene)
+        self.assertIn("NEXT SPOILER", scene)
+        self.assertIn("garageHud.BindPlateInput(plateInput)", scene)
+
     def test_purchase_methods_reject_invalid_or_duplicate_transactions(self):
         self.assertIn("PlayerPrefs.GetInt(ownershipKey, 0) > 0", self.progression)
         self.assertIn("newLevel != Mathf.Max(0, PlayerPrefs.GetInt(upgradeKey, 0)) + 1 || newLevel > 5", self.progression)
