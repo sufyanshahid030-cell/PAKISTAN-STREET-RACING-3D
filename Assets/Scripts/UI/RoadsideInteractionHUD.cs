@@ -107,12 +107,16 @@ namespace PakistanStreetRacing
                 GUILayout.Label("Treatment Rs " + nearbyHospital.TreatmentFee + " | Surgery Rs " + nearbyHospital.SurgeryFee);
                 if (nearbyHospital.AdmissionNumber > 0) GUILayout.Label("ADMISSION #" + nearbyHospital.AdmissionNumber);
                 if (nearbyHospital.LastBill > 0) GUILayout.Label("Last hospital bill: Rs " + nearbyHospital.LastBill);
-                HospitalVisitEntry latestVisit = HospitalVisitLedger.Latest;
-                if (latestVisit != null)
+                GUILayout.Label("PATIENT HISTORY: " + HospitalVisitLedger.Count +
+                    " records | Total billed Rs " + HospitalVisitLedger.TotalBilled);
+                int historyRows = Mathf.Min(3, HospitalVisitLedger.Count);
+                for (int historyIndex = 0; historyIndex < historyRows; historyIndex++)
                 {
-                    GUILayout.Label("LATEST RECORD #" + latestVisit.recordNumber + " | " + latestVisit.eventName);
-                    GUILayout.Label(latestVisit.details + " | Rs " + latestVisit.amount);
-                    GUILayout.Label(latestVisit.recordedAt + " | Total records " + HospitalVisitLedger.Count);
+                    HospitalVisitEntry visit = HospitalVisitLedger.Recent(historyIndex);
+                    if (visit == null) continue;
+                    GUILayout.Label("#" + visit.recordNumber + " " + visit.eventName +
+                        " | Rs " + visit.amount + " | " + visit.recordedAt);
+                    GUILayout.Label(visit.details);
                 }
                 if (!nearbyHospital.IsOperating)
                 {
