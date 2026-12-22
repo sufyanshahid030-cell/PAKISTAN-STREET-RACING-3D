@@ -47,6 +47,7 @@ checks = {
                "interceptLookAheadSeconds = SafeFinite(interceptLookAheadSeconds, 1.25f, 0f, 5f)",
                "policeVehicles = police ?? new Transform[0]", "finished = false", "rewarded = false", "policeBodies = new Rigidbody[policeVehicles != null ? policeVehicles.Length : 0]",
                "int activePolice = 0", "if (activePolice == 0) active = false",
+               "policeBodies[i].position = policeStartPositions[i]", "policeBodies[i].rotation = policeStartRotations[i]", "policeBodies[i].velocity = Vector3.zero",
                "if (!hasActivePolice)", "active = false;", "private static float SafeFinite", "captureDistance = SafeFinite(captureDistance, 5f, 0.5f, 100f)", "policeAcceleration = SafeFinite(policeAcceleration, 24f, 0f, 100f)",
                'public string Status => !active && !finished ? "POLICE CHASE READY"'),
     "junction": ("OnTriggerEnter", "OnTriggerExit", "JunctionPriority",
