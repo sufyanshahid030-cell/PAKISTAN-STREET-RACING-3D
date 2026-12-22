@@ -200,3 +200,11 @@ The siren and flashing lights are procedural prototype effects. Unity runtime, a
 ### Police pursuit vehicle detail
 
 The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof bar, wheels, alternating red/blue emergency beacons and a procedural police siren. The siren and lights stop and are cleaned up when the driver is arrested at the station. This remains a prototype procedural cruiser, not a final scanned police vehicle or traffic-aware police driving AI.
+
+
+### Hospital staff and monitoring detail pass
+
+- Every generated government and private hospital now includes four clearly named procedural staff figures: receptionist, emergency doctor, nurse and operating surgeon.
+- Staff figures use shared primitive construction helpers, uniform/skin materials, shoes and medical masks for doctor/surgeon roles. Decorative colliders are removed so they do not obstruct player or ambulance movement.
+- Emergency ward receives a patient monitor prop with screen, ECG trace and stand.
+- This is a visual greybox pass only: staff are static figures, not rigged/animated characters. Doctor AI, reception dialogue, stretcher handling, animated surgery and Unity/device runtime verification remain outstanding.
