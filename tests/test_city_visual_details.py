@@ -56,6 +56,20 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("BuildFacadeBalcony", self.source)
         self.assertIn("Balcony Front Rail", self.source)
 
+
+    def test_four_way_traffic_signals_have_timed_lamps_and_ai_stopline_colliders(self):
+        self.assertIn("BuildTrafficSignals(city, roadHalf)", self.source)
+        self.assertIn("BuildTrafficSignalApproach", self.source)
+        self.assertIn("Traffic Signal Stop Line - ", self.source)
+        self.assertIn("BoxCollider detection = stopLine.AddComponent<BoxCollider>()", self.source)
+        self.assertIn("detection.isTrigger = false", self.source)
+        self.assertIn("AddComponent<TrafficSignalController>()", self.source)
+        self.assertIn("controller.Configure(12f, 3f, 12f", self.source)
+        self.assertIn("Red Signal Lamp", self.source)
+        self.assertIn("Yellow Signal Lamp", self.source)
+        self.assertIn("Green Signal Lamp", self.source)
+        self.assertIn("phaseOffset", self.source)
+
     def test_all_city_scenes_run_the_visual_detail_pass(self):
         self.assertIn("PakistanCityVisualDetailBuilder.BuildCity(city);", self.city_builder)
 
