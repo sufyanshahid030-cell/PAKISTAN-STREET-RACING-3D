@@ -437,3 +437,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Hospital admission ownership transfers from the vehicle medical profile to the spawned on-foot character, including while an operation or recovery is in progress. This ensures treatment, recovery and discharge act on the same live player profile.
 - Re-entering the vehicle is blocked until hospital discharge. After discharge, the player can return to the vehicle and driving controls are restored.
 - This is source-level safety logic; trigger order, surgery-in-progress and Android input require Unity runtime verification.
+
+
+### Police custody confinement and release gate
+- At police station arrival, the player vehicle is locked against re-entry and the on-foot character is placed in custody mode.
+- Custody mode disables walking input and hides the enter-car action. The player cannot leave the station or drive away before completing the case registration and successful release process.
+- The lock is cleared only after the station release succeeds (including payment of any outstanding evasion fine). A failed/insufficient-funds release leaves the player in custody.
+- This is a gameplay confinement gate; animated officer escort and a detailed custody/interview sequence remain separate future work.
