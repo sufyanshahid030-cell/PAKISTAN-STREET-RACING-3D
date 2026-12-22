@@ -20,6 +20,20 @@ namespace PakistanStreetRacing
 
         private void Awake() { Load(); }
 
+        private static int CareerEventCount
+        {
+            get { return CareerEventCatalog.Events != null ? CareerEventCatalog.Events.Length : 0; }
+        }
+
+        private void NormalizeProfile()
+        {
+            Cash = Mathf.Max(0, Cash);
+            Reputation = Mathf.Max(0, Reputation);
+            UnlockedChapter = Mathf.Clamp(UnlockedChapter, 1, 8);
+            Wins = Mathf.Max(0, Wins);
+            CompletedCareerEvents = Mathf.Clamp(CompletedCareerEvents, 0, CareerEventCount);
+        }
+
         private static int AddNonNegative(int current, int amount)
         {
             long total = (long)Mathf.Max(0, current) + Mathf.Max(0, amount);
@@ -33,7 +47,8 @@ namespace PakistanStreetRacing
             Reputation = Mathf.Max(0, PlayerPrefs.GetInt(ReputationKey, 0));
             UnlockedChapter = Mathf.Clamp(PlayerPrefs.GetInt(ChapterKey, 1), 1, 8);
             Wins = Mathf.Max(0, PlayerPrefs.GetInt(WinsKey, 0));
-            CompletedCareerEvents = Mathf.Clamp(PlayerPrefs.GetInt(CareerEventsKey, 0), 0, CareerEventCatalog.Events.Length);
+            CompletedCareerEvents = Mathf.Clamp(PlayerPrefs.GetInt(CareerEventsKey, 0), 0, CareerEventCount);
+            NormalizeProfile();
             if (firstProfile) Save();
         }
 
@@ -47,6 +62,7 @@ namespace PakistanStreetRacing
 
         public void CompleteCareerEvent()
         {
+            if (CareerEventCount == 0 || !CareerEventCatalog.ValidateCatalog(out _)) return;
             if (CareerEventCatalog.IsComplete(CompletedCareerEvents)) return;
             CareerEventDefinition completed = CareerEventCatalog.Get(CompletedCareerEvents);
             Cash = AddNonNegative(Cash, completed.cashReward);
@@ -80,6 +96,7 @@ namespace PakistanStreetRacing
 
         public void Save()
         {
+            NormalizeProfile();
             PlayerPrefs.SetInt(CashKey, Cash);
             PlayerPrefs.SetInt(ReputationKey, Reputation);
             PlayerPrefs.SetInt(ChapterKey, UnlockedChapter);
