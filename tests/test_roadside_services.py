@@ -1327,3 +1327,22 @@ def test_driving_hud_shows_live_vehicle_body_and_tyre_condition_warning():
     assert '"BODY " + Mathf.RoundToInt(body)' in hud
     assert 'condition.HasPuncture ? "PUNCTURE"' in hud
     assert "body < 35f || tyres < 25f" in hud
+
+
+def test_vehicle_engine_oil_wears_with_distance_and_is_serviceable():
+    condition = read("Assets/Scripts/World/VehicleConditionController.cs")
+    vehicle = read("Assets/Scripts/Vehicle/ArcadeVehicleController.cs")
+    workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "OdometerPrefix" in condition and "oilWearPerKm" in condition
+    assert "OilChangeQuote()" in condition and "TryChangeOil(PlayerProgression progression)" in condition
+    assert "ApplyEngineConditionMultiplier" in condition and "engineConditionMultiplier" in vehicle
+    assert "TryChangeOil(PlayerProgression wallet)" in workshop
+    assert "ENGINE OIL:" in hud and "ODOMETER:" in hud and "OIL CHANGE - Rs " in hud
+
+
+def test_full_vehicle_service_includes_engine_oil():
+    condition = read("Assets/Scripts/World/VehicleConditionController.cs")
+    workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
+    assert "RepairQuote() + TyreQuote() + OilChangeQuote()" in condition
+    assert "target.NeedsRepair || target.NeedsTyres || target.NeedsOilService" in workshop
