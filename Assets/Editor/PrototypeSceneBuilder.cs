@@ -158,6 +158,7 @@ public static class PrototypeSceneBuilder
         VehicleHUD hud = canvasObject.AddComponent<VehicleHUD>();
         SerializedObject hudSerialized = new SerializedObject(hud);
         hudSerialized.FindProperty("vehicle").objectReferenceValue = vehicle;
+        hudSerialized.FindProperty("mobileInput").objectReferenceValue = mobileInput;
         hudSerialized.FindProperty("speedText").objectReferenceValue = speedText;
         hudSerialized.ApplyModifiedPropertiesWithoutUndo();
 
