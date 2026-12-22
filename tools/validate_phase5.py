@@ -35,7 +35,7 @@ checks = {
                 "Range(1, 32)", "SetTrafficEnabled", "Configure",
                 "pooledPrefab != vehiclePrefab", "DiscardPool", "pooledPrefab = prefab",
                 "if (i < spawned.Count) spawned[i] = car", "private void Awake()",
-                "spawnSpacing = float.IsNaN(spawnSpacing)", "Mathf.Clamp(spawnSpacing, 2f, 100f)"),
+                "spawnSpacing = float.IsNaN(spawnSpacing)", "Mathf.Clamp(spawnSpacing, 2f, 100f)", "private bool hasStarted", "hasStarted = true", "if (hasStarted && spawnOnStart) SpawnTraffic()", "private void OnDisable()", "ClearTraffic();"),
     "police": ("StartChase", "captureTimer", "escapeTimer",
                "hasActivePolice", "ResetChase", "AwardRace",
                "interceptLookAheadSeconds", "predictedPlayerPosition",
