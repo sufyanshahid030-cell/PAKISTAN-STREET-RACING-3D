@@ -208,6 +208,10 @@ public static class PrototypeSceneBuilder
         GameObject tintButton = CreateButton(canvasObject.transform, "NEXT WINDOW TINT", new Vector2(0f, 1f), new Vector2(195f, -550f), new Vector2(190f, 44f));
         Text garageGlowText = CreateText(canvasObject.transform, "Garage Underglow", "UNDERGLOW OFF", new Vector2(0f, 1f), new Vector2(250f, -595f), new Vector2(240f, 35f), 16, TextAnchor.MiddleLeft);
         GameObject glowButton = CreateButton(canvasObject.transform, "NEXT UNDERGLOW", new Vector2(0f, 1f), new Vector2(195f, -640f), new Vector2(190f, 44f));
+        Text garageExhaustText = CreateText(canvasObject.transform, "Garage Exhaust", "EXHAUST STOCK", new Vector2(0f, 1f), new Vector2(250f, -685f), new Vector2(260f, 35f), 16, TextAnchor.MiddleLeft);
+        GameObject exhaustButton = CreateButton(canvasObject.transform, "NEXT EXHAUST", new Vector2(0f, 1f), new Vector2(195f, -730f), new Vector2(190f, 44f));
+        Text garageBodyKitText = CreateText(canvasObject.transform, "Garage Body Kit", "BODY KIT STOCK", new Vector2(0f, 1f), new Vector2(250f, -775f), new Vector2(260f, 35f), 16, TextAnchor.MiddleLeft);
+        GameObject bodyKitButton = CreateButton(canvasObject.transform, "NEXT BODY KIT", new Vector2(0f, 1f), new Vector2(195f, -820f), new Vector2(190f, 44f));
         GameObject buyCarButton = CreateButton(canvasObject.transform, "BUY", new Vector2(0f, 1f), new Vector2(195f, -285f), new Vector2(190f, 55f));
         Text garageUpgradeText = CreateText(canvasObject.transform, "Garage Upgrades", "UPGRADES  ENGINE 0/5  HANDLING 0/5  BRAKES 0/5", new Vector2(0f, 1f), new Vector2(250f, -335f), new Vector2(620f, 38f), 14, TextAnchor.MiddleLeft);
         GameObject engineUpgradeButton = CreateButton(canvasObject.transform, "ENGINE UPGRADE", new Vector2(0f, 1f), new Vector2(110f, -390f), new Vector2(170f, 48f));
@@ -221,6 +225,8 @@ public static class PrototypeSceneBuilder
         garageHud.BindPlateInput(plateInput);
         garageHud.BindWindowTintText(garageTintText);
         garageHud.BindUnderglowText(garageGlowText);
+        garageHud.BindExhaustText(garageExhaustText);
+        garageHud.BindBodyKitText(garageBodyKitText);
         garageHud.BindUpgradeButtons(engineUpgradeButton.GetComponent<Button>(), handlingUpgradeButton.GetComponent<Button>(), brakesUpgradeButton.GetComponent<Button>());
         garageHud.BindSuspensionUpgradeButton(suspensionUpgradeButton.GetComponent<Button>());
         buyCarButton.GetComponent<Button>().onClick.AddListener(garageHud.BuySelected);
@@ -231,6 +237,8 @@ public static class PrototypeSceneBuilder
         spoilerButton.GetComponent<Button>().onClick.AddListener(garageHud.NextSpoilerStyle);
         tintButton.GetComponent<Button>().onClick.AddListener(garageHud.NextWindowTint);
         glowButton.GetComponent<Button>().onClick.AddListener(garageHud.NextUnderglow);
+        exhaustButton.GetComponent<Button>().onClick.AddListener(garageHud.NextExhaust);
+        bodyKitButton.GetComponent<Button>().onClick.AddListener(garageHud.NextBodyKit);
         engineUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeEngine);
         handlingUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeHandling);
         brakesUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeBrakes);
@@ -266,7 +274,7 @@ public static class PrototypeSceneBuilder
         contentRect.anchorMin = new Vector2(0f, 1f);
         contentRect.anchorMax = new Vector2(1f, 1f);
         contentRect.pivot = new Vector2(0.5f, 1f);
-        contentRect.sizeDelta = new Vector2(0f, 760f);
+        contentRect.sizeDelta = new Vector2(0f, 900f);
         ScrollRect scroll = garageScroll.GetComponent<ScrollRect>();
         scroll.viewport = viewportRect;
         scroll.content = contentRect;
@@ -288,6 +296,10 @@ public static class PrototypeSceneBuilder
         tintButton.transform.SetParent(garageContent.transform, false);
         garageGlowText.transform.SetParent(garageContent.transform, false);
         glowButton.transform.SetParent(garageContent.transform, false);
+        garageExhaustText.transform.SetParent(garageContent.transform, false);
+        exhaustButton.transform.SetParent(garageContent.transform, false);
+        garageBodyKitText.transform.SetParent(garageContent.transform, false);
+        bodyKitButton.transform.SetParent(garageContent.transform, false);
         wheelFinishButton.transform.SetParent(garageContent.transform, false);
         buyCarButton.transform.SetParent(garageContent.transform, false);
         garageUpgradeText.transform.SetParent(garageContent.transform, false);
