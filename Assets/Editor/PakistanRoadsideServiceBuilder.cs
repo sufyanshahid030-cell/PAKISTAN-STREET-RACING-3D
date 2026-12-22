@@ -316,6 +316,17 @@ public static class PakistanRoadsideServiceBuilder
             HospitalFacility facility = hospital.AddComponent<HospitalFacility>();
             facility.Configure(city.displayName + " " + names[i], types[i]);
             BuildHospitalInterior(hospital.transform, i);
+            GameObject theatreLightObject = new GameObject("Operating Theatre Surgical Light");
+            theatreLightObject.transform.SetParent(hospital.transform, false);
+            theatreLightObject.transform.localPosition = new Vector3(7.7f, 2.45f, -1.5f);
+            theatreLightObject.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            Light theatreLight = theatreLightObject.AddComponent<Light>();
+            theatreLight.type = LightType.Spot;
+            theatreLight.color = new Color(0.82f, 0.95f, 1f);
+            theatreLight.intensity = 3f;
+            theatreLight.range = 10f;
+            theatreLight.spotAngle = 82f;
+            facility.ConfigureOperatingTheatreLight(theatreLight);
             CreateLabel("Hospital Sign", position + Vector3.up * 7f, i == 0 ? "GOVT HOSPITAL - EMERGENCY" : "PRIVATE HOSPITAL - 24/7");
             for (int wing = -1; wing <= 1; wing += 2)
             {
