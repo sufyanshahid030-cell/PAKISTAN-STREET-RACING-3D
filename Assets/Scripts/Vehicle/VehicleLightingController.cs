@@ -23,9 +23,7 @@ namespace PakistanStreetRacing
         private Light[] rearRightIndicators;
         private float indicatorStartedAt;
         private Vector3 indicatorStartForward;
-        private float indicatorStartDistance;
         private float travelledWhileIndicating;
-        private float lastIndicatorPositionZ;
         private AudioSource hornSource;
         private AudioClip hornClip;
         private float hornTimer;
@@ -157,7 +155,14 @@ namespace PakistanStreetRacing
             BeginIndicatorTurn();
             ApplyLights();
         }
-        private void BeginIndicatorTurn()\n        {\n            indicatorStartedAt = Time.time;\n            indicatorStartForward = transform.forward;\n            indicatorStartDistance = vehicle != null ? vehicle.SpeedKph : 0f;\n            travelledWhileIndicating = 0f;\n            lastIndicatorPositionZ = transform.position.z;\n        }\n\n        public void Honk()
+        private void BeginIndicatorTurn()
+        {
+            indicatorStartedAt = Time.time;
+            indicatorStartForward = transform.forward;
+            travelledWhileIndicating = 0f;
+        }
+
+        public void Honk()
         {
             if (hornSource != null && hornClip != null)
             {
@@ -168,12 +173,14 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
-            indicatorClock += Time.deltaTime;\n            UpdateIndicatorAutoCancel();\n            UpdateAccessoryPower();
+            indicatorClock += Time.deltaTime;
+            UpdateIndicatorAutoCancel();
+            UpdateAccessoryPower();
             if (hornTimer > 0f) hornTimer -= Time.deltaTime;
             bool flash = Mathf.Repeat(indicatorClock * indicatorFlashRate, 1f) < 0.5f;
             ApplyHeadlightMode();
             bool braking = vehicle != null && vehicle.BrakeInput > 0.08f;
-            SetEnabled(tailLights, true);
+            SetEnabled(tailLights, HasElectricalPower());
             SetEnabled(brakeLights, braking && HasElectricalPower());
             SetEnabled(leftIndicators, flash && (hazardsOn || leftOn) && HasElectricalPower());
             SetEnabled(rightIndicators, flash && (hazardsOn || rightOn) && HasElectricalPower());
