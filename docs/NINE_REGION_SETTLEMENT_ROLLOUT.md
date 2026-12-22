@@ -554,3 +554,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - A vehicle with insufficient battery cannot crank. At a stopped workshop, the player can pay Rs 1,200 for a jump-start, restoring a limited 25% charge; the engine must still be started manually and fuel must be available.
 - A paid battery replacement costs Rs 4,500 and restores charge to 100%. Both actions require the vehicle to be stopped and use the normal wallet transaction, so failed payments do not change battery state.
 - Workshop HUD exposes live battery percentage and both actions. Battery ageing, cold-weather start load, alternator faults, battery model tiers and actual cable/technician animations remain future work. Unity compilation and device-level persistence/transaction tests remain pending.
+
+
+### Alternator, wiring and parked-battery fault pass
+- Every vehicle engine profile tracks alternator and wiring health independently, persisted by selected garage vehicle ID alongside battery charge.
+- High-impact collisions can damage alternator and wiring condition. Alternator condition scales charging output; wiring faults increase parked battery drain. Severe alternator failure stops charging, so battery charge can continue falling while driving.
+- Workshop HUD exposes alternator/wiring condition and fault warnings. A stopped vehicle can pay Rs 1,800 for electrical repair, restoring both systems.
+- These are simplified gameplay fault models; no detailed circuit simulation, individual fuse/relay components, real-time voltmeter animation or authored electrical workshop props yet. Unity compilation, collision calibration, persistence across actual garage swaps and Android UI testing remain unverified.
