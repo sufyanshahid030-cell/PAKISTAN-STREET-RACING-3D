@@ -487,3 +487,7 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Successful body repairs, tyre replacements and combined full services now create a local receipt containing receipt number, workshop, vehicle ID, service type, amount and timestamp.
 - The latest 40 receipts are retained across sessions. Vehicle and on-foot service panels show the latest receipt, total receipt count and cumulative maintenance spending.
 - Failed purchases or failed repairs do not create receipts. The ledger is local to this device and is not a cloud/accounting service.
+
+
+### Driving HUD vehicle-condition warnings
+- The driving HUD now displays live body and tyre condition while the player is on the road. A punctured tyre is explicitly labelled, and low condition uses warning colours so the player knows when workshop service is needed.
