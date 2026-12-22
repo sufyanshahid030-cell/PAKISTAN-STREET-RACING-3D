@@ -11,6 +11,12 @@ namespace PakistanStreetRacing
         private MaterialPropertyBlock colorBlock;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
+        private static Material bodyPaintMaterial;
+        private static Material glassMaterial;
+        private static Material rubberMaterial;
+        private static Material alloyMaterial;
+        private static Material headlampMaterial;
+        private static Material tailLampMaterial;
         private string builtStyle = string.Empty;
 
         private void Awake()
@@ -41,6 +47,7 @@ namespace PakistanStreetRacing
 
         private void Build(VehicleDefinition definition)
         {
+            EnsureSurfaceMaterials();
             if (visualRoot != null) DestroyObject(visualRoot.gameObject);
             string name = definition == null ? "Street" : definition.displayName;
             string type = definition == null ? "Street" : definition.className;
@@ -138,6 +145,7 @@ namespace PakistanStreetRacing
             wheel.transform.localRotation = Quaternion.Euler(0f,0f,90f);
             wheel.transform.localScale = new Vector3(sporty?0.78f:0.70f,0.16f,sporty?0.78f:0.70f);
             Renderer renderer = wheel.GetComponent<Renderer>();
+            renderer.sharedMaterial = rubberMaterial;
             SetRendererColor(renderer, new Color(0.025f,0.03f,0.04f));
             Collider collider = wheel.GetComponent<Collider>();
             if (collider != null) DestroyObject(collider);
@@ -161,6 +169,56 @@ namespace PakistanStreetRacing
             renderer.SetPropertyBlock(colorBlock);
         }
 
+        private static void EnsureSurfaceMaterials()
+        {
+            if (bodyPaintMaterial != null) return;
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null) return;
+            bodyPaintMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Metallic Paint", 0.68f, 0.82f);
+            glassMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Tinted Glass", 0.32f, 0.92f);
+            rubberMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Tyre Rubber", 0.02f, 0.16f);
+            alloyMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Machined Alloy", 0.88f, 0.78f);
+            headlampMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Headlamp Lens", 0.28f, 0.9f);
+            tailLampMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Tail Lamp Lens", 0.18f, 0.82f);
+            SetEmission(headlampMaterial, new Color(1f, 0.82f, 0.48f), 0.8f);
+            SetEmission(tailLampMaterial, new Color(1f, 0.018f, 0.008f), 0.45f);
+        }
+
+        private static Material CreateSurfaceMaterial(Shader shader, string materialName, float metallic, float smoothness)
+        {
+            Material material = new Material(shader);
+            material.name = materialName;
+            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+            return material;
+        }
+
+        private static void SetEmission(Material material, Color color, float intensity)
+        {
+            if (material == null || !material.HasProperty("_EmissionColor")) return;
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", color * intensity);
+        }
+
+        private static Material ResolveSurfaceMaterial(string label, bool paintable)
+        {
+            if (paintable) return bodyPaintMaterial;
+            if (label.IndexOf("Glass", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                label.IndexOf("Windshield", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return glassMaterial;
+            if (label.IndexOf("Headlamp", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                label.IndexOf("Fog Lamp", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return headlampMaterial;
+            if (label.IndexOf("Tail Lamp", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return tailLampMaterial;
+            if (label.IndexOf("Wheel Hub", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                label.IndexOf("Grille Slat", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                label.IndexOf("Door Handle", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return alloyMaterial;
+            return null;
+        }
+
         private void CreatePart(string label, PrimitiveType type, Vector3 position, Vector3 scale, Color color, bool paintable)
         {
             GameObject part = GameObject.CreatePrimitive(type);
@@ -169,6 +227,7 @@ namespace PakistanStreetRacing
             part.transform.localPosition = position;
             part.transform.localScale = scale;
             Renderer renderer = part.GetComponent<Renderer>();
+            renderer.sharedMaterial = ResolveSurfaceMaterial(label, paintable);
             SetRendererColor(renderer, color);
             if (paintable) paintParts.Add(renderer);
             Collider collider = part.GetComponent<Collider>();
