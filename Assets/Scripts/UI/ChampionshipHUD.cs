@@ -40,7 +40,7 @@ namespace PakistanStreetRacing
             if (awaitingResult && race != null && race.IsFinished && championship != null)
             {
                 int position = race.GetRacePosition(race.PlayerTransform);
-                championship.RecordEventResult(position, true);
+                championship.RecordEventResult(position, true, race.ElapsedSeconds);
                 awaitingResult = false;
                 race.SetCareerRewardsEnabled(true);
             }
