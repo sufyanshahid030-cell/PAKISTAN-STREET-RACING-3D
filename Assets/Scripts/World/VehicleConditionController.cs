@@ -106,6 +106,8 @@ namespace PakistanStreetRacing
             bodyHealth = Mathf.Max(0f, bodyHealth - damage);
             VehicleEngineController electrical = GetComponent<VehicleEngineController>();
             if (electrical != null) electrical.ApplyElectricalImpact(impactSpeedKph);
+            VehicleLightingController lighting = GetComponent<VehicleLightingController>();
+            if (lighting != null) lighting.ApplyImpact(impactSpeedKph);
             if (impactSpeedKph >= impactThresholdKph * 1.65f)
             {
                 tyreHealth = Mathf.Max(0f, tyreHealth - Mathf.Clamp((impactSpeedKph - impactThresholdKph) * 2.2f, 8f, 65f));
