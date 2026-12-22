@@ -48,7 +48,14 @@ if android_setup.is_file():
                   'PrototypeSceneValidator.ValidatePrototypeScene()',
                   'Application.unityVersion',
                   'BuildPipeline.IsBuildTargetSupported',
-                  'Android Build Support is unavailable'):
+                  'Android Build Support is unavailable',
+                  'ValidateAndroidSettings();',
+                  'ValidateBuildSceneConfiguration();',
+                  'PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android)',
+                  'PlayerSettings.Android.targetArchitectures != AndroidArchitecture.ARM64',
+                  'PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android)',
+                  'EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes',
+                  'Build settings must contain only the enabled prototype scene.'):
         if token not in source:
             errors.append(f"Android build foundation missing: {token}")
 
