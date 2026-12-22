@@ -48,7 +48,11 @@ namespace PakistanStreetRacing
                 ? fallback : Mathf.Clamp(value, minimum, maximum);
         }
 
-        private void Awake()
+        private void Awake() { NormalizeSettings(); }
+
+        private void OnValidate() { NormalizeSettings(); }
+
+        private void NormalizeSettings()
         {
             // Inspector and runtime overrides can bypass attribute ranges; normalize before physics starts.
             reachDistance = SafeFinite(reachDistance, 7f, 0.5f, 100f);
@@ -291,6 +295,12 @@ namespace PakistanStreetRacing
                 if (hits[i].distance < nearest) nearest = hits[i].distance;
             }
             return nearest;
+        }
+
+        private void OnDisable()
+        {
+            if (vehicle != null) vehicle.ClearInputs();
+            junctionAllowed = true;
         }
 
         public void ResetForRace()
