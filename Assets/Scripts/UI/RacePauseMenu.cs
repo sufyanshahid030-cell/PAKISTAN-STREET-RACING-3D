@@ -11,6 +11,7 @@ namespace PakistanStreetRacing
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button restartButton;
         private bool isPaused;
+        private float previousTimeScale = 1f;
 
         public void Configure(RaceSessionManager session, GameObject menuPanel, Button pause, Button resume, Button restart)
         {
@@ -32,20 +33,19 @@ namespace PakistanStreetRacing
 
         private void OnDisable()
         {
-            // Disabling the pause overlay must release its own pause state without
-            // forcing global time forward: another screen (for example the main
-            // menu) may intentionally own a pause at the same moment.
+            // Restore the time scale that existed before this component paused
+            // gameplay; never assume another menu's pause should be cleared.
             if (isPaused)
             {
                 isPaused = false;
+                Time.timeScale = previousTimeScale;
                 if (panel != null) panel.SetActive(false);
             }
         }
 
         private void OnDestroy()
         {
-            // Do not mutate Time.timeScale here. The owning scene/menu decides
-            // whether gameplay should resume during teardown.
+            if (isPaused) Time.timeScale = previousTimeScale;
             isPaused = false;
         }
 
@@ -88,8 +88,10 @@ namespace PakistanStreetRacing
 
         private void SetPaused(bool paused)
         {
+            if (paused && !isPaused)
+                previousTimeScale = Mathf.Max(0f, Time.timeScale);
             isPaused = paused;
-            Time.timeScale = paused ? 0f : 1f;
+            Time.timeScale = paused ? 0f : previousTimeScale;
             if (panel != null) panel.SetActive(paused);
         }
     }
