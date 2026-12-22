@@ -11,6 +11,8 @@ namespace PakistanStreetRacing
         [SerializeField] private int cashReward = 750;
         [SerializeField] private int reputationReward = 35;
         private ArcadeVehicleController driving;
+        private Rigidbody body;
+        private float previousZ;
         private PlayerProgression progression;
         private float raceTime;
         private bool started;
@@ -46,6 +48,7 @@ namespace PakistanStreetRacing
             finishLineZ = SafeFinite(finishZ, startLineZ + 45f, startLineZ + 10f, 200000f);
             NormalizeSettings();
             driving = vehicle != null ? vehicle.GetComponent<ArcadeVehicleController>() : null;
+            body = vehicle != null ? vehicle.GetComponent<Rigidbody>() : null;
             progression = vehicle != null ? vehicle.GetComponent<PlayerProgression>() : null;
             ResetRun();
         }
@@ -53,23 +56,32 @@ namespace PakistanStreetRacing
         private void Update()
         {
             if (vehicle == null || driving == null || completed) return;
-            if (!started && vehicle.position.z >= startLineZ && driving.SpeedKph >= minimumLaunchSpeedKph)
+            float currentZ = vehicle.position.z;
+            float forwardSpeedKph = body != null
+                ? Vector3.Dot(body.velocity, vehicle.forward) * 3.6f : 0f;
+            if (!started && previousZ <= startLineZ && currentZ > startLineZ &&
+                forwardSpeedKph >= minimumLaunchSpeedKph)
                 started = true;
-            if (!started) return;
-            raceTime += Time.deltaTime;
-            if (vehicle.position.z < finishLineZ) return;
-
-            completed = true;
-            if (!rewarded && progression != null)
+            if (started)
             {
-                progression.AwardRace(cashReward, reputationReward);
-                rewarded = true;
+                raceTime += Time.deltaTime;
+                if (previousZ < finishLineZ && currentZ >= finishLineZ)
+                {
+                    completed = true;
+                    if (!rewarded && progression != null)
+                    {
+                        progression.AwardRace(cashReward, reputationReward);
+                        rewarded = true;
+                    }
+                }
             }
+            previousZ = currentZ;
         }
 
         public void ResetRun()
         {
             raceTime = 0f;
+            previousZ = vehicle != null ? vehicle.position.z : startLineZ;
             started = false;
             completed = false;
             rewarded = false;
