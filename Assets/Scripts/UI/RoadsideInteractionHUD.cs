@@ -15,6 +15,7 @@ namespace PakistanStreetRacing
         private PlayerRoadsideInventory inventory;
         private VehicleDocumentProfile documents;
         private string feedback = "";
+        private Vector2 serviceScroll;
         public HospitalFacility NearbyHospital => nearbyHospital;
         public PoliceStationFacility NearbyPoliceStation => nearbyPoliceStation;
         public RoadsideShop NearbyShop => nearbyShop;
@@ -73,6 +74,7 @@ namespace PakistanStreetRacing
             float y = Screen.height * 0.34f;
             GUI.Box(new Rect(x, y, width, 390f), "ROADSIDE / EMERGENCY SERVICES");
             GUILayout.BeginArea(new Rect(x + 10f, y + 28f, width - 20f, 354f));
+            serviceScroll = GUILayout.BeginScrollView(serviceScroll, GUILayout.Width(width - 20f), GUILayout.Height(354f));
             if (nearbyCheckpoint != null)
             {
                 GUILayout.Label(nearbyCheckpoint.Status);
@@ -170,6 +172,7 @@ namespace PakistanStreetRacing
                 }
             }
             if (!string.IsNullOrEmpty(feedback)) GUILayout.Label(feedback);
+            GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
     }
