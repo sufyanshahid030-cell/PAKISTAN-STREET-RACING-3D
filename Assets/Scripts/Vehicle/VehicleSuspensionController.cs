@@ -17,6 +17,9 @@ namespace PakistanStreetRacing
         [SerializeField, Range(0.1f, 1f)] private float antiRollStrength = 0.32f;
         [SerializeField] private LayerMask groundMask = ~0;
         private Rigidbody body;
+        private float baseSpringStrength;
+        private float baseDamperStrength;
+        private float baseAntiRollStrength;
         private readonly RaycastHit[] hits = new RaycastHit[12];
         private readonly float[] compression = new float[4];
         private readonly bool[] grounded = new bool[4];
@@ -34,6 +37,18 @@ namespace PakistanStreetRacing
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            baseSpringStrength = springStrength;
+            baseDamperStrength = damperStrength;
+            baseAntiRollStrength = antiRollStrength;
+        }
+
+        public void ApplyGarageUpgradeLevel(int level)
+        {
+            int safeLevel = Mathf.Clamp(level, 0, 5);
+            float tune = 1f + safeLevel * 0.055f;
+            springStrength = Mathf.Clamp(baseSpringStrength * tune, 5000f, 80000f);
+            damperStrength = Mathf.Clamp(baseDamperStrength * (1f + safeLevel * 0.045f), 500f, 16000f);
+            antiRollStrength = Mathf.Clamp(baseAntiRollStrength + safeLevel * 0.035f, 0.1f, 0.85f);
         }
 
 #if UNITY_EDITOR
