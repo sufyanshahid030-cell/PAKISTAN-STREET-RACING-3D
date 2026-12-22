@@ -385,8 +385,18 @@ namespace PakistanStreetRacing
                 float leftLaneScore = Mathf.Min(leftClearance, leftForwardClearance);
                 float rightLaneScore = Mathf.Min(rightClearance, rightForwardClearance);
                 avoidanceSteer = leftLaneScore > rightLaneScore + 0.25f ? -1f
-                    : rightLaneScore > leftLaneScore + 0.25f ? 1f : preferredSide;
+                    : rightLaneScore > leftLaneScore + 0.25f ? 1f : GetRacePassingSide(preferredSide);
             }
+        }
+
+        private float GetRacePassingSide(float fallbackSide)
+        {
+            if (raceSession == null) return fallbackSide;
+            int racePosition = raceSession.GetRacePosition(transform);
+            if (racePosition <= 0) return fallbackSide;
+            // Alternate tie-break passing sides by race position so a pack of
+            // rivals does not all choose the same side when both gaps are equal.
+            return racePosition % 2 == 0 ? 1f : -1f;
         }
 
         private bool IsRearPathClear()
