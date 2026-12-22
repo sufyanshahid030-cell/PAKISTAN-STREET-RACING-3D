@@ -42,14 +42,20 @@ namespace PakistanStreetRacing
                 if (shiftClip != null) engineSource.PlayOneShot(shiftClip, 0.22f);
                 previousGear = transmission.CurrentGear;
             }
+            if (transmission != null && transmission.CurrentGear != previousGear)
+            {
+                if (shiftClip != null) engineSource.PlayOneShot(shiftClip, 0.22f);
+                previousGear = transmission.CurrentGear;
+            }
             float throttleLoad = vehicle.EngineLoad01;
             float engineLoad = Mathf.Max(0.08f, Mathf.Lerp(0.12f, 1f, speedLoad * 0.78f + throttleLoad * 0.42f));
             float temperature = condition != null ? condition.EngineTemperatureC : 25f;
             float overheating = condition != null && condition.IsOverheating
                 ? Mathf.InverseLerp(108f, 130f, temperature) : 0f;
             float oilWear = condition != null ? 1f - condition.OilHealth / 100f : 0f;
+            float rpmLoad = transmission != null ? transmission.EngineRpm / Mathf.Max(1f, transmission.RedlineRpm) : engineLoad;
             engineSource.pitch = Mathf.Lerp(engineMinPitch, engineMaxPitch,
-                Mathf.Clamp01(engineLoad * 0.82f + overheating * 0.12f + oilWear * 0.06f));
+                Mathf.Clamp01(rpmLoad * 0.82f + engineLoad * 0.12f + overheating * 0.04f + oilWear * 0.02f));
             engineSource.volume = engineVolume * Mathf.Lerp(0.58f, 1f, engineLoad) *
                 Mathf.Lerp(1f, 0.72f, overheating);
             if (fanSource != null)
@@ -101,12 +107,30 @@ namespace PakistanStreetRacing
             return clip;
         }
 
+        private static AudioClip CreateShiftClip()
+        {
+            const int sampleRate = 22050;
+            const int sampleCount = 3308;
+            AudioClip clip = AudioClip.Create("PSR_Gear_Shift_Click", sampleCount, 1, sampleRate, false);
+            float[] samples = new float[sampleCount];
+            for (int i = 0; i < sampleCount; i++)
+            {
+                float t = (float)i / sampleRate;
+                float envelope = Mathf.Exp(-t * 28f);
+                float tone = Mathf.Sin(2f * Mathf.PI * (420f - 170f * t) * t);
+                samples[i] = tone * envelope * 0.18f;
+            }
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
         private void OnDestroy()
         {
             if (engineSource != null) engineSource.Stop();
             if (fanSource != null) fanSource.Stop();
             if (engineClip != null) Destroy(engineClip);
-            if (fanClip != null) Destroy(fanClip);\n            if (shiftClip != null) Destroy(shiftClip);
+            if (fanClip != null) Destroy(fanClip);
+            if (shiftClip != null) Destroy(shiftClip);
         }
     }
 }
