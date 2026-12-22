@@ -16,6 +16,8 @@ namespace PakistanStreetRacing
         private Transform leftArm, rightArm, leftLeg, rightLeg, head;
         private float yaw, walkPhase;
         private bool custodyLocked;
+        private bool hospitalizedLocked;
+        private PlayerMedicalProfile medical;
         private string message = "Walk to a showroom and choose a car";
         private Vector2 mobileMove;
         public bool IsMoving { get; private set; }
@@ -30,6 +32,14 @@ namespace PakistanStreetRacing
         public void Configure(GarageSelection selection, PlayerVehicleExitController owner)
         {
             garage = selection; vehicleOwner = owner;
+            medical = GetComponent<PlayerMedicalProfile>();
+        }
+
+        public void SetHospitalizedLocked(bool locked)
+        {
+            hospitalizedLocked = locked;
+            if (locked) message = "HOSPITAL CARE - remain in the supervised recovery area";
+            else if (!custodyLocked) message = "Medical discharge complete - you are free to move";
         }
         public void SetNearbyShowroom(CarShowroom showroom)
         {
@@ -60,7 +70,9 @@ namespace PakistanStreetRacing
         }
         private void Update()
         {
-            if (custodyLocked)
+            if (medical != null && medical.IsHospitalized != hospitalizedLocked)
+                SetHospitalizedLocked(medical.IsHospitalized);
+            if (custodyLocked || hospitalizedLocked)
             {
                 mobileMove = Vector2.zero;
                 IsMoving = false;
@@ -128,7 +140,7 @@ namespace PakistanStreetRacing
                     }
                 }
             }
-            if (!custodyLocked && vehicleOwner != null && GUI.Button(new Rect(Screen.width - 180f, Screen.height - 90f, 160f, 58f), "ENTER CAR"))
+            if (!custodyLocked && !hospitalizedLocked && vehicleOwner != null && GUI.Button(new Rect(Screen.width - 180f, Screen.height - 90f, 160f, 58f), "ENTER CAR"))
                 vehicleOwner.EnterVehicle();
         }
     }
