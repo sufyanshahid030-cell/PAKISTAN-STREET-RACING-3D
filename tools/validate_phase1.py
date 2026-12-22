@@ -104,9 +104,15 @@ if builder.is_file():
 
 if pause_menu.is_file():
     source = pause_menu.read_text(encoding="utf-8")
-    for token in ("Time.timeScale > 0.0001f", "if (paused && Time.timeScale"):
+    for token in ("Time.timeScale > 0.0001f", "if (paused && Time.timeScale",
+                  "private float previousTimeScale = 1f;",
+                  "previousTimeScale = Mathf.Max(0f, Time.timeScale);",
+                  "Time.timeScale = paused ? 0f : previousTimeScale;",
+                  "Time.timeScale = previousTimeScale;"):
         if token not in source:
-            errors.append(f"pause menu focus safety missing: {token}")
+            errors.append(f"pause menu lifecycle safety missing: {token}")
+    if "Time.timeScale = 1f;" in source:
+        errors.append("pause menu must restore the prior time scale instead of forcing global unpause")
 
 if main_menu.is_file():
     source = main_menu.read_text(encoding="utf-8")
