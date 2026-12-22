@@ -147,6 +147,28 @@ namespace PakistanStreetRacing
             Save();
         }
 
+        public bool TryPurchaseUnlock(int amount, string ownershipKey)
+        {
+            if (amount < 0 || string.IsNullOrWhiteSpace(ownershipKey) || PlayerPrefs.GetInt(ownershipKey, 0) == 1) return false;
+            if (!UnlimitedMoneyEnabled && Cash < amount) return false;
+            if (!UnlimitedMoneyEnabled) Cash -= amount;
+            else Cash = UnlimitedCashDisplay;
+            PlayerPrefs.SetInt(ownershipKey, 1);
+            Save();
+            return true;
+        }
+
+        public bool TryPurchaseUpgrade(int amount, string upgradeKey, int newLevel)
+        {
+            if (amount < 0 || string.IsNullOrWhiteSpace(upgradeKey) || newLevel <= PlayerPrefs.GetInt(upgradeKey, 0)) return false;
+            if (!UnlimitedMoneyEnabled && Cash < amount) return false;
+            if (!UnlimitedMoneyEnabled) Cash -= amount;
+            else Cash = UnlimitedCashDisplay;
+            PlayerPrefs.SetInt(upgradeKey, newLevel);
+            Save();
+            return true;
+        }
+
         public bool TrySpendCash(int amount)
         {
             if (amount < 0 || Cash < amount) return false;
