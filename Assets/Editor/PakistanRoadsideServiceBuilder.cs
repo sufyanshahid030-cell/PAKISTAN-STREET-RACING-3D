@@ -386,6 +386,14 @@ public static class PakistanRoadsideServiceBuilder
             new Vector3(1.3f, 0.18f, 1.3f), new Color(0.86f, 0.9f, 0.72f));
         CreateInteriorCube(hospital, "Emergency Cross Sign", new Vector3(-7f, 2.2f, 5.8f),
             new Vector3(1.8f, 0.2f, 0.45f), new Color(0.78f, 0.08f, 0.08f));
+        CreateInteriorCube(hospital, "Ambulance Emergency Bay Pad", new Vector3(0f, -2.85f, -12.2f),
+            new Vector3(16f, 0.08f, 6.5f), new Color(0.2f, 0.23f, 0.25f));
+        CreateInteriorCube(hospital, "Ambulance Bay Left Marking", new Vector3(-7.2f, -2.78f, -12.2f),
+            new Vector3(0.12f, 0.04f, 6f), Color.white);
+        CreateInteriorCube(hospital, "Ambulance Bay Right Marking", new Vector3(7.2f, -2.78f, -12.2f),
+            new Vector3(0.12f, 0.04f, 6f), Color.white);
+        CreateInteriorCube(hospital, "Ambulance Bay Stop Marking", new Vector3(0f, -2.78f, -14.9f),
+            new Vector3(14.4f, 0.04f, 0.12f), Color.white);
     }
 
     private static void CreateInteriorCube(Transform parent, string label, Vector3 localPosition, Vector3 scale, Color color)
