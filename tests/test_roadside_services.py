@@ -340,6 +340,15 @@ def test_ambulance_obeys_red_yellow_and_green_traffic_signals():
     assert "TrafficSignalState.Red" in signal
     assert "public bool RequiresStop => State != TrafficSignalState.Green" in signal
 
+
+def test_ambulance_siren_uses_world_space_distance_audio():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    assert "source.spatialBlend = 1f" in ambulance
+    assert "source.rolloffMode = AudioRolloffMode.Linear" in ambulance
+    assert "source.minDistance = 8f" in ambulance
+    assert "source.maxDistance = 110f" in ambulance
+    assert "source.dopplerLevel = 0.15f" in ambulance
+
 def test_ambulance_requests_and_releases_emergency_signal_priority():
     ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
     signal = read("Assets/Scripts/AI/TrafficSignalController.cs")
@@ -445,4 +454,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_28_ambulance_emergency_signal_priority_is_released(self):
         test_ambulance_requests_and_releases_emergency_signal_priority()
+
+    def test_source_29_ambulance_siren_is_spatial_audio(self):
+        test_ambulance_siren_uses_world_space_distance_audio()
 
