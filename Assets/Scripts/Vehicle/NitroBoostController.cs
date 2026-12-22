@@ -70,7 +70,11 @@ namespace PakistanStreetRacing
             if (float.IsNaN(forwardRoadSpeedKph) || float.IsInfinity(forwardRoadSpeedKph))
                 forwardRoadSpeedKph = 0f;
             // Nitro is a forward acceleration aid: do not waste charge while reversing or sliding sideways.
-            bool canBoost = requested && charge > 0f && forwardRoadSpeedKph >= minimumSpeedKph;
+            float planarSpeedKph = planarVelocity.magnitude * 3.6f;
+            float vehicleSpeedLimitKph = vehicle != null ? vehicle.MaxSpeedKph : 220f;
+            bool belowVehicleSpeedLimit = planarSpeedKph < vehicleSpeedLimitKph;
+            bool canBoost = requested && charge > 0f &&
+                forwardRoadSpeedKph >= minimumSpeedKph && belowVehicleSpeedLimit;
             IsBoosting = canBoost;
             if (canBoost)
             {
