@@ -14,6 +14,12 @@ namespace PakistanStreetRacing
 
         public string StationName => stationName;
         public int PricePerLitre => Mathf.Max(1, pricePerLitre);
+
+        public void Configure(string displayName, int price)
+        {
+            stationName = string.IsNullOrWhiteSpace(displayName) ? "Pakistan Petrol Pump" : displayName;
+            pricePerLitre = Mathf.Max(1, price);
+        }
         public bool CanRefuel => nearbyTank != null && nearbyVehicle != null &&
             nearbyVehicle.SpeedKph <= maximumRefuelSpeedKph && nearbyTank.GetRefillLitres() > 0.001f;
 
