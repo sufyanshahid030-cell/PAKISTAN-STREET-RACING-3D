@@ -269,6 +269,7 @@ public static class PrototypeSceneValidator
                 throw new InvalidOperationException("Player root must contain driving, mobile input and nitro components.");
             VehicleHUD vehicleHud = RequireSingle<VehicleHUD>(roots, "vehicle HUD");
             RequireReference(vehicleHud, "vehicle", playerVehicle, "vehicle HUD player controller");
+            RequireReference(vehicleHud, "mobileInput", playerInput, "vehicle HUD mobile input coordinator");
             RequireAssignedReference(vehicleHud, "speedText", "vehicle speed label");
             RaceHUD raceHud = RequireSingle<RaceHUD>(roots, "race HUD");
             RequireReference(raceHud, "race", race, "race HUD session");
