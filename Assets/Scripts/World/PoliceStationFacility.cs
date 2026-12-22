@@ -23,7 +23,8 @@ namespace PakistanStreetRacing
 
         public void RegisterArrest(PolicePursuitController arrestedPursuit)
         {
-            if (arrestedPursuit == null || !arrestedPursuit.IsReadyForStationRelease) return;
+            if (arrestedPursuit == null || !arrestedPursuit.IsReadyForStationRelease ||
+                !arrestedPursuit.IsAssignedToStation(releasePoint)) return;
             pursuit = arrestedPursuit;
             Status = "Vehicle and driver registered at " + StationName;
         }
@@ -35,7 +36,8 @@ namespace PakistanStreetRacing
             PolicePursuitController[] pursuits = FindObjectsOfType<PolicePursuitController>();
             for (int i = 0; i < pursuits.Length; i++)
             {
-                if (pursuits[i] != null && pursuits[i].IsReadyForStationRelease)
+                if (pursuits[i] != null && pursuits[i].IsReadyForStationRelease &&
+                    pursuits[i].IsAssignedToStation(releasePoint))
                 {
                     pursuit = pursuits[i];
                     Status = "Vehicle and driver registered at " + StationName;
