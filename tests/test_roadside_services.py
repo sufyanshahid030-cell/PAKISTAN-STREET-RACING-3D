@@ -167,7 +167,8 @@ def test_every_city_generates_three_police_station_types_and_two_hospitals():
     assert "station.transform.localScale = Vector3.one" in builder
     assert "hospital.transform.localScale = Vector3.one" in builder
     assert "stationShell.transform.localScale = new Vector3(17f, 4f, 13f)" in builder
-    assert "hospitalShell.transform.localScale = new Vector3(23f, 6f, 17f)" in builder
+    assert "BuildHospitalShell(hospital.transform, shellColor)" in builder
+    assert "Hospital Rear Exterior Wall" in builder
     assert "HospitalType.Government" in builder
     assert "HospitalType.Private" in builder
     assert "PakistanRoadsideServiceBuilder.BuildCity(city);" in read("Assets/Editor/PakistanCityWorldBuilder.cs")
@@ -187,6 +188,7 @@ def test_hospital_checkup_treatment_surgery_and_crash_injury_system():
     assert "DOCTOR CHECKUP" in hud
     assert "EMERGENCY TREATMENT" in hud
     assert "SURGERY / OPERATION" in hud
+    assert "DISCHARGE FROM HOSPITAL" in hud
     assert "AddComponent<PlayerMedicalProfile>()" in prototype
 
 
@@ -212,6 +214,9 @@ def test_ambulance_dispatch_pickup_transport_and_hospital_triage():
     assert "patient.NeedsSurgery" in hospital
     assert "patient.PerformSurgery()" in hospital
     assert "patient.Treat()" in hospital
+    assert "DischargePatient()" in hospital
+    assert "patient.SetHospitalized(true)" in hospital
+    assert "operationInProgress" in hospital
     assert "OperationDurationSeconds = 8f" in hospital
     assert "operationRemaining -= Time.deltaTime" in hospital
     assert "ConfigureOperatingTheatreLight" in hospital
@@ -220,6 +225,7 @@ def test_ambulance_dispatch_pickup_transport_and_hospital_triage():
     hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
     assert "AddComponent<PlayerMedicalProfile>()" in hud
     assert "AddComponent<AmbulanceResponseController>()" in hud
+    assert "patient.IsHospitalized" in ambulance
 
 
 def test_hospitals_generate_visible_emergency_ward_and_operating_theatre():
@@ -247,6 +253,7 @@ def test_ambulance_arrival_moves_player_into_hospital_service_area():
     assert "hospitalArrival = destination.transform.position + new Vector3(0f, -2.2f, -5f)" in ambulance
     assert "patientBody.position = hospitalArrival" in ambulance
     assert "destination.ReceiveAmbulance(patient)" in ambulance
+    assert "patientBody.position = hospitalArrival" in ambulance
 
 
 def test_hospital_surgical_light_and_ambulance_bay_are_generated_per_hospital():
@@ -256,3 +263,16 @@ def test_hospital_surgical_light_and_ambulance_bay_are_generated_per_hospital():
     assert "Ambulance Emergency Bay Pad" in builder
     assert "Ambulance Bay Left Marking" in builder
     assert "Ambulance Bay Right Marking" in builder
+
+
+def test_admission_prevents_ambulance_loop_and_requires_discharge():
+    medical = read("Assets/Scripts/World/PlayerMedicalProfile.cs")
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "HospitalizedKey" in medical
+    assert "IsHospitalized" in medical
+    assert "patient.IsHospitalized" in ambulance
+    assert "public bool DischargePatient()" in hospital
+    assert "patient.SetHospitalized(false)" in hospital
+    assert "DISCHARGE FROM HOSPITAL" in hud
