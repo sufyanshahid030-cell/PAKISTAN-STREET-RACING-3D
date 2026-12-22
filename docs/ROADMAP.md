@@ -18,6 +18,7 @@
 - [ ] Tune handling and test on Android device.
 - [x] Source: pause/resume overlay and race restart with player reset.
 - [x] Source: pause/resume transitions are idempotent and do not overwrite the active time scale on redundant resume/configure calls.
+- [x] Source: opening the pause menu releases all held steering/throttle/brake/handbrake and nitro inputs to prevent unintended acceleration on resume.
 - [x] Source: race results overlay with replay action and player progression summary.
 - [ ] Unity play-test of generated results overlay.
 
