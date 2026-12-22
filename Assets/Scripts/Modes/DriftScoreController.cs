@@ -29,27 +29,41 @@ namespace PakistanStreetRacing
                 ? fallback : Mathf.Clamp(value, minimum, maximum);
         }
 
-        private void Awake()
+        private void NormalizeSettings()
         {
             minimumSpeedKph = SafeFinite(minimumSpeedKph, 28f, 5f, 500f);
             minimumSlipAngle = SafeFinite(minimumSlipAngle, 12f, 1f, 80f);
-            maximumSlipAngle = SafeFinite(maximumSlipAngle, 68f, minimumSlipAngle, 89f);
+            maximumSlipAngle = SafeFinite(maximumSlipAngle, 68f, minimumSlipAngle + 0.1f, 89f);
             pointsPerSecond = SafeFinite(pointsPerSecond, 100f, 0f, 10000f);
             maximumMultiplier = SafeFinite(maximumMultiplier, 5f, 1f, 20f);
             comboGraceSeconds = SafeFinite(comboGraceSeconds, 1.1f, 0.1f, 10f);
+        }
+
+#if UNITY_EDITOR
+        private void OnValidate() => NormalizeSettings();
+#endif
+
+        private void Awake()
+        {
+            NormalizeSettings();
             body = GetComponent<Rigidbody>();
             progression = GetComponent<PlayerProgression>();
         }
 
         private void Update()
         {
+            if (body == null) return;
             Vector3 velocity = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
             float speed = velocity.magnitude * 3.6f;
+            Vector3 planarForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            if (planarForward.sqrMagnitude < 0.0001f) planarForward = transform.forward;
+            float forwardSpeed = Vector3.Dot(velocity, planarForward);
             float slip = 0f;
-            if (speed >= minimumSpeedKph && velocity.sqrMagnitude > 0.5f)
-                slip = Vector3.Angle(transform.forward, velocity.normalized);
+            // Reverse movement and near-pure lateral shunts must not be counted as a drift.
+            if (speed >= minimumSpeedKph && velocity.sqrMagnitude > 0.5f && forwardSpeed > 0.5f)
+                slip = Mathf.Abs(Vector3.SignedAngle(planarForward, velocity.normalized, Vector3.up));
 
-            bool validDrift = speed >= minimumSpeedKph &&
+            bool validDrift = speed >= minimumSpeedKph && forwardSpeed > 0.5f &&
                               slip >= minimumSlipAngle && slip <= maximumSlipAngle;
 
             if (validDrift)
@@ -78,7 +92,8 @@ namespace PakistanStreetRacing
 
         private void OnDisable()
         {
-            if (IsDrifting) BankCombo();
+            // A grace-period combo is still earned score and must be banked on teardown.
+            if (IsDrifting || comboScore > 0) BankCombo();
         }
 
         private void BankCombo()
