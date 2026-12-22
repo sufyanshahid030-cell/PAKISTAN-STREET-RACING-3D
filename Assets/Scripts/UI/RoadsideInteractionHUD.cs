@@ -123,6 +123,18 @@ namespace PakistanStreetRacing
                     (vehicleCondition.HasPuncture ? " - PUNCTURE" : ""));
                 GUILayout.Label("ENGINE OIL: " + Mathf.RoundToInt(vehicleCondition.OilHealth) + "% | ODOMETER: " + vehicleCondition.OdometerKm.ToString("0.0") + " KM");
                 GUILayout.Label("ENGINE TEMP: " + Mathf.RoundToInt(vehicleCondition.EngineTemperatureC) + " C | COOLANT: " + Mathf.RoundToInt(vehicleCondition.CoolantHealth) + "%");
+                VehicleEngineController engine = vehicleCondition.GetComponent<VehicleEngineController>();
+                if (engine != null)
+                {
+                    GUILayout.Label("STARTER BATTERY: " + engine.BatteryChargePercent.ToString("0") + "%");
+                    GUI.enabled = nearbyWorkshop.CanService && engine.BatteryChargePercent < 8f;
+                    if (GUILayout.Button("JUMP START BATTERY - Rs " + VehicleEngineController.JumpStartPrice, GUILayout.Height(34f)))
+                        feedback = nearbyWorkshop.TryJumpStartBattery(progression) ? "Jump start successful - start engine manually" : "Jump start failed - check fuel, cash and battery";
+                    GUI.enabled = nearbyWorkshop.CanService && engine.BatteryChargePercent < 99.5f;
+                    if (GUILayout.Button("REPLACE BATTERY - Rs " + VehicleEngineController.BatteryReplacementPrice, GUILayout.Height(34f)))
+                        feedback = nearbyWorkshop.TryReplaceBattery(progression) ? "New battery installed - 100% charge" : "Battery replacement failed - check cash";
+                    GUI.enabled = true;
+                }
                 if (vehicleCondition.IsOverheating) GUI.color = Color.red;
                 if (vehicleCondition.IsOverheating) GUILayout.Label("ENGINE OVERHEATING - STOP AND COOL DOWN");
                 GUI.color = Color.white;
