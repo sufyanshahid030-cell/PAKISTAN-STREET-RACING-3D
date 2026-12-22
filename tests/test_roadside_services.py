@@ -576,6 +576,14 @@ def test_checkpoint_boom_barrier_opens_after_clear_documents_or_paid_fine():
     assert "checkpointController.ConfigureBarrier(barrier.transform)" in builder
     assert "barrier.transform.SetParent(checkpoint.transform, true)" in builder
 
+
+def test_city_traffic_checkpoints_generate_visible_constable_and_inspector():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    assert "BuildCheckpointOfficers(checkpoint.transform, city.roadWidth)" in builder
+    assert "private static void BuildCheckpointOfficers" in builder
+    assert "Traffic Police Constable" in builder
+    assert "Traffic Police Inspector" in builder
+
 class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
         test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
@@ -720,4 +728,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_48_checkpoint_barrier_opens_when_inspection_clears(self):
         test_checkpoint_boom_barrier_opens_after_clear_documents_or_paid_fine()
+
+    def test_source_49_checkpoint_has_visible_traffic_police_staff(self):
+        test_city_traffic_checkpoints_generate_visible_constable_and_inspector()
 
