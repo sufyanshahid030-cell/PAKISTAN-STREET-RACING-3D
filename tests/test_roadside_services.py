@@ -1373,3 +1373,12 @@ def test_workshop_can_service_radiator_and_full_service_includes_coolant():
     assert "NeedsCoolingService" in workshop
     assert "CoolingSystemQuote()" in condition
     assert "RADIATOR / COOLANT SERVICE" in hud
+
+
+def test_severe_collision_can_damage_cooling_system_and_full_service_restores_it():
+    condition = read("Assets/Scripts/World/VehicleConditionController.cs")
+    impact = condition[condition.index("public void ApplyImpact"):condition.index("public int RepairQuote")]
+    full_service = condition[condition.index("public bool TryFullService"):condition.index("private void OnDisable")]
+    assert "coolantHealth = Mathf.Max(0f, coolantHealth -" in impact
+    assert "coolantHealth = 100f;" in full_service
+    assert "engineTemperatureC = 25f;" in full_service
