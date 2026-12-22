@@ -348,3 +348,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Station arrest registration follows the arrival handoff. If the player vehicle has no exit controller, the arrest remains registered in the existing vehicle-based fallback state.
 - This reuses the current mobile on-foot controls and walk animation; it does not yet add a dedicated custody room cutscene, officer escort animation, or Unity runtime verification.
 - Regression coverage checks that the handoff occurs during station arrival.
+
+
+### Police station case registration and custody gate
+- A completed arrest is received by its assigned station, but release is now blocked until the player registers the arrest case at the station desk.
+- Case registration assigns a local sequential case number and changes station status to driver-in-custody.
+- The roadside interaction panel exposes case registration and only enables the release control after registration. Existing outstanding evasion fine payment remains enforced by the pursuit controller.
+- Case numbering is session-local prototype data, not a persistent police database or a legal simulation. Officer animations, custody cutscenes and Unity runtime testing remain outstanding.
