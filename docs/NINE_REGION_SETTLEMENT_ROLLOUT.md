@@ -472,3 +472,12 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 
 ### In-car stock-aware shop controls
 - The in-vehicle roadside shop panel now displays each product's remaining shelf quantity and price, and disables buying when stock is empty or the player cannot afford it. The on-foot and in-car purchase paths share the same persistent shop stock and wallet checks.
+
+
+### Persistent vehicle damage, tyre punctures and workshop service
+- Every drivable ArcadeVehicleController automatically receives a VehicleConditionController. Collision impacts above the configured threshold reduce body condition; severe impacts also reduce tyre condition and can cause a puncture.
+- Body and tyre condition are saved locally per selected garage vehicle ID. Changing the selected vehicle loads that vehicle's own saved condition.
+- Damage affects engine acceleration, maximum speed, braking and lateral grip. Tyre damage/puncture further reduces speed, braking and grip.
+- Every generated city already has TyreAndPuncture, SpareParts and Workshop shop categories in its shared shop roster. These locations now receive a VehicleWorkshopService component.
+- A car must be within 28 metres of the service point and stopped at or below 1.5 km/h. The player can pay for body repair, tyre replacement or a combined full service. The on-foot HUD can service the parked car without losing the vehicle's condition profile.
+- Service prices are calculated from missing condition and charged through PlayerProgression. Unity collision tuning, actual trigger overlap, vehicle swapping and phone controls still require in-Editor/device testing; this is not a claim of verified physical tyre simulation or detailed mechanic animations.
