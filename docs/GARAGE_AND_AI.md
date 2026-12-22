@@ -53,3 +53,14 @@
 - Six underglow presets: off, blue, cyan, purple, red and green. Four emissive strips are generated under the chassis and share one material.
 - Both selections persist independently per vehicle and restore when switching cars.
 - These are lightweight procedural effects, not dynamic light sources or provincial tint-compliance simulation. Android GPU cost and glass transparency appearance need Unity/device validation.
+
+
+## Window tint and underglow customization
+- Six window tint presets: clear, smoke, midnight, blue, bronze and green. Tint is applied through renderer property blocks to generated glass parts.
+- Six underglow presets: off, blue, cyan, purple, red and green. Four emissive strips are generated under the chassis and share one material.
+- Both selections persist independently per vehicle and restore when switching cars.
+- These are lightweight procedural effects, not dynamic light sources or provincial tint-compliance simulation. Android GPU cost and glass transparency appearance need Unity/device validation.
+
+## Mobile garage layout
+- Garage customization controls are placed in a vertically scrollable viewport so the expanded list can be reached on shorter landscape displays.
+- Scroll viewport and content are generated in the prototype scene. Actual touch scrolling, keyboard overlap and safe-area behavior still require Android device verification.
