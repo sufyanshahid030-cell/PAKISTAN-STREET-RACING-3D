@@ -50,7 +50,7 @@ for key, tokens in checks.items():
 
 if "city_visuals" in src:
     for token in ("Rear Facade Window", "Side Facade Window", "MaterialCache",
-                  "PrepareDecorative(obj)", "StaticFlags.BatchingStatic",
+                  "PrepareDecorative(obj)", "StaticEditorFlags.BatchingStatic",
                   "MakeEmissiveMaterial", "Warm Lamp Lens - emissive"):
         if token not in src["city_visuals"]:
             errors.append(f"city visuals missing contract: {token}")
