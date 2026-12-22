@@ -38,7 +38,7 @@ checks = {
     "daynight": ("fullDayDurationSeconds = Mathf.Max(60f", "ApplyLighting", "BuildAmbientGradient", "private static float SafeFinite", "SafeFinite(normalizedTime, timeOfDay)"),
     "weather": ("WeatherPreset", "private static float SafeRainRate", "Mathf.Clamp(value, 0f, 10000f)", "rainParticles.Stop", "RenderSettings.fog",
                 "System.Enum.IsDefined(typeof(WeatherPreset), next)", "private void OnDisable()",
-                "RenderSettings.fog = false", "ParticleSystemStopBehavior.StopEmittingAndClear", "private static float SafeRainRate", "Mathf.Clamp(value, 0f, 10000f)")
+                "CaptureFogSettings()", "originalFogEnabled", "originalFogMode", "originalFogColor", "originalFogDensity", "RenderSettings.fog = originalFogEnabled", "ParticleSystemStopBehavior.StopEmittingAndClear", "private static float SafeRainRate", "Mathf.Clamp(value, 0f, 10000f)")
 }
 for key, tokens in checks.items():
     if key in src:
