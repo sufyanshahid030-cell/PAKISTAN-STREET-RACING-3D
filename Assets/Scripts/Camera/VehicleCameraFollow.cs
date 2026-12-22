@@ -20,7 +20,7 @@ namespace PakistanStreetRacing
                 ? fallback : Mathf.Clamp(value, minimum, maximum);
         }
 
-        private void Awake()
+#if UNITY_EDITOR
         private void OnValidate()
         {
             localOffset = new Vector3(
@@ -33,18 +33,7 @@ namespace PakistanStreetRacing
             collisionRadius = SafeFinite(collisionRadius, 0.28f, 0.05f, 2f);
             collisionPadding = SafeFinite(collisionPadding, 0.18f, 0f, 2f);
         }
-
-        {
-            localOffset = new Vector3(
-                SafeFinite(localOffset.x, 0f, -50f, 50f),
-                SafeFinite(localOffset.y, 4.2f, -50f, 50f),
-                SafeFinite(localOffset.z, -7.5f, -50f, 50f));
-            positionSmooth = SafeFinite(positionSmooth, 7f, 0.1f, 30f);
-            rotationSmooth = SafeFinite(rotationSmooth, 9f, 0.1f, 30f);
-            lookAhead = SafeFinite(lookAhead, 5f, 0f, 100f);
-            collisionRadius = SafeFinite(collisionRadius, 0.28f, 0.05f, 2f);
-            collisionPadding = SafeFinite(collisionPadding, 0.18f, 0f, 2f);
-        }
+#endif
 
         private static float FindNearestHitDistance(
             RaycastHit[] hits, int count, Transform followedTarget, float maximumDistance)
