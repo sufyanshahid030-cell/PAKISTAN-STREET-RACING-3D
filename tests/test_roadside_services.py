@@ -1676,3 +1676,15 @@ def test_vehicle_horn_is_3d_procedural_audio_and_indicator_flash_is_time_based()
     assert "PlayOneShot(hornClip)" in lighting
     assert "Mathf.Repeat(indicatorClock * indicatorFlashRate, 1f)" in lighting
     assert "SetEnabled(brakeLights, braking)" in lighting
+
+
+def test_vehicle_lighting_supports_reverse_lamps_and_high_low_beams():
+    lighting = read("Assets/Scripts/Vehicle/VehicleLightingController.cs")
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    assert 'CreatePair("ReverseLight"' in lighting
+    assert "transmission.CurrentGear == -1" in lighting
+    assert "ToggleHighBeam()" in lighting
+    assert "highBeamOn ? 28f : 18f" in lighting
+    assert "highBeamOn ? 58f : 38f" in lighting
+    assert "lighting.ToggleHighBeam()" in hud
+    assert 'lighting.HighBeamOn ? "HIGH BEAM" : "LOW BEAM"' in hud
