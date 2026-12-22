@@ -142,6 +142,22 @@ namespace PakistanStreetRacing
                     new PakistanRouteStop("Nowshera", PakistanSettlementKind.City, "Kabul River valley approach"),
                     new PakistanRouteStop("Peshawar", PakistanSettlementKind.City, "Qissa Khwani and old-city districts")
                 }),
+            new PakistanTravelRoute("sahiwal-samundri", "sahiwal", "samundri", "Sahiwal–Samundri regional road", 80f,
+                new[] {
+                    new PakistanRouteStop("Sahiwal", PakistanSettlementKind.City, "Main hub departure"),
+                    new PakistanRouteStop("Madhaali", PakistanSettlementKind.VillageBelt, "Village road and farm belt"),
+                    new PakistanRouteStop("Bahadur Shah", PakistanSettlementKind.Town, "Roadside town approach"),
+                    new PakistanRouteStop("Qutab Shahana Bridge", PakistanSettlementKind.Junction, "Bridge and junction approach"),
+                    new PakistanRouteStop("Garh Fateh Shah", PakistanSettlementKind.Town, "Town market and local roads"),
+                    new PakistanRouteStop("Samundri", PakistanSettlementKind.City, "Samundri main hub")
+                }),
+            new PakistanTravelRoute("samundri-faisalabad", "samundri", "faisalabad", "Samundri–Dijkot–Faisalabad road", 45f,
+                new[] {
+                    new PakistanRouteStop("Samundri", PakistanSettlementKind.City, "Samundri main hub departure"),
+                    new PakistanRouteStop("Dijkot", PakistanSettlementKind.Town, "Town approach and local roads"),
+                    new PakistanRouteStop("Dalowal", PakistanSettlementKind.VillageBelt, "Village approach and farmland"),
+                    new PakistanRouteStop("Faisalabad", PakistanSettlementKind.City, "Ghanta Ghar and eight bazaars")
+                }),
             new PakistanTravelRoute("faisalabad-multan", "faisalabad", "multan", "M-4 motorway corridor", 240f,
                 new[] {
                     new PakistanRouteStop("Faisalabad", PakistanSettlementKind.City, "Industrial city departure"),
