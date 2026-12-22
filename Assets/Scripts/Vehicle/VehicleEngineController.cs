@@ -8,6 +8,9 @@ namespace PakistanStreetRacing
     [RequireComponent(typeof(ArcadeVehicleController))]
     public sealed class VehicleEngineController : MonoBehaviour
     {
+        private const string BatterySavePrefix = "PSR_VehicleBattery_";
+        public const int JumpStartPrice = 1200;
+        public const int BatteryReplacementPrice = 4500;
         [SerializeField] private bool startRunningOnSpawn = true;
         [SerializeField, Min(0.2f)] private float starterDuration = 1.15f;
         [SerializeField] private bool enableManualStall = true;
@@ -22,6 +25,9 @@ namespace PakistanStreetRacing
         private ArcadeVehicleController vehicle;
         private VehicleTransmissionController transmission;
         private FuelTankController fuelTank;
+        private GarageSelection garage;
+        private string vehicleId = "starter";
+        private float lastSavedBattery = -1f;
         private bool fuelAvailable = true;
         private float startTimer;
         private float stallTimer;
@@ -39,9 +45,22 @@ namespace PakistanStreetRacing
             vehicle = GetComponent<ArcadeVehicleController>();
             transmission = GetComponent<VehicleTransmissionController>();
             fuelTank = GetComponent<FuelTankController>();
+            garage = GetComponent<GarageSelection>();
             fuelAvailable = fuelTank == null || fuelTank.HasFuel;
             State = startRunningOnSpawn && fuelAvailable ? VehicleEngineState.Running :
                 (fuelAvailable ? VehicleEngineState.Off : VehicleEngineState.Stalled);
+        }
+
+        private void Start()
+        {
+            ResolveVehicleId();
+            batteryChargePercent = Mathf.Clamp(PlayerPrefs.GetFloat(BatterySavePrefix + vehicleId, batteryChargePercent), 0f, 100f);
+            lastSavedBattery = batteryChargePercent;
+            if (batteryChargePercent < minimumStartChargePercent && State == VehicleEngineState.Running)
+            {
+                State = VehicleEngineState.Stalled;
+                if (vehicle != null) vehicle.SetThrottle(0f);
+            }
         }
 
         private void Update()
@@ -53,6 +72,7 @@ namespace PakistanStreetRacing
             }
             if (State == VehicleEngineState.Running)
                 batteryChargePercent = Mathf.Clamp(batteryChargePercent + alternatorChargePerMinute * Time.deltaTime / 60f, 0f, 100f);
+            if (Mathf.Abs(batteryChargePercent - lastSavedBattery) >= 0.5f) SaveBattery();
             if (State == VehicleEngineState.Starting)
             {
                 startTimer -= Time.deltaTime;
@@ -85,6 +105,7 @@ namespace PakistanStreetRacing
             if (!fuelAvailable || (fuelTank != null && !fuelTank.HasFuel)) return false;
             if (batteryChargePercent < minimumStartChargePercent) return false;
             batteryChargePercent = Mathf.Max(0f, batteryChargePercent - starterChargeCostPercent);
+            SaveBattery();
             State = VehicleEngineState.Starting;
             startTimer = starterDuration;
             stallTimer = 0f;
@@ -111,6 +132,43 @@ namespace PakistanStreetRacing
                 if (vehicle != null) vehicle.SetThrottle(0f);
             }
         }
+
+        public bool TryJumpStart(PlayerProgression wallet)
+        {
+            if (wallet == null || State == VehicleEngineState.Running || State == VehicleEngineState.Starting ||
+                (vehicle != null && vehicle.SpeedKph > 1.5f) || !fuelAvailable ||
+                batteryChargePercent >= minimumStartChargePercent || !wallet.TrySpendCash(JumpStartPrice)) return false;
+            batteryChargePercent = 25f;
+            SaveBattery();
+            return true;
+        }
+
+        public bool TryReplaceBattery(PlayerProgression wallet)
+        {
+            if (wallet == null || State == VehicleEngineState.Running || State == VehicleEngineState.Starting ||
+                (vehicle != null && vehicle.SpeedKph > 1.5f) || batteryChargePercent >= 99.5f ||
+                !wallet.TrySpendCash(BatteryReplacementPrice)) return false;
+            batteryChargePercent = 100f;
+            SaveBattery();
+            return true;
+        }
+
+        private void ResolveVehicleId()
+        {
+            if (garage == null) garage = GetComponent<GarageSelection>();
+            if (garage != null && garage.SelectedVehicle != null && !string.IsNullOrWhiteSpace(garage.SelectedVehicle.id))
+                vehicleId = garage.SelectedVehicle.id;
+        }
+
+        private void SaveBattery()
+        {
+            PlayerPrefs.SetFloat(BatterySavePrefix + vehicleId, BatteryChargePercent);
+            PlayerPrefs.Save();
+            lastSavedBattery = batteryChargePercent;
+        }
+
+        private void OnDisable() { SaveBattery(); }
+        private void OnApplicationPause(bool paused) { if (paused) SaveBattery(); }
 
         public bool ToggleEngine()
         {
