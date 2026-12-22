@@ -21,6 +21,8 @@ class StoryProgressPersistenceTests(unittest.TestCase):
         self.assertIn("CompletedStoryChapters = nextCompleted", method)
         self.assertIn("Reputation = AddNonNegative(Reputation, reputationReward)", method)
         self.assertIn("Save();", method)
+        self.assertNotIn("UnlockChapter(", method)
+        self.assertIn("UnlockedChapter = Mathf.Clamp", method)
 
     def test_story_controller_no_longer_writes_reward_and_progress_separately(self):
         self.assertIn("progression.CompleteStoryChapter(chapter.cashReward, chapter.reputationReward, nextChapterCount)", self.story)
