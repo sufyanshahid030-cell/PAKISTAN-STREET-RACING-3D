@@ -197,3 +197,8 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Last race position and payout are saved in profile schema version 3 and displayed on rewarded free-race result screens.
 - [x] Invalid finishing positions are rejected; career events keep their separate reward path.
 - [ ] Unity race simulation, result-panel layout and on-device save/reload checks remain pending.
+
+
+## Race reward regression validation
+- [x] Static Phase 6 validator now expects the position-based free-race reward entry point rather than the old fixed payout call.
+- [x] Profile save-migration regression test updated to schema version 3 and verifies the new last-race receipt keys.
