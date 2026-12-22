@@ -195,6 +195,7 @@ public static class PakistanCityVisualDetailBuilder
         detection.size = stopColliderSize;
         detection.isTrigger = false;
         TrafficSignalController controller = stopLine.AddComponent<TrafficSignalController>();
+        controller.SetJunctionGroup("city-central-arterial");
 
         GameObject pole = new GameObject("Traffic Signal Pole - " + approach);
         pole.transform.position = polePosition;
