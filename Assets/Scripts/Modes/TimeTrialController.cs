@@ -51,8 +51,10 @@ namespace PakistanStreetRacing
             if (!active || race == null || !race.IsFinished) return;
             active = false;
             completed = true;
-            resultTime = race.ElapsedSeconds;
-            passed = resultTime <= targetSeconds;
+            float elapsed = race.ElapsedSeconds;
+            resultTime = float.IsNaN(elapsed) || float.IsInfinity(elapsed)
+                ? 0f : Mathf.Max(0f, elapsed);
+            passed = resultTime > 0f && resultTime <= targetSeconds;
             bool newBest = passed && (!HasBestTime || resultTime < bestTime);
             if (newBest)
             {
