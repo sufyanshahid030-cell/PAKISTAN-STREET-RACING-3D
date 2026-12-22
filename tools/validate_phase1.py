@@ -14,10 +14,11 @@ scene_validator = ROOT / "Assets/Editor/PrototypeSceneValidator.cs"
 pause_menu = ROOT / "Assets/Scripts/UI/RacePauseMenu.cs"
 safe_area = ROOT / "Assets/Scripts/UI/SafeAreaFitter.cs"
 hold_control = ROOT / "Assets/Scripts/UI/HoldControlButton.cs"
+mobile_input = ROOT / "Assets/Scripts/Vehicle/MobileVehicleInput.cs"
 main_menu = ROOT / "Assets/Scripts/UI/MainMenuHUD.cs"
 mode_catalog = ROOT / "Assets/Scripts/Modes/GameModeCatalog.cs"
 
-for path in (version_file, manifest_file, android_setup, builder, scene_validator, main_menu, pause_menu, safe_area, hold_control, mode_catalog):
+for path in (version_file, manifest_file, android_setup, builder, scene_validator, main_menu, pause_menu, safe_area, hold_control, mobile_input, mode_catalog):
     if not path.is_file():
         errors.append(f"missing foundation file: {path.relative_to(ROOT)}")
 
@@ -312,6 +313,15 @@ if hold_control.is_file():
     for token in ("private readonly HashSet<int> activePointerIds = new HashSet<int>();", "ReleaseAllPointers();\n            input = target;", "private void OnDisable() { ReleaseAllPointers(); }", "activePointerIds.Add(eventData.pointerId);", "activePointerIds.Remove(pointerId)", "if (activePointerIds.Count == 0) ApplyReleased();", "public void OnPointerExit(PointerEventData eventData)", "ReleasePointer(eventData.pointerId);"):
         if token not in source:
             errors.append(f"mobile touch release safety missing: {token}")
+
+if mobile_input.is_file():
+    source = mobile_input.read_text(encoding="utf-8")
+    for token in ("SetSteeringHeld(int sourceId", "SetThrottleHeld(int sourceId", "SetBrakeHeld(int sourceId",
+                  "SetHandbrakeHeld(int sourceId", "SetNitroHeld(int sourceId", "throttleSources",
+                  "forward && reverse ? 0f : strongest", "leftSources.Clear()", "throttleSources.Clear()",
+                  "brakeSources.Clear()", "handbrakeSources.Clear()", "nitroSources.Clear()"):
+        if token not in source:
+            errors.append(f"mobile input source arbitration missing: {token}")
 
 if errors:
     print("PHASE 1 FOUNDATION: FAILED")
