@@ -680,3 +680,8 @@ A source review caught and corrected the anti-roll force sign: when one side is 
 ## Wet-road vehicle traction integration
 
 The weather controller now exposes a global road-grip multiplier: Rain applies a 0.78 grip factor, while Clear and Dense Fog retain normal tyre grip. The arcade vehicle controller applies this factor to lateral tyre grip and braking force, so wet weather changes vehicle handling rather than only adding rain particles. Disabling the weather controller restores neutral grip. This is a simplified global wet-road model; puddles, aquaplaning, per-surface friction maps and tyre compound differences are not yet implemented. Regression coverage is in `tests/test_wet_road_grip.py`.
+
+
+## Pedestrian vehicle-awareness and ground alignment
+
+Pedestrian walkers now perform a non-allocating forward sphere cast for approaching drivable vehicles. When a moving car occupies the pedestrian's forward path, the pedestrian pauses movement and stops the limb swing until the path clears. Walkers also sample the ground below their feet and align their vertical position to the nearest valid surface hit. Detection distance, radius and ground-check distance are configurable. This is a basic local avoidance/wait behaviour, not a full sidewalk navigation mesh, traffic-light-aware crossing, crowd avoidance or collision reaction/medical simulation. Regression coverage is in `tests/test_pedestrian_vehicle_safety.py`.
