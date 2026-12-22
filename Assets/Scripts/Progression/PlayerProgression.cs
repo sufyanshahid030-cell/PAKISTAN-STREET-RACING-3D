@@ -16,6 +16,8 @@ namespace PakistanStreetRacing
         private const string CareerEventsKey = "PSR_Profile_CareerEvents";
         private const string StoryChaptersKey = "PSR_Profile_StoryChapters";
         private const string LegacyStoryProgressKey = "PSR_Story_CompletedChapters";
+        private const string ClaimedRewardsKey = "PSR_Profile_ClaimedRewards";
+        private string claimedRewards = "|";
 
         public int Cash { get; private set; }
         public int Reputation { get; private set; }
@@ -64,6 +66,7 @@ namespace PakistanStreetRacing
             Wins = Mathf.Max(0, PlayerPrefs.GetInt(WinsKey, 0));
             CompletedCareerEvents = Mathf.Clamp(PlayerPrefs.GetInt(CareerEventsKey, 0), 0, CareerEventCount);
             CompletedStoryChapters = Mathf.Clamp(PlayerPrefs.GetInt(StoryChaptersKey, PlayerPrefs.GetInt(LegacyStoryProgressKey, 0)), 0, 8);
+            claimedRewards = NormalizeClaimedRewards(PlayerPrefs.GetString(ClaimedRewardsKey, "|"));
             NormalizeProfile();
             // Version-zero profiles already used these keys. Preserve their progress,
             // normalize unsafe values, then stamp the current schema exactly once.
@@ -100,10 +103,43 @@ namespace PakistanStreetRacing
             Reputation = AddNonNegative(Reputation, reputationReward);
             Wins = AddNonNegative(Wins, 1);
             CompletedStoryChapters = nextCompleted;
-            UnlockChapter(Mathf.Min(8, CompletedStoryChapters + 1));
+            UnlockedChapter = Mathf.Clamp(Mathf.Max(UnlockedChapter, Mathf.Min(8, CompletedStoryChapters + 1)), 1, 8);
             Save();
             return true;
         }
+        private static string NormalizeRewardId(string rewardId)
+        {
+            if (string.IsNullOrWhiteSpace(rewardId)) return string.Empty;
+            System.Text.StringBuilder safe = new System.Text.StringBuilder(64);
+            string source = rewardId.Trim().ToLowerInvariant();
+            for (int i = 0; i < source.Length && safe.Length < 64; i++)
+            {
+                char c = source[i];
+                if ((c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 45 || c == 95 || c == 58) safe.Append(c);
+            }
+            return safe.ToString();
+        }
+
+        private static string NormalizeClaimedRewards(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return "|";
+            return value.StartsWith("|", System.StringComparison.Ordinal) ? value : "|" + value;
+        }
+
+        public bool TryAwardUniqueReward(string rewardId, int cashReward, int reputationReward)
+        {
+            string safeId = NormalizeRewardId(rewardId);
+            if (string.IsNullOrEmpty(safeId)) return false;
+            string token = "|" + safeId + "|";
+            if (claimedRewards.Contains(token)) return false;
+            claimedRewards += safeId + "|";
+            Cash = UnlimitedMoneyEnabled ? UnlimitedCashDisplay : AddNonNegative(Cash, cashReward);
+            Reputation = AddNonNegative(Reputation, reputationReward);
+            Wins = AddNonNegative(Wins, 1);
+            Save();
+            return true;
+        }
+
         public void AwardDrift(int cashReward, int reputationReward)
         {
             Cash = AddNonNegative(Cash, cashReward);
@@ -136,6 +172,7 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(WinsKey, Wins);
             PlayerPrefs.SetInt(CareerEventsKey, CompletedCareerEvents);
             PlayerPrefs.SetInt(StoryChaptersKey, CompletedStoryChapters);
+            PlayerPrefs.SetString(ClaimedRewardsKey, NormalizeClaimedRewards(claimedRewards));
             PlayerPrefs.Save();
         }
     }
