@@ -1346,3 +1346,10 @@ def test_full_vehicle_service_includes_engine_oil():
     workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
     assert "RepairQuote() + TyreQuote() + OilChangeQuote()" in condition
     assert "target.NeedsRepair || target.NeedsTyres || target.NeedsOilService" in workshop
+
+
+def test_vehicle_odometer_and_oil_flush_on_disable_and_mobile_pause():
+    condition = read("Assets/Scripts/World/VehicleConditionController.cs")
+    assert "private void OnDisable()" in condition
+    assert "private void OnApplicationPause(bool paused)" in condition
+    assert "if (paused) Save();" in condition
