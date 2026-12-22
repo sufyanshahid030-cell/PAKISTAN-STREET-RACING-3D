@@ -122,3 +122,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: traffic spawn positions now follow route arc length at the configured spacing instead of assuming waypoint indices are evenly spaced; non-loop routes stop at their end and loop routes wrap by measured route length.
 
 - [x] Source: AI obstacle braking distance now scales with current planar vehicle speed, reaction time and a configurable stopping margin, so fast traffic begins slowing earlier instead of relying on one fixed short detection distance.
+
+- [x] Source: traffic spawner now caps the active roster to the measured route capacity, preventing loop-route vehicles from wrapping onto duplicate spawn positions when configured spacing exceeds available road length.
