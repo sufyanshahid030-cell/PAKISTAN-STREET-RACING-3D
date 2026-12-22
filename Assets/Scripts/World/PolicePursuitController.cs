@@ -21,6 +21,7 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0.1f)] private float arrestDelay = 1.5f;
         [SerializeField, Min(1f)] private float stationEscortSpeed = 18f;
         private bool escortingToStation;
+        private bool evasionFinePaid;
         [SerializeField, Min(1)] private int evasionFine = 5000;
         private PlayerProgression progression;
         private ArcadeVehicleController target;
@@ -373,7 +374,7 @@ namespace PakistanStreetRacing
             active = false;
             arrestTimer = 0f;
             target.SetTrafficStop(true);
-            if (progression != null) progression.TrySpendCash(evasionFine);
+            evasionFinePaid = progression != null && progression.TrySpendCash(evasionFine);
             Transform destination = stationArrival != null ? stationArrival : transform;
             escortingToStation = cruiser != null;
             if (escortingToStation)
@@ -441,7 +442,9 @@ namespace PakistanStreetRacing
                 else target.transform.SetPositionAndRotation(arrival, destination.rotation);
             }
             escortingToStation = false;
-            Status = "ARRESTED - Rs " + evasionFine + " evasion fine issued. Police escort reached station.";
+            Status = evasionFinePaid
+                ? "ARRESTED - Rs " + evasionFine + " evasion fine paid. Police escort reached station."
+                : "ARRESTED - Rs " + evasionFine + " fine outstanding. Pay at station before release.";
             CleanupCruiser();
         }
 
@@ -450,15 +453,25 @@ namespace PakistanStreetRacing
             CleanupCruiser();
         }
 
-        public void ReleaseAtStation()
+        public bool ReleaseAtStation()
         {
-            if (!arrested || target == null) return;
+            if (!arrested || target == null) return false;
+            if (!evasionFinePaid)
+            {
+                if (progression == null || !progression.TrySpendCash(evasionFine))
+                {
+                    Status = "Station release denied - outstanding fine Rs " + evasionFine + " must be paid.";
+                    return false;
+                }
+                evasionFinePaid = true;
+            }
             target.SetTrafficStop(false);
             target = null;
             progression = null;
             arrested = false;
             arrestTimer = 0f;
             Status = "Police station se release - drive safe";
+            return true;
         }
     }
 }
