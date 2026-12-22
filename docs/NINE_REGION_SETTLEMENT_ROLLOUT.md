@@ -503,3 +503,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Engine temperature update is called continuously and responds to throttle load, vehicle speed and idle cooling. Coolant condition affects cooling efficiency; coolant condition is persisted per selected vehicle and collision impacts can reduce it.
 - Above the configurable overheating threshold, engine condition degrades over time and the driving/workshop panel displays an overheating warning. Low oil also increases heat generation; oil and cooling condition both affect engine performance.
 - Workshops offer radiator/coolant service for Rs 1,400, and combined full service includes coolant restoration. This is an arcade maintenance simulation, not a detailed thermodynamic engine model. Visual steam/smoke, radiator leak particles, fan animation, temperature sensor hardware and Unity/Android runtime verification remain outstanding.
+
+
+### Vehicle overheating visual and cooling-fan pass
+- Vehicle condition now creates a thermal visual controller automatically. When engine temperature crosses the overheating threshold, it emits world-space steam particles above the engine-bay effect anchor; low coolant combined with elevated temperature emits a separate radiator coolant mist.
+- Existing model transforms named engine bay / radiator / hood and cooling fan / radiator fan are discovered automatically. The fan rotates faster as engine temperature rises. If a model has no named engine anchor, a conservative generated anchor is placed from its renderer bounds; a fan is animated only when a matching fan transform exists.
+- Particle effects are runtime-generated placeholders. Exact placement, particle look, fan axis, smoke/steam intensity and performance must be checked against each vehicle prefab in Unity and on Android. No real radiator leak physics or detailed engine-bay mesh is claimed.
