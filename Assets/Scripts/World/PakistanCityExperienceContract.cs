@@ -33,7 +33,10 @@ namespace PakistanStreetRacing
             "Mobile Driving HUD and Controls",
             "Camera Switching",
             "Graphics and Performance Settings",
-            "Saveable Player Progression"
+            "Saveable Player Progression",
+            "Local Shops and Roadside Businesses",
+            "Petrol Stations and Fuel Refilling",
+            "Traffic Police Document Checkpoints"
         };
 
         public static string[] ValidateCatalog()
