@@ -65,9 +65,16 @@ checks = {
         "hitCollider.attachedRigidbody == targetBody",
         "hitCollider.transform.IsChildOf(followedTarget)",
     ),
+    "hud": ROOT / "Assets/Scripts/UI/VehicleHUD.cs",
+    "toggle": ROOT / "Assets/Scripts/Camera/CameraToggleButton.cs",
+    "scene_validator": ROOT / "Assets/Editor/PrototypeSceneValidator.cs",
+    "hud": ("MobileVehicleInput mobileInput", "mobileInput.SetSteer(value)", "mobileInput.SetThrottle(value)", "mobileInput.SetBrake(value)", "float.IsNaN(speed)", "float.IsInfinity(speed)"),
+    "toggle": ("eventData.button != PointerEventData.InputButton.Left", "cameraSwitcher.isActiveAndEnabled"),
+    "scene_validator": ('RequireReference(vehicleHud, "mobileInput", playerInput, "vehicle HUD mobile input coordinator");',),
     "builder": (
         "AddComponent<ArcadeVehicleController>()", "AddComponent<MobileVehicleInput>()",
         "AddComponent<NitroBoostController>()", "HoldControlButton.Control.Nitro",
+        'FindProperty("mobileInput").objectReferenceValue = mobileInput',
     ),
 }
 for key, tokens in checks.items():
@@ -202,5 +209,5 @@ if errors:
     sys.exit(1)
 
 print("PHASE 2 DRIVING: STATIC CHECKS PASSED")
-print("Physics, reverse interlock, mobile input safety, nitro and speed-camera contracts are present.")
+print("Physics, reverse interlock, mobile input safety, nitro, camera lifecycle and HUD wiring contracts are present.")
 print("Unity compilation, handling feel, wheel/suspension contact and Android touch testing remain separate release gates.")
