@@ -35,6 +35,7 @@ checks = {
     ),
     "mobile": (
         "SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld",
+        "if (!CanDrive)\\n            {\\n                leftHeld = false;\\n                rightHeld = false;\\n                return;\\n            }",
         "private bool CanDrive => !inputSuppressed && vehicle != null && vehicle.isActiveAndEnabled;",
         "if (!CanDrive) return;", "CanDrive && nitro.isActiveAndEnabled",
         "private void OnDisable()", "private void OnApplicationFocus(bool hasFocus)",
@@ -52,6 +53,9 @@ checks = {
         "charge = Mathf.Max(0f", "charge = Mathf.Min(1f",
         "vehicle = GetComponent<ArcadeVehicleController>();", "if (vehicle != null && !vehicle.isActiveAndEnabled)",
         "body.AddForce(transform.forward * boostForce",
+        "requested = active && isActiveAndEnabled",
+        "(vehicle == null || vehicle.isActiveAndEnabled)",
+        "if (!requested) IsBoosting = false;",
         "Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f",
     ),
     "camera": ("Vector3.ProjectOnPlane(vehicleBody.velocity, Vector3.up).magnitude * 3.6f",),
@@ -89,12 +93,20 @@ if "mobile" in src:
     mobile = src["mobile"]
     left = extract_method(mobile, "public void SetLeftHeld(bool held)")
     right = extract_method(mobile, "public void SetRightHeld(bool held)")
+    steer_input = extract_method(mobile, "public void SetSteer(float value)")
     nitro_input = extract_method(mobile, "public void SetNitro(float value)")
     for label, held_method in (("left", left), ("right", right)):
         if "if (!CanDrive)" not in held_method or "leftHeld = false;" not in held_method or "rightHeld = false;" not in held_method:
             errors.append(f"{label} steering input must clear stale held state while vehicle controller is disabled")
     if "CanDrive && nitro.isActiveAndEnabled" not in nitro_input:
         errors.append("mobile nitro request must require an active vehicle and nitro controller")
+    if "if (!CanDrive)" not in steer_input or "leftHeld = false;" not in steer_input or "rightHeld = false;" not in steer_input:
+        errors.append("direct steering input must clear stale held-button state while vehicle is disabled")
+    nitro_set = extract_method(nitro, "public void SetBoost(bool active)")
+    if "active && isActiveAndEnabled" not in nitro_set or "vehicle.isActiveAndEnabled" not in nitro_set:
+        errors.append("nitro must reject late activation requests while its controller or vehicle is disabled")
+    if "if (!requested) IsBoosting = false;" not in nitro_set:
+        errors.append("nitro must immediately clear the active boost state when activation is rejected")
 
     focus = extract_method(mobile, "private void OnApplicationFocus(bool hasFocus)")
     pause = extract_method(mobile, "private void OnApplicationPause(bool paused)")
