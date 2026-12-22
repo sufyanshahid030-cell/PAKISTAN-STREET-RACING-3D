@@ -61,6 +61,7 @@ public static class PrototypeSceneBuilder
         car.AddComponent<FuelTankController>();
         car.AddComponent<VehicleDocumentProfile>();
         car.AddComponent<PlayerMedicalProfile>();
+        car.AddComponent<AmbulanceResponseController>();
         car.AddComponent<PlayerRoadsideInventory>();
         car.AddComponent<RoadsideInteractionHUD>();
         DriftScoreController driftScoring = car.AddComponent<DriftScoreController>();
