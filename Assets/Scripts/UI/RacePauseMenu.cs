@@ -32,17 +32,21 @@ namespace PakistanStreetRacing
 
         private void OnDisable()
         {
-            // Never leave the game frozen when the HUD or scene is disabled/unloaded.
+            // Disabling the pause overlay must release its own pause state without
+            // forcing global time forward: another screen (for example the main
+            // menu) may intentionally own a pause at the same moment.
             if (isPaused)
             {
                 isPaused = false;
-                Time.timeScale = 1f;
+                if (panel != null) panel.SetActive(false);
             }
         }
 
         private void OnDestroy()
         {
-            if (isPaused) Time.timeScale = 1f;
+            // Do not mutate Time.timeScale here. The owning scene/menu decides
+            // whether gameplay should resume during teardown.
+            isPaused = false;
         }
 
         private void OnApplicationFocus(bool hasFocus)
