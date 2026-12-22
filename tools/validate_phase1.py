@@ -115,7 +115,8 @@ if pause_menu.is_file():
                   "private float previousTimeScale = 1f;",
                   "previousTimeScale = Mathf.Max(0f, Time.timeScale);",
                   "if (paused)", "else if (isPaused)", "Time.timeScale = 0f;", "Time.timeScale = previousTimeScale;",
-                  "Time.timeScale = previousTimeScale;"):
+                  "Time.timeScale = previousTimeScale;", "mobileInput.ReleaseAll()",
+                  "vehicle.ClearInputs()", "nitro.SetBoost(false)"):
         if token not in source:
             errors.append(f"pause menu lifecycle safety missing: {token}")
     if "Time.timeScale = 1f;" in source:
