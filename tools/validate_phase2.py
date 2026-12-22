@@ -87,10 +87,12 @@ def extract_method(source, signature):
 
 if "mobile" in src:
     mobile = src["mobile"]
+    left = extract_method(mobile, "public void SetLeftHeld(bool held)")
     right = extract_method(mobile, "public void SetRightHeld(bool held)")
     nitro_input = extract_method(mobile, "public void SetNitro(float value)")
-    if "if (!CanDrive) return;" not in right:
-        errors.append("right steering input must reject input while vehicle controller is disabled")
+    for label, held_method in (("left", left), ("right", right)):
+        if "if (!CanDrive)" not in held_method or "leftHeld = false;" not in held_method or "rightHeld = false;" not in held_method:
+            errors.append(f"{label} steering input must clear stale held state while vehicle controller is disabled")
     if "CanDrive && nitro.isActiveAndEnabled" not in nitro_input:
         errors.append("mobile nitro request must require an active vehicle and nitro controller")
 
