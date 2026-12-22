@@ -11,10 +11,13 @@ namespace PakistanStreetRacing
         private PlayerMedicalProfile medical;
         private string feedback = "";
 
-        public void Configure(PlayerProgression playerWallet, PlayerMedicalProfile profile)
+        public void Configure(PlayerProgression playerWallet, PlayerMedicalProfile profile,
+            HospitalFacility nearbyHospital = null, PoliceStationFacility nearbyPoliceStation = null)
         {
             wallet = playerWallet;
             medical = profile;
+            hospital = nearbyHospital;
+            policeStation = nearbyPoliceStation;
         }
 
         private void OnTriggerEnter(Collider other)
