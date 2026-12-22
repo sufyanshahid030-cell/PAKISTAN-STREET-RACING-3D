@@ -47,6 +47,7 @@ checks = {
                "policeVehicles = police ?? new Transform[0]", "finished = false", "rewarded = false", "policeBodies = new Rigidbody[policeVehicles != null ? policeVehicles.Length : 0]",
                "int activePolice = 0", "if (activePolice == 0) active = false",
                "if (!hasActivePolice)", "active = false;", "private static float SafeFinite", "captureDistance = SafeFinite(captureDistance, 5f, 0.5f, 100f)", "policeAcceleration = SafeFinite(policeAcceleration, 24f, 0f, 100f)"),
+    "police": ("public string Status => !active && !finished ? \\\"POLICE CHASE READY\\\"",),
     "junction": ("OnTriggerEnter", "OnTriggerExit", "JunctionPriority",
                  "PromoteNext", "SetJunctionPermission", "zone.isTrigger", "isActiveAndEnabled",
                  "overlapCounts", "overlaps--", "priorityClaimWindow",
