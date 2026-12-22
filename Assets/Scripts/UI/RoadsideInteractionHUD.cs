@@ -128,6 +128,18 @@ namespace PakistanStreetRacing
                 {
                     GUILayout.Label("STARTER BATTERY: " + engine.BatteryChargePercent.ToString("0") + "%");
                     GUILayout.Label("ALTERNATOR: " + engine.AlternatorHealth.ToString("0") + "% | WIRING: " + engine.WiringHealth.ToString("0") + "%");
+                    VehicleLightingFaultProfile lightingFaults = vehicleCondition.GetComponent<VehicleLightingFaultProfile>();
+                    if (lightingFaults != null)
+                    {
+                        GUILayout.Label("LIGHT FUSES: H " + (lightingFaults.HeadlightFuseGood ? "OK" : "BLOWN") +
+                            " | SIGNAL " + (lightingFaults.SignalFuseGood ? "OK" : "BLOWN") +
+                            " | REAR " + (lightingFaults.RearFuseGood ? "OK" : "BLOWN"));
+                        GUILayout.Label("INDICATOR RELAY: " + lightingFaults.IndicatorRelayHealth.ToString("0") + "%");
+                        GUI.enabled = nearbyWorkshop.CanService && lightingFaults.HasFault;
+                        if (GUILayout.Button("REPAIR LIGHTS / FUSES / RELAY - Rs " + VehicleLightingFaultProfile.RepairPrice, GUILayout.Height(34f)))
+                            feedback = nearbyWorkshop.TryRepairLightingFaults(progression) ? "Lighting fuses, bulbs and relay repaired" : "Lighting repair failed - check cash";
+                        GUI.enabled = true;
+                    }
                     if (!string.IsNullOrEmpty(engine.ElectricalWarning)) GUILayout.Label("WARNING: " + engine.ElectricalWarning);
                     GUI.enabled = nearbyWorkshop.CanService && engine.HasElectricalFault;
                     if (GUILayout.Button("REPAIR ALTERNATOR / WIRING - Rs " + VehicleEngineController.ElectricalRepairPrice, GUILayout.Height(34f)))
