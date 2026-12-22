@@ -994,3 +994,24 @@ def test_checkpoint_resets_inspection_state_between_vehicles():
     exit_method = checkpoint[checkpoint.index("private void OnTriggerExit"):checkpoint.index("#if UNITY_EDITOR")]
     assert "inspectionComplete = false;" in reset
     assert "inspectionComplete = false;" in exit_method
+
+
+def test_hospital_recovery_requires_paid_treatment_or_completed_surgery():
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    treat = hospital[hospital.index("public bool Treat()"):hospital.index("public bool Surgery()")]
+    assert "patient.NeedsSurgery" in treat
+    assert "careProcedureCompleted = true" in treat
+    surgery = hospital[hospital.index("public bool Surgery()"):hospital.index("public bool ReceiveAmbulance(")]
+    assert "careProcedureCompleted = false" in surgery
+    recovery = hospital[hospital.index("public bool BeginRecovery()"):hospital.index("public bool DischargePatient()")]
+    assert "!careProcedureCompleted" in recovery
+    update = hospital[hospital.index("private void Update()"):]
+    assert "careProcedureCompleted = completed" in update
+
+
+def test_hospital_does_not_replace_another_admitted_patient():
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    enter = hospital[hospital.index("private void OnTriggerEnter"):hospital.index("private void OnTriggerExit")]
+    assert "patient == null || patient == found" in enter
+    exit_method = hospital[hospital.index("private void OnTriggerExit"):hospital.index("private void EnsureAdmission")]
+    assert "!patient.IsHospitalized" in exit_method
