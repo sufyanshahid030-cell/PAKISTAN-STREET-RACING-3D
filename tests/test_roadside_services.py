@@ -1761,5 +1761,7 @@ def test_vehicle_lights_create_visible_emissive_lens_meshes_for_all_lamp_groups(
     assert '"Universal Render Pipeline/Lit"' in lighting
     assert '"_EmissionColor"' in lighting
     assert "lampLenses" in lighting and "SetLensState(lamp, enabled)" in lighting
+    assert "sharedLensMaterials" in lighting and "GetOrCreateLensMaterial" in lighting
+    assert "renderer.sharedMaterial = material" in lighting
     assert "renderer.enabled = enabled" in lighting
     assert "Destroy(material)" in lighting
