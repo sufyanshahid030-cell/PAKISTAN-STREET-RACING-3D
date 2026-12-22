@@ -41,6 +41,13 @@ namespace PakistanStreetRacing
         {
             if (!eventActive || resultApplied || race == null || !race.IsFinished) return;
             resultApplied = true;
+            if (race.GetRacePosition(race.PlayerTransform) != 1)
+            {
+                eventActive = false;
+                race.SetCareerRewardsEnabled(true);
+                race.SetResultLabel("CAREER FAILED - FINISH FIRST");
+                return;
+            }
             eventActive = false;
             progression.CompleteCareerEvent();
             race.SetCareerRewardsEnabled(true);
