@@ -142,7 +142,7 @@ if race_session_text and "if (finishedDriver != null) finishedDriver.enabled = f
 ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
 if ai_driver_path.is_file():
     ai_driver = ai_driver_path.read_text(encoding="utf-8")
-    for token in ("private bool TrySelectWaypoint()", "if (!TrySelectWaypoint())", "private float GetObstacleDistance(out float avoidanceSteer)", "vehicle.SetSteering(avoidanceSteer)", "laneShiftSteer", "nearestSteer = side", "GetSideClearance(origin, -transform.right)", "GetSideClearance(origin, transform.right)", "private float GetSideClearance(Vector3 origin, Vector3 direction)"):
+    for token in ("private bool TrySelectWaypoint()", "if (!TrySelectWaypoint())", "private float GetObstacleDistance(out float avoidanceSteer)", "vehicle.SetSteering(avoidanceSteer)", "laneShiftSteer", "nearestSteer = side", "GetSideClearance(origin, -transform.right)", "GetSideClearance(origin, transform.right)", "private float GetSideClearance(Vector3 origin, Vector3 direction)", "QueryTriggerInteraction.Ignore", "if (hitCount >= obstacleHits.Length)", "Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward", "if (hitCount >= sideHits.Length)", "Physics.SphereCastAll(origin, obstacleDetectionRadius, direction"):
         if token not in ai_driver:
             errors.append(f"AI waypoint/obstacle handling is missing: {token}")
     for token in ("public void ResetForRace()", "targetLaneOffset = 0f", "junctionAllowed = true", "body.velocity = Vector3.zero", "body.angularVelocity = Vector3.zero", "vehicle.ClearInputs()"):
