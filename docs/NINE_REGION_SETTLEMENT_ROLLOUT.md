@@ -638,3 +638,12 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Prefab socket names such as `Headlight_L`, `Headlight_R`, `FL_Lamp_L`, `Rear-Fog-Left` and word-form Left/Right anchors can now be distinguished instead of being rejected by a suffix check that ran after separator removal.
 - The generic renderer-bounds placement remains the fallback when no matching authored socket exists.
 - Added source regression tests for left/right suffixes, word-form names and bounds fallback. Actual prefab naming and lamp placement still require Unity visual inspection on each vehicle model.
+
+
+
+### Per-vehicle fuel persistence pass
+- Fuel level is now stored independently under each selected garage vehicle ID; switching the active vehicle saves the outgoing tank and loads the incoming vehicle's own fuel level.
+- Fuel is saved after meaningful consumption, immediately after refuelling, when the component is disabled, and when Android pauses the app.
+- Loading fuel reapplies engine fuel availability/cutoff and notifies HUD listeners, so a saved empty tank cannot silently start with a full tank after reopening.
+- Added regression checks for per-vehicle keys, garage selection changes, pause/disable/refuel saves and engine cutoff propagation.
+- This uses local PlayerPrefs storage; it is not cloud-synchronised across devices.
