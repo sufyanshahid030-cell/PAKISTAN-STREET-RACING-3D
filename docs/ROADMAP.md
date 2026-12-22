@@ -167,3 +167,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [ ] Unity Play Mode verification of championship reload/reward recovery and garage purchase persistence on device.
 
 - [x] Source: player profile schema is now version 2; legacy version-1 profiles are normalized on load and gain the persistent unique-reward claim ledger without losing career/story progress.
+
+- [x] Source: garage startup now repairs invalid/unowned saved vehicle selections to the starter Mehran slot and persists normalized vehicle/paint indices, avoiding repeated bad selection on every launch.
