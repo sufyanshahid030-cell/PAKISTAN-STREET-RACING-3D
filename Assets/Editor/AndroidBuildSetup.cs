@@ -67,6 +67,10 @@ public static class AndroidBuildSetup
             if (!File.Exists(PrototypeScene))
                 throw new FileNotFoundException("Prototype scene generation did not create the expected file.", PrototypeScene);
 
+            // Treat the generated scene as a release input, not just a file:
+            // validate all required components and serialized references before APK compilation.
+            PrototypeSceneValidator.ValidatePrototypeScene();
+
             ApplyAndroidSettings();
             EditorBuildSettings.scenes = new[]
             {
