@@ -670,3 +670,8 @@ The arcade vehicle controller now scales lateral grip progressively with speed a
 ## Four-point vehicle suspension pass
 
 Every drivable vehicle now auto-attaches a configurable four-point suspension controller. Each corner samples ground with non-allocating raycasts, ignores the vehicle's own Rigidbody colliders, and applies spring/damper force at the suspension contact point. Front and rear anti-roll coupling reduces excessive body roll when both sides of an axle are grounded. Spring travel, spring strength, damping, anti-roll and four local anchor positions can be tuned per vehicle prefab. The FixedUpdate path avoids creating a fresh anchor array each physics tick. This remains an arcade Rigidbody suspension layer; wheel meshes, per-wheel tyre forces, ABS and Unity Play Mode tuning still require follow-up and runtime validation. Regression coverage is in `tests/test_vehicle_suspension.py`.
+
+
+### Suspension anti-roll force-direction correction
+
+A source review caught and corrected the anti-roll force sign: when one side is more compressed, the stabilizing force now acts upward on that compressed side and downward on the opposite side. A dedicated regression assertion protects the force direction. Final balance still requires in-engine testing on representative car prefabs and uneven road colliders.
