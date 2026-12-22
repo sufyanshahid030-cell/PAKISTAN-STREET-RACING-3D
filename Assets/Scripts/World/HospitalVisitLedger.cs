@@ -46,6 +46,23 @@ namespace PakistanStreetRacing
         public static HospitalVisitEntry Latest =>
             Store.entries.Length == 0 ? null : Store.entries[Store.entries.Length - 1];
 
+        public static int TotalBilled
+        {
+            get
+            {
+                int total = 0;
+                for (int i = 0; i < Store.entries.Length; i++)
+                    if (Store.entries[i] != null) total += Store.entries[i].amount;
+                return total;
+            }
+        }
+
+        public static HospitalVisitEntry Recent(int newestFirstIndex)
+        {
+            int index = Store.entries.Length - 1 - newestFirstIndex;
+            return index < 0 || index >= Store.entries.Length ? null : Store.entries[index];
+        }
+
         public static HospitalVisitEntry Record(string hospitalName, string hospitalType,
             string eventName, string details, int amount = 0)
         {
