@@ -1,0 +1,41 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+def test_every_city_builds_three_showrooms_with_three_display_cars():
+    builder = read("Assets/Editor/PakistanCarShowroomBuilder.cs")
+    city_builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
+    showroom = read("Assets/Scripts/World/CarShowroom.cs")
+    assert "ShowroomsPerCity = 3" in builder
+    assert "CarsPerShowroom = 3" in builder
+    assert "PakistanCarShowroomBuilder.BuildCity(city);" in city_builder
+    assert "NEW CAR -" in builder
+    assert "public bool BuyVehicle(int slot, GarageSelection garage)" in showroom
+
+def test_showroom_stock_skips_starter_cars_and_maps_distinct_catalog_entries():
+    showroom = read("Assets/Scripts/World/CarShowroom.cs")
+    assert "VehicleIndexForSlot" in showroom
+    assert "slot < 59 ? slot + 1 : slot + 2" in showroom
+    assert "garage.BuySelectedVehicle()" in showroom
+
+def test_player_can_exit_walk_and_reenter_vehicle():
+    exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    on_foot = read("Assets/Scripts/World/PlayerOnFootController.cs")
+    assert "public void ExitVehicle()" in exit_controller
+    assert "public void EnterVehicle()" in exit_controller
+    assert "CharacterController" in exit_controller
+    assert "SetCameraTarget(human.transform)" in exit_controller
+    assert "SetCameraTarget(transform)" in exit_controller
+    assert "controller.SimpleMove" in on_foot
+    assert "ENTER CAR" in on_foot
+    assert "nearbyShowroom.BuyVehicle(i, garage)" in on_foot
+
+def test_prototype_wires_walkable_character_and_city_contract():
+    prototype = read("Assets/Editor/PrototypeSceneBuilder.cs")
+    contract = read("Assets/Scripts/World/PakistanCityExperienceContract.cs")
+    assert "AddComponent<PlayerVehicleExitController>()" in prototype
+    assert "Three Car Showrooms Per City" in contract
+    assert "Walkable Human Character and Vehicle Enter/Exit" in contract
