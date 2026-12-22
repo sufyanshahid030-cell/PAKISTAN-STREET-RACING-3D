@@ -527,10 +527,10 @@ namespace PakistanStreetRacing
         {
             if (patient == null || !patient.Checkup()) return;
             float width = Mathf.Min(330f, Screen.width * 0.42f);
-            Rect panel = new Rect(18f, Screen.height - 154f, width, 128f);
+            Rect panel = new Rect(18f, Screen.height - 190f, width, 164f);
             GUI.Box(panel, "EMERGENCY MEDICAL SERVICE");
             GUILayout.BeginArea(new Rect(panel.x + 10f, panel.y + 28f, panel.width - 20f, panel.height - 34f));
-            GUILayout.Label(status + " | Health " + patient.Health + "%");
+            GUILayout.Label(status + " | Health " + patient.Health + "% | Injury " + patient.InjurySeverity + "%");
             if (state == ResponseState.Idle)
             {
                 if (GUILayout.Button("CALL AMBULANCE", GUILayout.Height(42f)))
@@ -557,6 +557,8 @@ namespace PakistanStreetRacing
                 GUI.enabled = true;
                 if (!stopped) GUILayout.Label("Stop your car before boarding the ambulance");
             }
+            if (state != ResponseState.Idle && GUILayout.Button("CANCEL AMBULANCE", GUILayout.Height(30f)))
+                ResetDispatch("Ambulance request cancelled - vehicle released");
             GUILayout.EndArea();
         }
 
