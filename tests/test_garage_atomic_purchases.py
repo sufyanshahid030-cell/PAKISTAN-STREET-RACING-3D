@@ -112,6 +112,16 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertIn("NEXT WINDOW TINT", scene)
         self.assertIn("NEXT UNDERGLOW", scene)
 
+    def test_garage_controls_are_inside_mobile_scroll_view(self):
+        scene = (ROOT / "Assets/Editor/PrototypeSceneBuilder.cs").read_text(encoding="utf-8")
+        self.assertIn('typeof(ScrollRect)', scene)
+        self.assertIn('typeof(Mask)', scene)
+        self.assertIn('scroll.viewport = viewportRect', scene)
+        self.assertIn('scroll.content = contentRect', scene)
+        self.assertIn('scroll.vertical = true', scene)
+        self.assertIn('garagePaintText.transform.SetParent(garageContent.transform, false)', scene)
+        self.assertIn('suspensionUpgradeButton.transform.SetParent(garageContent.transform, false)', scene)
+
     def test_purchase_methods_reject_invalid_or_duplicate_transactions(self):
         self.assertIn("PlayerPrefs.GetInt(ownershipKey, 0) > 0", self.progression)
         self.assertIn("newLevel != Mathf.Max(0, PlayerPrefs.GetInt(upgradeKey, 0)) + 1 || newLevel > 5", self.progression)
