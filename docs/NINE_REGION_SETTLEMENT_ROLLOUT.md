@@ -518,3 +518,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Each ArcadeVehicleController now automatically attaches a VehicleEngineAudio component. It creates procedural looping engine and cooling-fan clips at runtime, avoiding external audio asset dependencies for this prototype pass.
 - Engine pitch/volume respond to vehicle speed, throttle load, overheating and oil wear. Radiator fan pitch/volume respond to engine temperature. Both sources use 3D world-space audio with bounded hearing distances.
 - These are synthesized placeholder tones, not recorded vehicle-specific engine samples. Gear shifts, exhaust pops, starter/crank, idle variations by car model and final audio mixing remain future polish. Check clipping, loop quality, Android speaker/headphone output and performance in Unity/device testing.
+
+
+### Automatic/manual transmission, RPM and gear audio pass
+- Every drivable vehicle now attaches a six-forward-speed transmission controller. Automatic mode shifts using configurable speed thresholds; reverse is selected when the player requests reverse at low speed. Manual mode exposes gear up/down controls on the driving HUD, and neutral can be selected through the transmission API while nearly stopped.
+- Gear ratios change acceleration torque and the maximum speed available in each gear. The controller calculates idle-to-redline RPM, and the driving HUD displays gear, RPM and a simple rev bar.
+- Engine audio pitch now follows transmission RPM, and each gear change plays a short generated shift transient. The system is an arcade transmission foundation: clutch slip, torque-converter behaviour, per-car gearbox ratios, differential simulation and a full manual clutch pedal are not implemented yet. Verify shift timing, RPM response and mobile HUD touch usability in Unity/device testing.
