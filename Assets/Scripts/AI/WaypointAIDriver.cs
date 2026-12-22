@@ -21,6 +21,7 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float laneChangeDistance = 2.4f;
         [SerializeField, Min(0.1f)] private float laneChangeSpeed = 2.8f;
         [SerializeField, Min(0.1f)] private float laneReturnSpeed = 1.4f;
+        [SerializeField, Min(0f)] private float laneReturnHoldSeconds = 1.5f;
         [SerializeField, Min(0f)] private float laneChangeCooldown = 1.2f;
         [SerializeField, Min(1f)] private float obstacleDetectionDistance = 9f;
         [SerializeField, Min(0.1f)] private float obstacleDetectionRadius = 0.65f;
@@ -33,6 +34,7 @@ namespace PakistanStreetRacing
         private float currentLaneOffset;
         private float targetLaneOffset;
         private float laneChangeCooldownTimer;
+        private float laneReturnHoldTimer;
         private Vector3 lastPosition;
         [SerializeField] private bool loopPath = true;
         [SerializeField, Range(0, 10)] private int junctionPriority = 5;
@@ -75,6 +77,7 @@ namespace PakistanStreetRacing
             laneChangeDistance = SafeFinite(laneChangeDistance, 2.4f, 0f, 20f);
             laneChangeSpeed = SafeFinite(laneChangeSpeed, 2.8f, 0.1f, 20f);
             laneReturnSpeed = SafeFinite(laneReturnSpeed, 1.4f, 0.1f, 20f);
+            laneReturnHoldSeconds = SafeFinite(laneReturnHoldSeconds, 1.5f, 0f, 10f);
             laneChangeCooldown = SafeFinite(laneChangeCooldown, 1.2f, 0f, 30f);
             obstacleDetectionDistance = SafeFinite(obstacleDetectionDistance, 9f, 1f, 100f);
             obstacleDetectionRadius = SafeFinite(obstacleDetectionRadius, 0.65f, 0.1f, 5f);
@@ -168,9 +171,13 @@ namespace PakistanStreetRacing
             }
 
             laneChangeCooldownTimer = Mathf.Max(0f, laneChangeCooldownTimer - Time.fixedDeltaTime);
+            laneReturnHoldTimer = Mathf.Max(0f, laneReturnHoldTimer - Time.fixedDeltaTime);
 
             if (obstacleDistance >= 0f)
             {
+                // Keep the overtake lane briefly after clearing the obstacle; this
+                // prevents an immediate weave back into the same vehicle's path.
+                laneReturnHoldTimer = laneReturnHoldSeconds;
                 // Commit to the clearer adjacent lane briefly, then return smoothly.
                 if (laneChangeCooldownTimer <= 0f && Mathf.Abs(obstacleSteering) > 0.01f)
                 {
@@ -197,6 +204,12 @@ namespace PakistanStreetRacing
             // A car that has just overtaken must not sideswipe traffic occupying its lane.
             if (Mathf.Abs(currentLaneOffset) > 0.05f)
             {
+                if (laneReturnHoldTimer > 0f)
+                {
+                    targetLaneOffset = currentLaneOffset;
+                }
+                else
+                {
                 Vector3 returnOrigin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
                 Vector3 returnDirection = currentLaneOffset > 0f ? -transform.right : transform.right;
                 float returnClearance = GetSideClearance(returnOrigin, returnDirection);
@@ -216,6 +229,7 @@ namespace PakistanStreetRacing
                 {
                     // Keep the current offset until the lane back to the route is safe.
                     targetLaneOffset = currentLaneOffset;
+                }
                 }
             }
             else
@@ -413,6 +427,7 @@ namespace PakistanStreetRacing
             currentLaneOffset = 0f;
             targetLaneOffset = 0f;
             laneChangeCooldownTimer = 0f;
+            laneReturnHoldTimer = 0f;
             lastPosition = transform.position;
             junctionAllowed = true;
             if (vehicle == null) vehicle = GetComponent<ArcadeVehicleController>();
@@ -433,6 +448,7 @@ namespace PakistanStreetRacing
             currentLaneOffset = 0f;
             targetLaneOffset = 0f;
             laneChangeCooldownTimer = 0f;
+            laneReturnHoldTimer = 0f;
             junctionAllowed = true;
             lastPosition = spawnPosition;
             Rigidbody body = GetComponent<Rigidbody>();
