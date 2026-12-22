@@ -414,3 +414,8 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Police station case numbers now continue from the last saved record across game sessions instead of resetting to 1001 every launch.
 - Booking records station name/type, case number, opened time and custody status. A successful release closes the case with station and close time.
 - The latest 50 cases are retained locally; the on-foot station HUD shows saved case count and latest record. This is a local game ledger, not a legal/official police database.
+
+
+### On-foot to vehicle medical-state synchronization
+- Injury, health and hospitalization changes made while walking are copied back into the vehicle's medical profile before the temporary human character is destroyed on vehicle re-entry.
+- This prevents the car's older in-memory medical values from overwriting newer hospital treatment/recovery values after the player gets back into the car.
