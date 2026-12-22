@@ -27,10 +27,8 @@ namespace PakistanStreetRacing
                 !System.Enum.IsDefined(typeof(UpgradeType), type)) return false;
             string prefix = Prefix(type);
             int level = GetLevel(prefix, vehicleId);
-            if (level >= MaxLevel || !progression.TrySpendCash(Costs[level])) return false;
-            PlayerPrefs.SetInt(prefix + vehicleId, level + 1);
-            PlayerPrefs.Save();
-            return true;
+            if (level >= MaxLevel) return false;
+            return progression.TryPurchaseUpgrade(Costs[level], prefix + vehicleId, level + 1);
         }
 
         public void ApplyTo(ArcadeVehicleController controller, VehicleDefinition vehicle)
