@@ -786,3 +786,19 @@ def test_arrested_driver_exits_vehicle_after_police_station_arrival():
     assert "GetComponent<PlayerVehicleExitController>()" in arrival
     assert "exitController.ExitVehicle()" in arrival
     assert arrival.index("CompleteStationArrival") < arrival.index("RegisterArrest(this)")
+
+
+def test_police_station_requires_case_registration_before_release():
+    station = read("Assets/Scripts/World/PoliceStationFacility.cs")
+    assert "public bool RegisterCase()" in station
+    assert "caseNumber = nextCaseNumber++" in station
+    release = station[station.index("public bool ReleasePlayer"):]
+    assert "if (pursuit == null || !caseRegistered)" in release
+    assert "register the arrest case first" in release
+
+
+def test_police_station_hud_exposes_case_booking_and_gated_release():
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "REGISTER ARREST CASE / CUSTODY" in hud
+    assert "nearbyPoliceStation.RegisterCase()" in hud
+    assert "GUI.enabled = nearbyPoliceStation.HasRegisteredCase" in hud
