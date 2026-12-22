@@ -1412,3 +1412,12 @@ def test_vehicle_cooling_fan_animation_uses_temperature_load_and_optional_model_
     assert "fanIdleRpm" in effects and "fanMaxRpm" in effects
     assert "n.Contains(\"radiatorfan\")" in effects
     assert "engineBayAnchor" in effects
+
+ 
+def test_driving_hud_displays_live_engine_temperature_coolant_and_stop_warning():
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    assert "condition.EngineTemperatureC" in hud
+    assert "condition.CoolantHealth" in hud
+    assert "OVERHEATING - STOP" in hud
+    assert "COOLANT LOW" in hud
+    assert 'new Rect(Screen.width - 205f, 42f' in hud
