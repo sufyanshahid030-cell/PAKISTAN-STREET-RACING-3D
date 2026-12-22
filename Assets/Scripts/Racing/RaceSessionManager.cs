@@ -235,6 +235,8 @@ namespace PakistanStreetRacing
                     body.velocity = Vector3.zero;
                     body.angularVelocity = Vector3.zero;
                 }
+                ArcadeVehicleController playerVehicle = player.GetComponent<ArcadeVehicleController>();
+                if (playerVehicle != null) playerVehicle.ClearInputs();
             }
             for (int i = 0; i < registeredDrivers.Count; i++)
                 if (registeredDrivers[i] != null)
