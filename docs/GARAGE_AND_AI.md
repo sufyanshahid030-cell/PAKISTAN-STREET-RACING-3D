@@ -64,3 +64,11 @@
 ## Mobile garage layout
 - Garage customization controls are placed in a vertically scrollable viewport so the expanded list can be reached on shorter landscape displays.
 - Scroll viewport and content are generated in the prototype scene. Actual touch scrolling, keyboard overlap and safe-area behavior still require Android device verification.
+
+
+## Exhaust, body kits and animated neon
+- Five exhaust profiles per vehicle: stock, single, dual, quad and angled sport tips. Exhaust meshes are generated as lightweight collider-free preview parts.
+- Five body-kit profiles per vehicle: stock, street lip, widebody, track and rally. Higher profiles add front/rear aero pieces, side extensions and skid plates.
+- Exhaust and body-kit choices are saved under separate vehicle-ID keys and restored when switching cars.
+- Underglow strips now animate a restrained emissive pulse using shared material plus renderer property blocks; no extra point lights are spawned.
+- These are procedural preview parts, not model-specific aerodynamic kits or exhaust simulation. Verify clipping, mesh proportions, shader emission and Android GPU cost in Unity before release.
