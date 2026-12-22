@@ -7,12 +7,15 @@ namespace PakistanStreetRacing
     public sealed class VehicleLightingController : MonoBehaviour
     {
         [SerializeField] private bool headlightsOn;
+        [SerializeField] private bool highBeamOn;
         [SerializeField] private bool hazardsOn;
         [SerializeField] private float indicatorFlashRate = 1.8f;
         private ArcadeVehicleController vehicle;
+        private VehicleTransmissionController transmission;
         private Light[] headlights;
         private Light[] tailLights;
         private Light[] brakeLights;
+        private Light[] reverseLights;
         private Light[] leftIndicators;
         private Light[] rightIndicators;
         private Light[] rearLeftIndicators;
@@ -25,6 +28,7 @@ namespace PakistanStreetRacing
         private bool rightOn;
 
         public bool HeadlightsOn => headlightsOn;
+        public bool HighBeamOn => highBeamOn;
         public bool HazardsOn => hazardsOn;
         public bool LeftIndicatorOn => leftOn;
         public bool RightIndicatorOn => rightOn;
@@ -32,9 +36,11 @@ namespace PakistanStreetRacing
         private void Awake()
         {
             vehicle = GetComponent<ArcadeVehicleController>();
+            transmission = GetComponent<VehicleTransmissionController>();
             headlights = CreatePair("Headlight", new Vector3(0.72f, 0.36f, 1f), LightType.Spot, 18f, 38f, Color.white);
             tailLights = CreatePair("TailLight", new Vector3(0.72f, 0.32f, -1f), LightType.Point, 2.2f, 4f, new Color(1f, 0.08f, 0.04f));
             brakeLights = CreatePair("BrakeLight", new Vector3(0.72f, 0.32f, -1.02f), LightType.Point, 4f, 5.5f, new Color(1f, 0.02f, 0.01f));
+            reverseLights = CreatePair("ReverseLight", new Vector3(0.42f, 0.32f, -1.04f), LightType.Point, 3.5f, 6f, Color.white);
             leftIndicators = CreatePair("LeftIndicator", new Vector3(-0.78f, 0.3f, 1f), LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f));
             rightIndicators = CreatePair("RightIndicator", new Vector3(0.78f, 0.3f, 1f), LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f));
             rearLeftIndicators = CreatePair("RearLeftIndicator", new Vector3(0.78f, 0.3f, -1f), LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f));
@@ -99,6 +105,7 @@ namespace PakistanStreetRacing
         }
 
         public void ToggleHeadlights() { headlightsOn = !headlightsOn; ApplyLights(); }
+        public void ToggleHighBeam() { highBeamOn = !highBeamOn; ApplyLights(); }
         public void ToggleHazards()
         {
             hazardsOn = !hazardsOn;
@@ -149,7 +156,7 @@ namespace PakistanStreetRacing
             SetEnabled(tailLights, true);
         }
 
-        private static void SetEnabled(Light[] lamps, bool enabled)
+        private void ApplyHeadlightMode()\n        {\n            if (headlights == null) return;\n            for (int i = 0; i < headlights.Length; i++)\n            {\n                if (headlights[i] == null) continue;\n                headlights[i].enabled = headlightsOn;\n                headlights[i].intensity = highBeamOn ? 28f : 18f;\n                headlights[i].range = highBeamOn ? 58f : 38f;\n                headlights[i].spotAngle = highBeamOn ? 78f : 52f;\n            }\n        }\n\n        private static void SetEnabled(Light[] lamps, bool enabled)
         {
             if (lamps == null) return;
             for (int i = 0; i < lamps.Length; i++) if (lamps[i] != null) lamps[i].enabled = enabled;
