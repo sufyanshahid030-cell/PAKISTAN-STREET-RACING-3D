@@ -520,6 +520,17 @@ def test_police_pursuit_uses_connected_city_road_graph_and_refreshes_target_rout
     assert "pursuitRoadPath.Clear();" in police
     assert "if (roadLinks == null || roadLinks.Length == 0 || roadLinks.Length > 4096)" in police
 
+
+def test_police_arrest_escorts_player_vehicle_to_station_over_road_graph():
+    police = read("Assets/Scripts/World/PolicePursuitController.cs")
+    assert "private bool escortingToStation;" in police
+    assert "UpdateStationEscort();" in police
+    assert "TryBuildRoadPath(destination.position);" in police
+    assert "stationEscortSpeed" in police
+    assert "body.MovePosition(escortedPosition);" in police
+    assert "CompleteStationArrival(destination);" in police
+    assert "Police escort reached station" in police
+
 class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
         test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
@@ -646,4 +657,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_42_police_pursuit_follows_connected_city_roads(self):
         test_police_pursuit_uses_connected_city_road_graph_and_refreshes_target_route()
+
+    def test_source_43_police_arrest_escorts_player_vehicle_to_station(self):
+        test_police_arrest_escorts_player_vehicle_to_station_over_road_graph()
 
