@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static Phase 6 racing-mode checks; does not compile or run Unity."""
 from pathlib import Path
+import re
 import sys
 
 root = Path(__file__).resolve().parents[1]
@@ -46,8 +47,26 @@ for key, tokens in checks.items():
             if token not in src[key]:
                 errors.append(f"{key} missing race-mode contract: {token}")
 
-if "catalog" in src and src["catalog"].count("new GameModeInfo(") != 15:
-    errors.append("expected exactly 15 game mode definitions")
+if "catalog" in src:
+    catalog = src["catalog"]
+    enum_match = re.search(r"public\s+enum\s+GameMode\s*\{([^}]*)\}", catalog, re.S)
+    if not enum_match:
+        errors.append("GameMode enum declaration could not be parsed")
+    else:
+        enum_names = [part.strip().split("=")[0].strip() for part in enum_match.group(1).split(",") if part.strip()]
+        definitions = re.findall(r"new\s+GameModeInfo\(\s*GameMode\.(\w+)", catalog)
+        if len(enum_names) != 15:
+            errors.append(f"expected 15 GameMode enum values, found {len(enum_names)}")
+        if len(set(enum_names)) != len(enum_names):
+            errors.append("GameMode enum contains duplicate names")
+        if len(definitions) != 15:
+            errors.append(f"expected 15 game mode definitions, found {len(definitions)}")
+        if len(set(definitions)) != len(definitions):
+            errors.append("game mode catalog contains duplicate definitions")
+        if set(definitions) != set(enum_names):
+            missing = sorted(set(enum_names) - set(definitions))
+            unknown = sorted(set(definitions) - set(enum_names))
+            errors.append(f"catalog/enum mismatch; missing={missing}, unknown={unknown}")
 if "championship" in src and "finishingPosition <= PositionPoints.Length" not in src["championship"]:
     errors.append("championship position scoring must safely bound the points table")
 if "race" in src and "competitors.TryGetValue(vehicleRoot, out progress)" not in src["race"]:
