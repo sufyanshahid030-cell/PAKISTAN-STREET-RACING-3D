@@ -13,6 +13,14 @@ files = {
     "career_hud": root / "Assets/Scripts/UI/CareerEventControllerHUD.cs",
     "story_hud": root / "Assets/Scripts/UI/StoryChapterHUD.cs",
 }
+errors = []
+src = {}
+for key, path in files.items():
+    if not path.is_file():
+        errors.append(f"missing {key}: {path.relative_to(root)}")
+    else:
+        src[key] = path.read_text(encoding="utf-8")
+
 checks = {
     "career_catalog": ("Events", "ValidateCatalog", "Events.Length != 24", "cashReward", "reputationReward", "chaptersSeen", "Career catalog is missing chapter", "completedEvents >= Events.Length) return null"),
     "story_catalog": ("Chapters", "ValidateCatalog", "Chapters.Length != 8", "rivalName", "introLine", "outroLine", "eventType", "IsSupportedEventType"),
