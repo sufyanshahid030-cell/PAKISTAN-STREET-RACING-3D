@@ -67,7 +67,7 @@ namespace PakistanStreetRacing
                 Button back = MakeButton(settingsPanel.transform, "BACK TO MENU", new Vector2(0.72f, 0.08f), new Vector2(0.94f, 0.16f), true);
                 back.onClick.AddListener(ReturnFromSettings);
             }
-            SetSection("WELCOME TO PAKISTAN", "Own the streets. Build your garage. Race across Pakistan-inspired roads.\n\nFREE ROAM  •  CAREER  •  STORY  •  DRIFT  •  DRAG");
+            SetSection("WELCOME TO SAHIWAL", "Your Pakistan road trip starts in Sahiwal. Drive through real towns, villages and highways to reach the other city worlds.\n\nFREE ROAM  •  CAREER  •  STORY  •  DRIFT  •  DRAG");
         }
 
         private void Update()
@@ -133,7 +133,7 @@ namespace PakistanStreetRacing
             string[] labels = { "PLAY", "GARAGE", "CAREER", "GAME MODES", "SETTINGS" };
             string[] descriptions =
             {
-                "Jump into Free Roam. Explore the boulevard and learn the roads.",
+                "Start in Sahiwal Free Roam. Travel through towns and villages toward the other Pakistan city worlds.",
                 "90-car catalogue • 20 paint colours • Engine, handling and brake upgrades.\nPakistani-market Suzuki, Toyota and Honda entries included.",
                 "24 events across 8 story chapters. Win races, earn cash and reputation.",
                 "Free Roam • Quick Race • Circuit • Street Race • Drift • Drag • Time Trial • Police Chase • Championship • Parking and more.",
