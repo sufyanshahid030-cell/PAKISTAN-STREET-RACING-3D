@@ -144,3 +144,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source handling: AI now holds an established overtake lane for a short configurable, finite-clamped clearance window after the obstacle leaves forward sensing, reducing immediate lane weaving before the safe lateral and forward-diagonal return checks run.
 
 - [x] Source safety: when both passing sides are available, AI now ranks each by its weakest flank/forward-diagonal clearance, choosing the roomier complete corridor instead of favoring a side with a misleadingly wide flank gap.
+
+- [x] Source safety: AI passing-lane entry and return checks now increase their required flank/diagonal clearance with vehicle speed using a finite-clamped lookahead interval, reducing high-speed lane changes into marginal gaps.
