@@ -91,8 +91,9 @@ namespace PakistanStreetRacing
             {
                 driver.SetJunctionPermission(true);
                 activeVehicle = null;
-                claimTimer = 0f;
-                PromoteNext();
+                // Keep a short claim window after release so vehicles that arrive
+                // together can enter the queue before priority is evaluated.
+                claimTimer = priorityClaimWindow;
             }
             else
             {
