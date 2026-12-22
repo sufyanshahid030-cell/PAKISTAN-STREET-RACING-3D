@@ -97,6 +97,7 @@ public static class PakistanCityWorldBuilder
         PakistanRoadsideServiceBuilder.BuildCity(city);
         PakistanCarShowroomBuilder.BuildCity(city);
         BuildRegionalFeatures(city, half);
+        PakistanScenicTourBuilder.BuildCity(city);
         BuildLandmarks(city, half);
         CreateCityLabel(city);
         string path = "Assets/Scenes/Cities/" + city.displayName.Replace(" ", "") + "StreetRacing.unity";
