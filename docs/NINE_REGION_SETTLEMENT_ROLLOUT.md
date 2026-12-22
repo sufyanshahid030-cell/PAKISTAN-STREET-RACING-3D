@@ -451,3 +451,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Players can buy products while walking; purchases use the existing wallet and device-persistent PlayerRoadsideInventory, so the same inventory is visible after returning to the car.
 - The shop detected by the vehicle HUD is passed into the on-foot HUD at exit time, avoiding a missed initial trigger when the character spawns inside the shop area.
 - Petrol refuelling remains vehicle-only; this patch adds shop shopping on foot, not fuel-can refuelling.
+
+
+### Hospital ward confinement safety
+- A hospitalized on-foot character is now held in place during the admission/recovery state. This prevents leaving the ward while surgery or supervised recovery is required.
+- The walking controller observes the medical profile, so a successful hospital discharge automatically unlocks movement without requiring a scene reload. Vehicle re-entry remains separately blocked until discharge.
+- Police custody remains the higher-priority movement lock; Unity trigger and UI timing still need device validation.
