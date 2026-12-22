@@ -21,10 +21,25 @@ namespace PakistanStreetRacing
         private float stoppedTimer;
         private bool fineProcessed;
         private bool released;
+        private Transform boomBarrier;
+        private Vector3 barrierClosedLocalPosition;
+        private Vector3 barrierOpenLocalPosition;
+        private bool barrierOpen;
 
         public string Status { get; private set; } = "Police checkpoint ahead";
         private void Awake() { pursuit = GetComponent<PolicePursuitController>(); }
         public bool IsHoldingVehicle => vehicle != null && !released;
+
+        public void ConfigureBarrier(Transform barrier)
+        {
+            boomBarrier = barrier;
+            if (boomBarrier == null) return;
+            barrierClosedLocalPosition = boomBarrier.localPosition;
+            barrierOpenLocalPosition = barrierClosedLocalPosition + Vector3.up * 3.5f;
+            boomBarrier.localPosition = barrierClosedLocalPosition;
+        }
+
+        private void SetBarrierOpen(bool open) { barrierOpen = open; }
 
         private void Reset()
         {
@@ -41,10 +56,12 @@ namespace PakistanStreetRacing
             {
                 evaded = true;
                 pursuit.StartPursuit(found);
+                SetBarrierOpen(true);
                 Status = "Checkpoint ignored - police pursuit started";
                 return;
             }
             evaded = false;
+            SetBarrierOpen(false);
             documents = found.GetComponent<VehicleDocumentProfile>();
             progression = FindObjectOfType<PlayerProgression>();
             stoppedTimer = 0f;
@@ -55,6 +72,9 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
+            if (boomBarrier != null)
+                boomBarrier.localPosition = Vector3.MoveTowards(boomBarrier.localPosition,
+                    barrierOpen ? barrierOpenLocalPosition : barrierClosedLocalPosition, Time.deltaTime * 2.8f);
             if (evaded && pursuit != null) Status = pursuit.Status;
             if (vehicle == null || released || evaded) return;
             vehicle.SetTrafficStop(true);
@@ -73,6 +93,7 @@ namespace PakistanStreetRacing
                 Status = "Documents clear - you may go";
                 vehicle.SetTrafficStop(false);
                 released = true;
+                SetBarrierOpen(true);
                 return;
             }
 
@@ -85,6 +106,7 @@ namespace PakistanStreetRacing
                     Status = "Fine paid: " + missing + ". You may go after inspection.";
                     vehicle.SetTrafficStop(false);
                     released = true;
+                    SetBarrierOpen(true);
                 }
                 else
                 {
@@ -103,6 +125,7 @@ namespace PakistanStreetRacing
             fineProcessed = false;
             released = false;
             evaded = false;
+            SetBarrierOpen(false);
             Status = "Police checkpoint ahead";
         }
 
