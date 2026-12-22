@@ -336,7 +336,8 @@ namespace PakistanStreetRacing
             if (!automaticHeadlightsOn) { ambientIsDark = false; return; }
             float ambient = RenderSettings.ambientLight.grayscale;
             if (RenderSettings.sun != null)
-                ambient = Mathf.Max(ambient, RenderSettings.sun.intensity * 0.12f);
+                if (RenderSettings.sun.enabled && RenderSettings.sun.intensity > 0.5f)
+                    ambient = Mathf.Max(ambient, 0.35f * Mathf.Clamp01(RenderSettings.sun.intensity));
             if (!ambientIsDark && ambient <= autoHeadlightDarkThreshold) ambientIsDark = true;
             else if (ambientIsDark && ambient >= autoHeadlightBrightThreshold) ambientIsDark = false;
         }
