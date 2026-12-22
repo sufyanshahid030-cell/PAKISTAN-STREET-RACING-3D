@@ -93,7 +93,10 @@ namespace PakistanStreetRacing
 
             // Traffic-signal stops must take priority over stuck recovery. A car
             // waiting at a red light is intentionally stationary, not trapped.
-            TrafficSignalController signal = GetTrafficSignalAhead();
+            TrafficSignalController signal;
+            float obstacleDistance;
+            float obstacleSteering;
+            ScanForward(out signal, out obstacleDistance, out obstacleSteering);
             if (signal != null && signal.RequiresStop)
             {
                 stuckTimer = 0f;
@@ -133,8 +136,6 @@ namespace PakistanStreetRacing
 
             laneChangeCooldownTimer = Mathf.Max(0f, laneChangeCooldownTimer - Time.fixedDeltaTime);
 
-            float obstacleSteering;
-            float obstacleDistance = GetObstacleDistance(out obstacleSteering);
             if (obstacleDistance >= 0f)
             {
                 // Commit to the clearer adjacent lane briefly, then return smoothly.
@@ -205,72 +206,65 @@ namespace PakistanStreetRacing
             return false;
         }
 
-        private TrafficSignalController GetTrafficSignalAhead()
+        private void ScanForward(out TrafficSignalController nearestSignal, out float obstacleDistance, out float avoidanceSteer)
         {
             Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
             int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward,
                 obstacleHits, obstacleDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             RaycastHit[] hits = obstacleHits;
+            // A single forward query serves both signal compliance and obstacle avoidance.
             if (hitCount >= obstacleHits.Length)
             {
                 hits = Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward,
                     obstacleDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
                 hitCount = hits.Length;
             }
-            TrafficSignalController nearestSignal = null;
-            float nearestDistance = float.PositiveInfinity;
+
+            nearestSignal = null;
+            float nearestSignalDistance = float.PositiveInfinity;
+            RaycastHit nearestObstacle = new RaycastHit();
+            obstacleDistance = float.PositiveInfinity;
             for (int i = 0; i < hitCount; i++)
             {
                 Collider hitCollider = hits[i].collider;
                 if (hitCollider == null || hitCollider.transform.IsChildOf(transform) ||
                     transform.IsChildOf(hitCollider.transform)) continue;
+
                 TrafficSignalController signal = hitCollider.GetComponentInParent<TrafficSignalController>();
-                if (signal == null || hits[i].distance >= nearestDistance) continue;
-                nearestSignal = signal;
-                nearestDistance = hits[i].distance;
-            }
-            return nearestSignal;
-        }
-
-        private float GetObstacleDistance(out float avoidanceSteer)
-        {
-            Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
-            int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward,
-                obstacleHits, obstacleDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            RaycastHit[] hits = obstacleHits;
-            // Use a complete query only when the fixed buffer saturates.
-            if (hitCount >= obstacleHits.Length)
-            {
-                hits = Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward,
-                    obstacleDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                hitCount = hits.Length;
-            }
-
-            float nearest = float.PositiveInfinity;
-            float nearestSteer = 0f;
-            for (int i = 0; i < hitCount; i++)
-            {
-                Collider hitCollider = hits[i].collider;
-                if (hitCollider == null || hitCollider.transform.IsChildOf(transform) || transform.IsChildOf(hitCollider.transform))
+                if (signal != null)
+                {
+                    if (hits[i].distance < nearestSignalDistance)
+                    {
+                        nearestSignal = signal;
+                        nearestSignalDistance = hits[i].distance;
+                    }
                     continue;
-                if (hitCollider.GetComponentInParent<TrafficSignalController>() != null) continue;
-                if (hits[i].distance >= nearest) continue;
+                }
 
-                Vector3 localHit = transform.InverseTransformPoint(hits[i].point);
-                float preferredSide = Mathf.Abs(localHit.x) > 0.15f
-                    ? -Mathf.Sign(localHit.x)
-                    : -Mathf.Sign(transform.InverseTransformDirection(hits[i].normal).x);
-                if (Mathf.Approximately(preferredSide, 0f)) preferredSide = 1f;
-
-                float leftClearance = GetSideClearance(origin, -transform.right);
-                float rightClearance = GetSideClearance(origin, transform.right);
-                float side = leftClearance > rightClearance + 0.25f ? -1f
-                    : rightClearance > leftClearance + 0.25f ? 1f : preferredSide;
-                nearest = hits[i].distance;
-                nearestSteer = side;
+                if (hits[i].distance < obstacleDistance)
+                {
+                    nearestObstacle = hits[i];
+                    obstacleDistance = hits[i].distance;
+                }
             }
-            avoidanceSteer = nearestSteer;
-            return float.IsPositiveInfinity(nearest) ? -1f : nearest;
+
+            if (float.IsPositiveInfinity(obstacleDistance))
+            {
+                obstacleDistance = -1f;
+                avoidanceSteer = 0f;
+                return;
+            }
+
+            Vector3 localHit = transform.InverseTransformPoint(nearestObstacle.point);
+            float preferredSide = Mathf.Abs(localHit.x) > 0.15f
+                ? -Mathf.Sign(localHit.x)
+                : -Mathf.Sign(transform.InverseTransformDirection(nearestObstacle.normal).x);
+            if (Mathf.Approximately(preferredSide, 0f)) preferredSide = 1f;
+
+            float leftClearance = GetSideClearance(origin, -transform.right);
+            float rightClearance = GetSideClearance(origin, transform.right);
+            avoidanceSteer = leftClearance > rightClearance + 0.25f ? -1f
+                : rightClearance > leftClearance + 0.25f ? 1f : preferredSide;
         }
 
         private float GetSideClearance(Vector3 origin, Vector3 direction)
