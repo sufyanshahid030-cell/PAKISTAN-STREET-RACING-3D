@@ -500,6 +500,6 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 
 
 ### Engine temperature, overheating and radiator maintenance
-- Engine temperature now responds to throttle load, vehicle speed and idle cooling. Coolant condition affects cooling efficiency; coolant condition is persisted per selected vehicle and collision impacts can reduce it.
+- Engine temperature update is called continuously and responds to throttle load, vehicle speed and idle cooling. Coolant condition affects cooling efficiency; coolant condition is persisted per selected vehicle and collision impacts can reduce it.
 - Above the configurable overheating threshold, engine condition degrades over time and the driving/workshop panel displays an overheating warning. Low oil also increases heat generation; oil and cooling condition both affect engine performance.
 - Workshops offer radiator/coolant service for Rs 1,400, and combined full service includes coolant restoration. This is an arcade maintenance simulation, not a detailed thermodynamic engine model. Visual steam/smoke, radiator leak particles, fan animation, temperature sensor hardware and Unity/Android runtime verification remain outstanding.
