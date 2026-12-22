@@ -199,6 +199,8 @@ public static class PrototypeSceneBuilder
         GameObject previousCarButton = CreateButton(canvasObject.transform, "CAR -", new Vector2(0f, 1f), new Vector2(110f, -155f), new Vector2(150f, 55f));
         GameObject nextCarButton = CreateButton(canvasObject.transform, "CAR +", new Vector2(0f, 1f), new Vector2(280f, -155f), new Vector2(150f, 55f));
         GameObject paintButton = CreateButton(canvasObject.transform, "NEXT PAINT", new Vector2(0f, 1f), new Vector2(195f, -220f), new Vector2(190f, 55f));
+        Text garageWheelText = CreateText(canvasObject.transform, "Garage Wheel Finish", "RIMS SILVER", new Vector2(0f, 1f), new Vector2(250f, -255f), new Vector2(240f, 35f), 16, TextAnchor.MiddleLeft);
+        GameObject wheelFinishButton = CreateButton(canvasObject.transform, "NEXT RIM FINISH", new Vector2(0f, 1f), new Vector2(195f, -305f), new Vector2(190f, 48f));
         GameObject buyCarButton = CreateButton(canvasObject.transform, "BUY", new Vector2(0f, 1f), new Vector2(195f, -285f), new Vector2(190f, 55f));
         Text garageUpgradeText = CreateText(canvasObject.transform, "Garage Upgrades", "UPGRADES  ENGINE 0/5  HANDLING 0/5  BRAKES 0/5", new Vector2(0f, 1f), new Vector2(250f, -335f), new Vector2(620f, 38f), 14, TextAnchor.MiddleLeft);
         GameObject engineUpgradeButton = CreateButton(canvasObject.transform, "ENGINE UPGRADE", new Vector2(0f, 1f), new Vector2(110f, -390f), new Vector2(170f, 48f));
@@ -207,12 +209,14 @@ public static class PrototypeSceneBuilder
         GameObject suspensionUpgradeButton = CreateButton(canvasObject.transform, "SUSPENSION UPGRADE", new Vector2(0f, 1f), new Vector2(690f, -390f), new Vector2(185f, 48f));
         GarageHUD garageHud = canvasObject.AddComponent<GarageHUD>();
         garageHud.Configure(garage, garageVehicleText, garagePaintText, garageCashText, buyCarButton.GetComponent<Button>(), garageUpgradeText);
+        garageHud.BindWheelFinishText(garageWheelText);
         garageHud.BindUpgradeButtons(engineUpgradeButton.GetComponent<Button>(), handlingUpgradeButton.GetComponent<Button>(), brakesUpgradeButton.GetComponent<Button>());
         garageHud.BindSuspensionUpgradeButton(suspensionUpgradeButton.GetComponent<Button>());
         buyCarButton.GetComponent<Button>().onClick.AddListener(garageHud.BuySelected);
         previousCarButton.GetComponent<Button>().onClick.AddListener(garageHud.PreviousVehicle);
         nextCarButton.GetComponent<Button>().onClick.AddListener(garageHud.NextVehicle);
         paintButton.GetComponent<Button>().onClick.AddListener(garageHud.NextPaint);
+        wheelFinishButton.GetComponent<Button>().onClick.AddListener(garageHud.NextWheelFinish);
         engineUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeEngine);
         handlingUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeHandling);
         brakesUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeBrakes);
@@ -232,6 +236,8 @@ public static class PrototypeSceneBuilder
         previousCarButton.transform.SetParent(garagePanel.transform, false);
         nextCarButton.transform.SetParent(garagePanel.transform, false);
         paintButton.transform.SetParent(garagePanel.transform, false);
+        garageWheelText.transform.SetParent(garagePanel.transform, false);
+        wheelFinishButton.transform.SetParent(garagePanel.transform, false);
         buyCarButton.transform.SetParent(garagePanel.transform, false);
         garageUpgradeText.transform.SetParent(garagePanel.transform, false);
         engineUpgradeButton.transform.SetParent(garagePanel.transform, false);
