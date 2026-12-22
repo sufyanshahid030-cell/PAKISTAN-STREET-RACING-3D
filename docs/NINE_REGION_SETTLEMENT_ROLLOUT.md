@@ -408,3 +408,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Recovery can only begin after a paid treatment or a completed surgery. Critical injuries cannot bypass the surgery path by selecting basic treatment.
 - The hospital keeps an admitted patient assigned until discharge, even if the player briefly exits the trigger. A second patient cannot silently replace an admitted patient in the same prototype bed/facility.
 - These single-patient facility rules are a prototype limitation; a multi-bed ward/admission queue is still future work.
+
+
+### Persistent police case register
+- Police station case numbers now continue from the last saved record across game sessions instead of resetting to 1001 every launch.
+- Booking records station name/type, case number, opened time and custody status. A successful release closes the case with station and close time.
+- The latest 50 cases are retained locally; the on-foot station HUD shows saved case count and latest record. This is a local game ledger, not a legal/official police database.
