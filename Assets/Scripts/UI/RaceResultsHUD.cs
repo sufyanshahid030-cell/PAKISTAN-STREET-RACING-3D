@@ -58,6 +58,7 @@ namespace PakistanStreetRacing
                 resultText.text = "RACE COMPLETE\n" + eventLine
                     + "\nPOSITION  " + race.GetRacePosition(race.PlayerTransform) + " / " + race.CompetitorCount
                     + "\nTIME  " + RaceSessionManager.FormatTime(race.ElapsedSeconds)
+                    + (race.LastRaceRewardApplied && progression != null ? "\nRACE REWARD  Rs " + progression.LastRaceCashReward.ToString("N0") + " | REP +" + progression.LastRaceReputationReward : string.Empty)
                     + "\nCASH  Rs " + (progression != null ? progression.Cash.ToString("N0") : "0")
                     + "\nWINS  " + (progression != null ? progression.Wins.ToString() : "0")
                     + "\nREPUTATION  " + (progression != null ? progression.Reputation.ToString() : "0")
