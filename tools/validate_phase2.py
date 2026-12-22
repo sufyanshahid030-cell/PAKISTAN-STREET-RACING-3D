@@ -60,7 +60,7 @@ checks = {
         "rechargePerSecond = SafeFinite(rechargePerSecond, 0.65f, 0.1f, 10f)",
         "minimumSpeedKph = SafeFinite(minimumSpeedKph, 12f, 0f, 300f)",
         "if (body == null)", "Vector3.Dot(planarVelocity, transform.forward) * 3.6f", "float.IsNaN(forwardRoadSpeedKph)", "forwardRoadSpeedKph >= minimumSpeedKph", "planarSpeedKph < vehicleSpeedLimitKph", "vehicle.MaxSpeedKph",
-        "body.AddForce(transform.forward * boostForce",
+        "float remainingDeltaSpeed = 0f", "remainingDeltaSpeed * body.mass / dt", "Mathf.Min(boostForce, remainingDeltaSpeed * body.mass / dt)", "body.AddForce(transform.forward * safeForce",
         "requested = active && isActiveAndEnabled",
         "(vehicle == null || vehicle.isActiveAndEnabled)",
         "if (!requested) IsBoosting = false;",
