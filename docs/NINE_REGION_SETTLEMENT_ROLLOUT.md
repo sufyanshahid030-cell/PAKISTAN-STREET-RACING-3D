@@ -665,3 +665,8 @@ Vehicle switching now saves the outgoing vehicle's body condition, tyre conditio
 ## Vehicle handling-assist pass
 
 The arcade vehicle controller now scales lateral grip progressively with speed and adds configurable yaw-rate damping to reduce unwanted spin at speed. Handbrake use reduces the yaw assist so controlled drift rotation remains possible. These are arcade handling assists, not a wheel-by-wheel ABS/traction-control simulation. Values are serialized and clamped in the Unity Editor validation path. The regression contract is in `tests/test_vehicle_handling_assists.py`. Actual handling balance still requires Unity Play Mode and device testing with the final vehicle prefabs.
+
+
+## Four-point vehicle suspension pass
+
+Every drivable vehicle now auto-attaches a configurable four-point suspension controller. Each corner samples ground with non-allocating raycasts, ignores the vehicle's own Rigidbody colliders, and applies spring/damper force at the suspension contact point. Front and rear anti-roll coupling reduces excessive body roll when both sides of an axle are grounded. Spring travel, spring strength, damping, anti-roll and four local anchor positions can be tuned per vehicle prefab. The FixedUpdate path avoids creating a fresh anchor array each physics tick. This remains an arcade Rigidbody suspension layer; wheel meshes, per-wheel tyre forces, ABS and Unity Play Mode tuning still require follow-up and runtime validation. Regression coverage is in `tests/test_vehicle_suspension.py`.
