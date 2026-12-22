@@ -37,6 +37,10 @@ namespace PakistanStreetRacing
             "Local Shops and Roadside Businesses",
             "Petrol Stations and Fuel Refilling",
             "Traffic Police Document Checkpoints",
+            "Police Evasion Pursuit and Arrest",
+            "Punjab Police, Traffic Police and Commando Stations",
+            "Government and Private Hospitals",
+            "Hospital Checkup, Emergency Treatment and Surgery",
             "Three Car Showrooms Per City",
             "Walkable Human Character and Vehicle Enter/Exit",
             "Relaxed Tour Mode with Scenery Photos and Selfies"
