@@ -14,6 +14,11 @@ namespace PakistanStreetRacing
         private Transform leftLeg;
         private Transform rightLeg;
         private float animationPhase;
+        [SerializeField, Min(0.1f)] private float obstacleDetectionDistance = 2.4f;
+        [SerializeField, Min(0.05f)] private float obstacleDetectionRadius = 0.42f;
+        [SerializeField, Min(0f)] private float groundCheckDistance = 1.8f;
+        private readonly RaycastHit[] obstacleHits = new RaycastHit[8];
+        private readonly RaycastHit[] groundHits = new RaycastHit[8];
 
         public void Configure(Transform[] waypoints, float speed, float startAlongRoute, int travelDirection,
             Transform armLeft, Transform armRight, Transform legLeft, Transform legRight)
@@ -45,11 +50,58 @@ namespace PakistanStreetRacing
             }
 
             Vector3 directionVector = delta.normalized;
+            if (IsVehicleApproaching(directionVector))
+            {
+                AnimateWalkCycle(false);
+                return;
+            }
             transform.position = Vector3.MoveTowards(transform.position, destination, walkSpeed * Time.deltaTime);
+            AlignToGround();
             Quaternion facing = Quaternion.LookRotation(directionVector, Vector3.up);
             transform.rotation = Quaternion.Slerp(transform.rotation, facing, Time.deltaTime * 7f);
 
-            float swing = Mathf.Sin(Time.time * 6.5f + animationPhase) * 24f;
+            AnimateWalkCycle(true);
+        }
+
+        private bool IsVehicleApproaching(Vector3 direction)
+        {
+            int count = Physics.SphereCastNonAlloc(transform.position + Vector3.up * 0.75f,
+                0.42f, direction, obstacleHits, obstacleDetectionDistance,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                Collider hit = obstacleHits[i].collider;
+                if (hit == null || hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
+                ArcadeVehicleController vehicle = hit.GetComponentInParent<ArcadeVehicleController>();
+                if (vehicle != null && vehicle.SpeedKph > 2f) return true;
+            }
+            return false;
+        }
+
+        private void AlignToGround()
+        {
+            int count = Physics.RaycastNonAlloc(transform.position + Vector3.up * 0.35f,
+                Vector3.down, groundHits, groundCheckDistance, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+            float nearest = float.MaxValue;
+            RaycastHit selected = default;
+            bool found = false;
+            for (int i = 0; i < count; i++)
+            {
+                if (groundHits[i].collider == null || groundHits[i].collider.transform.IsChildOf(transform)) continue;
+                if (groundHits[i].distance < nearest)
+                {
+                    nearest = groundHits[i].distance;
+                    selected = groundHits[i];
+                    found = true;
+                }
+            }
+            if (found) transform.position = new Vector3(transform.position.x, selected.point.y, transform.position.z);
+        }
+
+        private void AnimateWalkCycle(bool walking)
+        {
+            float swing = walking ? Mathf.Sin(Time.time * 6.5f + animationPhase) * 24f : 0f;
             if (leftArm != null) leftArm.localRotation = Quaternion.Euler(swing, 0f, 0f);
             if (rightArm != null) rightArm.localRotation = Quaternion.Euler(-swing, 0f, 0f);
             if (leftLeg != null) leftLeg.localRotation = Quaternion.Euler(-swing, 0f, 0f);
