@@ -201,6 +201,9 @@ public static class PrototypeSceneBuilder
         GameObject paintButton = CreateButton(canvasObject.transform, "NEXT PAINT", new Vector2(0f, 1f), new Vector2(195f, -220f), new Vector2(190f, 55f));
         Text garageWheelText = CreateText(canvasObject.transform, "Garage Wheel Finish", "RIMS SILVER", new Vector2(0f, 1f), new Vector2(250f, -255f), new Vector2(240f, 35f), 16, TextAnchor.MiddleLeft);
         GameObject wheelFinishButton = CreateButton(canvasObject.transform, "NEXT RIM FINISH", new Vector2(0f, 1f), new Vector2(195f, -305f), new Vector2(190f, 48f));
+        Text garageSpoilerText = CreateText(canvasObject.transform, "Garage Spoiler", "SPOILER NONE", new Vector2(0f, 1f), new Vector2(250f, -355f), new Vector2(240f, 35f), 16, TextAnchor.MiddleLeft);
+        GameObject spoilerButton = CreateButton(canvasObject.transform, "NEXT SPOILER", new Vector2(0f, 1f), new Vector2(195f, -405f), new Vector2(190f, 46f));
+        InputField plateInput = CreateInputField(canvasObject.transform, "REGISTRATION PLATE", new Vector2(0f, 1f), new Vector2(250f, -455f), new Vector2(300f, 46f));
         GameObject buyCarButton = CreateButton(canvasObject.transform, "BUY", new Vector2(0f, 1f), new Vector2(195f, -285f), new Vector2(190f, 55f));
         Text garageUpgradeText = CreateText(canvasObject.transform, "Garage Upgrades", "UPGRADES  ENGINE 0/5  HANDLING 0/5  BRAKES 0/5", new Vector2(0f, 1f), new Vector2(250f, -335f), new Vector2(620f, 38f), 14, TextAnchor.MiddleLeft);
         GameObject engineUpgradeButton = CreateButton(canvasObject.transform, "ENGINE UPGRADE", new Vector2(0f, 1f), new Vector2(110f, -390f), new Vector2(170f, 48f));
@@ -210,6 +213,8 @@ public static class PrototypeSceneBuilder
         GarageHUD garageHud = canvasObject.AddComponent<GarageHUD>();
         garageHud.Configure(garage, garageVehicleText, garagePaintText, garageCashText, buyCarButton.GetComponent<Button>(), garageUpgradeText);
         garageHud.BindWheelFinishText(garageWheelText);
+        garageHud.BindSpoilerText(garageSpoilerText);
+        garageHud.BindPlateInput(plateInput);
         garageHud.BindUpgradeButtons(engineUpgradeButton.GetComponent<Button>(), handlingUpgradeButton.GetComponent<Button>(), brakesUpgradeButton.GetComponent<Button>());
         garageHud.BindSuspensionUpgradeButton(suspensionUpgradeButton.GetComponent<Button>());
         buyCarButton.GetComponent<Button>().onClick.AddListener(garageHud.BuySelected);
@@ -217,6 +222,7 @@ public static class PrototypeSceneBuilder
         nextCarButton.GetComponent<Button>().onClick.AddListener(garageHud.NextVehicle);
         paintButton.GetComponent<Button>().onClick.AddListener(garageHud.NextPaint);
         wheelFinishButton.GetComponent<Button>().onClick.AddListener(garageHud.NextWheelFinish);
+        spoilerButton.GetComponent<Button>().onClick.AddListener(garageHud.NextSpoilerStyle);
         engineUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeEngine);
         handlingUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeHandling);
         brakesUpgradeButton.GetComponent<Button>().onClick.AddListener(garageHud.UpgradeBrakes);
@@ -237,6 +243,9 @@ public static class PrototypeSceneBuilder
         nextCarButton.transform.SetParent(garagePanel.transform, false);
         paintButton.transform.SetParent(garagePanel.transform, false);
         garageWheelText.transform.SetParent(garagePanel.transform, false);
+        garageSpoilerText.transform.SetParent(garagePanel.transform, false);
+        spoilerButton.transform.SetParent(garagePanel.transform, false);
+        plateInput.transform.SetParent(garagePanel.transform, false);
         wheelFinishButton.transform.SetParent(garagePanel.transform, false);
         buyCarButton.transform.SetParent(garagePanel.transform, false);
         garageUpgradeText.transform.SetParent(garagePanel.transform, false);
@@ -630,6 +639,32 @@ public static class PrototypeSceneBuilder
         button.targetGraphic = image;
         CreateText(go.transform, "Label", label, Vector2.zero, Vector2.zero, size, 20, TextAnchor.MiddleCenter);
         return go;
+    }
+
+private static InputField CreateInputField(Transform parent, string placeholder, Vector2 anchor, Vector2 position, Vector2 size)
+    {
+        GameObject root = new GameObject("Plate Registration Input", typeof(RectTransform), typeof(Image), typeof(InputField));
+        root.transform.SetParent(parent, false);
+        RectTransform rect = root.GetComponent<RectTransform>();
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        Image background = root.GetComponent<Image>();
+        background.color = new Color(0.92f, 0.93f, 0.88f, 0.96f);
+        Text valueText = CreateText(root.transform, "Plate Value", "PSR 0001", Vector2.zero, Vector2.zero, size - new Vector2(18f, 8f), 20, TextAnchor.MiddleCenter);
+        valueText.color = new Color(0.04f, 0.05f, 0.06f);
+        Text hint = CreateText(root.transform, "Plate Placeholder", placeholder, Vector2.zero, Vector2.zero, size - new Vector2(18f, 8f), 15, TextAnchor.MiddleCenter);
+        hint.color = new Color(0.35f, 0.37f, 0.39f, 0.8f);
+        InputField input = root.GetComponent<InputField>();
+        input.targetGraphic = background;
+        input.textComponent = valueText;
+        input.placeholder = hint;
+        input.characterLimit = 8;
+        input.contentType = InputField.ContentType.Alphanumeric;
+        input.lineType = InputField.LineType.SingleLine;
+        return input;
     }
 
     private static Text CreateText(Transform parent, string objectName, string value, Vector2 anchor, Vector2 position, Vector2 size, int fontSize, TextAnchor alignment)
