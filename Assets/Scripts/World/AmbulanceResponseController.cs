@@ -3,12 +3,19 @@ using System.Collections.Generic;
 
 namespace PakistanStreetRacing
 {
+    [System.Serializable]
+    public struct AmbulanceRoadLink
+    {
+        public Transform pointA;
+        public Transform pointB;
+    }
+
     /// <summary>Emergency ambulance dispatch, pickup and transport to the nearest generated hospital.</summary>
     public sealed class AmbulanceResponseController : MonoBehaviour
     {
         private enum ResponseState { Idle, Responding, ReadyForPickup, Transporting }
         [SerializeField, Min(4f)] private float responseSpeed = 18f;
-        [SerializeField] private Transform[] roadWaypoints;
+        [SerializeField] private AmbulanceRoadLink[] roadLinks;
         [SerializeField, Min(1f)] private float waypointReachRadius = 5f;
         private readonly List<Vector3> activeRoadPath = new List<Vector3>();
         private int pathIndex;
@@ -181,29 +188,72 @@ namespace PakistanStreetRacing
         {
             activeRoadPath.Clear();
             pathConfigured = false;
-            if (roadWaypoints == null || roadWaypoints.Length < 2) return false;
-            int startIndex = -1;
-            int endIndex = -1;
-            float startDistance = float.MaxValue;
-            float endDistance = float.MaxValue;
-            for (int i = 0; i < roadWaypoints.Length; i++)
+            if (roadLinks == null || roadLinks.Length < 1 || roadLinks.Length > 4096) return false;
+
+            List<Transform> nodes = new List<Transform>();
+            List<List<int>> neighbours = new List<List<int>>();
+            List<List<float>> costs = new List<List<float>>();
+            for (int i = 0; i < roadLinks.Length; i++)
             {
-                Transform point = roadWaypoints[i];
-                if (point == null) continue;
-                float fromStart = (point.position - start).sqrMagnitude;
-                float fromEnd = (point.position - end).sqrMagnitude;
-                if (fromStart < startDistance) { startDistance = fromStart; startIndex = i; }
-                if (fromEnd < endDistance) { endDistance = fromEnd; endIndex = i; }
+                Transform a = roadLinks[i].pointA;
+                Transform b = roadLinks[i].pointB;
+                if (a == null || b == null || a == b) continue;
+                int ai = GetOrAddRoadNode(a, nodes, neighbours, costs);
+                int bi = GetOrAddRoadNode(b, nodes, neighbours, costs);
+                float distance = Vector3.Distance(a.position, b.position);
+                if (distance < 0.1f) continue;
+                AddRoadEdge(ai, bi, distance, neighbours, costs);
+                AddRoadEdge(bi, ai, distance, neighbours, costs);
             }
+            if (nodes.Count < 2) return false;
+
+            int startIndex = FindNearestRoadNode(start, nodes);
+            int endIndex = FindNearestRoadNode(end, nodes);
             if (startIndex < 0 || endIndex < 0 || startIndex == endIndex) return false;
-            if (startDistance > 45f * 45f || endDistance > 45f * 45f) return false;
-            int step = endIndex > startIndex ? 1 : -1;
-            for (int i = startIndex; ; i += step)
+            if ((nodes[startIndex].position - start).sqrMagnitude > 45f * 45f ||
+                (nodes[endIndex].position - end).sqrMagnitude > 45f * 45f) return false;
+
+            int count = nodes.Count;
+            float[] distances = new float[count];
+            int[] previous = new int[count];
+            bool[] visited = new bool[count];
+            for (int i = 0; i < count; i++) { distances[i] = float.MaxValue; previous[i] = -1; }
+            distances[startIndex] = 0f;
+
+            for (int pass = 0; pass < count; pass++)
             {
-                if (roadWaypoints[i] == null) { activeRoadPath.Clear(); return false; }
-                activeRoadPath.Add(roadWaypoints[i].position);
-                if (i == endIndex) break;
+                int current = -1;
+                float best = float.MaxValue;
+                for (int i = 0; i < count; i++)
+                    if (!visited[i] && distances[i] < best) { best = distances[i]; current = i; }
+                if (current < 0 || current == endIndex) break;
+                visited[current] = true;
+                for (int edge = 0; edge < neighbours[current].Count; edge++)
+                {
+                    int next = neighbours[current][edge];
+                    if (visited[next]) continue;
+                    float candidate = distances[current] + costs[current][edge];
+                    if (candidate < distances[next])
+                    {
+                        distances[next] = candidate;
+                        previous[next] = current;
+                    }
+                }
             }
+            if (distances[endIndex] == float.MaxValue) return false;
+
+            List<int> reversed = new List<int>();
+            int cursor = endIndex;
+            while (cursor >= 0 && reversed.Count <= count)
+            {
+                reversed.Add(cursor);
+                if (cursor == startIndex) break;
+                cursor = previous[cursor];
+            }
+            if (reversed.Count == 0 || reversed[reversed.Count - 1] != startIndex) return false;
+            for (int i = reversed.Count - 1; i >= 0; i--)
+                activeRoadPath.Add(nodes[reversed[i]].position);
+
             if (Vector3.Distance(activeRoadPath[activeRoadPath.Count - 1], end) > 45f)
             {
                 activeRoadPath.Clear();
@@ -214,6 +264,42 @@ namespace PakistanStreetRacing
             pathIndex = activeRoadPath.Count > 1 ? 1 : 0;
             pathConfigured = true;
             return true;
+        }
+
+        private static int GetOrAddRoadNode(Transform point, List<Transform> nodes,
+            List<List<int>> neighbours, List<List<float>> costs)
+        {
+            int index = nodes.IndexOf(point);
+            if (index >= 0) return index;
+            nodes.Add(point);
+            neighbours.Add(new List<int>());
+            costs.Add(new List<float>());
+            return nodes.Count - 1;
+        }
+
+        private static void AddRoadEdge(int from, int to, float cost,
+            List<List<int>> neighbours, List<List<float>> costs)
+        {
+            int existing = neighbours[from].IndexOf(to);
+            if (existing >= 0)
+            {
+                if (cost < costs[from][existing]) costs[from][existing] = cost;
+                return;
+            }
+            neighbours[from].Add(to);
+            costs[from].Add(cost);
+        }
+
+        private static int FindNearestRoadNode(Vector3 position, List<Transform> nodes)
+        {
+            int nearest = -1;
+            float best = float.MaxValue;
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                float distance = (nodes[i].position - position).sqrMagnitude;
+                if (distance < best) { best = distance; nearest = i; }
+            }
+            return nearest;
         }
 
         private void MoveAlongRoadPath()
