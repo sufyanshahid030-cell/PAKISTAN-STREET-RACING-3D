@@ -9,6 +9,7 @@
 - [x] Source: Rigidbody-based car controller.
 - [x] Source: touch input bridge and hold controls (steer/throttle/brake/reverse/handbrake).
 - [x] Source: chase and cockpit camera switching.
+- [x] Source: camera follow collision recovery and validated tuning; malformed C# validation declarations corrected with a regression check.
 - [x] Source: speedometer HUD.
 - [x] Source: editor-generated test road and ordered checkpoint/finish gates.
 - [x] Source: race timer and checkpoint progression HUD.
