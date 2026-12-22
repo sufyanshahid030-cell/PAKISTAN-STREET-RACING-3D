@@ -10,6 +10,8 @@ namespace PakistanStreetRacing
         [SerializeField] private Text paintText;
         [SerializeField] private Text wheelFinishText;
         [SerializeField] private Text spoilerText;
+        [SerializeField] private Text windowTintText;
+        [SerializeField] private Text underglowText;
         [SerializeField] private InputField plateInput;
         [SerializeField] private Text cashText;
         [SerializeField] private Button buyButton;
@@ -66,6 +68,8 @@ namespace PakistanStreetRacing
 
         public void BindWheelFinishText(Text label) { wheelFinishText = label; Refresh(); }
         public void BindSpoilerText(Text label) { spoilerText = label; Refresh(); }
+        public void BindWindowTintText(Text label) { windowTintText = label; Refresh(); }
+        public void BindUnderglowText(Text label) { underglowText = label; Refresh(); }
         public void BindPlateInput(InputField field)
         {
             if (plateInput != null) plateInput.onEndEdit.RemoveListener(ApplyPlateInput);
@@ -75,6 +79,8 @@ namespace PakistanStreetRacing
         }
         private void ApplyPlateInput(string value) { if (garage != null) garage.SetPlateText(value); }
         public void NextSpoilerStyle() { if (garage != null) garage.SelectSpoilerStyle(garage.SelectedSpoilerStyle + 1); }
+        public void NextWindowTint() { if (garage != null) garage.SelectWindowTint(garage.SelectedWindowTintIndex + 1); }
+        public void NextUnderglow() { if (garage != null) garage.SelectUnderglow(garage.SelectedUnderglowIndex + 1); }
 
         public void BuySelected()
         {
@@ -108,6 +114,8 @@ namespace PakistanStreetRacing
             if (paintText != null) paintText.text = "PAINT " + (garage.SelectedPaintIndex + 1) + "/20";
             if (wheelFinishText != null) wheelFinishText.text = "RIMS " + GarageCatalog.WheelFinishNames[garage.SelectedWheelFinishIndex];
             if (spoilerText != null) spoilerText.text = "SPOILER " + new string[] { "NONE", "LIP", "DUCKTAIL", "GT WING", "RALLY WING" }[garage.SelectedSpoilerStyle];
+            if (windowTintText != null) windowTintText.text = "WINDOW TINT " + GarageCatalog.WindowTintNames[garage.SelectedWindowTintIndex];
+            if (underglowText != null) underglowText.text = "UNDERGLOW " + GarageCatalog.UnderglowNames[garage.SelectedUnderglowIndex];
             if (plateInput != null && !plateInput.isFocused && plateInput.text != garage.SelectedPlateText) plateInput.text = garage.SelectedPlateText;
             if (cashText != null) cashText.text = "CASH Rs " + garage.Cash;
             if (buyButton != null)
