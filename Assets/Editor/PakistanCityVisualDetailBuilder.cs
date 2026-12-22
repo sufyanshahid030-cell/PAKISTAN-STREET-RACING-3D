@@ -16,6 +16,7 @@ public static class PakistanCityVisualDetailBuilder
     private static Material foliage;
     private static Material trunk;
     private static Material lampGlow;
+    private static Material asphaltSurface;
     private static readonly Dictionary<string, Material> MaterialCache = new Dictionary<string, Material>();
 
     public static void BuildCity(PakistanStreetRacing.PakistanCityDefinition city)
@@ -27,14 +28,85 @@ public static class PakistanCityVisualDetailBuilder
         foliage = MakeMaterial("PSR Tree Foliage", new Color(0.13f, 0.29f, 0.16f), 0.02f);
         trunk = MakeMaterial("PSR Tree Trunk", new Color(0.27f, 0.18f, 0.11f), 0f);
         lampGlow = MakeEmissiveMaterial("PSR Warm Lamp Emission", new Color(1f, 0.72f, 0.38f));
+        asphaltSurface = LoadOrCreateAsphaltMaterial();
 
         float half = city.worldSize * 0.5f;
         float roadHalf = city.roadWidth * 1.45f * 0.5f;
+        ApplyRoadSurfaceMaterials();
         BuildArterialMarkings(city, half, roadHalf);
         BuildIntersectionMarkings(city, roadHalf);
         BuildStreetFurniture(city, half, roadHalf);
         BuildPerimeterGreenery(city, half);
         BuildBuildingFacadeDetails(city);
+    }
+
+    private static void ApplyRoadSurfaceMaterials()
+    {
+        GameObject[] objects = Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+        for (int i = 0; i < objects.Length; i++)
+        {
+            GameObject road = objects[i];
+            if (road == null || !(road.name.StartsWith("Primary ") || road.name.Contains(" District Road ")))
+                continue;
+            Renderer renderer = road.GetComponent<Renderer>();
+            if (renderer == null) continue;
+            renderer.sharedMaterial = asphaltSurface;
+            renderer.sharedMaterial.mainTextureScale = road.transform.localScale.x > road.transform.localScale.z
+                ? new Vector2(75f, 3f) : new Vector2(3f, 75f);
+            GameObjectUtility.SetStaticEditorFlags(road,
+                StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+        }
+    }
+
+    private static Material LoadOrCreateAsphaltMaterial()
+    {
+        const string folder = "Assets/Art/Generated";
+        const string texturePath = folder + "/PSR_Asphalt_Albedo.asset";
+        const string materialPath = folder + "/PSR_Asphalt_Surface.mat";
+        if (!AssetDatabase.IsValidFolder("Assets/Art")) AssetDatabase.CreateFolder("Assets", "Art");
+        if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder("Assets/Art", "Generated");
+
+        Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+        if (texture == null)
+        {
+            const int resolution = 256;
+            texture = new Texture2D(resolution, resolution, TextureFormat.RGBA32, true, true);
+            texture.name = "PSR Asphalt Fine Aggregate";
+            texture.wrapMode = TextureWrapMode.Repeat;
+            texture.filterMode = FilterMode.Trilinear;
+            texture.anisoLevel = 8;
+            Color32[] pixels = new Color32[resolution * resolution];
+            for (int y = 0; y < resolution; y++)
+            for (int x = 0; x < resolution; x++)
+            {
+                uint hash = (uint)(x * 374761393 + y * 668265263);
+                hash = (hash ^ (hash >> 13)) * 1274126177u;
+                hash ^= hash >> 16;
+                int grain = (int)(hash & 15u) - 7;
+                int aggregate = ((hash >> 8) & 31u) == 0u ? -13 : 0;
+                byte value = (byte)Mathf.Clamp(48 + grain + aggregate, 20, 72);
+                pixels[y * resolution + x] = new Color32(value, (byte)(value + 1), (byte)(value + 2), 255);
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(true, false);
+            AssetDatabase.CreateAsset(texture, texturePath);
+        }
+
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+        if (material == null)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null) return MakeMaterial("PSR Asphalt Fallback", new Color(0.12f, 0.13f, 0.14f), 0.02f);
+            material = new Material(shader);
+            material.name = "PSR Asphalt Surface";
+            material.color = Color.white;
+            material.mainTexture = texture;
+            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0.02f);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.12f);
+            AssetDatabase.CreateAsset(material, materialPath);
+        }
+        return material;
     }
 
     private static void BuildArterialMarkings(PakistanStreetRacing.PakistanCityDefinition city, float half, float roadHalf)
