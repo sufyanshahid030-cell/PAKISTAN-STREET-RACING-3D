@@ -27,7 +27,7 @@ namespace PakistanStreetRacing
         private Vector3 indicatorStartForward;
         private float travelledWhileIndicating;
         private readonly Dictionary<Light, Renderer> lampLenses = new Dictionary<Light, Renderer>();
-        private readonly Dictionary<Light, Material> lampLensMaterials = new Dictionary<Light, Material>();
+        private readonly Dictionary<Color, Material> sharedLensMaterials = new Dictionary<Color, Material>();
         private AudioSource hornSource;
         private AudioClip hornClip;
         private float hornTimer;
@@ -95,7 +95,7 @@ namespace PakistanStreetRacing
                 light.enabled = false;
                 CreateVisibleLens(lamp.transform, label, color, bounds.extents.x);
                 lampLenses[light] = lamp.GetComponentInChildren<Renderer>();
-                if (lampLenses[light] != null) lampLensMaterials[light] = lampLenses[light].material;
+                
                 result[i] = light;
             }
             return result;
@@ -122,7 +122,7 @@ namespace PakistanStreetRacing
             light.enabled = false;
             CreateVisibleLens(lamp.transform, label, color, bounds.extents.x);
             lampLenses[light] = lamp.GetComponentInChildren<Renderer>();
-            if (lampLenses[light] != null) lampLensMaterials[light] = lampLenses[light].material;
+            
             return light;
         }
 
@@ -142,25 +142,33 @@ namespace PakistanStreetRacing
             if (shader == null) shader = Shader.Find("Standard");
             if (shader != null)
             {
-                Material material = new Material(shader);
-                material.color = color;
-                if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
-                if (material.HasProperty("_EmissionColor"))
-                {
-                    material.EnableKeyword("_EMISSION");
-                    material.SetColor("_EmissionColor", color * 0.15f);
-                }
-                renderer.material = material;
+                Material material = GetOrCreateLensMaterial(shader, color);
+                renderer.sharedMaterial = material;
             }
             renderer.enabled = false;
+        }
+
+        private Material GetOrCreateLensMaterial(Shader shader, Color color)
+        {
+            if (sharedLensMaterials.TryGetValue(color, out Material existing) && existing != null) return existing;
+            Material material = new Material(shader);
+            material.color = color;
+            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+            if (material.HasProperty("_EmissionColor"))
+            {
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", color * 0.15f);
+            }
+            sharedLensMaterials[color] = material;
+            return material;
         }
 
         private void SetLensState(Light lamp, bool enabled)
         {
             if (lamp == null || !lampLenses.TryGetValue(lamp, out Renderer renderer) || renderer == null) return;
             renderer.enabled = enabled;
-            if (lampLensMaterials.TryGetValue(lamp, out Material material) && material != null && material.HasProperty("_EmissionColor"))
-                material.SetColor("_EmissionColor", enabled ? lamp.color * 1.8f : lamp.color * 0.15f);
+            if (renderer.sharedMaterial != null && renderer.sharedMaterial.HasProperty("_EmissionColor"))
+                renderer.sharedMaterial.SetColor("_EmissionColor", enabled ? lamp.color * 1.8f : lamp.color * 0.15f);
         }
 
         private void SetLensState(Light[] lamps, bool enabled)
@@ -304,7 +312,8 @@ namespace PakistanStreetRacing
         private void OnDestroy()
         {
             if (hornClip != null) Destroy(hornClip);
-            foreach (Material material in lampLensMaterials.Values) if (material != null) Destroy(material);
+            foreach (Material material in sharedLensMaterials.Values) if (material != null) Destroy(material);
+            sharedLensMaterials.Clear();
         }
     }
 }
