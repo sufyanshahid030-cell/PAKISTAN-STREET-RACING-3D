@@ -507,6 +507,19 @@ def test_ambulance_requests_and_releases_emergency_signal_priority():
     assert "private void OnDisable()" in signal
     assert "private void OnDestroy()" in ambulance
 
+
+def test_police_pursuit_uses_connected_city_road_graph_and_refreshes_target_route():
+    police = read("Assets/Scripts/World/PolicePursuitController.cs")
+    assert "AmbulanceRoadNetwork[] networks = FindObjectsOfType<AmbulanceRoadNetwork>()" in police
+    assert "TryBuildRoadPursuitPath();" in police
+    assert "roadRouteRefreshSeconds" in police
+    assert "pursuitRoadPath" in police
+    assert "NearestRoadNode" in police
+    assert "distance[current] + costs[current][e]" in police
+    assert "pursuitPathIndex++" in police
+    assert "pursuitRoadPath.Clear();" in police
+    assert "if (roadLinks == null || roadLinks.Length == 0 || roadLinks.Length > 4096)" in police
+
 class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
         test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
@@ -630,4 +643,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_41_ambulance_timeout_and_cleanup_are_complete(self):
         test_ambulance_response_and_transport_have_timeout_and_full_cleanup()
+
+    def test_source_42_police_pursuit_follows_connected_city_roads(self):
+        test_police_pursuit_uses_connected_city_road_graph_and_refreshes_target_route()
 
