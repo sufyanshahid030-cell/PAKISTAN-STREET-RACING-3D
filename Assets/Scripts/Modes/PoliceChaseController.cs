@@ -105,7 +105,10 @@ namespace PakistanStreetRacing
                     if (policeVehicles[i] != null) policeVehicles[i].gameObject.SetActive(false);
                     continue;
                 }
-                policeVehicles[i].SetPositionAndRotation(policeStartPositions[i], policeStartRotations[i]);
+                // Reset the Rigidbody pose directly so physics and the visible
+                // Transform cannot disagree for the first simulation step.
+                policeBodies[i].position = policeStartPositions[i];
+                policeBodies[i].rotation = policeStartRotations[i];
                 policeBodies[i].velocity = Vector3.zero;
                 policeBodies[i].angularVelocity = Vector3.zero;
                 policeVehicles[i].gameObject.SetActive(true);
