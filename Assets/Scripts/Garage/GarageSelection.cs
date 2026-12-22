@@ -8,6 +8,7 @@ namespace PakistanStreetRacing
         private const string SelectedKey = "PSR_Garage_SelectedVehicle";
         private const string PaintKey = "PSR_Garage_SelectedPaint";
         private const string VehiclePaintPrefix = "PSR_Garage_Paint_";
+        private const string WheelFinishPrefix = "PSR_Garage_WheelFinish_";
         private const string OwnedPrefix = "PSR_Garage_Owned_";
         [SerializeField] private ArcadeVehicleController vehicleController;
         [SerializeField] private Renderer[] paintRenderers;
@@ -16,12 +17,14 @@ namespace PakistanStreetRacing
         [SerializeField] private VehicleUpgradeSystem upgrades;
         [SerializeField] private int selectedVehicleIndex;
         [SerializeField] private int selectedPaintIndex;
+        [SerializeField] private int selectedWheelFinishIndex;
         private MaterialPropertyBlock paintBlock;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
         public event Action<VehicleDefinition, int> SelectionChanged;
         public VehicleDefinition SelectedVehicle => GarageCatalog.GetVehicle(selectedVehicleIndex);
         public int SelectedPaintIndex => selectedPaintIndex;
+        public int SelectedWheelFinishIndex => selectedWheelFinishIndex;
         public int SelectedVehicleIndex => selectedVehicleIndex;
         public bool SelectedVehicleOwned => IsOwned(selectedVehicleIndex);
         public int Cash => progression != null ? progression.Cash : 0;
@@ -37,6 +40,7 @@ namespace PakistanStreetRacing
                 PlayerPrefs.SetInt(OwnedPrefix + GarageCatalog.GetVehicle(0).id, 1);
             if (!IsOwned(selectedVehicleIndex)) selectedVehicleIndex = 60;
             LoadPaintForSelectedVehicle(true);
+            LoadWheelFinishForSelectedVehicle();
             if (PlayerPrefs.GetInt(SelectedKey, -1) != selectedVehicleIndex) PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
             PlayerPrefs.SetInt(PaintKey, selectedPaintIndex);
             PlayerPrefs.Save();
@@ -50,6 +54,7 @@ namespace PakistanStreetRacing
         {
             selectedVehicleIndex = (index % GarageCatalog.VehicleCount + GarageCatalog.VehicleCount) % GarageCatalog.VehicleCount;
             LoadPaintForSelectedVehicle(false);
+            LoadWheelFinishForSelectedVehicle();
             if (IsOwned(selectedVehicleIndex))
             {
                 PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
@@ -106,6 +111,15 @@ namespace PakistanStreetRacing
             selectedPaintIndex = (index % GarageCatalog.Paints.Length + GarageCatalog.Paints.Length) % GarageCatalog.Paints.Length;
             SaveSelectedPaint();
             ApplyPaint();
+            ApplyWheelFinish();
+            SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
+        public void SelectWheelFinish(int index)
+        {
+            selectedWheelFinishIndex = (index % GarageCatalog.WheelFinishes.Length + GarageCatalog.WheelFinishes.Length) % GarageCatalog.WheelFinishes.Length;
+            SaveSelectedWheelFinish();
+            ApplyWheelFinish();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
         }
 
@@ -131,6 +145,23 @@ namespace PakistanStreetRacing
             }
         }
 
+        private void LoadWheelFinishForSelectedVehicle()
+        {
+            string key = WheelFinishPrefix + SelectedVehicle.id;
+            selectedWheelFinishIndex = Mathf.Clamp(PlayerPrefs.GetInt(key, 0), 0, GarageCatalog.WheelFinishes.Length - 1);
+            if (!PlayerPrefs.HasKey(key))
+            {
+                PlayerPrefs.SetInt(key, selectedWheelFinishIndex);
+                PlayerPrefs.Save();
+            }
+        }
+
+        private void SaveSelectedWheelFinish()
+        {
+            PlayerPrefs.SetInt(WheelFinishPrefix + SelectedVehicle.id, selectedWheelFinishIndex);
+            PlayerPrefs.Save();
+        }
+
         private void SaveSelectedPaint()
         {
             string key = VehiclePaintPrefix + SelectedVehicle.id;
@@ -150,6 +181,11 @@ namespace PakistanStreetRacing
             if (carVisual != null) paintRenderers = carVisual.GetPaintRenderers();
             ApplyPaint();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
+        private void ApplyWheelFinish()
+        {
+            if (carVisual != null) carVisual.SetWheelFinish(GarageCatalog.WheelFinishes[selectedWheelFinishIndex]);
         }
 
         private void ApplyPaint()
