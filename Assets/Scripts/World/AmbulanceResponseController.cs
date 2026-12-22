@@ -1,0 +1,191 @@
+using UnityEngine;
+
+namespace PakistanStreetRacing
+{
+    /// <summary>Emergency ambulance dispatch, pickup and transport to the nearest generated hospital.</summary>
+    public sealed class AmbulanceResponseController : MonoBehaviour
+    {
+        private enum ResponseState { Idle, Responding, ReadyForPickup, Transporting }
+        [SerializeField, Min(4f)] private float responseSpeed = 18f;
+        [SerializeField, Min(1f)] private float pickupRadius = 7f;
+        [SerializeField, Min(1f)] private float hospitalArrivalRadius = 9f;
+        private PlayerMedicalProfile patient;
+        private ArcadeVehicleController vehicle;
+        private HospitalFacility destination;
+        private Transform ambulance;
+        private AudioSource siren;
+        private ResponseState state;
+        private string status = "Emergency service ready";
+
+        private void Awake()
+        {
+            patient = GetComponent<PlayerMedicalProfile>();
+            vehicle = GetComponent<ArcadeVehicleController>();
+        }
+
+        public bool IsDispatched => state != ResponseState.Idle;
+        public string Status => status;
+
+        public bool RequestAmbulance()
+        {
+            if (state != ResponseState.Idle || patient == null || !patient.Checkup()) return false;
+            HospitalFacility[] hospitals = FindObjectsOfType<HospitalFacility>();
+            float best = float.MaxValue;
+            for (int i = 0; i < hospitals.Length; i++)
+            {
+                if (hospitals[i] == null) continue;
+                float distance = (hospitals[i].transform.position - transform.position).sqrMagnitude;
+                if (distance < best) { best = distance; destination = hospitals[i]; }
+            }
+            if (destination == null) { status = "No hospital service found in this city"; return false; }
+            SpawnAmbulance();
+            state = ResponseState.Responding;
+            status = "Ambulance dispatched - follow the siren";
+            return true;
+        }
+
+        private void SpawnAmbulance()
+        {
+            GameObject root = new GameObject("Pakistan Emergency Ambulance");
+            ambulance = root.transform;
+            ambulance.position = transform.position - transform.forward * 28f + transform.right * 5f;
+            ambulance.rotation = transform.rotation;
+            CreatePart("Ambulance Body", new Vector3(0f, 1.05f, 0f), new Vector3(2.05f, 1.65f, 4.8f), Color.white);
+            CreatePart("Ambulance Cabin", new Vector3(0f, 2.05f, -0.65f), new Vector3(1.9f, 1.15f, 2.2f), new Color(0.78f, 0.88f, 0.92f));
+            CreatePart("Red Medical Stripe", new Vector3(0f, 1.12f, -0.02f), new Vector3(2.08f, 0.28f, 4.82f), new Color(0.78f, 0.08f, 0.08f));
+            CreatePart("Medical Cross Left", new Vector3(-1.04f, 1.55f, -0.45f), new Vector3(0.035f, 0.7f, 0.7f), Color.red);
+            CreatePart("Medical Cross Right", new Vector3(1.04f, 1.55f, -0.45f), new Vector3(0.035f, 0.7f, 0.7f), Color.red);
+            CreatePart("Roof Lightbar", new Vector3(0f, 2.68f, 0.2f), new Vector3(1.25f, 0.16f, 0.32f), new Color(0.08f, 0.2f, 0.95f));
+            CreateWheel(-0.95f, 0.48f, 1.45f);
+            CreateWheel(0.95f, 0.48f, 1.45f);
+            CreateWheel(-0.95f, 0.48f, -1.45f);
+            CreateWheel(0.95f, 0.48f, -1.45f);
+            AudioSource source = root.AddComponent<AudioSource>();
+            source.clip = CreateSirenClip();
+            source.loop = true;
+            source.volume = 0.28f;
+            source.spatialBlend = 0f;
+            source.Play();
+            siren = source;
+        }
+
+        private void CreatePart(string label, Vector3 localPosition, Vector3 scale, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = label;
+            part.transform.SetParent(ambulance, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = scale;
+            Collider collider = part.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            Renderer renderer = part.GetComponent<Renderer>();
+            if (renderer != null) renderer.material.color = color;
+        }
+
+        private void CreateWheel(float x, float y, float z)
+        {
+            GameObject wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            wheel.name = "Ambulance Tyre";
+            wheel.transform.SetParent(ambulance, false);
+            wheel.transform.localPosition = new Vector3(x, y, z);
+            wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            wheel.transform.localScale = new Vector3(0.52f, 0.18f, 0.52f);
+            Collider collider = wheel.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            Renderer renderer = wheel.GetComponent<Renderer>();
+            if (renderer != null) renderer.material.color = new Color(0.035f, 0.035f, 0.04f);
+        }
+
+        private static AudioClip CreateSirenClip()
+        {
+            const int rate = 22050;
+            const int count = rate * 2;
+            float[] samples = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)rate;
+                float sweep = 0.5f + 0.5f * Mathf.Sin(t * Mathf.PI);
+                float frequency = Mathf.Lerp(680f, 1080f, sweep);
+                samples[i] = Mathf.Sin(2f * Mathf.PI * frequency * t) * 0.18f;
+            }
+            AudioClip clip = AudioClip.Create("PSR Ambulance Emergency Siren", count, 1, rate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
+        private void Update()
+        {
+            if (state == ResponseState.Responding && ambulance != null)
+            {
+                MoveAmbulanceTowards(transform.position - transform.forward * 4f);
+                if (Vector3.Distance(ambulance.position, transform.position) <= pickupRadius)
+                {
+                    state = ResponseState.ReadyForPickup;
+                    status = "Ambulance arrived - stop safely to board";
+                }
+            }
+            else if (state == ResponseState.Transporting && ambulance != null && destination != null)
+            {
+                MoveAmbulanceTowards(destination.transform.position);
+                if (Vector3.Distance(ambulance.position, destination.transform.position) <= hospitalArrivalRadius)
+                    CompleteHospitalTransfer();
+            }
+        }
+
+        private void MoveAmbulanceTowards(Vector3 point)
+        {
+            point.y = ambulance.position.y;
+            Vector3 direction = point - ambulance.position;
+            if (direction.sqrMagnitude < 0.04f) return;
+            ambulance.rotation = Quaternion.Slerp(ambulance.rotation,
+                Quaternion.LookRotation(direction.normalized, Vector3.up), Time.deltaTime * 2.8f);
+            ambulance.position = Vector3.MoveTowards(ambulance.position, point, responseSpeed * Time.deltaTime);
+        }
+
+        private void OnGUI()
+        {
+            if (patient == null || !patient.Checkup()) return;
+            float width = Mathf.Min(330f, Screen.width * 0.42f);
+            Rect panel = new Rect(18f, Screen.height - 154f, width, 128f);
+            GUI.Box(panel, "EMERGENCY MEDICAL SERVICE");
+            GUILayout.BeginArea(new Rect(panel.x + 10f, panel.y + 28f, panel.width - 20f, panel.height - 34f));
+            GUILayout.Label(status + " | Health " + patient.Health + "%");
+            if (state == ResponseState.Idle)
+            {
+                if (GUILayout.Button("CALL AMBULANCE", GUILayout.Height(42f)))
+                    if (!RequestAmbulance()) status = "Ambulance request unavailable";
+            }
+            else if (state == ResponseState.ReadyForPickup)
+            {
+                bool stopped = vehicle == null || vehicle.SpeedKph <= 3f;
+                GUI.enabled = stopped;
+                if (GUILayout.Button("LOAD PATIENT - GO TO HOSPITAL", GUILayout.Height(42f)))
+                {
+                    if (vehicle != null) vehicle.SetTrafficStop(true);
+                    state = ResponseState.Transporting;
+                    status = "Patient loaded - ambulance taking you to " + destination.HospitalName;
+                }
+                GUI.enabled = true;
+                if (!stopped) GUILayout.Label("Stop your car before boarding the ambulance");
+            }
+            GUILayout.EndArea();
+        }
+
+        private void CompleteHospitalTransfer()
+        {
+            bool treated = destination.ReceiveAmbulance(patient);
+            if (vehicle != null) vehicle.SetTrafficStop(false);
+            status = treated ? "Hospital arrival - emergency triage completed" : "Hospital arrival - doctor checkup required";
+            state = ResponseState.Idle;
+            if (siren != null) siren.Stop();
+            if (ambulance != null) Destroy(ambulance.gameObject);
+            ambulance = null;
+            destination = null;
+        }
+
+        private void OnDestroy()
+        {
+            if (siren != null && siren.clip != null) Destroy(siren.clip);
+        }
+    }
+}
