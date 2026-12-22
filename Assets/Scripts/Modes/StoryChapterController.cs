@@ -13,30 +13,35 @@ namespace PakistanStreetRacing
 
         public int CompletedChapters => completedChapters;
         public bool IsStarted => chapterStarted;
-        public bool CanStart => !IsComplete && !chapterStarted && race != null && progression != null &&
-            !race.IsRunning && race.CareerRewardsEnabled && progression.UnlockedChapter >= Current.chapter;
-        public bool IsComplete => completedChapters >= StoryChapterCatalog.Chapters.Length;
-        public StoryChapterDefinition Current => StoryChapterCatalog.Get(completedChapters);
-        public string IntroLine => IsComplete ? "Your name is known across Pakistan." : Current.introLine;
+        public bool CanStart => HasValidCatalog && !IsComplete && Current != null && !chapterStarted &&
+            race != null && progression != null && !race.IsRunning && race.CareerRewardsEnabled &&
+            progression.UnlockedChapter >= Current.chapter;
+        private bool HasValidCatalog => StoryChapterCatalog.ValidateCatalog(out _);
+        public bool IsComplete => !HasValidCatalog || completedChapters >= StoryChapterCatalog.Chapters.Length;
+        public StoryChapterDefinition Current => HasValidCatalog && !IsComplete
+            ? StoryChapterCatalog.Get(completedChapters) : null;
+        public string IntroLine => IsComplete ? "Your name is known across Pakistan." : Current != null ? Current.introLine : "Story data unavailable.";
         public string OutroLine => completedChapters <= 0 ? string.Empty : StoryChapterCatalog.Get(completedChapters - 1).outroLine;
-        public string RivalName => IsComplete ? "National Champion" : Current.rivalName;
-        public string EventType => IsComplete ? "Complete" : Current.eventType;
-        public string Status => IsComplete ? "STORY COMPLETE - PAKISTAN STREET LEGEND" :
+        public string RivalName => IsComplete ? "National Champion" : Current != null ? Current.rivalName : "Unknown";
+        public string EventType => IsComplete ? "Complete" : Current != null ? Current.eventType : "Unavailable";
+        public string Status => !HasValidCatalog ? "STORY DATA UNAVAILABLE" :
+            IsComplete ? "STORY COMPLETE - PAKISTAN STREET LEGEND" :
+            Current == null ? "STORY DATA UNAVAILABLE" :
             chapterStarted ? "MISSION ACTIVE: " + Current.objective : "READY: " + Current.title;
 
         public void Configure(RaceSessionManager raceSession, PlayerProgression playerProgression)
         {
             race = raceSession;
             progression = playerProgression;
-            completedChapters = Mathf.Clamp(PlayerPrefs.GetInt(StoryProgressKey, 0), 0, StoryChapterCatalog.Chapters.Length);
+            int chapterCount = HasValidCatalog ? StoryChapterCatalog.Chapters.Length : 0;
+            completedChapters = Mathf.Clamp(PlayerPrefs.GetInt(StoryProgressKey, 0), 0, chapterCount);
             if (completedChapters > 0 && progression != null)
                 progression.UnlockChapter(Mathf.Min(8, completedChapters + 1));
         }
 
         public bool StartChapter()
         {
-            if (IsComplete || chapterStarted || race == null || progression == null ||
-                race.IsRunning || !race.CareerRewardsEnabled || progression.UnlockedChapter < Current.chapter)
+            if (!CanStart)
                 return false;
             chapterStarted = true;
             chapterRewarded = false;
@@ -50,6 +55,13 @@ namespace PakistanStreetRacing
         {
             if (!chapterStarted || chapterRewarded || race == null || !race.IsFinished) return;
             StoryChapterDefinition chapter = Current;
+            if (chapter == null)
+            {
+                chapterStarted = false;
+                race.SetCareerRewardsEnabled(true);
+                race.SetResultLabel("STORY DATA UNAVAILABLE");
+                return;
+            }
             bool requiresFirstPlace = chapter.eventType == "Street Race" || chapter.eventType == "Circuit" ||
                 chapter.eventType == "Drag" || chapter.eventType == "Championship";
             if (requiresFirstPlace && race.GetRacePosition(race.PlayerTransform) != 1)
