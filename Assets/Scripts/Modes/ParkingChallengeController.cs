@@ -4,7 +4,6 @@ namespace PakistanStreetRacing
 {
     public sealed class ParkingChallengeController : MonoBehaviour
     {
-        private const string RewardClaimedKey = "PSR_Parking_RewardClaimed";
         [SerializeField] private Transform vehicle;
         [SerializeField] private Transform parkingTarget;
         [SerializeField] private float parkingRadius = 2.8f;
@@ -81,12 +80,8 @@ namespace PakistanStreetRacing
             if (holdTime < holdSecondsRequired) return;
             completed = true;
             active = false;
-            if (progression != null && PlayerPrefs.GetInt(RewardClaimedKey, 0) == 0)
-            {
+            if (progression != null)
                 progression.AwardRace(600, 30);
-                PlayerPrefs.SetInt(RewardClaimedKey, 1);
-                PlayerPrefs.Save();
-            }
         }
 
         public void ResetChallenge()
