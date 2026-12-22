@@ -192,27 +192,6 @@ public static class PakistanRoadsideServiceBuilder
         if (pumpHoseMaterial == null) pumpHoseMaterial = CreateSharedMaterial(shader, "PSR Fuel Hose Rubber", new Color(0.025f, 0.028f, 0.03f), 0.01f, 0.18f);
     }
 
-    private static Material CreateSharedMaterial(Shader shader, string materialName, Color color, float metallic, float smoothness)
-    {
-        Material material = new Material(shader) { name = materialName, color = color };
-        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
-        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
-        return material;
-    }
-
-    private static void CreateDetailCube(Transform parent, string objectName, Vector3 localPosition, Vector3 localScale, Material material)
-    {
-        GameObject detail = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        detail.name = objectName;
-        detail.transform.SetParent(parent, false);
-        detail.transform.localPosition = localPosition;
-        detail.transform.localScale = localScale;
-        Renderer renderer = detail.GetComponent<Renderer>();
-        if (renderer != null && material != null) renderer.sharedMaterial = material;
-        Collider collider = detail.GetComponent<Collider>();
-        if (collider != null) Object.DestroyImmediate(collider);
-        GameObjectUtility.SetStaticEditorFlags(detail, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
-    }
     private static void BuildPoliceCheckpoint(PakistanCityDefinition city)
     {
         // Checkpoint is on the arterial away from the city-centre crossroads.
@@ -342,6 +321,7 @@ public static class PakistanRoadsideServiceBuilder
             range.size = new Vector3(29f, 7f, 24f);
             HospitalFacility facility = hospital.AddComponent<HospitalFacility>();
             facility.Configure(city.displayName + " " + names[i], types[i]);
+            BuildHospitalInterior(hospital.transform, i);
             CreateLabel("Hospital Sign", position + Vector3.up * 7f, i == 0 ? "GOVT HOSPITAL - EMERGENCY" : "PRIVATE HOSPITAL - 24/7");
             for (int wing = -1; wing <= 1; wing += 2)
             {
@@ -361,6 +341,50 @@ public static class PakistanRoadsideServiceBuilder
             Collider emergencyCollider = emergency.GetComponent<Collider>();
             if (emergencyCollider != null) Object.DestroyImmediate(emergencyCollider);
         }
+    }
+
+
+    private static void BuildHospitalInterior(Transform hospital, int variant)
+    {
+        // Compact, readable interior props inside the generated hospital shell.
+        Color wall = variant == 0 ? new Color(0.82f, 0.86f, 0.82f) : new Color(0.78f, 0.84f, 0.9f);
+        Color bed = new Color(0.86f, 0.9f, 0.91f);
+        CreateInteriorCube(hospital, "Hospital Reception Counter", new Vector3(-7f, -1.15f, -5.4f),
+            new Vector3(5.2f, 1.2f, 1.1f), new Color(0.48f, 0.55f, 0.59f));
+        CreateInteriorCube(hospital, "Emergency Ward Partition", new Vector3(0f, -0.05f, 1.7f),
+            new Vector3(0.18f, 5.2f, 7.5f), wall);
+        CreateInteriorCube(hospital, "Operating Theatre Partition", new Vector3(6.8f, -0.05f, 1.7f),
+            new Vector3(0.18f, 5.2f, 7.5f), wall);
+        for (int i = 0; i < 2; i++)
+        {
+            float z = -2.8f + i * 4.5f;
+            CreateInteriorCube(hospital, "Emergency Patient Bed " + (i + 1), new Vector3(-4.1f, -1.25f, z),
+                new Vector3(2.1f, 0.35f, 3.4f), bed);
+            CreateInteriorCube(hospital, "Patient Bed Headboard " + (i + 1), new Vector3(-4.1f, -0.85f, z + 1.65f),
+                new Vector3(2.1f, 0.85f, 0.12f), new Color(0.45f, 0.58f, 0.62f));
+            for (int leg = -1; leg <= 1; leg += 2)
+                CreateInteriorCube(hospital, "Bed Leg", new Vector3(-4.1f + leg * 0.82f, -2.05f, z),
+                    new Vector3(0.12f, 1.25f, 0.12f), new Color(0.3f, 0.34f, 0.36f));
+        }
+        CreateInteriorCube(hospital, "Operating Theatre Table", new Vector3(7.7f, -1.2f, -1.5f),
+            new Vector3(2.5f, 0.38f, 3.2f), new Color(0.72f, 0.78f, 0.8f));
+        CreateInteriorCube(hospital, "Operating Theatre Lamp", new Vector3(7.7f, 2.05f, -1.5f),
+            new Vector3(1.3f, 0.18f, 1.3f), new Color(0.86f, 0.9f, 0.72f));
+        CreateInteriorCube(hospital, "Emergency Cross Sign", new Vector3(-7f, 2.2f, 5.8f),
+            new Vector3(1.8f, 0.2f, 0.45f), new Color(0.78f, 0.08f, 0.08f));
+    }
+
+    private static void CreateInteriorCube(Transform parent, string label, Vector3 localPosition, Vector3 scale, Color color)
+    {
+        GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        part.name = label;
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = localPosition;
+        part.transform.localScale = scale;
+        SetColor(part, color);
+        Collider collider = part.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
+        GameObjectUtility.SetStaticEditorFlags(part, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
     }
 
     private static void BuildTollPlaza(PakistanCityDefinition city)
