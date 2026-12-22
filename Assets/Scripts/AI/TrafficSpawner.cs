@@ -17,6 +17,8 @@ namespace PakistanStreetRacing
         private bool hasStarted;
         [SerializeField, Min(0.5f)] private float spawnVehicleClearanceRadius = 3.8f;
         private readonly Collider[] spawnOverlaps = new Collider[24];
+        private int skippedSpawnCount;
+        public int SkippedSpawnCount => skippedSpawnCount;
 
         private void Awake() { NormalizeSettings(); }
 
@@ -68,8 +70,11 @@ namespace PakistanStreetRacing
             {
                 Vector3 spawnPosition;
                 Quaternion spawnRotation;
-                if (!TryGetSpawnPose(i * spawnSpacing, out spawnPosition, out spawnRotation)) break;
-                if (!IsVehicleSpawnClear(spawnPosition)) continue;
+                if (!TryFindClearSpawnPose(i * spawnSpacing, out spawnPosition, out spawnRotation))
+                {
+                    skippedSpawnCount++;
+                    continue;
+                }
                 GameObject car = i < spawned.Count ? spawned[i] : null;
                 if (car == null)
                 {
@@ -88,6 +93,25 @@ namespace PakistanStreetRacing
             }
         }
 
+
+
+        private bool TryFindClearSpawnPose(float preferredDistance, out Vector3 position, out Quaternion rotation)
+        {
+            position = transform.position;
+            rotation = transform.rotation;
+            // Check the nominal route slot first, then nearby half-spacing alternatives.
+            // Every accepted spawn is activated before the next query, so the overlap
+            // test also reserves space against vehicles spawned earlier in this batch.
+            float[] offsets = { 0f, 0.5f, -0.5f, 1f, -1f, 1.5f, -1.5f };
+            for (int i = 0; i < offsets.Length; i++)
+            {
+                float candidateDistance = preferredDistance + offsets[i] * spawnSpacing;
+                if (candidateDistance < 0f && !loopRoute) continue;
+                if (!TryGetSpawnPose(candidateDistance, out position, out rotation)) continue;
+                if (IsVehicleSpawnClear(position)) return true;
+            }
+            return false;
+        }
 
         private bool IsVehicleSpawnClear(Vector3 position)
         {
