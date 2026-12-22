@@ -660,3 +660,8 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 ## Per-vehicle condition persistence pass
 
 Vehicle switching now saves the outgoing vehicle's body condition, tyre condition, oil health, odometer, coolant health and engine temperature before loading the selected vehicle's stored values. Engine temperature is stored per vehicle and clamped to the supported 20–130 C range on load. The switch path reapplies handling immediately after loading, preventing the previous vehicle's degraded handling from leaking into the newly selected vehicle. Regression coverage is included in `tests/test_vehicle_electrical_persistence.py`. This is local PlayerPrefs persistence; cloud sync and Unity runtime verification remain separate work.
+
+
+## Vehicle handling-assist pass
+
+The arcade vehicle controller now scales lateral grip progressively with speed and adds configurable yaw-rate damping to reduce unwanted spin at speed. Handbrake use reduces the yaw assist so controlled drift rotation remains possible. These are arcade handling assists, not a wheel-by-wheel ABS/traction-control simulation. Values are serialized and clamped in the Unity Editor validation path. The regression contract is in `tests/test_vehicle_handling_assists.py`. Actual handling balance still requires Unity Play Mode and device testing with the final vehicle prefabs.
