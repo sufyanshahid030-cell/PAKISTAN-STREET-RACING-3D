@@ -136,3 +136,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source safety: AI lane-return checks both lateral clearance and the forward-diagonal merge corridor before moving back toward its route lane, helping avoid merging into traffic approaching from behind/alongside in the destination lane.
 
 - [x] Source safety: AI forward obstacle sensing now expands with current speed and reaction/stopping margin (bounded to 200 m), so the speed-aware braking model is not limited by the old fixed 9 m cast range.
+
+- [x] Source safety: AI obstacle avoidance now checks both lateral clearance and the forward-diagonal entry corridor on each candidate side before changing lanes, avoiding a merge into a vehicle just ahead of the flank probe.
