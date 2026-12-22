@@ -577,6 +577,30 @@ if road_signage_path.is_file():
 else:
     errors.append("missing verified-distance road signage contract")
 
+
+# Road signage runtime must track measured route chainage and render actual sign geometry.
+route_tracker_path = root / "Assets/Scripts/World/PakistanRouteProgressTracker.cs"
+if route_tracker_path.is_file():
+    route_tracker = route_tracker_path.read_text(encoding="utf-8")
+    for token in ("RouteProgressKm", "OffRouteDistanceMeters", "Vector3.Dot",
+                  "Mathf.Lerp(cumulativeRoadKm[i], cumulativeRoadKm[i + 1], t)",
+                  "IsProfileValid", "routeProgressKm = bestKm"):
+        if token not in route_tracker:
+            errors.append(f"route progress tracker is missing: {token}")
+else:
+    errors.append("missing measured route progress tracker")
+
+sign_renderer_path = root / "Assets/Scripts/World/PakistanRoadsideSignageRenderer.cs"
+if sign_renderer_path.is_file():
+    sign_renderer = sign_renderer_path.read_text(encoding="utf-8")
+    for token in ("BuildBoard", "CreatePart", "CreateText", "routeDistanceHud.text",
+                  "BoardPlacement", "routeChainageKm", "PakistanRouteProgressTracker",
+                  "ROUTE DATA UNAVAILABLE", "ARRIVED"):
+        if token not in sign_renderer:
+            errors.append(f"roadside sign renderer is missing: {token}")
+else:
+    errors.append("missing roadside sign renderer")
+
 # Race-session registration is owned by the race manager, not the AI driver source.
 race_manager_path = root / "Assets/Scripts/Racing/RaceSessionManager.cs"
 if race_manager_path.is_file():
