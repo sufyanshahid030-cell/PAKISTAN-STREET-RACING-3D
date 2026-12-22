@@ -131,3 +131,9 @@ The player progression profile has an always-on unlimited-cash mode: the cash di
 - Photo composition switches the follow camera to a wide scenic framing or a front-facing selfie framing; the return-camera action restores the normal player follow view.
 - Captures are written as PNG files under Unity `Application.persistentDataPath` on the device. They are app-private files at this stage; automatic export to the Android gallery/share sheet is not yet integrated.
 - This controller does not create new high-detail scenic art by itself. Final scenic destinations, authored viewpoints, terrain/landmark dressing and photo testing in all nine generated city scenes remain dependent on Unity scene generation and runtime validation.
+
+
+## Scenic tour stops in all nine city hubs
+
+- Every generated city now receives three procedural scenic tour stops, each with a marked visitor parking bay, viewing deck, benches, trees and a clearly named photo-point sign based on that city's existing landmark catalog.
+- This is a shared baseline so the Tour Mode experience is not limited to Sahiwal. The current structures are greybox placeholders placed algorithmically inside each city footprint; they are not surveyed real-world viewpoints, and their final road access, collision clearance, scenery art and photo framing still require Unity scene and device testing.
