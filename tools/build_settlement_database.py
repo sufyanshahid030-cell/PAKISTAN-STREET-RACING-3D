@@ -33,10 +33,12 @@ def classify(kind: str, name: str) -> str:
         return "city"
     if "town" in value or "municipal committee" in value or "tehsil" in value:
         return "town"
-    if "hamlet" in value or "village" in value or "mouza" in value or "chak" in value or "deh" in value:
+    if any(token in value for token in ("hamlet", "village", "mouza", "chak", "deh", "killi", "basti")):
         return "village"
-    if "junction" in value or "adda" in value or "mor" in value or "bridge" in value:
+    if any(token in value for token in ("junction", "adda", "mor", "bridge", "interchange")):
         return "junction"
+    if any(token in value for token in ("suburb", "neighbourhood", "neighborhood", "locality", "quarter", "isolated_dwelling")):
+        return "settlement"
     return "settlement"
 
 def valid_coord(lat, lon):
