@@ -372,7 +372,7 @@ def test_ambulance_dispatch_drives_from_hospital_to_player_before_pickup():
     ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
     request = ambulance[ambulance.index("public bool RequestAmbulance()"):
                         ambulance.index("private void SpawnAmbulance()")]
-    assert "BuildRoadPath(GetHospitalAccessPoint(candidate), transform.position) in request
+    assert "BuildRoadPath(GetHospitalAccessPoint(candidate), transform.position)" in request
     assert "SpawnAmbulance();" in request
     assert "state = ResponseState.Responding" in request
     assert "state = ResponseState.ReadyForPickup" in ambulance
