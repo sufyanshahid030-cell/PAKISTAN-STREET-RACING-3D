@@ -36,19 +36,61 @@ namespace PakistanStreetRacing
         [SerializeField] private string shopName = "Local General Store";
         [SerializeField] private RoadsideShopCategory category;
         [SerializeField] private RoadsideShopProduct[] products = Array.Empty<RoadsideShopProduct>();
+        private bool stockLoaded;
         public string ShopName => shopName;
         public RoadsideShopCategory Category => category;
-        public IReadOnlyList<RoadsideShopProduct> Products => products ?? Array.Empty<RoadsideShopProduct>();
+        public IReadOnlyList<RoadsideShopProduct> Products
+        {
+            get { EnsureStockLoaded(); return products ?? Array.Empty<RoadsideShopProduct>(); }
+        }
 
         public void Configure(string displayName, RoadsideShopCategory shopCategory, RoadsideShopProduct[] stockList)
         {
             shopName = string.IsNullOrWhiteSpace(displayName) ? "Local Shop" : displayName;
             category = shopCategory;
             products = stockList ?? Array.Empty<RoadsideShopProduct>();
+            stockLoaded = false;
+            EnsureStockLoaded();
+        }
+
+        private void EnsureStockLoaded()
+        {
+            if (stockLoaded || products == null) return;
+            for (int i = 0; i < products.Length; i++)
+            {
+                RoadsideShopProduct product = products[i];
+                if (product == null || string.IsNullOrWhiteSpace(product.itemId)) continue;
+                string key = StockKey(product.itemId);
+                if (PlayerPrefs.HasKey(key))
+                    product.stock = Mathf.Max(0, PlayerPrefs.GetInt(key, product.stock));
+                else
+                    PlayerPrefs.SetInt(key, Mathf.Max(0, product.stock));
+            }
+            PlayerPrefs.Save();
+            stockLoaded = true;
+        }
+
+        private string StockKey(string itemId)
+        {
+            Vector3 p = transform.position;
+            string identity = shopName + "|" + category + "|" +
+                Mathf.RoundToInt(p.x * 10f) + "|" + Mathf.RoundToInt(p.y * 10f) + "|" +
+                Mathf.RoundToInt(p.z * 10f) + "|" + itemId;
+            unchecked
+            {
+                uint hash = 2166136261;
+                for (int i = 0; i < identity.Length; i++)
+                {
+                    hash ^= identity[i];
+                    hash *= 16777619;
+                }
+                return "PSR_ShopStock_" + hash.ToString("X8");
+            }
         }
 
         public bool TryBuy(int productIndex, PlayerProgression progression, PlayerRoadsideInventory inventory)
         {
+            EnsureStockLoaded();
             if (progression == null || inventory == null || products == null ||
                 productIndex < 0 || productIndex >= products.Length) return false;
             RoadsideShopProduct product = products[productIndex];
@@ -58,6 +100,8 @@ namespace PakistanStreetRacing
             if (!progression.TrySpendCash(product.price)) return false;
             inventory.Add(product.itemId, 1);
             product.stock--;
+            PlayerPrefs.SetInt(StockKey(product.itemId), product.stock);
+            PlayerPrefs.Save();
             return true;
         }
 
