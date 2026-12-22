@@ -28,7 +28,7 @@ checks = {
         "roster[i].vehicleId.Trim().Length > 64", "roster[i].paintIndex > 19",
         "roster[i].pingMilliseconds > 9999", "finishingPosition <= 8",
         "!float.IsNaN(finishTimeSeconds)", "!float.IsInfinity(finishTimeSeconds)",
-        "settings.roomCode = settings.roomCode.Trim()", "settings.trackId = settings.trackId.Trim()", "public static bool IsValidRoomCode", "private bool RecoverableError", "At least two confirmed players are required.", "Every player must be ready before the race starts.", "char.IsLetterOrDigit(code[i])", "settings.roomCode = settings.roomCode.Trim().ToUpperInvariant()", "!MultiplayerRoomSettings.IsValidRoomCode(code)",
+        "roomSnapshot.roomCode = roomSnapshot.roomCode.Trim()", "roomSnapshot.trackId = roomSnapshot.trackId.Trim()", "public static bool IsValidRoomCode", "private bool RecoverableError", "At least two confirmed players are required.", "Every player must be ready before the race starts.", "char.IsLetterOrDigit(code[i])", "roomSnapshot.roomCode = roomSnapshot.roomCode.Trim().ToUpperInvariant()", "!MultiplayerRoomSettings.IsValidRoomCode(code)",
         'localVehicleId = "pk-061"', 'Mathf.Clamp(localPaintIndex, 0, 19)', 'safeName.Substring(0, 24)', 'safeVehicleId.Substring(0, 64)', 'vehicleId = safeVehicleId', 'paintIndex = Mathf.Clamp(localPaintIndex, 0, 19)'
     ),
     "rules": ("Network modes must not award offline career progress", "IsPlayableOffline"),
@@ -41,6 +41,14 @@ for key, tokens in checks.items():
                 errors.append(f"{key} missing contract: {token}")
 
 if "session" in src:
+    session = src["session"]
+    for token in ("MultiplayerRoomSettings roomSnapshot = new MultiplayerRoomSettings",
+                  "roomCode = settings.roomCode", "trackId = settings.trackId",
+                  "maxPlayers = settings.maxPlayers", "laps = settings.laps",
+                  "isPrivate = settings.isPrivate", "transport.CreateRoom(roomSnapshot, out error)",
+                  "CurrentRoom = roomSnapshot"):
+        if token not in session:
+            errors.append(f"room settings snapshot missing protection: {token}")
     if "players.Count < 2" not in src["session"]:
         errors.append("race start must require at least two players")
     if "if (!players[i].isReady)" not in src["session"]:
