@@ -132,3 +132,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source safety: AI stuck recovery checks rear clearance before reversing and re-checks every physics step, cancelling reverse and braking if a vehicle or obstacle enters the rear path; source validators cover the guard and saturated-cast fallback.
 
 - [x] Source safety: AI lane-return merges now probe the adjacent space toward the route centre and hold the offset until minimum clearance is available, preventing a post-overtake sideswipe into occupied traffic.
+
+- [x] Source safety: AI lane-return checks both lateral clearance and the forward-diagonal merge corridor before moving back toward its route lane, helping avoid merging into traffic approaching from behind/alongside in the destination lane.
