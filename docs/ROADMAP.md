@@ -110,3 +110,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: police pursuit caches the player's Rigidbody at configuration, validates chase targets before starting and during physics updates, and deactivates pooled police vehicles if the target disappears or the controller is disabled; chase tuning is normalized in the Inspector.
 
 - [x] Source: junction occupancy prunes destroyed/disabled AI references from overlap tracking without per-frame collection allocation; disabled AI colliders cannot re-enter the priority queue, and priority timing is normalized in the Inspector.
+
+- [x] Source: traffic-spawner count/spacing values normalize in Inspector and runtime; police chase deactivates the previous roster before reconfiguration/restart and aborts safely if its configured police-body roster becomes inconsistent.
