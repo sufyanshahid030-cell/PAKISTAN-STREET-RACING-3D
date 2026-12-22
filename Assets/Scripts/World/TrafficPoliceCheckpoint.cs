@@ -93,6 +93,19 @@ namespace PakistanStreetRacing
             }
         }
 
+        public void ResetAfterRelease()
+        {
+            if (vehicle != null) vehicle.SetTrafficStop(false);
+            vehicle = null;
+            documents = null;
+            progression = null;
+            stoppedTimer = 0f;
+            fineProcessed = false;
+            released = false;
+            evaded = false;
+            Status = "Police checkpoint ahead";
+        }
+
         private void OnTriggerExit(Collider other)
         {
             ArcadeVehicleController found = other.GetComponentInParent<ArcadeVehicleController>();
