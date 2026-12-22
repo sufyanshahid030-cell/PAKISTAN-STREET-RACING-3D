@@ -1015,3 +1015,28 @@ def test_hospital_does_not_replace_another_admitted_patient():
     assert "patient == null || patient == found" in enter
     exit_method = hospital[hospital.index("private void OnTriggerExit"):hospital.index("private void EnsureAdmission")]
     assert "!patient.IsHospitalized" in exit_method
+
+
+def test_police_case_ledger_persists_bounded_booking_and_release_history():
+    ledger = read("Assets/Scripts/World/PoliceCaseLedger.cs")
+    assert "StorageKey = \"PSR_POLICE_CASE_LEDGER_V1\"" in ledger
+    assert "MaximumCases = 50" in ledger
+    assert "PlayerPrefs.SetString(StorageKey, JsonUtility.ToJson(Store))" in ledger
+    assert "public static int Register(" in ledger
+    assert "public static bool Close(" in ledger
+    assert "openedAt = DateTime.Now.ToString" in ledger
+    assert "closedAt = DateTime.Now.ToString" in ledger
+
+
+def test_police_station_registers_and_closes_persistent_case_records():
+    station = read("Assets/Scripts/World/PoliceStationFacility.cs")
+    assert "PoliceCaseLedger.Register(StationName, StationType.ToString())" in station
+    assert "PoliceCaseLedger.Close(caseNumber" in station
+    assert "nextCaseNumber" not in station
+
+
+def test_on_foot_police_station_hud_shows_saved_case_history():
+    hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert "SAVED POLICE CASES:" in hud
+    assert "PoliceCaseLedger.Latest" in hud
+    assert "LATEST CASE #" in hud
