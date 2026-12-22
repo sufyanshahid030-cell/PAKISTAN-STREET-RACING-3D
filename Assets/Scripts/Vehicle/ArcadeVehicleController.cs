@@ -124,7 +124,7 @@ namespace PakistanStreetRacing
                     // Do not let one braking tick reverse the car's planar velocity.
                     float stopForce = planarSpeed * body.mass / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
                     float appliedBrakeForce = Mathf.Min(brakeInputStrength * brakeStrength, stopForce);
-                    body.AddForce(-planarVelocity.normalized * appliedBrakeForce * bodyConditionMultiplier * tyreConditionMultiplier, ForceMode.Force);
+                    body.AddForce(-planarVelocity.normalized * appliedBrakeForce * bodyConditionMultiplier * tyreConditionMultiplier * WeatherController.GlobalGripMultiplier, ForceMode.Force);
                 }
             }
             else if (throttleInput > 0f && planarSpeed < speedLimit && (engine == null || engine.CanDrive))
@@ -144,7 +144,7 @@ namespace PakistanStreetRacing
                 body.velocity = planarVelocity.normalized * speedLimit + verticalVelocity;
             }
             float speedGrip = Mathf.Lerp(1f, highSpeedGripScale, NormalizedSpeed);
-            float grip = (handbrake ? handbrakeGrip : lateralGrip) * tyreConditionMultiplier * speedGrip;
+            float grip = (handbrake ? handbrakeGrip : lateralGrip) * tyreConditionMultiplier * speedGrip * WeatherController.GlobalGripMultiplier;
             Vector3 localVelocity = transform.InverseTransformDirection(body.velocity);
             body.AddForce(-transform.right * (localVelocity.x * grip), ForceMode.Acceleration);
 
