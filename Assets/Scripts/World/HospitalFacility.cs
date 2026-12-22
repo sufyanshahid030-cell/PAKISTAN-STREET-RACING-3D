@@ -33,6 +33,8 @@ namespace PakistanStreetRacing
         public bool IsRecovering => recoveryInProgress;
         public bool IsBusy => operationInProgress || recoveryInProgress;
         public bool CanDischarge => patient != null && !IsBusy && patient.IsFullyRecovered;
+        public bool CanAcceptAmbulance(PlayerMedicalProfile arrivingPatient) =>
+            arrivingPatient != null && !IsBusy && (patient == null || patient == arrivingPatient);
         public string HospitalName { get; private set; } = "Pakistan Hospital";
         public HospitalType Type => hospitalType;
         public string Status => patient == null ? "Park and enter hospital area" :
