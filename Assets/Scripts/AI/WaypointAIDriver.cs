@@ -9,6 +9,8 @@ namespace PakistanStreetRacing
         [SerializeField] private float reachDistance = 7f;
         [SerializeField] private float cruiseThrottle = 0.72f;
         [SerializeField] private float cornerBrake = 0.25f;
+        [SerializeField, Range(0f, 1f)] private float cornerThrottle = 0.38f;
+        [SerializeField, Min(10f)] private float fullCornerAngle = 65f;
         [SerializeField] private float steeringSensitivity = 1.8f;
         [SerializeField, Range(0.2f, 1f)] private float obstacleCrawlThrottle = 0.28f;
         [SerializeField, Min(0f)] private float obstacleBrakeStrength = 0.55f;
@@ -61,6 +63,8 @@ namespace PakistanStreetRacing
             reachDistance = SafeFinite(reachDistance, 7f, 0.5f, 100f);
             cruiseThrottle = SafeFinite(cruiseThrottle, 0.72f, 0f, 1f);
             cornerBrake = SafeFinite(cornerBrake, 0.25f, 0f, 1f);
+            cornerThrottle = SafeFinite(cornerThrottle, 0.38f, 0f, 1f);
+            fullCornerAngle = SafeFinite(fullCornerAngle, 65f, 10f, 120f);
             steeringSensitivity = SafeFinite(steeringSensitivity, 1.8f, 0.1f, 5f);
             obstacleCrawlThrottle = SafeFinite(obstacleCrawlThrottle, 0.28f, 0.05f, 1f);
             obstacleBrakeStrength = SafeFinite(obstacleBrakeStrength, 0.55f, 0f, 1f);
@@ -237,9 +241,14 @@ namespace PakistanStreetRacing
 
             float angle = Mathf.Atan2(localTarget.x, Mathf.Max(0.1f, localTarget.z)) * Mathf.Rad2Deg;
             float steer = Mathf.Clamp(angle / 55f * steeringSensitivity, -1f, 1f);
-            float brake = Mathf.Abs(angle) > 48f ? cornerBrake : 0f;
+            // Scale corner speed continuously with turn severity instead of
+            // waiting for one fixed steering-angle threshold before braking.
+            float cornerSeverity = Mathf.Clamp01(Mathf.Abs(angle) / fullCornerAngle);
+            float cornerThrottleTarget = Mathf.Lerp(cruiseThrottle, cornerThrottle, cornerSeverity);
+            float brake = cornerSeverity > 0.55f
+                ? cornerBrake * Mathf.InverseLerp(0.55f, 1f, cornerSeverity) : 0f;
             vehicle.SetSteering(steer);
-            vehicle.SetThrottle(brake > 0f ? 0.35f : cruiseThrottle);
+            vehicle.SetThrottle(cornerThrottleTarget);
             vehicle.SetBrake(brake);
         }
 
