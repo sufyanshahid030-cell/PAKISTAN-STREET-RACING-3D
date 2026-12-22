@@ -7,6 +7,7 @@ namespace PakistanStreetRacing
     {
         private const string SelectedKey = "PSR_Garage_SelectedVehicle";
         private const string PaintKey = "PSR_Garage_SelectedPaint";
+        private const string VehiclePaintPrefix = "PSR_Garage_Paint_";
         private const string OwnedPrefix = "PSR_Garage_Owned_";
         [SerializeField] private ArcadeVehicleController vehicleController;
         [SerializeField] private Renderer[] paintRenderers;
@@ -29,15 +30,15 @@ namespace PakistanStreetRacing
         {
             paintBlock = new MaterialPropertyBlock();
             selectedVehicleIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedKey, 60), 0, GarageCatalog.VehicleCount - 1);
-            selectedPaintIndex = Mathf.Clamp(PlayerPrefs.GetInt(PaintKey, 0), 0, GarageCatalog.Paints.Length - 1);
             if (carVisual == null) carVisual = GetComponent<ProceduralCarVisual>();
             if (progression == null) progression = GetComponent<PlayerProgression>();
             if (upgrades == null) upgrades = GetComponent<VehicleUpgradeSystem>();
             if (!PlayerPrefs.HasKey(OwnedPrefix + GarageCatalog.GetVehicle(0).id))
                 PlayerPrefs.SetInt(OwnedPrefix + GarageCatalog.GetVehicle(0).id, 1);
             if (!IsOwned(selectedVehicleIndex)) selectedVehicleIndex = 60;
+            LoadPaintForSelectedVehicle();
             if (PlayerPrefs.GetInt(SelectedKey, -1) != selectedVehicleIndex) PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
-            if (PlayerPrefs.GetInt(PaintKey, -1) != selectedPaintIndex) PlayerPrefs.SetInt(PaintKey, selectedPaintIndex);
+            PlayerPrefs.SetInt(PaintKey, selectedPaintIndex);
             PlayerPrefs.Save();
             ApplySelection();
         }
@@ -48,6 +49,7 @@ namespace PakistanStreetRacing
         public void SelectVehicle(int index)
         {
             selectedVehicleIndex = (index % GarageCatalog.VehicleCount + GarageCatalog.VehicleCount) % GarageCatalog.VehicleCount;
+            LoadPaintForSelectedVehicle();
             if (IsOwned(selectedVehicleIndex))
             {
                 PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
@@ -63,7 +65,7 @@ namespace PakistanStreetRacing
             if (IsOwned(selectedVehicleIndex)) return true;
             if (progression == null || !progression.TryPurchaseUnlock(data.unlockCost, OwnedPrefix + data.id)) return false;
             PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
-            PlayerPrefs.Save();
+            SaveSelectedPaint();
             ApplySelection();
             return true;
         }
@@ -102,8 +104,7 @@ namespace PakistanStreetRacing
         public void SelectPaint(int index)
         {
             selectedPaintIndex = (index % GarageCatalog.Paints.Length + GarageCatalog.Paints.Length) % GarageCatalog.Paints.Length;
-            PlayerPrefs.SetInt(PaintKey, selectedPaintIndex);
-            PlayerPrefs.Save();
+            SaveSelectedPaint();
             ApplyPaint();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
         }
@@ -116,6 +117,26 @@ namespace PakistanStreetRacing
             if (progression == null) progression = GetComponent<PlayerProgression>();
             if (upgrades == null) upgrades = GetComponent<VehicleUpgradeSystem>();
             ApplySelection();
+        }
+
+        private void LoadPaintForSelectedVehicle()
+        {
+            string key = VehiclePaintPrefix + SelectedVehicle.id;
+            int fallback = PlayerPrefs.GetInt(PaintKey, 0);
+            selectedPaintIndex = Mathf.Clamp(PlayerPrefs.GetInt(key, fallback), 0, GarageCatalog.Paints.Length - 1);
+            if (!PlayerPrefs.HasKey(key))
+            {
+                PlayerPrefs.SetInt(key, selectedPaintIndex);
+                PlayerPrefs.Save();
+            }
+        }
+
+        private void SaveSelectedPaint()
+        {
+            string key = VehiclePaintPrefix + SelectedVehicle.id;
+            PlayerPrefs.SetInt(key, selectedPaintIndex);
+            PlayerPrefs.SetInt(PaintKey, selectedPaintIndex);
+            PlayerPrefs.Save();
         }
 
         private void ApplySelection()
