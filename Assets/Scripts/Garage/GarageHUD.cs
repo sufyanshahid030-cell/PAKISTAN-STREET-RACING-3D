@@ -9,6 +9,8 @@ namespace PakistanStreetRacing
         [SerializeField] private Text vehicleText;
         [SerializeField] private Text paintText;
         [SerializeField] private Text wheelFinishText;
+        [SerializeField] private Text spoilerText;
+        [SerializeField] private InputField plateInput;
         [SerializeField] private Text cashText;
         [SerializeField] private Button buyButton;
         [SerializeField] private Text upgradeText;
@@ -47,12 +49,14 @@ namespace PakistanStreetRacing
         private void OnEnable()
         {
             if (garage != null) garage.SelectionChanged += OnSelectionChanged;
+            if (plateInput != null) plateInput.onEndEdit.AddListener(ApplyPlateInput);
             Refresh();
         }
 
         private void OnDisable()
         {
             if (garage != null) garage.SelectionChanged -= OnSelectionChanged;
+            if (plateInput != null) plateInput.onEndEdit.RemoveListener(ApplyPlateInput);
         }
 
         public void NextVehicle() { if (garage != null) garage.SelectNextVehicle(); }
@@ -61,6 +65,16 @@ namespace PakistanStreetRacing
         public void NextWheelFinish() { if (garage != null) garage.SelectWheelFinish(garage.SelectedWheelFinishIndex + 1); }
 
         public void BindWheelFinishText(Text label) { wheelFinishText = label; Refresh(); }
+        public void BindSpoilerText(Text label) { spoilerText = label; Refresh(); }
+        public void BindPlateInput(InputField field)
+        {
+            if (plateInput != null) plateInput.onEndEdit.RemoveListener(ApplyPlateInput);
+            plateInput = field;
+            if (plateInput != null) plateInput.onEndEdit.AddListener(ApplyPlateInput);
+            Refresh();
+        }
+        private void ApplyPlateInput(string value) { if (garage != null) garage.SetPlateText(value); }
+        public void NextSpoilerStyle() { if (garage != null) garage.SelectSpoilerStyle(garage.SelectedSpoilerStyle + 1); }
 
         public void BuySelected()
         {
@@ -93,6 +107,8 @@ namespace PakistanStreetRacing
                 vehicleText.text = data.displayName + " | " + data.className + " | " + (garage.SelectedVehicleIndex + 1) + "/" + GarageCatalog.VehicleCount + (owned ? " | OWNED" : " | LOCKED Rs " + data.unlockCost);
             if (paintText != null) paintText.text = "PAINT " + (garage.SelectedPaintIndex + 1) + "/20";
             if (wheelFinishText != null) wheelFinishText.text = "RIMS " + GarageCatalog.WheelFinishNames[garage.SelectedWheelFinishIndex];
+            if (spoilerText != null) spoilerText.text = "SPOILER " + new string[] { "NONE", "LIP", "DUCKTAIL", "GT WING", "RALLY WING" }[garage.SelectedSpoilerStyle];
+            if (plateInput != null && !plateInput.isFocused && plateInput.text != garage.SelectedPlateText) plateInput.text = garage.SelectedPlateText;
             if (cashText != null) cashText.text = "CASH Rs " + garage.Cash;
             if (buyButton != null)
             {
