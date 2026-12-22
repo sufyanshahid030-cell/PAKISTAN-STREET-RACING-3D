@@ -39,6 +39,14 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertIn("suspension.ApplyGarageUpgradeLevel(suspensionLevel)", self.upgrades)
         self.assertIn("case UpgradeType.Suspension: return upgrades.SuspensionLevel(id);", self.selection)
 
+    def test_paint_is_persisted_independently_for_each_vehicle(self):
+        self.assertIn("VehiclePaintPrefix = \\"PSR_Garage_Paint_\\"", self.selection)
+        self.assertIn("LoadPaintForSelectedVehicle();", self.selection)
+        self.assertIn("PlayerPrefs.GetInt(key, fallback)", self.selection)
+        self.assertIn("PlayerPrefs.SetInt(key, selectedPaintIndex)", self.selection)
+        self.assertIn("SaveSelectedPaint();", self.selection)
+        self.assertIn("GarageCatalog.Paints[selectedPaintIndex]", self.selection)
+
     def test_purchase_methods_reject_invalid_or_duplicate_transactions(self):
         self.assertIn("PlayerPrefs.GetInt(ownershipKey, 0) > 0", self.progression)
         self.assertIn("newLevel != Mathf.Max(0, PlayerPrefs.GetInt(upgradeKey, 0)) + 1 || newLevel > 5", self.progression)
