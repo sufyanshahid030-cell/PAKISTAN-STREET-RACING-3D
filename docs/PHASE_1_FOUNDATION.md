@@ -1,13 +1,18 @@
 # Phase 1 — Core Foundation
 
-## Prototype singleton validation
+## Prototype singleton and mode-catalog validation
 
-The generated prototype scene validator now requires exactly one instance of each
-single-instance gameplay coordinator and HUD controller, including the race session,
-main menu, pause/results HUDs, quality/weather managers, garage, career and special-mode
-controllers. This catches duplicate managers that could otherwise cause double event
-subscriptions, conflicting UI updates or ambiguous scene bindings. This remains a
-source-level acceptance rule until Unity scene generation and Play Mode validation run.
+The generated prototype scene validator requires exactly one instance of every
+single-instance gameplay coordinator and HUD controller, including race, menu, pause,
+results, quality, weather, garage, career, story, special-mode and police systems.
+It also validates the 15-entry game-mode catalog before accepting the scene: entries
+must be non-null, unique, complete for the enum, have non-empty labels/descriptions,
+and only Online Race and Private Friend Match may require network service.
+
+The Phase 1 static regression checks enforce these source contracts. These checks do
+not replace running the editor validator on a Unity-generated scene or testing the
+result in Play Mode and on Android hardware.
+
 
 ## Foundation decisions
 - Engine: Unity 6, editor version 6000.0.38f1.
