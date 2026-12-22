@@ -113,3 +113,12 @@ The city-scene generator creates nine district shop shells, two petrol-pump shel
 ### Unlimited player money and toll plazas
 
 The player progression profile has an always-on unlimited-cash mode: the cash display remains at the maximum supported integer value, spending attempts succeed without reducing the balance, and saved profile loads preserve the setting. This is a gameplay convenience setting, not a real-money purchase feature. The city roadside service generator also creates one stylized three-lane toll plaza at the outer arterial approach of every generated city. Each toll checkpoint asks the player to stop, completes a short booth check, processes its configured fee, and releases the vehicle; current generated toll fee is zero while unlimited cash is enabled. These are city-scene greybox toll plazas, not a claim that every real intercity motorway toll point has been mapped or built.
+
+
+## Car showrooms and walkable player
+
+- The city world builder now calls `PakistanCarShowroomBuilder.BuildCity(city)` for each of the nine city scenes.
+- Each generated city receives three separate showroom locations; each showroom has three procedural display cars, name/price signage and a walk-up trigger (27 showrooms and 81 assigned display slots across the nine hubs).
+- Showroom stock is assigned from the 90-entry garage catalog while skipping the two default/starting vehicles; purchases reuse the persistent garage ownership and unlimited-cash transaction. Buying a car selects it for the garage.
+- The prototype player vehicle now receives `PlayerVehicleExitController`: stop the car, exit to a generated third-person human character, walk with the character controller, buy/select showroom vehicles, then use ENTER CAR to return. The follow camera switches targets.
+- Human and showroom visuals are currently procedural greybox models, not finished photorealistic character art or premium dealership interiors. The showroom generator and interaction source require Unity scene generation, compile, Play Mode and Android touch testing; these have not been verified in this environment.
