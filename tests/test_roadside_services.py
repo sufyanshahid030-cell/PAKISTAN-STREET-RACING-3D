@@ -298,6 +298,17 @@ def test_hospitals_generate_receptionist_doctor_nurse_surgeon_and_patient_monito
     assert "Object.DestroyImmediate(collider)" in builder
 
 
+def test_ambulance_requires_authored_road_waypoints_and_rebuilds_hospital_route():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    assert "Transform[] roadWaypoints" in ambulance
+    assert "BuildRoadPath(transform.position, destination.transform.position)" in ambulance
+    assert "roadWaypoints == null || roadWaypoints.Length < 2" in ambulance
+    assert "MoveAlongRoadPath();" in ambulance
+    assert "BuildRoadPath(ambulance.position, destination.transform.position)" in ambulance
+    assert "Ambulance route unavailable - road waypoints must be authored" in ambulance
+    assert "MoveAmbulanceTowards" not in ambulance
+
+
 class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
         test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
@@ -373,4 +384,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_25_hospitals_generate_visible_medical_staff_and_patient_monitor(self):
         test_hospitals_generate_receptionist_doctor_nurse_surgeon_and_patient_monitor()
+
+    def test_source_26_ambulance_uses_authored_road_waypoints_for_pickup_and_hospital_leg(self):
+        test_ambulance_requires_authored_road_waypoints_and_rebuilds_hospital_route()
 
