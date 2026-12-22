@@ -512,3 +512,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 
  
 - Driving HUD now shows live engine temperature and coolant percentage on a separate line below body/tyre condition. It displays an overheating stop warning or low-coolant warning using threshold-based colour changes.
+
+
+### Vehicle engine and radiator-fan audio pass
+- Each ArcadeVehicleController now automatically attaches a VehicleEngineAudio component. It creates procedural looping engine and cooling-fan clips at runtime, avoiding external audio asset dependencies for this prototype pass.
+- Engine pitch/volume respond to vehicle speed, throttle load, overheating and oil wear. Radiator fan pitch/volume respond to engine temperature. Both sources use 3D world-space audio with bounded hearing distances.
+- These are synthesized placeholder tones, not recorded vehicle-specific engine samples. Gear shifts, exhaust pops, starter/crank, idle variations by car model and final audio mixing remain future polish. Check clipping, loop quality, Android speaker/headphone output and performance in Unity/device testing.
