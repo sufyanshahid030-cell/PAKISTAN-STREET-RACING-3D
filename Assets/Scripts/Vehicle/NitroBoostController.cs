@@ -58,7 +58,13 @@ namespace PakistanStreetRacing
             }
         }
 
-        public void SetBoost(bool active) { requested = active; }
+        public void SetBoost(bool active)
+        {
+            // Ignore late UI events while this component or its vehicle is disabled.
+            requested = active && isActiveAndEnabled &&
+                (vehicle == null || vehicle.isActiveAndEnabled);
+            if (!requested) IsBoosting = false;
+        }
 
         private void OnDisable()
         {
