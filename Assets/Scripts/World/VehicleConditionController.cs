@@ -9,11 +9,19 @@ namespace PakistanStreetRacing
         private const string TyrePrefix = "PSR_VehicleTyres_";
         private const string OilPrefix = "PSR_VehicleOil_";
         private const string OdometerPrefix = "PSR_VehicleOdometer_";
+        private const string CoolantPrefix = "PSR_VehicleCoolant_";
         [SerializeField, Range(0f, 100f)] private float bodyHealth = 100f;
         [SerializeField, Range(0f, 100f)] private float tyreHealth = 100f;
         [SerializeField, Range(0f, 100f)] private float oilHealth = 100f;
         [SerializeField, Min(0f)] private float odometerKm;
         [SerializeField, Min(0.001f)] private float oilWearPerKm = 0.02f;
+        [SerializeField, Range(0f, 100f)] private float coolantHealth = 100f;
+        [SerializeField, Range(20f, 130f)] private float engineTemperatureC = 25f;
+        [SerializeField, Min(0f)] private float heatPerSecondAtFullLoad = 2.8f;
+        [SerializeField, Min(0f)] private float coolingPerSecondAtSpeed = 1.4f;
+        [SerializeField, Min(70f)] private float overheatThresholdC = 108f;
+        [SerializeField, Min(0f)] private float overheatDamagePerSecond = 0.12f;
+        private float overheatDamageAccumulator;
         private float unsavedDistanceKm;
         [SerializeField, Min(5f)] private float impactThresholdKph = 18f;
         [SerializeField, Min(0.1f)] private float damagePerKph = 1.15f;
@@ -28,6 +36,10 @@ namespace PakistanStreetRacing
         public float TyreHealth => tyreHealth;
         public float OilHealth => oilHealth;
         public float OdometerKm => odometerKm;
+        public float CoolantHealth => coolantHealth;
+        public float EngineTemperatureC => engineTemperatureC;
+        public bool IsOverheating => engineTemperatureC >= overheatThresholdC;
+        public bool NeedsCoolingService => coolantHealth < 99.99f;
         public bool NeedsOilService => oilHealth < 99.99f;
         public bool HasPuncture => tyreHealth <= 0.01f;
         public bool NeedsRepair => bodyHealth < 99.99f;
@@ -112,6 +124,19 @@ namespace PakistanStreetRacing
             return true;
         }
 
+        public int CoolingSystemQuote() => NeedsCoolingService ? 1400 : 0;
+
+        public bool TryServiceCoolingSystem(PlayerProgression progression)
+        {
+            int quote = CoolingSystemQuote();
+            if (quote <= 0 || progression == null || !progression.TrySpendCash(quote)) return false;
+            coolantHealth = 100f;
+            engineTemperatureC = Mathf.Min(engineTemperatureC, 75f);
+            Save();
+            ApplyHandling();
+            return true;
+        }
+
         public int TyreQuote()
         {
             float missing = 100f - tyreHealth;
@@ -140,7 +165,7 @@ namespace PakistanStreetRacing
 
         public bool TryFullService(PlayerProgression progression)
         {
-            long total = (long)RepairQuote() + TyreQuote() + OilChangeQuote();
+            long total = (long)RepairQuote() + TyreQuote() + OilChangeQuote() + CoolingSystemQuote();
             if (total <= 0 || total > int.MaxValue || progression == null ||
                 !progression.TrySpendCash((int)total)) return false;
             bodyHealth = 100f;
@@ -161,13 +186,39 @@ namespace PakistanStreetRacing
             if (paused) Save();
         }
 
+        private void UpdateEngineCooling()
+        {
+            if (vehicle == null) return;
+            float load = vehicle.EngineLoad01;
+            float speedCooling = Mathf.Clamp01(vehicle.SpeedKph / 90f) * coolingPerSecondAtSpeed;
+            float coolantFactor = Mathf.Lerp(0.25f, 1f, coolantHealth / 100f);
+            float oilFactor = Mathf.Lerp(0.55f, 1f, oilHealth / 100f);
+            float heat = load * heatPerSecondAtFullLoad * (1.15f - coolantFactor * 0.15f) * (1.1f - oilFactor * 0.1f);
+            float cooling = (0.35f + speedCooling + (load < 0.08f ? 1.2f : 0f)) * coolantFactor;
+            engineTemperatureC = Mathf.Clamp(engineTemperatureC + (heat - cooling) * Time.deltaTime, 20f, 130f);
+            if (IsOverheating)
+            {
+                overheatDamageAccumulator += (engineTemperatureC - overheatThresholdC) * overheatDamagePerSecond * Time.deltaTime;
+                if (overheatDamageAccumulator >= 1f)
+                {
+                    float damage = Mathf.Floor(overheatDamageAccumulator);
+                    bodyHealth = Mathf.Max(0f, bodyHealth - damage);
+                    overheatDamageAccumulator -= damage;
+                    Save();
+                }
+            }
+            ApplyHandling();
+        }
+
         private void ApplyHandling()
         {
             if (vehicle == null) return;
             vehicle.ApplyConditionMultipliers(
                 Mathf.Lerp(0.45f, 1f, bodyHealth / 100f),
                 Mathf.Lerp(0.35f, 1f, tyreHealth / 100f));
-            vehicle.ApplyEngineConditionMultiplier(Mathf.Lerp(0.55f, 1f, oilHealth / 100f));
+            float oilFactor = Mathf.Lerp(0.55f, 1f, oilHealth / 100f);
+            float thermalFactor = IsOverheating ? Mathf.Lerp(0.55f, 0.82f, 1f - Mathf.InverseLerp(overheatThresholdC, 130f, engineTemperatureC)) : 1f;
+            vehicle.ApplyEngineConditionMultiplier(oilFactor * thermalFactor);
         }
 
         private void Save()
@@ -176,6 +227,7 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetFloat(TyrePrefix + vehicleId, tyreHealth);
             PlayerPrefs.SetFloat(OilPrefix + vehicleId, oilHealth);
             PlayerPrefs.SetFloat(OdometerPrefix + vehicleId, odometerKm);
+            PlayerPrefs.SetFloat(CoolantPrefix + vehicleId, coolantHealth);
             PlayerPrefs.Save();
         }
     }
