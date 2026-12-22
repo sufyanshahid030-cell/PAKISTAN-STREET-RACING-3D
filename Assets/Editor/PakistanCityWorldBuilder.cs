@@ -94,6 +94,7 @@ public static class PakistanCityWorldBuilder
             Vector3 centre = new Vector3((col - 1) * cell, 0f, (1 - row) * cell);
             BuildDistrict(city, d, centre, cell * 0.72f);
         }
+        PakistanCityVisualDetailBuilder.BuildCity(city);
         PakistanRoadsideServiceBuilder.BuildCity(city);
         PakistanCarShowroomBuilder.BuildCity(city);
         BuildRegionalFeatures(city, half);
