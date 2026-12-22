@@ -196,6 +196,7 @@ namespace PakistanStreetRacing
                 if (fromEnd < endDistance) { endDistance = fromEnd; endIndex = i; }
             }
             if (startIndex < 0 || endIndex < 0 || startIndex == endIndex) return false;
+            if (startDistance > 45f * 45f || endDistance > 45f * 45f) return false;
             int step = endIndex > startIndex ? 1 : -1;
             for (int i = startIndex; ; i += step)
             {
@@ -208,6 +209,8 @@ namespace PakistanStreetRacing
                 activeRoadPath.Clear();
                 return false;
             }
+            if (Vector3.Distance(activeRoadPath[activeRoadPath.Count - 1], end) > 1f)
+                activeRoadPath.Add(end);
             pathIndex = activeRoadPath.Count > 1 ? 1 : 0;
             pathConfigured = true;
             return true;
