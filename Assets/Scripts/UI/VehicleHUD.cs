@@ -71,6 +71,20 @@ namespace PakistanStreetRacing
                 {
                     if (GUI.Button(new Rect(Screen.width - 108f, 112f, 50f, 28f), "G -")) transmission.ShiftDown();
                     if (GUI.Button(new Rect(Screen.width - 54f, 112f, 50f, 28f), "G +")) transmission.ShiftUp();
+                    GUI.color = transmission.IsClutchPressed ? new Color(1f, 0.65f, 0.2f) : Color.white;
+                    if (GUI.Button(new Rect(Screen.width - 205f, 144f, 92f, 28f),
+                        transmission.IsClutchPressed ? "CLUTCH IN" : "CLUTCH"))
+                        transmission.ToggleClutch();
+                    GUI.color = Color.white;
+                    if (GUI.Button(new Rect(Screen.width - 108f, 144f, 50f, 28f), "N"))
+                        transmission.SelectNeutral();
+                    if (GUI.Button(new Rect(Screen.width - 54f, 144f, 50f, 28f), "R"))
+                        transmission.SelectReverse();
+                }
+                if (transmission.IsRevLimiterActive)
+                {
+                    GUI.color = new Color(1f, 0.25f, 0.15f);
+                    GUI.Label(new Rect(Screen.width - 205f, 174f, 205f, 22f), "RPM LIMITER ACTIVE");
                 }
             }
             GUI.color = Color.white;
