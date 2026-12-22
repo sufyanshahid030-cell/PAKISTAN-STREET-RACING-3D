@@ -36,7 +36,9 @@ namespace PakistanStreetRacing
             "Saveable Player Progression",
             "Local Shops and Roadside Businesses",
             "Petrol Stations and Fuel Refilling",
-            "Traffic Police Document Checkpoints",\n            "Three Car Showrooms Per City",\n            "Walkable Human Character and Vehicle Enter/Exit"
+            "Traffic Police Document Checkpoints",
+            "Three Car Showrooms Per City",
+            "Walkable Human Character and Vehicle Enter/Exit"
         };
 
         public static string[] ValidateCatalog()
