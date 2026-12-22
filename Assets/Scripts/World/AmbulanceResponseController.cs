@@ -27,6 +27,8 @@ namespace PakistanStreetRacing
         private TrafficSignalController prioritySignal;
         [SerializeField, Min(1f)] private float pickupRadius = 7f;
         [SerializeField, Min(1f)] private float hospitalArrivalRadius = 9f;
+        [SerializeField, Min(30f)] private float maximumLegSeconds = 420f;
+        private float legElapsed;
         private PlayerMedicalProfile patient;
         private ArcadeVehicleController vehicle;
         private HospitalFacility destination;
@@ -176,15 +178,28 @@ namespace PakistanStreetRacing
             UpdateEmergencyLights();
             if (state == ResponseState.Responding && ambulance != null)
             {
+                legElapsed += Time.deltaTime;
+                if (legElapsed >= maximumLegSeconds)
+                {
+                    ResetDispatch("Ambulance response timed out - road route needs checking");
+                    return;
+                }
                 MoveAlongRoadPath();
                 if (Vector3.Distance(ambulance.position, transform.position) <= pickupRadius)
                 {
                     state = ResponseState.ReadyForPickup;
+                    legElapsed = 0f;
                     status = "Ambulance arrived - stop safely to board";
                 }
             }
             else if (state == ResponseState.Transporting && ambulance != null && destination != null)
             {
+                legElapsed += Time.deltaTime;
+                if (legElapsed >= maximumLegSeconds)
+                {
+                    ResetDispatch("Hospital transport timed out - road route needs checking");
+                    return;
+                }
                 MoveAlongRoadPath();
                 if (pathIndex >= activeRoadPath.Count && Vector3.Distance(ambulance.position, destination.transform.position) <= hospitalArrivalRadius)
                     CompleteHospitalTransfer();
@@ -414,6 +429,7 @@ namespace PakistanStreetRacing
                     {
                         if (vehicle != null) vehicle.SetTrafficStop(true);
                         state = ResponseState.Transporting;
+                        legElapsed = 0f;
                         status = "Patient loaded - ambulance taking you to " + destination.HospitalName;
                     }
                 }
@@ -421,6 +437,16 @@ namespace PakistanStreetRacing
                 if (!stopped) GUILayout.Label("Stop your car before boarding the ambulance");
             }
             GUILayout.EndArea();
+        }
+
+        private void StopSirenAndReleaseClip()
+        {
+            if (siren == null) return;
+            siren.Stop();
+            AudioClip generatedClip = siren.clip;
+            siren.clip = null;
+            if (generatedClip != null) Destroy(generatedClip);
+            siren = null;
         }
 
         private void ResetDispatch(string reason)
@@ -435,7 +461,7 @@ namespace PakistanStreetRacing
             pathConfigured = false;
             pathIndex = 0;
             activeRoadPath.Clear();
-            if (siren != null) siren.Stop();
+            StopSirenAndReleaseClip();
             if (ambulance != null) Destroy(ambulance.gameObject);
             ambulance = null;
             destination = null;
@@ -478,7 +504,7 @@ namespace PakistanStreetRacing
         private void OnDestroy()
         {
             if (prioritySignal != null) prioritySignal.ReleaseEmergencyPriority(this);
-            if (siren != null && siren.clip != null) Destroy(siren.clip);
+            StopSirenAndReleaseClip();
         }
     }
 }
