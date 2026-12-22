@@ -885,9 +885,10 @@ def test_hospital_visit_ledger_persists_bounded_admission_history():
 def test_hospital_records_admission_checkup_treatment_surgery_and_discharge():
     hospital = read("Assets/Scripts/World/HospitalFacility.cs")
     for event_name in ["Admission", "Doctor checkup", "Treatment", "Surgery started",
-                       "Ambulance admission", "Discharge", "Surgery completed"]:
+                       "Discharge", "Surgery completed"]:
         assert 'HospitalVisitLedger.Record(HospitalName, Type.ToString(), "' + event_name + '"' in hospital
     assert "public int AdmissionNumber => admissionNumber" in hospital
+    assert 'EnsureAdmission("Ambulance admission")' in hospital
 
 
 def test_ambulance_handover_confirms_admission_even_if_payment_is_pending():
