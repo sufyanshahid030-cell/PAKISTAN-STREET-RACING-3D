@@ -282,6 +282,7 @@ public static class PakistanRoadsideServiceBuilder
             Color stationColor = i == 0 ? new Color(0.08f, 0.19f, 0.34f) :
                 i == 1 ? new Color(0.12f, 0.28f, 0.36f) : new Color(0.12f, 0.16f, 0.22f);
             BuildPoliceStationInterior(station.transform, stationColor, labels[i]);
+            BuildPoliceStationStaff(station.transform, i);
             BoxCollider range = station.AddComponent<BoxCollider>();
             range.isTrigger = true;
             range.size = new Vector3(22f, 5f, 18f);
@@ -293,6 +294,19 @@ public static class PakistanRoadsideServiceBuilder
             if (i == 0) primaryArrival = arrival.transform;
         }
         return primaryArrival;
+    }
+
+    private static void BuildPoliceStationStaff(Transform station, int stationVariant)
+    {
+        Color uniform = stationVariant == 2
+            ? new Color(0.12f, 0.16f, 0.2f)
+            : new Color(0.035f, 0.13f, 0.27f);
+        CreateHospitalStaffMember(station, "Police Reception Officer",
+            new Vector3(-5.2f, -0.95f, -4.6f), uniform, new Color(0.66f, 0.43f, 0.32f), false);
+        CreateHospitalStaffMember(station, "Police Duty Officer",
+            new Vector3(0.2f, -0.95f, -4.5f), uniform, new Color(0.78f, 0.56f, 0.42f), false);
+        CreateHospitalStaffMember(station, stationVariant == 2 ? "Elite Commando Guard" : "Police Constable",
+            new Vector3(6.4f, -0.95f, -3.6f), uniform, new Color(0.58f, 0.38f, 0.29f), false);
     }
 
     private static void BuildPoliceStationInterior(Transform station, Color wallColor, string label)
