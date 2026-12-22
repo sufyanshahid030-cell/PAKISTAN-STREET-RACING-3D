@@ -18,6 +18,12 @@ public static class PakistanCityWorldBuilder
     [MenuItem("PSR/Worlds/Generate All 9 Pakistan Cities")]
     public static void GenerateAllCities()
     {
+        string[] contractErrors = PakistanCityExperienceContract.ValidateCatalog();
+        if (contractErrors.Length > 0)
+        {
+            Debug.LogError("City experience contract failed: " + string.Join(" | ", contractErrors));
+            return;
+        }
         EnsureFolder("Assets/Scenes/Cities");
         for (int i = 0; i < PakistanCityCatalog.Cities.Length; i++)
             GenerateCity(i);
@@ -38,6 +44,17 @@ public static class PakistanCityWorldBuilder
 
     private static void GenerateCity(int cityIndex)
     {
+        string[] contractErrors = PakistanCityExperienceContract.ValidateCatalog();
+        if (contractErrors.Length > 0)
+        {
+            Debug.LogError("City experience contract failed: " + string.Join(" | ", contractErrors));
+            return;
+        }
+        if (cityIndex < 0 || cityIndex >= PakistanCityCatalog.Cities.Length)
+        {
+            Debug.LogError("Invalid Pakistan city index: " + cityIndex);
+            return;
+        }
         PakistanCityDefinition city = PakistanCityCatalog.Get(cityIndex);
         EnsureFolder("Assets/Scenes");
         EnsureFolder("Assets/Scenes/Cities");
