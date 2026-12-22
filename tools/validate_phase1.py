@@ -141,8 +141,8 @@ if main_menu.is_file():
     if "if (lifecycleInitialized && menuOpen)" not in disable_body or "Time.timeScale = previousTimeScale;" not in disable_body:
         errors.append("main menu disable must restore the captured time scale while open")
     enable_at = source.find("private void OnEnable()")
-    start_at = source.find("private void Start()", enable_at)
-    enable_body = source[enable_at:start_at] if enable_at >= 0 and start_at > enable_at else ""
+    enable_end = source.find("private void OnDisable()", enable_at)
+    enable_body = source[enable_at:enable_end] if enable_at >= 0 and enable_end > enable_at else ""
     if "!lifecycleInitialized || !menuOpen" not in enable_body or "Time.timeScale = 0f;" not in enable_body:
         errors.append("main menu re-enable must safely resume its open-menu pause state")
 
