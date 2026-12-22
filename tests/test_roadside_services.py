@@ -1804,7 +1804,8 @@ def test_automatic_headlights_follow_ambient_light_with_hysteresis_and_mobile_to
     assert "autoHeadlightDarkThreshold = 0.22f" in lighting
     assert "autoHeadlightBrightThreshold = 0.32f" in lighting
     assert "RenderSettings.ambientLight.grayscale" in lighting
-    assert "RenderSettings.sun.intensity * 0.12f" in lighting
+    assert "0.35f * Mathf.Clamp01(RenderSettings.sun.intensity)" in lighting
+    assert "RenderSettings.sun.enabled && RenderSettings.sun.intensity > 0.5f" in lighting
     assert "ambient <= autoHeadlightDarkThreshold" in lighting
     assert "ambient >= autoHeadlightBrightThreshold" in lighting
     assert "(headlightsOn || AutomaticHeadlightsActive)" in lighting
