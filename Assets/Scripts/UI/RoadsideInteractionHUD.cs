@@ -74,10 +74,16 @@ namespace PakistanStreetRacing
             if (nearbyPoliceStation != null)
             {
                 GUILayout.Label(nearbyPoliceStation.StationName + " | " + nearbyPoliceStation.Status);
+                if (nearbyPoliceStation.HasRegisteredCase)
+                    GUILayout.Label("CASE #" + nearbyPoliceStation.CaseNumber + " | DRIVER IN CUSTODY");
+                else if (GUILayout.Button("REGISTER ARREST CASE / CUSTODY", GUILayout.Height(36f)))
+                    feedback = nearbyPoliceStation.RegisterCase() ? nearbyPoliceStation.Status : "Case registration unavailable";
                 if (documents != null && !documents.AllClear && GUILayout.Button("RENEW ALL VEHICLE DOCUMENTS - Rs 7200", GUILayout.Height(34f)))
                     feedback = documents.TryPurchaseMissingDocuments(progression) ? "All vehicle documents renewed" : "Document renewal failed - check cash";
+                GUI.enabled = nearbyPoliceStation.HasRegisteredCase;
                 if (GUILayout.Button("RELEASE FROM POLICE STATION", GUILayout.Height(36f)))
                     feedback = nearbyPoliceStation.ReleasePlayer() ? "Released - drive safely" : nearbyPoliceStation.Status;
+                GUI.enabled = true;
             }
             if (nearbyHospital != null)
             {
