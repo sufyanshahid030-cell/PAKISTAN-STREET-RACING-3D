@@ -29,6 +29,7 @@ namespace PakistanStreetRacing
         private bool escaped;
         private bool rewarded;
         private PlayerProgression progression;
+        private Rigidbody playerBody;
 
         public bool IsActive => active && !finished;
         public bool IsFinished => finished;
@@ -37,6 +38,8 @@ namespace PakistanStreetRacing
         public string Status => !active && !finished ? "POLICE CHASE READY" : !finished ? "POLICE PURSUIT - ESCAPE!" : escaped ? "YOU ESCAPED THE POLICE" : "BUSTED! CHASE OVER";
 
         private void Awake() { NormalizeSettings(); }
+
+        private void OnValidate() { NormalizeSettings(); }
 
         private static float SafeFinite(float value, float fallback, float minimum, float maximum)
         {
@@ -75,6 +78,7 @@ namespace PakistanStreetRacing
             player = target;
             policeVehicles = police ?? new Transform[0];
             progression = target != null ? target.GetComponent<PlayerProgression>() : null;
+            playerBody = target != null ? target.GetComponent<Rigidbody>() : null;
             policeBodies = new Rigidbody[policeVehicles != null ? policeVehicles.Length : 0];
             policeStartPositions = new Vector3[policeBodies.Length];
             policeStartRotations = new Quaternion[policeBodies.Length];
@@ -90,7 +94,7 @@ namespace PakistanStreetRacing
 
         public void StartChase()
         {
-            if (player == null || policeVehicles == null || policeBodies == null) return;
+            if (player == null || !player.gameObject.activeInHierarchy || policeVehicles == null || policeBodies == null) return;
             finished = false;
             escaped = false;
             rewarded = false;
@@ -119,7 +123,13 @@ namespace PakistanStreetRacing
 
         private void FixedUpdate()
         {
-            if (!IsActive || player == null) return;
+            if (!IsActive) return;
+            if (player == null || !player.gameObject.activeInHierarchy)
+            {
+                active = false;
+                DeactivatePolice();
+                return;
+            }
             policeMaxSpeed = Mathf.Max(1f, policeMaxSpeed);
             policeAcceleration = Mathf.Max(0f, policeAcceleration);
             float nearest = float.MaxValue;
@@ -133,7 +143,6 @@ namespace PakistanStreetRacing
                 hasActivePolice = true;
                 nearest = Mathf.Min(nearest, distance);
                 Vector3 predictedPlayerPosition = player.position;
-                Rigidbody playerBody = player.GetComponent<Rigidbody>();
                 if (playerBody != null)
                 {
                     Vector3 playerPlanarVelocity = playerBody.velocity;
@@ -206,9 +215,20 @@ namespace PakistanStreetRacing
                 progression.AwardRace(escapeCashReward, escapeReputationReward);
                 rewarded = true;
             }
+            DeactivatePolice();
+        }
+
+        private void DeactivatePolice()
+        {
             if (policeVehicles == null) return;
             for (int i = 0; i < policeVehicles.Length; i++)
                 if (policeVehicles[i] != null) policeVehicles[i].gameObject.SetActive(false);
+        }
+
+        private void OnDisable()
+        {
+            active = false;
+            DeactivatePolice();
         }
 
         public void ResetChase()
@@ -219,9 +239,7 @@ namespace PakistanStreetRacing
             rewarded = false;
             escapeTimer = 0f;
             captureTimer = 0f;
-            if (policeVehicles == null) return;
-            for (int i = 0; i < policeVehicles.Length; i++)
-                if (policeVehicles[i] != null) policeVehicles[i].gameObject.SetActive(false);
+            DeactivatePolice();
         }
     }
 }
