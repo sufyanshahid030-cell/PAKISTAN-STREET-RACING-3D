@@ -65,6 +65,7 @@ required = [
     "docs/PAKISTAN_SETTLEMENT_DATA.md",
     "docs/NINE_REGION_SETTLEMENT_ROLLOUT.md",
     "Assets/Editor/PakistanCityWorldBuilder.cs",
+    "Assets/Editor/PakistanCityVisualDetailBuilder.cs",
     "Assets/Editor/PakistanScenicTourBuilder.cs",
     "Assets/Editor/PakistanRoadsideServiceBuilder.cs",
     "Assets/Editor/PakistanCarShowroomBuilder.cs",
@@ -721,3 +722,15 @@ if scenic_builder_path.is_file():
             errors.append(f"scenic tour stop generation is missing: {token}")
 if city_builder_path.is_file() and "PakistanScenicTourBuilder.BuildCity(city);" not in city_builder_path.read_text(encoding="utf-8"):
     errors.append("city world builder does not generate scenic tour stops")
+
+# Every generated city must receive the same shared visual-detail pass.
+visual_builder_path = root / "Assets/Editor/PakistanCityVisualDetailBuilder.cs"
+if visual_builder_path.is_file():
+    visual_builder = visual_builder_path.read_text(encoding="utf-8")
+    for token in ("BuildArterialMarkings", "BuildStreetFurniture", "BuildPerimeterGreenery", "BuildBuildingFacadeDetails", "Street Light Light", "Facade Window"):
+        if token not in visual_builder:
+            errors.append(f"city visual detail pass is missing: {token}")
+if city_builder_path.is_file():
+    city_builder = city_builder_path.read_text(encoding="utf-8")
+    if "PakistanCityVisualDetailBuilder.BuildCity(city)" not in city_builder:
+        errors.append("city generation does not invoke the shared visual-detail pass")
