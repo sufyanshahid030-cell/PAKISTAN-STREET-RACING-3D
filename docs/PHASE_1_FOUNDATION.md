@@ -45,6 +45,16 @@ After opening the project in Unity 6.0.38f1, run **PSR → Validate Prototype Sc
 
 This editor-side validator is committed and covered by static source checks. It verifies that the scene hierarchy has no missing MonoBehaviour scripts, that the prototype starts in chase-camera mode with exactly one enabled gameplay camera and one enabled AudioListener, that only the chase camera carries the MainCamera tag, that both cameras target the primary display, and that the graphics manager controls both cameras. It also verifies that the main menu starts visible with its title, description, Play button and CanvasGroup wired; that the mobile HUD has one overlay Canvas, a landscape CanvasScaler and exactly one active EventSystem. Main-menu pause/resume now captures and restores the prior `Time.timeScale` on open, close and teardown, so it does not accidentally unpause a caller that was already paused. It has not itself been executed in Unity in this environment, so its result remains pending until the Unity Editor command is run successfully. Mobile hold controls track active pointer IDs independently, so releasing one finger cannot cancel a second finger still holding the same throttle, brake, steering, handbrake or nitro control; disabling or reconfiguring a control releases all tracked pointers.
 
+## Race-session configuration safeguards
+
+Race checkpoint count, lap count and countdown duration are normalized both when the
+component loads and when Inspector values change. Spawn position and rotation reject
+NaN/infinite values; invalid or zero-length rotations fall back to identity, and valid
+rotations are normalized. Runtime configuration uses the same bounded limits so code
+calling Configure cannot bypass the Inspector safeguards. Phase 6 static regression
+checks cover these contracts; race countdown, checkpoint progression and restart still
+need Unity Play Mode and Android device verification.
+
 ## Unity Editor actions
 1. Open the repository in Unity Hub using the pinned editor and Android Build Support.
 2. Wait for package resolution and script compilation; fix all Console errors.
