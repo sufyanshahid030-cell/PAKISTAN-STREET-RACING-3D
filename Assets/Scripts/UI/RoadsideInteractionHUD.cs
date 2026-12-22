@@ -69,7 +69,13 @@ namespace PakistanStreetRacing
             float y = Screen.height * 0.34f;
             GUI.Box(new Rect(x, y, width, 390f), "ROADSIDE / EMERGENCY SERVICES");
             GUILayout.BeginArea(new Rect(x + 10f, y + 28f, width - 20f, 354f));
-            if (nearbyCheckpoint != null) GUILayout.Label(nearbyCheckpoint.Status);
+            if (nearbyCheckpoint != null)
+            {
+                GUILayout.Label(nearbyCheckpoint.Status);
+                if (nearbyCheckpoint.OutstandingFine > 0 &&
+                    GUILayout.Button("PAY CHECKPOINT FINE - Rs " + nearbyCheckpoint.OutstandingFine, GUILayout.Height(36f)))
+                    feedback = nearbyCheckpoint.TryPayInspectionFine() ? "Fine paid - checkpoint released" : nearbyCheckpoint.Status;
+            }
             if (nearbyToll != null) GUILayout.Label(nearbyToll.PlazaName + " | " + nearbyToll.Status + " | Rs " + nearbyToll.TollFee);
             if (nearbyPoliceStation != null)
             {
