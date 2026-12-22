@@ -14,6 +14,8 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float obstacleBrakeStrength = 0.55f;
         [SerializeField, Range(0f, 1f)] private float obstacleAvoidanceStrength = 0.7f;
         [SerializeField, Min(0f)] private float obstacleSlowDistance = 6f;
+        [SerializeField, Min(0.1f)] private float obstacleReactionSeconds = 1.25f;
+        [SerializeField, Min(0f)] private float obstacleStoppingMargin = 3f;
         [SerializeField, Min(0f)] private float laneChangeDistance = 2.4f;
         [SerializeField, Min(0.1f)] private float laneChangeSpeed = 2.8f;
         [SerializeField, Min(0.1f)] private float laneReturnSpeed = 1.4f;
@@ -63,6 +65,8 @@ namespace PakistanStreetRacing
             obstacleBrakeStrength = SafeFinite(obstacleBrakeStrength, 0.55f, 0f, 1f);
             obstacleAvoidanceStrength = SafeFinite(obstacleAvoidanceStrength, 0.7f, 0f, 1f);
             obstacleSlowDistance = SafeFinite(obstacleSlowDistance, 6f, 0.5f, 100f);
+            obstacleReactionSeconds = SafeFinite(obstacleReactionSeconds, 1.25f, 0.1f, 5f);
+            obstacleStoppingMargin = SafeFinite(obstacleStoppingMargin, 3f, 0f, 20f);
             laneChangeDistance = SafeFinite(laneChangeDistance, 2.4f, 0f, 20f);
             laneChangeSpeed = SafeFinite(laneChangeSpeed, 2.8f, 0.1f, 20f);
             laneReturnSpeed = SafeFinite(laneReturnSpeed, 1.4f, 0.1f, 20f);
@@ -151,8 +155,10 @@ namespace PakistanStreetRacing
                 currentLaneOffset = Mathf.MoveTowards(currentLaneOffset, targetLaneOffset,
                     laneChangeSpeed * Time.fixedDeltaTime);
                 // Slow down behind traffic instead of permanently stopping at any detected collider.
-                float slowFactor = obstacleSlowDistance > 0.01f
-                    ? 1f - Mathf.Clamp01(obstacleDistance / obstacleSlowDistance) : 1f;
+                float speedMetersPerSecond = Mathf.Max(0f, vehicle.SpeedKph) / 3.6f;
+                float safeObstacleDistance = Mathf.Max(obstacleSlowDistance,
+                    speedMetersPerSecond * obstacleReactionSeconds + obstacleStoppingMargin);
+                float slowFactor = 1f - Mathf.Clamp01(obstacleDistance / safeObstacleDistance);
                 float laneShiftSteer = laneChangeDistance > 0.01f
                     ? Mathf.Clamp(currentLaneOffset / laneChangeDistance, -1f, 1f) * 0.32f : 0f;
                 float avoidanceSteer = Mathf.Clamp(obstacleSteering * obstacleAvoidanceStrength + laneShiftSteer, -1f, 1f);
