@@ -12,6 +12,9 @@ namespace PakistanStreetRacing
         [SerializeField, Min(1)] private int missingDocumentFine = 2500;
         [SerializeField, Min(0.1f)] private float stopSpeedKph = 1.5f;
         [SerializeField, Min(0.1f)] private float inspectionSeconds = 1.25f;
+        [SerializeField, Min(1f)] private float evasionSpeedKph = 12f;
+        private PolicePursuitController pursuit;
+        private bool evaded;
         private ArcadeVehicleController vehicle;
         private VehicleDocumentProfile documents;
         private PlayerProgression progression;
@@ -20,6 +23,7 @@ namespace PakistanStreetRacing
         private bool released;
 
         public string Status { get; private set; } = "Police checkpoint ahead";
+        private void Awake() { pursuit = GetComponent<PolicePursuitController>(); }
         public bool IsHoldingVehicle => vehicle != null && !released;
 
         private void Reset()
@@ -33,6 +37,14 @@ namespace PakistanStreetRacing
             ArcadeVehicleController found = other.GetComponentInParent<ArcadeVehicleController>();
             if (found == null || vehicle != null) return;
             vehicle = found;
+            if (found.SpeedKph >= evasionSpeedKph && pursuit != null)
+            {
+                evaded = true;
+                pursuit.StartPursuit(found);
+                Status = "Checkpoint ignored - police pursuit started";
+                return;
+            }
+            evaded = false;
             documents = found.GetComponent<VehicleDocumentProfile>();
             progression = FindObjectOfType<PlayerProgression>();
             stoppedTimer = 0f;
@@ -43,7 +55,7 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
-            if (vehicle == null || released) return;
+            if (vehicle == null || released || evaded) return;
             vehicle.SetTrafficStop(true);
             if (vehicle.SpeedKph > stopSpeedKph)
             {
@@ -89,6 +101,7 @@ namespace PakistanStreetRacing
             documents = null;
             progression = null;
             released = false;
+            evaded = false;
         }
 
 #if UNITY_EDITOR
@@ -97,6 +110,7 @@ namespace PakistanStreetRacing
             missingDocumentFine = Mathf.Max(1, missingDocumentFine);
             stopSpeedKph = Mathf.Clamp(stopSpeedKph, 0.1f, 5f);
             inspectionSeconds = Mathf.Clamp(inspectionSeconds, 0.1f, 10f);
+            evasionSpeedKph = Mathf.Clamp(evasionSpeedKph, 1f, 120f);
         }
 #endif
     }
