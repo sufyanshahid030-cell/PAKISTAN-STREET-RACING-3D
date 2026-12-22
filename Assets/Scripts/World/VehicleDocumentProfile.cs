@@ -37,6 +37,18 @@ namespace PakistanStreetRacing
             PlayerPrefs.Save();
         }
 
+        public bool TryPurchaseMissingDocuments(PlayerProgression wallet)
+        {
+            if (AllClear || wallet == null) return false;
+            int total = (!HasDrivingLicence ? 1500 : 0) +
+                (!HasRegistration ? 2500 : 0) +
+                (!HasInsurance ? 2000 : 0) +
+                (!HasVehicleFitness ? 1200 : 0);
+            if (total <= 0 || !wallet.TrySpendCash(total)) return false;
+            SetDocuments(true, true, true, true);
+            return true;
+        }
+
         public string MissingDocuments()
         {
             if (AllClear) return "Documents clear";
