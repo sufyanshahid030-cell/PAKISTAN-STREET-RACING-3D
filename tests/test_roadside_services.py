@@ -770,3 +770,11 @@ def test_police_station_only_registers_arrests_after_escort_arrival():
     assert "arrestedPursuit.IsReadyForStationRelease" in station
     assert "pursuits[i].IsReadyForStationRelease" in station
     assert 'Status.Contains("Police escort reached station")' not in station
+
+
+def test_police_arrest_can_only_register_at_assigned_station():
+    pursuit = read("Assets/Scripts/World/PolicePursuitController.cs")
+    station = read("Assets/Scripts/World/PoliceStationFacility.cs")
+    assert "IsAssignedToStation(Transform arrival)" in pursuit
+    assert "!arrestedPursuit.IsAssignedToStation(releasePoint)" in station
+    assert "pursuits[i].IsAssignedToStation(releasePoint)" in station
