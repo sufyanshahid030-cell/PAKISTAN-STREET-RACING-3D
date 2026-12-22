@@ -66,7 +66,7 @@ namespace PakistanStreetRacing
         private bool IsVehicleApproaching(Vector3 direction)
         {
             int count = Physics.SphereCastNonAlloc(transform.position + Vector3.up * 0.75f,
-                0.42f, direction, obstacleHits, obstacleDetectionDistance,
+                obstacleDetectionRadius, direction, obstacleHits, obstacleDetectionDistance,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
