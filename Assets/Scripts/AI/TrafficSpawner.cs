@@ -14,6 +14,7 @@ namespace PakistanStreetRacing
         private readonly List<GameObject> spawned = new List<GameObject>();
         private int activeCount;
         private GameObject pooledPrefab;
+        private bool hasStarted;
 
         private void Awake()
         {
@@ -24,7 +25,19 @@ namespace PakistanStreetRacing
 
         private void Start()
         {
+            hasStarted = true;
             if (spawnOnStart) SpawnTraffic();
+        }
+
+        private void OnEnable()
+        {
+            // Streamed district objects can be re-enabled after Start has already run.
+            if (hasStarted && spawnOnStart) SpawnTraffic();
+        }
+
+        private void OnDisable()
+        {
+            ClearTraffic();
         }
 
         public void SpawnTraffic()
