@@ -448,11 +448,17 @@ if ai_driver_path.is_file():
                   "float cornerThrottleTarget = Mathf.Lerp(effectiveCruiseThrottle, cornerThrottle, cornerSeverity)",
                   "private float GetRacePaceMultiplier()",
                   "raceSession.GetRacePosition(transform)",
-                  "driver.SetRaceSession(this)",
                   "cornerBrake * Mathf.InverseLerp(0.55f, 1f, cornerSeverity)",
                   "vehicle.SetThrottle(cornerThrottleTarget)"):
         if token not in ai_driver_source:
             errors.append(f"AI progressive corner control is missing: {token}")
+
+# Race-session registration is owned by the race manager, not the AI driver source.
+race_manager_path = root / "Assets/Scripts/Racing/RaceSessionManager.cs"
+if race_manager_path.is_file():
+    race_manager_source = race_manager_path.read_text(encoding="utf-8")
+    if "driver.SetRaceSession(this)" not in race_manager_source:
+        errors.append("Race-session driver registration is missing from RaceSessionManager.")
 
 if errors:
     print("\n".join("ERROR: " + item for item in errors))
