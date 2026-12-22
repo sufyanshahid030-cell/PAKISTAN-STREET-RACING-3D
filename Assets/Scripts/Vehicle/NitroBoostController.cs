@@ -66,7 +66,9 @@ namespace PakistanStreetRacing
             }
             // Nitro activation is based on road speed, not vertical jump/fall velocity.
             Vector3 planarVelocity = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
-            float forwardRoadSpeedKph = Vector3.Dot(planarVelocity, transform.forward) * 3.6f;
+            Vector3 planarForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            if (planarForward.sqrMagnitude < 0.0001f) planarForward = transform.forward;
+            float forwardRoadSpeedKph = Vector3.Dot(planarVelocity, planarForward) * 3.6f;
             if (float.IsNaN(forwardRoadSpeedKph) || float.IsInfinity(forwardRoadSpeedKph))
                 forwardRoadSpeedKph = 0f;
             // Nitro is a forward acceleration aid: do not waste charge while reversing or sliding sideways.
@@ -81,7 +83,7 @@ namespace PakistanStreetRacing
                 // Limit this tick's impulse so nitro cannot jump past the vehicle's planar speed cap.
                 float dt = Mathf.Max(Time.fixedDeltaTime, 0.0001f);
                 float maxSpeed = vehicleSpeedLimitKph / 3.6f;
-                float forwardSpeed = Vector3.Dot(planarVelocity, transform.forward);
+                float forwardSpeed = Vector3.Dot(planarVelocity, planarForward);
                 float speedSquared = planarVelocity.sqrMagnitude;
                 float remainingDeltaSpeed = 0f;
                 if (speedSquared < maxSpeed * maxSpeed)
