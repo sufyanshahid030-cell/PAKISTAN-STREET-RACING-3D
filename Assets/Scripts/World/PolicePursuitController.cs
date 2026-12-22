@@ -63,7 +63,9 @@ namespace PakistanStreetRacing
             {
                 Quaternion look = Quaternion.LookRotation(delta.normalized, Vector3.up);
                 cruiser.rotation = Quaternion.Slerp(cruiser.rotation, look, Time.deltaTime * 3.5f);
-                cruiser.position = Vector3.MoveTowards(cruiser.position, destination, pursuitSpeed * Time.deltaTime);
+                float targetSpeed = target.SpeedKph / 3.6f;
+                float effectiveSpeed = Mathf.Max(pursuitSpeed, targetSpeed * 1.35f);
+                cruiser.position = Vector3.MoveTowards(cruiser.position, destination, effectiveSpeed * Time.deltaTime);
             }
             if (Vector3.Distance(cruiser.position, target.transform.position) <= catchDistance)
             {
