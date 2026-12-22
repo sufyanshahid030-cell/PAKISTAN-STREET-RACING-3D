@@ -227,3 +227,12 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 ### Ambulance world-space siren audio pass
 - The spawned ambulance siren now uses 3D world-space audio with linear distance falloff, near/far distances, and a restrained Doppler effect. It should be loudest near the ambulance and fade with distance rather than sounding like a global 2D UI alarm.
 - This remains source-level implementation; final loudness, mix, occlusion, and mobile performance require Unity/device audio testing.
+
+
+### Ambulance end-to-end routing completion pass
+- Dispatch now starts at the selected hospital emergency access point and drives to the player for pickup; it no longer spawns at the patient's position and instantly reports arrival.
+- Hospital selection evaluates reachable hospitals by authored road-graph length instead of straight-line distance. The return leg targets the hospital emergency entrance rather than the building centre.
+- Every generated city now receives an authored ambulance road graph: a connected 5×5 arterial-junction grid, intermediate nodes at no more than 25 m spacing, and dedicated access spurs to both generated hospital entrances. The runtime ambulance controller auto-discovers this scene network when no links are assigned manually.
+- Response and hospital-transport legs have watchdog timeouts. Failure/cancellation paths release vehicle traffic stop, emergency signal priority, siren audio resources, and route state.
+- The siren is 3D world-space audio with distance falloff; red/blue beacon lights alternate. Emergency signal priority is scoped to the authored junction group.
+- The ambulance is still a procedural greybox vehicle and the authored graph is a generated local arterial/access-road approximation, not surveyed GIS navigation. Hospital staff remain static figures. Unity scene generation, C# compilation, runtime path following, collision, audio mix, and Android-device testing remain required before calling the feature release-ready.
