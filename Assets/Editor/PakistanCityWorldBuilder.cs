@@ -23,7 +23,7 @@ public static class PakistanCityWorldBuilder
             GenerateCity(i);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log("Generated " + PakistanCityCatalog.Cities.Length + " separate Pakistan city greybox scenes. Add selected scenes to Build Settings after art review.");
+        Debug.Log("Generated " + PakistanCityCatalog.Cities.Length + " city scenes using the shared experience contract. Scenes are still greybox and require Unity/runtime/art review before release.");
     }
 
     [MenuItem("PSR/Worlds/Generate Selected City/Lahore")] private static void Lahore() { GenerateCity(0); }
@@ -88,7 +88,7 @@ public static class PakistanCityWorldBuilder
     private static void BuildDistrict(PakistanCityDefinition city, int index, Vector3 centre, float cellSize)
     {
         string district = city.districts[index];
-        int buildings = city.id == "samundri" || city.id == "sahiwal" ? 5 : 8;
+        int buildings = PakistanCityExperienceContract.BuildingsPerDistrict;
         for (int b = 0; b < buildings; b++)
         {
             float angle = (b * 137.5f + index * 23f) * Mathf.Deg2Rad;
