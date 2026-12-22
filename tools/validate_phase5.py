@@ -130,6 +130,19 @@ else:
         if token not in builder:
             errors.append(f"prototype traffic-signal scene integration missing: {token}")
 
+# AI cornering should progressively reduce throttle and apply braking with turn severity.
+ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
+if ai_driver_path.is_file():
+    ai_driver_source = ai_driver_path.read_text(encoding="utf-8")
+    for token in ("cornerThrottle = SafeFinite(cornerThrottle, 0.38f, 0f, 1f)",
+                  "fullCornerAngle = SafeFinite(fullCornerAngle, 65f, 10f, 120f)",
+                  "float cornerSeverity = Mathf.Clamp01(Mathf.Abs(angle) / fullCornerAngle)",
+                  "float cornerThrottleTarget = Mathf.Lerp(cruiseThrottle, cornerThrottle, cornerSeverity)",
+                  "cornerBrake * Mathf.InverseLerp(0.55f, 1f, cornerSeverity)",
+                  "vehicle.SetThrottle(cornerThrottleTarget)"):
+        if token not in ai_driver_source:
+            errors.append(f"AI progressive corner control is missing: {token}")
+
 if errors:
     print("\\n".join("ERROR: " + item for item in errors))
     sys.exit(1)
