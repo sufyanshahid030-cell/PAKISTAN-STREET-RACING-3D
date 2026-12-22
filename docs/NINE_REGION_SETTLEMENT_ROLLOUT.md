@@ -699,3 +699,8 @@ Traffic signals now register and unregister with their enabled lifecycle. Emerge
 ### Pedestrian clearance hold and ground-query filtering
 
 Pedestrians now retain a short configurable 0.65-second yield after a vehicle stops closing, reducing rapid stop/start flicker as a car passes. Ground snapping explicitly ignores colliders belonging to drivable vehicles so a passing vehicle body cannot become the pedestrian's temporary ground surface. Tests cover both behaviours. The value remains a local safety heuristic and needs play-mode tuning with the generated sidewalk geometry.
+
+
+## Traffic junction fairness and priority aging
+
+The junction controller now records each waiting AI driver's arrival time and calculates an effective priority from its configured lane priority plus bounded wait-time aging. This prevents a steady stream of high-priority traffic from starving a lower-priority approach indefinitely. The existing short claim window still batches near-simultaneous arrivals, and arrival order breaks equal effective-priority ties. Wait records are removed when a vehicle exits, is promoted, is disabled/destroyed, or the junction is disabled. The aging rate is inspector-configurable and clamped to a safe range. This remains a single-conflict-zone reservation controller; multi-lane signal phases, pedestrian right-of-way, and physical gridlock resolution still need dedicated work. Regression coverage is in `tests/test_traffic_junction_fairness.py`.
