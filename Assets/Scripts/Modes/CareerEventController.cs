@@ -9,6 +9,9 @@ namespace PakistanStreetRacing
         [SerializeField] private PlayerProgression progression;
         private bool eventActive;
         private bool resultApplied;
+        private int activeEventIndex = -1;
+
+        public string HistorySummary => CareerEventHistory.LatestSummary;
 
         public bool IsActive => eventActive;
         public bool CanStart => HasValidCatalog && Current != null && race != null &&
@@ -30,6 +33,7 @@ namespace PakistanStreetRacing
             progression = player;
             eventActive = false;
             resultApplied = false;
+            activeEventIndex = -1;
         }
 
         public bool StartNextEvent()
@@ -37,6 +41,7 @@ namespace PakistanStreetRacing
             if (!HasValidCatalog || Current == null || race == null || progression == null || eventActive || IsCareerComplete || race.IsRunning || !race.CareerRewardsEnabled) return false;
             eventActive = true;
             resultApplied = false;
+            activeEventIndex = progression.CompletedCareerEvents;
             race.SetCareerRewardsEnabled(false);
             race.ResetRace();
             race.SetResultLabel("CAREER: " + Current.title);
@@ -49,13 +54,18 @@ namespace PakistanStreetRacing
             resultApplied = true;
             if (race.GetRacePosition(race.PlayerTransform) != 1)
             {
+                CareerEventHistory.Record(activeEventIndex, Current, race.GetRacePosition(race.PlayerTransform), race.ElapsedSeconds, false);
                 eventActive = false;
+                activeEventIndex = -1;
                 race.SetCareerRewardsEnabled(true);
                 race.SetResultLabel("CAREER FAILED - FINISH FIRST");
                 return;
             }
+            CareerEventDefinition completed = Current;
             eventActive = false;
             progression.CompleteCareerEvent();
+            CareerEventHistory.Record(activeEventIndex, completed, 1, race.ElapsedSeconds, true);
+            activeEventIndex = -1;
             race.SetCareerRewardsEnabled(true);
         }
 
@@ -79,6 +89,7 @@ namespace PakistanStreetRacing
                 race.SetResultLabel("FREE RACE");
             }
             eventActive = false;
+            activeEventIndex = -1;
         }
     }
 }
