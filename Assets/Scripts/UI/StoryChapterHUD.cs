@@ -34,6 +34,7 @@ namespace PakistanStreetRacing
             if (chapterLabel != null)
             {
                 if (story.IsComplete) chapterLabel.text = story.Status + "\n" + story.OutroLine;
+                else if (story.Current == null) chapterLabel.text = story.Status;
                 else chapterLabel.text = "STORY " + (story.CompletedChapters + 1) + "/8 | " +
                     story.Current.title + " - " + story.Current.district + "\n" +
                     "RIVAL: " + story.RivalName + " | EVENT: " + story.EventType + "\n" +
