@@ -30,6 +30,22 @@ namespace PakistanStreetRacing
 
         public static int Count => Load().entries.Count;
 
+        public static int PassedCount
+        {
+            get { int count = 0; foreach (CareerEventHistoryEntry item in Load().entries) if (item.completed) count++; return count; }
+        }
+
+        public static int FailedCount => Count - PassedCount;
+
+        public static float BestCompletedTime(int eventIndex)
+        {
+            float best = float.MaxValue;
+            foreach (CareerEventHistoryEntry item in Load().entries)
+                if (item.completed && item.eventIndex == eventIndex && item.elapsedSeconds > 0f)
+                    best = Mathf.Min(best, item.elapsedSeconds);
+            return best == float.MaxValue ? 0f : best;
+        }
+
         public static string LatestSummary
         {
             get
