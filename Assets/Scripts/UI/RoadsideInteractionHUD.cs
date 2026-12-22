@@ -10,6 +10,8 @@ namespace PakistanStreetRacing
         private TrafficPoliceCheckpoint nearbyCheckpoint;
         private TollPlaza nearbyToll;
         private HospitalFacility nearbyHospital;
+        private VehicleWorkshopService nearbyWorkshop;
+        private VehicleConditionController vehicleCondition;
         private PoliceStationFacility nearbyPoliceStation;
         private PlayerProgression progression;
         private PlayerRoadsideInventory inventory;
@@ -25,6 +27,8 @@ namespace PakistanStreetRacing
             progression = GetComponent<PlayerProgression>();
             inventory = GetComponent<PlayerRoadsideInventory>();
             if (inventory == null) inventory = gameObject.AddComponent<PlayerRoadsideInventory>();
+            vehicleCondition = GetComponent<VehicleConditionController>();
+            if (vehicleCondition == null) vehicleCondition = gameObject.AddComponent<VehicleConditionController>();
             documents = GetComponent<VehicleDocumentProfile>();
             if (documents == null) documents = gameObject.AddComponent<VehicleDocumentProfile>();
             if (GetComponent<PlayerMedicalProfile>() == null) gameObject.AddComponent<PlayerMedicalProfile>();
@@ -41,6 +45,8 @@ namespace PakistanStreetRacing
             if (checkpoint != null) nearbyCheckpoint = checkpoint;
             TollPlaza toll = other.GetComponentInParent<TollPlaza>();
             if (toll != null) nearbyToll = toll;
+            VehicleWorkshopService workshop = other.GetComponentInParent<VehicleWorkshopService>();
+            if (workshop != null) nearbyWorkshop = workshop;
             HospitalFacility hospital = other.GetComponentInParent<HospitalFacility>();
             if (hospital != null) nearbyHospital = hospital;
             PoliceStationFacility stationFacility = other.GetComponentInParent<PoliceStationFacility>();
@@ -57,18 +63,20 @@ namespace PakistanStreetRacing
             if (checkpoint != null && checkpoint == nearbyCheckpoint) nearbyCheckpoint = null;
             TollPlaza toll = other.GetComponentInParent<TollPlaza>();
             if (toll != null && toll == nearbyToll) nearbyToll = null;
+            VehicleWorkshopService workshop = other.GetComponentInParent<VehicleWorkshopService>();
+            if (workshop != null && workshop == nearbyWorkshop) nearbyWorkshop = null;
             HospitalFacility hospital = other.GetComponentInParent<HospitalFacility>();
             if (hospital != null && hospital == nearbyHospital) nearbyHospital = null;
             PoliceStationFacility stationFacility = other.GetComponentInParent<PoliceStationFacility>();
             if (stationFacility != null && stationFacility == nearbyPoliceStation) nearbyPoliceStation = null;
             if (nearbyStation == null && nearbyShop == null && nearbyCheckpoint == null && nearbyToll == null &&
-                nearbyHospital == null && nearbyPoliceStation == null) feedback = "";
+                nearbyHospital == null && nearbyPoliceStation == null && nearbyWorkshop == null) feedback = "";
         }
 
         private void OnGUI()
         {
             if (nearbyStation == null && nearbyShop == null && nearbyCheckpoint == null && nearbyToll == null &&
-                nearbyHospital == null && nearbyPoliceStation == null) return;
+                nearbyHospital == null && nearbyPoliceStation == null && nearbyWorkshop == null) return;
             float width = Mathf.Min(340f, Screen.width * 0.42f);
             float x = Screen.width - width - 18f;
             float y = Screen.height * 0.34f;
@@ -104,6 +112,26 @@ namespace PakistanStreetRacing
                 GUI.enabled = nearbyPoliceStation.HasRegisteredCase;
                 if (GUILayout.Button("RELEASE FROM POLICE STATION", GUILayout.Height(36f)))
                     feedback = nearbyPoliceStation.ReleasePlayer() ? "Released - drive safely" : nearbyPoliceStation.Status;
+                GUI.enabled = true;
+            }
+            if (nearbyWorkshop != null && vehicleCondition != null)
+            {
+                GUILayout.Label(nearbyWorkshop.ServiceName);
+                GUILayout.Label("BODY CONDITION: " + Mathf.RoundToInt(vehicleCondition.BodyHealth) + "%");
+                GUILayout.Label("TYRE CONDITION: " + Mathf.RoundToInt(vehicleCondition.TyreHealth) + "%" +
+                    (vehicleCondition.HasPuncture ? " - PUNCTURE" : ""));
+                if (!nearbyWorkshop.CanService) GUILayout.Label("Stop the car before servicing (max 1.5 km/h).");
+                GUI.enabled = nearbyWorkshop.CanService && vehicleCondition.NeedsRepair;
+                if (GUILayout.Button("BODY REPAIR - Rs " + vehicleCondition.RepairQuote(), GUILayout.Height(34f)))
+                    feedback = nearbyWorkshop.TryRepair(progression) ? "Vehicle body repaired" : "Repair failed - check cash and speed";
+                GUI.enabled = nearbyWorkshop.CanService && nearbyWorkshop.OffersTyres && vehicleCondition.NeedsTyres;
+                if (GUILayout.Button("REPLACE TYRES - Rs " + vehicleCondition.TyreQuote(), GUILayout.Height(34f)))
+                    feedback = nearbyWorkshop.TryReplaceTyres(progression) ? "Tyres replaced" : "Tyre service failed";
+                GUI.enabled = nearbyWorkshop.CanService &&
+                    (vehicleCondition.NeedsRepair || vehicleCondition.NeedsTyres);
+                if (GUILayout.Button("FULL VEHICLE SERVICE - Rs " +
+                    (vehicleCondition.RepairQuote() + vehicleCondition.TyreQuote()), GUILayout.Height(34f)))
+                    feedback = nearbyWorkshop.TryFullService(progression) ? "Full service complete" : "Full service failed";
                 GUI.enabled = true;
             }
             if (nearbyHospital != null)
