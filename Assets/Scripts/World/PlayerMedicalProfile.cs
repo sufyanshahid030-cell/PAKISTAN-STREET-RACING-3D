@@ -14,6 +14,7 @@ namespace PakistanStreetRacing
         public int Health => Mathf.Clamp(health, 0, 100);
         public int InjurySeverity => Mathf.Clamp(injurySeverity, 0, 100);
         public bool IsHospitalized { get; private set; }
+        public bool IsFullyRecovered => health >= 100 && injurySeverity <= 0;
         public bool NeedsSurgery => injurySeverity >= 65;
         public string Condition => injurySeverity >= 65 ? "Critical injury - surgery advised" :
             injurySeverity >= 25 ? "Injured - treatment required" :
@@ -68,6 +69,15 @@ namespace PakistanStreetRacing
             if (!NeedsSurgery) return false;
             health = Mathf.Min(100, health + 75);
             injurySeverity = Mathf.Max(0, injurySeverity - 75);
+            Save();
+            return true;
+        }
+
+        public bool CompleteHospitalRecovery()
+        {
+            if (!IsHospitalized || IsFullyRecovered) return false;
+            health = 100;
+            injurySeverity = 0;
             Save();
             return true;
         }
