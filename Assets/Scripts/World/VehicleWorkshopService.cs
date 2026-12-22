@@ -52,8 +52,8 @@ namespace PakistanStreetRacing
 
         public bool TryFullService(PlayerProgression wallet)
         {
-            return CanService && nearbyVehicle.NeedsRepair &&
-                (nearbyVehicle.NeedsTyres ? nearbyVehicle.TryFullService(wallet) : nearbyVehicle.TryRepair(wallet));
+            return CanService && (nearbyVehicle.NeedsRepair || nearbyVehicle.NeedsTyres) &&
+                nearbyVehicle.TryFullService(wallet);
         }
     }
 }
