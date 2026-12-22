@@ -580,3 +580,6 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Turn indicators now cancel after a substantial heading change (65 degrees), after 12 seconds, or after 0.18 km of travel. Hazards remain manually controlled.
 - Parked engine-off accessories consume battery charge. Low battery scales headlight brightness and a fully depleted battery disables powered lamps; engine running is exempt from parked accessory drain.
 - Battery use is a simplified percentage model, not a measured electrical load. Lamp positioning is still generated from model bounds, and Unity scene/device testing is required for visual fit, touch layout and night visibility.
+
+
+- Driving dashboard now shows the active electrical warning (alternator fault, wiring drain or low battery) below the engine control, using a warning color.
