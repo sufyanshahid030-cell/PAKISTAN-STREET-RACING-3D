@@ -52,6 +52,11 @@ public static class AndroidBuildSetup
     {
         try
         {
+            if (!string.Equals(Application.unityVersion, "6000.0.38f1", StringComparison.Ordinal))
+                throw new InvalidOperationException("PSR requires Unity 6000.0.38f1; current editor is " + Application.unityVersion + ".");
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new InvalidOperationException("Android Build Support is unavailable. Install the Android Build Support, Android SDK & NDK Tools, and OpenJDK modules for Unity 6000.0.38f1.");
+
             if (!EditorUserBuildSettings.activeBuildTarget.Equals(BuildTarget.Android))
             {
                 if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
