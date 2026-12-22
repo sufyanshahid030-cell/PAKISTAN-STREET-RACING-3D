@@ -19,6 +19,7 @@ namespace PakistanStreetRacing
         [SerializeField] private WeatherHUD weatherSettings;
         [SerializeField] private CanvasGroup canvasGroup;
         private bool menuOpen = true;
+        private float previousTimeScale = 1f;
         public GameObject GaragePanel => garagePanel;
         public GameObject CareerPanel => careerPanel;
         public GameObject SettingsPanel => settingsPanel;
@@ -82,12 +83,13 @@ namespace PakistanStreetRacing
 
         private void Start()
         {
+            previousTimeScale = Mathf.Max(0f, Time.timeScale);
             Time.timeScale = 0f;
         }
 
         private void OnDestroy()
         {
-            if (menuOpen) Time.timeScale = 1f;
+            if (menuOpen) Time.timeScale = previousTimeScale;
         }
 
         private void Build()
@@ -205,7 +207,10 @@ namespace PakistanStreetRacing
         public void OpenMenu()
         {
             if (root == null) Build();
-            menuOpen = true; root.SetActive(true);
+            if (!menuOpen)
+                previousTimeScale = Mathf.Max(0f, Time.timeScale);
+            menuOpen = true;
+            root.SetActive(true);
             if (canvasGroup != null) canvasGroup.alpha = 1f;
             Time.timeScale = 0f;
         }
@@ -215,7 +220,7 @@ namespace PakistanStreetRacing
             if (!menuOpen) return;
             menuOpen = false;
             if (root != null) root.SetActive(false);
-            Time.timeScale = 1f;
+            Time.timeScale = previousTimeScale;
         }
 
         private static Text MakeText(Transform parent, string value, int size, Vector2 min, Vector2 max, TextAnchor alignment, Color color)
