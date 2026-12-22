@@ -197,3 +197,39 @@ def test_city_gameplay_contract_includes_police_and_hospital_features():
                     "Government and Private Hospitals",
                     "Hospital Checkup, Emergency Treatment and Surgery"):
         assert feature in contract
+
+
+def test_ambulance_dispatch_pickup_transport_and_hospital_triage():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    hospital = read("Assets/Scripts/World/HospitalFacility.cs")
+    prototype = read("Assets/Editor/PrototypeSceneBuilder.cs")
+    for token in ("RequestAmbulance()", "SpawnAmbulance()", "CreateSirenClip()",
+                  "ReadyForPickup", "LOAD PATIENT - GO TO HOSPITAL",
+                  "MoveAmbulanceTowards(destination.transform.position)",
+                  "CompleteHospitalTransfer()", "SetTrafficStop(true)"):
+        assert token in ambulance
+    assert "ReceiveAmbulance(PlayerMedicalProfile arrivingPatient)" in hospital
+    assert "patient.NeedsSurgery" in hospital
+    assert "patient.PerformSurgery()" in hospital
+    assert "patient.Treat()" in hospital
+    assert "AddComponent<AmbulanceResponseController>()" in prototype
+
+
+def test_hospitals_generate_visible_emergency_ward_and_operating_theatre():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    for token in ("BuildHospitalShell(hospital.transform, shellColor)",
+                  "Hospital Front Left Wing", "Hospital Front Right Wing",
+                  "Emergency Patient Bed", "Operating Theatre Table",
+                  "Operating Theatre Lamp", "Hospital Reception Counter",
+                  "Hospital Entrance Lintel"):
+        assert token in builder
+    assert builder.count("private static Material CreateSharedMaterial") == 1
+    assert builder.count("private static void CreateDetailCube") == 1
+
+
+def test_ambulance_and_hospital_systems_are_part_of_all_city_contract():
+    contract = read("Assets/Scripts/World/PakistanCityExperienceContract.cs")
+    assert "Ambulance Dispatch, Pickup and Hospital Transport" in contract
+    assert "Hospital Emergency Triage and Treatment Rooms" in contract
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    assert "BuildHospitals(city);" in builder
