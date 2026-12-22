@@ -1,6 +1,5 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
-using UnityEditor;
 using UnityEngine;
 using PakistanStreetRacing;
 
@@ -111,6 +110,7 @@ public static class PakistanPedestrianBuilder
         if (MaterialCache.TryGetValue(key, out cached) && cached != null) return cached;
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
+        if (shader == null) return null;
         Material material = new Material(shader);
         material.color = color;
         MaterialCache[key] = material;
