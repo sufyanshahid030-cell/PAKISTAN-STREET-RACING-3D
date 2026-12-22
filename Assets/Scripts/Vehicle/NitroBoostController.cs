@@ -65,9 +65,12 @@ namespace PakistanStreetRacing
                 return;
             }
             // Nitro activation is based on road speed, not vertical jump/fall velocity.
-            float roadSpeedKph = Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
-            if (float.IsNaN(roadSpeedKph) || float.IsInfinity(roadSpeedKph)) roadSpeedKph = 0f;
-            bool canBoost = requested && charge > 0f && roadSpeedKph >= minimumSpeedKph;
+            Vector3 planarVelocity = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
+            float forwardRoadSpeedKph = Vector3.Dot(planarVelocity, transform.forward) * 3.6f;
+            if (float.IsNaN(forwardRoadSpeedKph) || float.IsInfinity(forwardRoadSpeedKph))
+                forwardRoadSpeedKph = 0f;
+            // Nitro is a forward acceleration aid: do not waste charge while reversing or sliding sideways.
+            bool canBoost = requested && charge > 0f && forwardRoadSpeedKph >= minimumSpeedKph;
             IsBoosting = canBoost;
             if (canBoost)
             {
