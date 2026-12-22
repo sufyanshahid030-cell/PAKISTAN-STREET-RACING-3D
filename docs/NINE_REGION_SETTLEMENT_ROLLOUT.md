@@ -402,3 +402,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - The checkpoint no longer exposes or accepts fine payment as soon as a vehicle enters. The driver must stop and complete the configured document-inspection duration first.
 - Accelerating during inspection resets the inspection timer and clears its completion state. Fine payment becomes available only after the inspection completes and missing documents are confirmed.
 - Inspection state and the previous receipt are reset between vehicles. This prevents premature payment and stale receipt display.
+
+
+### Hospital recovery medical prerequisites and bed occupancy
+- Recovery can only begin after a paid treatment or a completed surgery. Critical injuries cannot bypass the surgery path by selecting basic treatment.
+- The hospital keeps an admitted patient assigned until discharge, even if the player briefly exits the trigger. A second patient cannot silently replace an admitted patient in the same prototype bed/facility.
+- These single-patient facility rules are a prototype limitation; a multi-bed ward/admission queue is still future work.
