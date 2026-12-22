@@ -653,9 +653,9 @@ private static InputField CreateInputField(Transform parent, string placeholder,
         rect.sizeDelta = size;
         Image background = root.GetComponent<Image>();
         background.color = new Color(0.92f, 0.93f, 0.88f, 0.96f);
-        Text valueText = CreateText(root.transform, "Plate Value", "PSR 0001", Vector2.zero, Vector2.zero, size - new Vector2(18f, 8f), 20, TextAnchor.MiddleCenter);
+        Text valueText = CreateText(root.transform, "Plate Value", "PSR 0001", new Vector2(0.5f, 0.5f), Vector2.zero, size - new Vector2(18f, 8f), 20, TextAnchor.MiddleCenter);
         valueText.color = new Color(0.04f, 0.05f, 0.06f);
-        Text hint = CreateText(root.transform, "Plate Placeholder", placeholder, Vector2.zero, Vector2.zero, size - new Vector2(18f, 8f), 15, TextAnchor.MiddleCenter);
+        Text hint = CreateText(root.transform, "Plate Placeholder", placeholder, new Vector2(0.5f, 0.5f), Vector2.zero, size - new Vector2(18f, 8f), 15, TextAnchor.MiddleCenter);
         hint.color = new Color(0.35f, 0.37f, 0.39f, 0.8f);
         InputField input = root.GetComponent<InputField>();
         input.targetGraphic = background;
