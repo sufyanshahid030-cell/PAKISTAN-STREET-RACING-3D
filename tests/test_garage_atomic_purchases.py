@@ -51,6 +51,24 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertIn("SaveSelectedPaint();", self.selection)
         self.assertIn("GarageCatalog.Paints[selectedPaintIndex]", self.selection)
 
+    def test_wheel_finish_is_saved_per_vehicle_and_applied_to_preview(self):
+        catalog = (ROOT / "Assets/Scripts/Garage/GarageCatalog.cs").read_text(encoding="utf-8")
+        visual = (ROOT / "Assets/Scripts/Garage/ProceduralCarVisual.cs").read_text(encoding="utf-8")
+        hud = (ROOT / "Assets/Scripts/Garage/GarageHUD.cs").read_text(encoding="utf-8")
+        scene = (ROOT / "Assets/Editor/PrototypeSceneBuilder.cs").read_text(encoding="utf-8")
+        self.assertIn("WheelFinishPrefix", self.selection)
+        self.assertIn("LoadWheelFinishForSelectedVehicle();", self.selection)
+        self.assertIn("SaveSelectedWheelFinish();", self.selection)
+        self.assertIn("PlayerPrefs.SetInt(WheelFinishPrefix + SelectedVehicle.id, selectedWheelFinishIndex)", self.selection)
+        self.assertIn("ApplyWheelFinish();", self.selection)
+        self.assertIn("WheelFinishNames", catalog)
+        self.assertIn("WheelFinishes", catalog)
+        self.assertIn("wheelFinishParts", visual)
+        self.assertIn("SetWheelFinish(Color finish)", visual)
+        self.assertIn("NextWheelFinish()", hud)
+        self.assertIn("NEXT RIM FINISH", scene)
+        self.assertIn("garageHud.NextWheelFinish", scene)
+
     def test_purchase_methods_reject_invalid_or_duplicate_transactions(self):
         self.assertIn("PlayerPrefs.GetInt(ownershipKey, 0) > 0", self.progression)
         self.assertIn("newLevel != Mathf.Max(0, PlayerPrefs.GetInt(upgradeKey, 0)) + 1 || newLevel > 5", self.progression)
