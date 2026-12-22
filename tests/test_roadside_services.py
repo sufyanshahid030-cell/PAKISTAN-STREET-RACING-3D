@@ -1795,3 +1795,18 @@ def test_vehicle_front_fog_lights_have_independent_mobile_toggle_and_battery_dra
     assert "(fogLightsOn ? 0.4f : 0f)" in lighting
     assert "lighting.FogLightsOn ? \"FOG LIGHTS ON\" : \"FOG LIGHTS\"" in hud
     assert "lighting.ToggleFogLights()" in hud
+
+
+def test_automatic_headlights_follow_ambient_light_with_hysteresis_and_mobile_toggle():
+    lighting = read("Assets/Scripts/Vehicle/VehicleLightingController.cs")
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    assert "automaticHeadlightsOn" in lighting
+    assert "autoHeadlightDarkThreshold = 0.22f" in lighting
+    assert "autoHeadlightBrightThreshold = 0.32f" in lighting
+    assert "RenderSettings.ambientLight.grayscale" in lighting
+    assert "RenderSettings.sun.intensity * 0.12f" in lighting
+    assert "ambient <= autoHeadlightDarkThreshold" in lighting
+    assert "ambient >= autoHeadlightBrightThreshold" in lighting
+    assert "(headlightsOn || AutomaticHeadlightsActive)" in lighting
+    assert "lighting.ToggleAutomaticHeadlights()" in hud
+    assert "lighting.AutomaticHeadlightsActive" in hud
