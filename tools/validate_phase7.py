@@ -5,29 +5,20 @@ import sys
 
 root = Path(__file__).resolve().parents[1]
 files = {
-    "career_catalog": ("Events", "ValidateCatalog", "Events.Length != 24", "cashReward", "reputationReward", "chaptersSeen", "Career catalog is missing chapter", "completedEvents >= Events.Length) return null"),
-    "story_catalog": ("Chapters", "ValidateCatalog", "Chapters.Length != 8", "rivalName", "introLine", "outroLine", "eventType", "IsSupportedEventType"),
-    "career_controller": ("StartNextEvent", "CompleteCareerEvent", "SetCareerRewardsEnabled(false)", "resultApplied", "CancelEvent", "OnDisable", "!race.CareerRewardsEnabled", "public bool CanStart => race != null", "!race.IsRunning", "if (eventActive && race != null)", 'race.SetResultLabel("FREE RACE")', "bool wasActive = eventActive", 'race.SetResultLabel("FREE RACE")', 'race.SetResultLabel("CAREER: " + Current.title)', "race.GetRacePosition(race.PlayerTransform)", "CAREER FAILED - FINISH FIRST"),
+    "career_catalog": root / "Assets/Scripts/Modes/CareerEventCatalog.cs",
+    "story_catalog": root / "Assets/Scripts/Modes/StoryChapterCatalog.cs",
+    "career_controller": root / "Assets/Scripts/Modes/CareerEventController.cs",
     "story_controller": root / "Assets/Scripts/Modes/StoryChapterController.cs",
     "progression": root / "Assets/Scripts/Progression/PlayerProgression.cs",
     "career_hud": root / "Assets/Scripts/UI/CareerEventControllerHUD.cs",
     "story_hud": root / "Assets/Scripts/UI/StoryChapterHUD.cs",
 }
-errors = []
-src = {}
-for key, path in files.items():
-    if not path.is_file():
-        errors.append(f"missing {key}: {path.relative_to(root)}")
-    else:
-        src[key] = path.read_text(encoding="utf-8")
-
 checks = {
-    "career_catalog": ("Events", "ValidateCatalog", "Events.Length != 24", "cashReward", "reputationReward", "completedEvents >= Events.Length) return null"),
-    "story_catalog": ("Chapters", "ValidateCatalog", "Chapters.Length != 8", "rivalName", "introLine", "outroLine", "eventType"),
-    "career_controller": ("StartNextEvent", "CompleteCareerEvent", "SetCareerRewardsEnabled(false)", "resultApplied", "CancelEvent", "OnDisable", "!race.CareerRewardsEnabled", "public bool CanStart => race != null", "!race.IsRunning", "if (eventActive && race != null)", 'race.SetResultLabel("FREE RACE")', "bool wasActive = eventActive", 'race.SetResultLabel("FREE RACE")', "race.SetResultLabel(\"CAREER: \" + Current.title)"),
+    "career_catalog": ("Events", "ValidateCatalog", "Events.Length != 24", "cashReward", "reputationReward", "chaptersSeen", "Career catalog is missing chapter", "completedEvents >= Events.Length) return null"),
+    "story_catalog": ("Chapters", "ValidateCatalog", "Chapters.Length != 8", "rivalName", "introLine", "outroLine", "eventType", "IsSupportedEventType"),
+    "career_controller": ("StartNextEvent", "CompleteCareerEvent", "SetCareerRewardsEnabled(false)", "resultApplied", "CancelEvent", "OnDisable", "!race.CareerRewardsEnabled", "public bool CanStart => race != null", "!race.IsRunning", "if (eventActive && race != null)", 'race.SetResultLabel("FREE RACE")', "bool wasActive = eventActive", 'race.SetResultLabel("FREE RACE")', 'race.SetResultLabel("CAREER: " + Current.title)', "race.GetRacePosition(race.PlayerTransform)", "CAREER FAILED - FINISH FIRST"),
     "story_controller": ("StartChapter", "UnlockChapter", "AwardDrift", "StoryProgressKey", "OnDisable", "IntroLine", "OutroLine", "!race.CareerRewardsEnabled", "public bool CanStart => !IsComplete", "!race.IsRunning", "if (chapterStarted && race != null)", 'race.SetResultLabel("FREE RACE")', "bool wasStarted = chapterStarted", 'race.SetResultLabel("FREE RACE")', 'race.SetResultLabel("STORY: " + Current.title)', "requiresFirstPlace", "race.GetRacePosition(race.PlayerTransform)", "STORY FAILED - FINISH FIRST"),
-    "progression": ("Load()", "Save()", "TrySpendCash", "CompleteCareerEvent", "UnlockedChapter", "CompletedCareerEvents", "AddNonNegative",
-                    "long total", "Wins = AddNonNegative(Wins, 1)"),
+    "progression": ("Load()", "Save()", "TrySpendCash", "CompleteCareerEvent", "UnlockedChapter", "CompletedCareerEvents", "AddNonNegative", "long total", "Wins = AddNonNegative(Wins, 1)"),
     "career_hud": ("StartEvent", "START CAREER EVENT", "CareerEventController"),
     "story_hud": ("START STORY MISSION", "RIVAL:", "EVENT:", "StoryChapterController", "story.OutroLine"),
 }
