@@ -539,3 +539,11 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Starting runs a short crank interval before drive torque is enabled. A generated starter-crank sound plays on the Starting transition, and the engine loop is muted while the engine is Off or Stalled. The transmission RPM display shows a low cranking RPM while Starting and zero while Off/Stalled.
 - Engine stop is rejected while the vehicle is moving. Optional manual-transmission stall logic detects sustained throttle lugging at very low speed with the clutch released; automatic mode is excluded. The stall detector is configurable and can be disabled per vehicle.
 - This is a gameplay ignition model: battery charge, starter wear, key animation, fuel-system integration and vehicle-specific recorded starter sounds are not included. Unity compilation, runtime testing and Android touch/audio verification remain pending.
+
+
+### Fuel-gated ignition, starter battery and alternator pass
+- FuelTankController now reports fuel availability to the engine state controller. An engine with an empty tank enters STALLED, cuts throttle and cannot be restarted until refuelled.
+- Starting requires both fuel and minimum battery charge. Each crank attempt consumes a configurable battery percentage; a running engine slowly restores charge through a simplified alternator model.
+- Fuel consumption now pauses while the engine is OFF or STALLED, so a coasting vehicle does not burn fuel as if its engine were running. Existing distance-based and idle consumption remain active while running.
+- Driving HUD displays live fuel percentage/litres and starter battery charge. Battery charge is a session-level prototype value; battery degradation, parked parasitic drain, jump-starting, battery replacement and persistent per-car battery profiles are not yet implemented.
+- Petrol station refuelling uses the existing wallet transaction and restores fuel availability; the driver must manually restart a stalled engine after refuelling. Unity/Android interaction and charging rates still need runtime verification.
