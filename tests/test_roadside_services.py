@@ -1783,3 +1783,15 @@ def test_shared_lamp_material_emission_does_not_cross_dim_other_active_indicator
     assert "renderer.enabled = enabled" in set_state
     assert 'SetColor("_EmissionColor"' not in set_state
     assert 'material.SetColor("_EmissionColor", color * 1.8f)' in lighting
+
+
+def test_vehicle_front_fog_lights_have_independent_mobile_toggle_and_battery_draw():
+    lighting = read("Assets/Scripts/Vehicle/VehicleLightingController.cs")
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    assert 'CreatePair("FogLight"' in lighting
+    assert "public bool FogLightsOn => fogLightsOn" in lighting
+    assert "ToggleFogLights()" in lighting
+    assert "fogLightsOn && HasElectricalPower()" in lighting
+    assert "(fogLightsOn ? 0.4f : 0f)" in lighting
+    assert "lighting.FogLightsOn ? \"FOG LIGHTS ON\" : \"FOG LIGHTS\"" in hud
+    assert "lighting.ToggleFogLights()" in hud
