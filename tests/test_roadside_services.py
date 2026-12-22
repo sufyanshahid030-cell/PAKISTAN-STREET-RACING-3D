@@ -565,6 +565,17 @@ def test_every_police_station_generates_reception_duty_and_constable_staff():
     assert "Elite Commando Guard" in builder
     assert "Police Constable" in builder
 
+
+def test_checkpoint_boom_barrier_opens_after_clear_documents_or_paid_fine():
+    checkpoint = read("Assets/Scripts/World/TrafficPoliceCheckpoint.cs")
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    assert "ConfigureBarrier(Transform barrier)" in checkpoint
+    assert "barrierOpenLocalPosition = barrierClosedLocalPosition + Vector3.up * 3.5f" in checkpoint
+    assert "barrierOpen ? barrierOpenLocalPosition : barrierClosedLocalPosition" in checkpoint
+    assert "SetBarrierOpen(true)" in checkpoint
+    assert "checkpointController.ConfigureBarrier(barrier.transform)" in builder
+    assert "barrier.transform.SetParent(checkpoint.transform, true)" in builder
+
 class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
         test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
@@ -706,4 +717,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_47_all_police_stations_generate_visible_staff(self):
         test_every_police_station_generates_reception_duty_and_constable_staff()
+
+    def test_source_48_checkpoint_barrier_opens_when_inspection_clears(self):
+        test_checkpoint_boom_barrier_opens_after_clear_documents_or_paid_fine()
 
