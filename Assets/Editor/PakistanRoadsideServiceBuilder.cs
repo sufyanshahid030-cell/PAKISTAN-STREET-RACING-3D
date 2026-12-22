@@ -295,11 +295,16 @@ public static class PakistanRoadsideServiceBuilder
             GameObject station = GameObject.CreatePrimitive(PrimitiveType.Cube);
             station.name = city.displayName + " " + labels[i] + " STATION";
             station.transform.position = position + Vector3.up * 2f;
-            station.transform.localScale = new Vector3(17f, 4f, 13f);
-            SetColor(station, i == 0 ? new Color(0.08f, 0.19f, 0.34f) :
+            station.transform.localScale = Vector3.one;
+            GameObject stationShell = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            stationShell.name = "Police Station Building Shell";
+            stationShell.transform.SetParent(station.transform, false);
+            stationShell.transform.localPosition = Vector3.zero;
+            stationShell.transform.localScale = new Vector3(17f, 4f, 13f);
+            SetColor(stationShell, i == 0 ? new Color(0.08f, 0.19f, 0.34f) :
                 i == 1 ? new Color(0.12f, 0.28f, 0.36f) : new Color(0.12f, 0.16f, 0.22f));
-            Collider solid = station.GetComponent<Collider>();
-            if (solid != null) Object.DestroyImmediate(solid);
+            Collider shellCollider = stationShell.GetComponent<Collider>();
+            if (shellCollider != null) Object.DestroyImmediate(shellCollider);
             BoxCollider range = station.AddComponent<BoxCollider>();
             range.isTrigger = true;
             range.size = new Vector3(22f, 5f, 18f);
@@ -323,10 +328,15 @@ public static class PakistanRoadsideServiceBuilder
             GameObject hospital = GameObject.CreatePrimitive(PrimitiveType.Cube);
             hospital.name = city.displayName + " " + names[i];
             hospital.transform.position = position + Vector3.up * 3f;
-            hospital.transform.localScale = new Vector3(23f, 6f, 17f);
-            SetColor(hospital, i == 0 ? new Color(0.78f, 0.82f, 0.78f) : new Color(0.72f, 0.76f, 0.84f));
-            Collider solid = hospital.GetComponent<Collider>();
-            if (solid != null) Object.DestroyImmediate(solid);
+            hospital.transform.localScale = Vector3.one;
+            GameObject hospitalShell = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            hospitalShell.name = "Hospital Building Shell";
+            hospitalShell.transform.SetParent(hospital.transform, false);
+            hospitalShell.transform.localPosition = Vector3.zero;
+            hospitalShell.transform.localScale = new Vector3(23f, 6f, 17f);
+            SetColor(hospitalShell, i == 0 ? new Color(0.78f, 0.82f, 0.78f) : new Color(0.72f, 0.76f, 0.84f));
+            Collider shellCollider = hospitalShell.GetComponent<Collider>();
+            if (shellCollider != null) Object.DestroyImmediate(shellCollider);
             BoxCollider range = hospital.AddComponent<BoxCollider>();
             range.isTrigger = true;
             range.size = new Vector3(29f, 7f, 24f);
