@@ -304,6 +304,8 @@ def test_ambulance_requires_authored_road_waypoints_and_rebuilds_hospital_route(
     assert "BuildRoadPath(transform.position, destination.transform.position)" in ambulance
     assert "roadWaypoints == null || roadWaypoints.Length < 2" in ambulance
     assert "MoveAlongRoadPath();" in ambulance
+    assert "startDistance > 45f * 45f || endDistance > 45f * 45f" in ambulance
+    assert "activeRoadPath.Add(end);" in ambulance
     assert "BuildRoadPath(ambulance.position, destination.transform.position)" in ambulance
     assert "Ambulance route unavailable - road waypoints must be authored" in ambulance
     assert "MoveAmbulanceTowards" not in ambulance
