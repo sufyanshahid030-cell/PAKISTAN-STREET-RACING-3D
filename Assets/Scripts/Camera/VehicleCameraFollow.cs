@@ -17,6 +17,7 @@ namespace PakistanStreetRacing
         private Vector3 savedOffset;
         public void SetTarget(Transform newTarget)
         {
+            if (photoComposition) localOffset = savedOffset;
             target = newTarget;
             photoComposition = false;
             selfieComposition = false;
@@ -31,9 +32,9 @@ namespace PakistanStreetRacing
         }
         public void EndPhotoComposition()
         {
+            if (photoComposition) localOffset = savedOffset;
             photoComposition = false;
             selfieComposition = false;
-            localOffset = savedOffset;
         }
 
         private static float SafeFinite(float value, float fallback, float minimum, float maximum)
