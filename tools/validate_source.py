@@ -376,6 +376,15 @@ if vehicle_path.is_file():
     if declaration < 0 or first_use < 0 or declaration > first_use:
         errors.append("vehicle FixedUpdate uses planarVelocity before its declaration")
 
+# AI forward sensing range must grow with speed so the stopping-distance model can act in time.
+ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
+if ai_driver_path.is_file():
+    ai_driver_source = ai_driver_path.read_text(encoding="utf-8")
+    for token in ("float forwardDetectionDistance = Mathf.Min(200f, Mathf.Max(obstacleDetectionDistance",
+                  "obstacleHits, forwardDetectionDistance", "speedMetersPerSecond * obstacleReactionSeconds + obstacleStoppingMargin"):
+        if token not in ai_driver_source:
+            errors.append(f"AI speed-aware forward detection range is missing: {token}")
+
 # AI lane return must not merge into a blocked adjacent lane.
 ai_driver_path = root / "Assets/Scripts/AI/WaypointAIDriver.cs"
 if ai_driver_path.is_file():
