@@ -27,6 +27,7 @@
 - [ ] Garage showroom presentation and model-accurate manufacturer meshes.
 - [x] Source: offline cash, reputation, win count and eight-chapter unlock progression saved locally.
 - [x] Source: local profile values are normalized on load/save; corrupt career progress is clamped to the validated 24-event catalog.
+- [x] Source: unlocked chapter is reconciled to the next career event on load/save and advances when the previous chapter's event sequence is complete.
 - [x] Source: race-finish reward grants cash and reputation once per completed race.
 - [x] Source: 24 sequential Pakistan career events across eight chapters, with districts and escalating cash/reputation rewards.
 - [x] Source: career/story controllers fail safely when catalog data is invalid; career HUD handles unavailable event data without dereferencing null.
