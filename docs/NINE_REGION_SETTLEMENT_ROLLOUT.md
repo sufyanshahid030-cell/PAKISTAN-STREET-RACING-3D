@@ -596,3 +596,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Each generated headlight, tail/brake, reverse and indicator Light now receives a visible lens mesh with a matching emissive material; the lens renderer follows the corresponding lamp's on/off state.
 - Headlight lenses follow the low/high-beam power state; tail, brake, reverse and individual indicator lenses follow their existing electrical/fuse logic.
 - Generated lens geometry is a first-pass spherical placeholder placed at the generated lamp anchor, not a model-specific factory headlamp assembly. Per-car authored lamp sockets, lens textures, beam photometry and night-scene validation remain pending Unity/Android testing.
+
+
+### Per-vehicle authored lamp anchor support
+- Lamp generation now searches the vehicle hierarchy for matching authored transforms such as headlight-left/right, tail-light-left/right, front/rear indicator-left/right, brake-light and reverse-light anchors.
+- When a matching socket exists, the Light and visible lens are parented directly to that model anchor. If no matching socket exists, the existing renderer-bounds placement is retained as a safe generic fallback.
+- This enables different car prefabs to supply their own lamp positions without changing the shared controller. Existing catalog prefabs still need anchor naming/authoring review; the fallback is not a substitute for per-model validation.
