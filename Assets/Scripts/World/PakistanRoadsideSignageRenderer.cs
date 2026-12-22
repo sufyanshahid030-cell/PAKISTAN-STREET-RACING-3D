@@ -84,6 +84,12 @@ namespace PakistanStreetRacing
         private void BuildBoard(BoardPlacement placement)
         {
             if (placement == null || placement.anchor == null) return;
+            PakistanRoadSignEntry[] entries;
+            if (!TryGetBoardEntries(placement.routeChainageKm, out entries))
+            {
+                Debug.LogWarning("Skipping roadside sign with invalid chainage: " + placement.boardLabel, this);
+                return;
+            }
             GameObject root = new GameObject("Road Destination Sign - " + placement.boardLabel);
             root.transform.SetParent(placement.anchor, false);
             generatedBoards.Add(root);
@@ -96,8 +102,6 @@ namespace PakistanStreetRacing
             TextMesh heading = CreateText(root.transform, placement.boardLabel,
                 new Vector3(0f, 2.92f, -0.095f), 0.22f, TextAlignment.Center);
             heading.color = letteringColor;
-            PakistanRoadSignEntry[] entries;
-            if (!TryGetBoardEntries(placement.routeChainageKm, out entries)) return;
             for (int line = 0; line < entries.Length && line < 3; line++)
             {
                 TextMesh label = CreateText(root.transform, PakistanRoadSignage.FormatBoardLine(entries[line]),
@@ -116,6 +120,11 @@ namespace PakistanStreetRacing
         {
             if (routeDistanceHud == null || tracker == null) return;
             PakistanRoadSignEntry[] upcoming;
+            if (tracker.OffRouteDistanceMeters > 60f)
+            {
+                routeDistanceHud.text = roadLabel + "  |  OFF ROUTE";
+                return;
+            }
             if (tracker.RouteProgressKm >= cumulativeRoadKm[cumulativeRoadKm.Length - 1] - 0.05f)
             {
                 routeDistanceHud.text = roadLabel + "  |  ARRIVED";
