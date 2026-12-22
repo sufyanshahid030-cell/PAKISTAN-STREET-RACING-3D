@@ -26,7 +26,7 @@ for key, path in files.items():
         src[key] = path.read_text(encoding="utf-8")
 
 checks = {
-    "catalog": ("OnlineRace", "PrivateFriendMatch", "GetOfflineModes", "ValidateCatalog", "All.Length != 15"),
+    "catalog": ("OnlineRace", "PrivateFriendMatch", "GetOfflineModes", "ValidateCatalog", "All.Length != 15", "enumCount != All.Length"),
     "rules": ("RaceModeRuleset", "GameMode.Circuit", "GameMode.TimeTrial", "IsPlayableOffline", "Validate",
               "Enum.IsDefined(typeof(GameMode), rules.mode)", "Enum.IsDefined(typeof(GameMode), mode)",
               "Unknown game mode."),
