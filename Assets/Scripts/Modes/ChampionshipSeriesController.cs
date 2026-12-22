@@ -28,8 +28,22 @@ namespace PakistanStreetRacing
         public string SeriesId => seriesId;
         public int CompletionRewardCash => completionCashReward;
         public int CompletionRewardReputation => completionReputationReward;
-        public string Status => IsComplete ? "CHAMPIONSHIP COMPLETE" :
-            "EVENT " + (currentEvent + 1) + " / " + eventsRequired + "  •  " + TotalPoints + " PTS";
+        public string Status => IsComplete ? "RUN " + runNumber + " COMPLETE" :
+            "RUN " + runNumber + " | EVENT " + (currentEvent + 1) + " / " + eventsRequired + "  •  " + TotalPoints + " PTS";
+        public string StandingsSummary
+        {
+            get
+            {
+                if (EventsCompleted <= 0) return "NO EVENT RESULTS YET";
+                System.Text.StringBuilder summary = new System.Text.StringBuilder(96);
+                for (int i = 0; i < EventsCompleted; i++)
+                {
+                    if (i > 0) summary.Append("  ");
+                    summary.Append("E").Append(i + 1).Append(":").Append(eventPoints[i]).Append("pt");
+                }
+                return summary.ToString();
+            }
+        }
 
         private static string SafeId(string value)
         {
