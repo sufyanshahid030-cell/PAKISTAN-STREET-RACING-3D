@@ -28,6 +28,16 @@ class CareerEventHistoryTests(unittest.TestCase):
         self.assertIn("float.IsNaN(elapsedSeconds) || float.IsInfinity(elapsedSeconds)", self.history)
         self.assertIn("catch (Exception)", self.history)
 
+    def test_history_exposes_pass_fail_totals_and_per_event_best_time(self):
+        self.assertIn("PassedCount", self.history)
+        self.assertIn("FailedCount => Count - PassedCount", self.history)
+        self.assertIn("BestCompletedTime(int eventIndex)", self.history)
+        self.assertIn("item.completed && item.eventIndex == eventIndex", self.history)
+
+    def test_cancel_clears_the_active_event_identity(self):
+        cancel = self.controller.split("public void CancelEvent()", 1)[1].split("private void OnDisable()", 1)[0]
+        self.assertIn("activeEventIndex = -1", cancel)
+
     def test_hud_displays_latest_career_attempt(self):
         self.assertIn("HistorySummary", self.controller)
         self.assertIn("career.HistorySummary", self.hud)
