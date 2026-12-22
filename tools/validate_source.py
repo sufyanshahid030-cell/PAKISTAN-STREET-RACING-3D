@@ -245,7 +245,7 @@ if camera_follow_path.is_file():
 # Guard chase camera collision handling so the view does not pass through nearby world geometry.
 if camera_follow_path.is_file():
     camera_follow = camera_follow_path.read_text(encoding="utf-8")
-    for token in ("Physics.SphereCastNonAlloc", "collisionRadius = SafeFinite", "collisionPadding = SafeFinite", "QueryTriggerInteraction.Ignore", "hitCollider.transform.IsChildOf(target)"):
+    for token in ("Physics.SphereCastNonAlloc", "collisionRadius = SafeFinite", "collisionPadding = SafeFinite", "QueryTriggerInteraction.Ignore", "hitCollider.transform.IsChildOf(followedTarget)", "hitCollider.attachedRigidbody == targetBody", "hitCount >= CollisionHits.Length", "Physics.SphereCastAll"):
         if token not in camera_follow:
             errors.append(f"chase camera collision avoidance is missing: {token}")
 
