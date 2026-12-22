@@ -14,6 +14,7 @@ namespace PakistanStreetRacing
 
         private Rigidbody body;
         private ArcadeVehicleController vehicle;
+        private VehicleEngineController engine;
         public float CapacityLitres => Mathf.Max(1f, capacityLitres);
         public float CurrentLitres => Mathf.Clamp(currentLitres, 0f, CapacityLitres);
         public float Fuel01 => CurrentLitres / CapacityLitres;
@@ -24,6 +25,7 @@ namespace PakistanStreetRacing
         {
             body = GetComponent<Rigidbody>();
             vehicle = GetComponent<ArcadeVehicleController>();
+            engine = GetComponent<VehicleEngineController>();
             capacityLitres = Mathf.Max(1f, capacityLitres);
             currentLitres = Mathf.Clamp(currentLitres, 0f, capacityLitres);
             ApplyEngineState();
@@ -32,6 +34,8 @@ namespace PakistanStreetRacing
         private void FixedUpdate()
         {
             if (currentLitres <= 0f) { ApplyEngineState(); return; }
+            bool engineRunning = engine == null || engine.CanDrive;
+            if (!engineRunning) return;
             float roadSpeedMetersPerSecond = Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude;
             float distanceKm = roadSpeedMetersPerSecond * Time.fixedDeltaTime / 1000f;
             float movingUse = distanceKm * Mathf.Max(0f, litresPer100Km) / 100f;
@@ -59,6 +63,8 @@ namespace PakistanStreetRacing
         private void ApplyEngineState()
         {
             if (vehicle != null) vehicle.SetFuelCutoff(!HasFuel);
+            if (engine == null) engine = GetComponent<VehicleEngineController>();
+            if (engine != null) engine.SetFuelAvailable(HasFuel);
         }
     }
 }
