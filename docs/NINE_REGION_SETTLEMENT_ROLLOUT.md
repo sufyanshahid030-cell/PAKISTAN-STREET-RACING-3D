@@ -328,3 +328,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - The generated arrest arrival transform is now parented to its owning station.
 - Once the police escort reaches the station, the pursuit controller explicitly registers the arrest with that exact station facility. This avoids relying solely on a trigger-enter event that may have fired before the escort status changed.
 - Station release now receives the correct pending arrest after the escort completion callback.
+
+
+### Police station arrest-registration safety pass
+- Police pursuit now exposes an explicit readiness state that is true only after arrest, after escort completion, and while the arrested player vehicle still exists.
+- Police stations register only a pursuit in that state; they no longer infer arrest readiness from a status-message substring. This prevents an in-progress escort or stale unrelated pursuit from being registered as a completed station arrival.
+- Regression coverage added to `tests/test_roadside_services.py`.
+- Source validation does not replace Unity scene and device testing.
