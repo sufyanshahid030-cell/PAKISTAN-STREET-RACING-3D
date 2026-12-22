@@ -210,27 +210,27 @@ namespace PakistanStreetRacing
                 }
                 else
                 {
-                Vector3 returnOrigin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
-                Vector3 returnDirection = currentLaneOffset > 0f ? -transform.right : transform.right;
-                float returnClearance = GetSideClearance(returnOrigin, returnDirection);
-                // Also inspect the forward-diagonal merge corridor for traffic
-                // approaching in the lane the AI is trying to re-enter.
-                Vector3 mergeDirection = (transform.forward + returnDirection).normalized;
-                float forwardMergeClearance = GetSideClearance(returnOrigin, mergeDirection);
-                float minimumReturnClearance = obstacleDetectionRadius * 2f + 0.5f;
-                if (returnClearance >= minimumReturnClearance &&
-                    forwardMergeClearance >= minimumReturnClearance)
-                {
-                    targetLaneOffset = 0f;
-                    currentLaneOffset = Mathf.MoveTowards(currentLaneOffset, 0f,
-                        laneReturnSpeed * Time.fixedDeltaTime);
-                }
-                else
-                {
-                    // Keep the current offset until the lane back to the route is safe.
-                    targetLaneOffset = currentLaneOffset;
-                }
-                }
+                    Vector3 returnOrigin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
+                    Vector3 returnDirection = currentLaneOffset > 0f ? -transform.right : transform.right;
+                    float returnClearance = GetSideClearance(returnOrigin, returnDirection);
+                    // Also inspect the forward-diagonal merge corridor for traffic
+                    // approaching in the lane the AI is trying to re-enter.
+                    Vector3 mergeDirection = (transform.forward + returnDirection).normalized;
+                    float forwardMergeClearance = GetSideClearance(returnOrigin, mergeDirection);
+                    float minimumReturnClearance = obstacleDetectionRadius * 2f + 0.5f;
+                    if (returnClearance >= minimumReturnClearance &&
+                        forwardMergeClearance >= minimumReturnClearance)
+                    {
+                        targetLaneOffset = 0f;
+                        currentLaneOffset = Mathf.MoveTowards(currentLaneOffset, 0f,
+                            laneReturnSpeed * Time.fixedDeltaTime);
+                    }
+                    else
+                    {
+                        // Keep the current offset until the lane back to the route is safe.
+                        targetLaneOffset = currentLaneOffset;
+                    }
+                    }
             }
             else
             {
