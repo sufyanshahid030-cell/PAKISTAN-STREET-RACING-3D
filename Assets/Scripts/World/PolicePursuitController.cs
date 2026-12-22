@@ -456,6 +456,11 @@ namespace PakistanStreetRacing
         public bool ReleaseAtStation()
         {
             if (!arrested || target == null) return false;
+            if (escortingToStation)
+            {
+                Status = "Station release unavailable - police escort has not arrived yet.";
+                return false;
+            }
             if (!evasionFinePaid)
             {
                 if (progression == null || !progression.TrySpendCash(evasionFine))
