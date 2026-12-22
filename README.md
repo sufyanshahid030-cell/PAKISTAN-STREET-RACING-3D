@@ -64,3 +64,10 @@ See docs/GAME_DESIGN.md and docs/ROADMAP.md.
 The Pakistan city greybox builder now creates boulevard/cross-avenue lane markings and warm street lamps that switch on automatically during the night portion of the day/night cycle. These remain greybox visuals; final road materials, realistic buildings and a finished skybox are still planned.
 
 Traffic vehicles in the city blockout also receive automatic forward spot headlights for night driving. Lighting is a functional prototype and still needs in-Unity visual tuning on target Android hardware.
+
+## Pakistan city-world expansion
+- Nine separate city identities are now defined: Lahore, Islamabad, Karachi, Faisalabad, Sahiwal, Samundri, Murree, Multan and Peshawar.
+- Each city profile includes its own districts, recognizable landmark list, terrain identity, road character, world footprint and road width. Lahore's existing single greybox scene is not counted as nine completed cities.
+- Unity Editor menu: **PSR → Worlds → Generate All 9 Pakistan Cities** creates separate scene files under `Assets/Scenes/Cities`; individual city generation is also available from the same menu.
+- The generated scenes are procedural greybox foundations with city-specific scale, district labels, road layout and landmark silhouettes. They are not yet photorealistic or verified in Unity; detailed architecture, signage, traffic dressing, route gameplay and optimization remain follow-up work.
+- Real-world reference research: [Pakistan GIS urban map datasets](https://pakistangis.org/vector-datasets/), [Punjab Urban Unit city connectivity maps](https://urbanunit.gov.pk/Download/publications/Files/12/2021/System%20of%20cities%20copy.pdf), and [OpenStreetMap Pakistan road network notes](https://wiki.openstreetmap.org/wiki/WikiProject_Pakistan). Use these as geographic guidance; do not copy proprietary map tiles or imagery into the game.
