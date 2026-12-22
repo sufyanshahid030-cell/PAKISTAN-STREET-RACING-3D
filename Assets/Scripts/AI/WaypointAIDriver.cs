@@ -297,14 +297,29 @@ namespace PakistanStreetRacing
         {
             waypoints = route;
             loopPath = shouldLoop;
+            ResetForRace();
+            spawnPosition = transform.position;
+            spawnRotation = transform.rotation;
+        }
+
+        public void ResetForRace()
+        {
             targetIndex = 0;
             stuckTimer = 0f;
             reverseRecoveryTimer = 0f;
             currentLaneOffset = 0f;
+            targetLaneOffset = 0f;
             laneChangeCooldownTimer = 0f;
+            junctionAllowed = true;
             lastPosition = transform.position;
-            spawnPosition = transform.position;
-            spawnRotation = transform.rotation;
+            vehicle = GetComponent<ArcadeVehicleController>();
+            if (vehicle != null) vehicle.ClearInputs();
+            Rigidbody body = GetComponent<Rigidbody>();
+            if (body != null)
+            {
+                body.velocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
         }
     }
 }
