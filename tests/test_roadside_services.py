@@ -778,3 +778,11 @@ def test_police_arrest_can_only_register_at_assigned_station():
     assert "IsAssignedToStation(Transform arrival)" in pursuit
     assert "!arrestedPursuit.IsAssignedToStation(releasePoint)" in station
     assert "pursuits[i].IsAssignedToStation(releasePoint)" in station
+
+
+def test_arrested_driver_exits_vehicle_after_police_station_arrival():
+    pursuit = read("Assets/Scripts/World/PolicePursuitController.cs")
+    arrival = pursuit[pursuit.index("private void CompleteStationArrival"):pursuit.index("private void OnDestroy")]
+    assert "GetComponent<PlayerVehicleExitController>()" in arrival
+    assert "exitController.ExitVehicle()" in arrival
+    assert arrival.index("CompleteStationArrival") < arrival.index("RegisterArrest(this)")
