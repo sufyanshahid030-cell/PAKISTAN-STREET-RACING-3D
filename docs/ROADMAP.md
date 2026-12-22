@@ -19,6 +19,9 @@
 - [x] Source: pause/resume overlay and race restart with player reset.
 - [x] Source: pause/resume transitions are idempotent and do not overwrite the active time scale on redundant resume/configure calls.
 - [x] Source: opening the pause menu releases all held steering/throttle/brake/handbrake and nitro inputs to prevent unintended acceleration on resume.
+- [x] Source: touch buttons arbitrate input by independent source so releasing accelerator cannot cancel a separately held reverse/brake/nitro/steering control.
+- [x] Source: contradictory simultaneous forward/reverse requests resolve to neutral; remaining held pointers continue to own their controls until their final release.
+- [x] Source: input ownership is cleared on pause, focus loss, disable and destruction; static regression checks cover all five mobile input channels.
 - [x] Source: race results overlay with replay action and player progression summary.
 - [ ] Unity play-test of generated results overlay.
 
