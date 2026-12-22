@@ -10,6 +10,7 @@ namespace PakistanStreetRacing
         private bool inputSuppressed;
         private bool applicationFocused = true;
         private bool applicationPaused;
+        private bool CanDrive => !inputSuppressed && vehicle != null && vehicle.isActiveAndEnabled;
 
         private void Awake()
         {
@@ -24,7 +25,7 @@ namespace PakistanStreetRacing
 
         public void SetSteer(float value)
         {
-            if (inputSuppressed || vehicle == null) return;
+            if (!CanDrive) return;
             leftHeld = false;
             rightHeld = false;
             vehicle.SetSteering(SafeAxis(value));
@@ -32,7 +33,7 @@ namespace PakistanStreetRacing
 
         public void SetLeftHeld(bool held)
         {
-            if (inputSuppressed) return;
+            if (!CanDrive) return;
             leftHeld = held;
             RefreshSteering();
         }
@@ -46,23 +47,23 @@ namespace PakistanStreetRacing
 
         private void RefreshSteering()
         {
-            if (vehicle != null && !inputSuppressed)
+            if (CanDrive)
                 vehicle.SetSteering(leftHeld == rightHeld ? 0f : leftHeld ? -1f : 1f);
         }
 
         public void SetThrottle(float value)
         {
-            if (vehicle != null && !inputSuppressed) vehicle.SetThrottle(SafeAxis(value));
+            if (CanDrive) vehicle.SetThrottle(SafeAxis(value));
         }
 
         public void SetBrake(float value)
         {
-            if (vehicle != null && !inputSuppressed) vehicle.SetBrake(SafeAxis(value));
+            if (CanDrive) vehicle.SetBrake(SafeAxis(value));
         }
 
         public void SetHandbrake(float value)
         {
-            if (vehicle != null && !inputSuppressed) vehicle.SetHandbrake(SafeAxis(value) > 0.5f);
+            if (CanDrive) vehicle.SetHandbrake(SafeAxis(value) > 0.5f);
         }
 
         public void SetNitro(float value)
