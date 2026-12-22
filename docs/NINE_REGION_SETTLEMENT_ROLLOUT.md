@@ -307,3 +307,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 
 - Each generated city checkpoint now places a visible Traffic Police Constable and Traffic Police Inspector beside the document-check area.
 - These are static greybox figures; walking, hand signals, document handover and arrest animations remain future character-animation work.
+
+
+## Police station document renewal service
+
+- At a police station, the mobile roadside HUD now offers paid renewal for missing driving licence, vehicle registration, insurance and fitness documents.
+- The combined renewal fee is calculated from missing items only (up to Rs 7,200), charged through the player's wallet, then all four document flags are persisted.
+- This is a gameplay document-renewal abstraction, not a real legal process or government verification integration.
