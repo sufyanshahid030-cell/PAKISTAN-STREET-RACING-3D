@@ -704,3 +704,8 @@ Pedestrians now retain a short configurable 0.65-second yield after a vehicle st
 ## Traffic junction fairness and priority aging
 
 The junction controller now records each waiting AI driver's arrival time and calculates an effective priority from its configured lane priority plus bounded wait-time aging. This prevents a steady stream of high-priority traffic from starving a lower-priority approach indefinitely. The existing short claim window still batches near-simultaneous arrivals, and arrival order breaks equal effective-priority ties. Wait records are removed when a vehicle exits, is promoted, is disabled/destroyed, or the junction is disabled. The aging rate is inspector-configurable and clamped to a safe range. This remains a single-conflict-zone reservation controller; multi-lane signal phases, pedestrian right-of-way, and physical gridlock resolution still need dedicated work. Regression coverage is in `tests/test_traffic_junction_fairness.py`.
+
+
+## Traffic junction anti-starvation and spawn clearance batch
+
+Junction reservation now uses wait-time aging so low-priority approaches are not starved indefinitely by a continuous stream of higher-priority vehicles. Traffic spawning now performs a reusable non-allocating overlap query before activating each route spawn point; if another active drivable vehicle (including the player car) occupies the clearance radius, that spawn slot is skipped rather than placing a vehicle inside it. Clearance radius is inspector-configurable and clamped. This is a local spawn-safety guard, not full traffic density management, lane occupancy prediction or road-capacity planning. Regression tests are in `tests/test_traffic_junction_fairness.py` and `tests/test_traffic_spawner_safety.py`.
