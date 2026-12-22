@@ -15,9 +15,9 @@ namespace PakistanStreetRacing
         private Transform rightLeg;
         private float animationPhase;
         [SerializeField, Min(0.1f)] private float obstacleDetectionDistance = 2.4f;
-        [SerializeField, Min(0.05f)] private float obstacleDetectionRadius = 0.42f;
+        
         [SerializeField, Min(0f)] private float groundCheckDistance = 1.8f;
-        private readonly RaycastHit[] obstacleHits = new RaycastHit[8];
+        private readonly Collider[] nearbyVehicles = new Collider[16];
         private readonly RaycastHit[] groundHits = new RaycastHit[8];
 
         public void Configure(Transform[] waypoints, float speed, float startAlongRoute, int travelDirection,
@@ -65,15 +65,27 @@ namespace PakistanStreetRacing
 
         private bool IsVehicleApproaching(Vector3 direction)
         {
-            int count = Physics.SphereCastNonAlloc(transform.position + Vector3.up * 0.75f,
-                obstacleDetectionRadius, direction, obstacleHits, obstacleDetectionDistance,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float radius = Mathf.Max(obstacleDetectionDistance, 2.4f);
+            int count = Physics.OverlapSphereNonAlloc(transform.position + Vector3.up * 0.7f,
+                radius, nearbyVehicles, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
-                Collider hit = obstacleHits[i].collider;
+                Collider hit = nearbyVehicles[i];
                 if (hit == null || hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
                 ArcadeVehicleController vehicle = hit.GetComponentInParent<ArcadeVehicleController>();
-                if (vehicle != null && vehicle.SpeedKph > 2f) return true;
+                if (vehicle == null || vehicle.SpeedKph < 4f) continue;
+                Rigidbody vehicleBody = vehicle.GetComponent<Rigidbody>();
+                if (vehicleBody == null) continue;
+
+                Vector3 toPedestrian = transform.position - vehicle.transform.position;
+                toPedestrian.y = 0f;
+                float distance = toPedestrian.magnitude;
+                if (distance < 0.1f || distance > radius) continue;
+                Vector3 velocity = vehicleBody.velocity;
+                velocity.y = 0f;
+                if (velocity.sqrMagnitude < 0.25f) continue;
+                float closing = Vector3.Dot(velocity.normalized, toPedestrian.normalized);
+                if (closing > 0.25f) return true;
             }
             return false;
         }
@@ -96,7 +108,7 @@ namespace PakistanStreetRacing
                     found = true;
                 }
             }
-            if (found) transform.position = new Vector3(transform.position.x, selected.point.y, transform.position.z);
+            if (found)\n            {\n                Vector3 groundedPosition = transform.position;\n                groundedPosition.y = selected.point.y;\n                transform.position = groundedPosition;\n            }
         }
 
         private void AnimateWalkCycle(bool walking)
