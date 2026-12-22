@@ -55,6 +55,7 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
+            if (evaded && pursuit != null) Status = pursuit.Status;
             if (vehicle == null || released || evaded) return;
             vehicle.SetTrafficStop(true);
             if (vehicle.SpeedKph > stopSpeedKph)
