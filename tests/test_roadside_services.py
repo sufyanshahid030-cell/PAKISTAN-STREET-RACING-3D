@@ -346,7 +346,7 @@ def test_ambulance_requests_and_releases_emergency_signal_priority():
     assert "private TrafficSignalController prioritySignal" in ambulance
     assert "signal.RequestEmergencyPriority(this)" in ambulance
     assert "prioritySignal.ReleaseEmergencyPriority(this)" in ambulance
-    assert "if (!hasSignal || prioritySignal != signal)" in ambulance
+    assert "if (prioritySignal != null && (!hasSignal || prioritySignal != signal))" in ambulance
     assert "private static TrafficSignalController prioritySignal" in signal
     assert "private static UnityEngine.Object priorityOwner" in signal
     assert "junctionGroupId" in signal
