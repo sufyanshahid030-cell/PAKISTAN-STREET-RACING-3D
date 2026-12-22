@@ -24,6 +24,7 @@ namespace PakistanStreetRacing
         public void SetPoliceCustodyLock(bool locked)
         {
             policeCustodyLock = locked;
+            if (onFoot != null) onFoot.SetCustodyLocked(locked);
         }
         public Transform HumanTransform => human != null ? human.transform : null;
 
@@ -87,6 +88,7 @@ namespace PakistanStreetRacing
             TransferHospitalPatientProfile(GetComponent<PlayerMedicalProfile>(), humanMedical);
             onFoot = human.AddComponent<PlayerOnFootController>();
             onFoot.Configure(garage, this);
+            if (policeCustodyLock) onFoot.SetCustodyLocked(true);
             PlayerOnFootServiceHUD serviceHud = human.AddComponent<PlayerOnFootServiceHUD>();
             RoadsideInteractionHUD vehicleServices = GetComponent<RoadsideInteractionHUD>();
             serviceHud.Configure(GetComponent<PlayerProgression>(), humanMedical,
