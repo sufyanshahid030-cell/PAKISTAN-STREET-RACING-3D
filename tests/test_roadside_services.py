@@ -584,6 +584,19 @@ def test_city_traffic_checkpoints_generate_visible_constable_and_inspector():
     assert "Traffic Police Constable" in builder
     assert "Traffic Police Inspector" in builder
 
+
+def test_police_station_can_renew_missing_vehicle_documents_for_fee():
+    profile = read("Assets/Scripts/World/VehicleDocumentProfile.cs")
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "TryPurchaseMissingDocuments(PlayerProgression wallet)" in profile
+    assert "(!HasDrivingLicence ? 1500 : 0)" in profile
+    assert "(!HasRegistration ? 2500 : 0)" in profile
+    assert "(!HasInsurance ? 2000 : 0)" in profile
+    assert "(!HasVehicleFitness ? 1200 : 0)" in profile
+    assert "SetDocuments(true, true, true, true)" in profile
+    assert "RENEW ALL VEHICLE DOCUMENTS - Rs 7200" in hud
+    assert "documents.TryPurchaseMissingDocuments(progression)" in hud
+
 class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
         test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
@@ -731,4 +744,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_49_checkpoint_has_visible_traffic_police_staff(self):
         test_city_traffic_checkpoints_generate_visible_constable_and_inspector()
+
+    def test_source_50_police_station_renews_missing_vehicle_documents(self):
+        test_police_station_can_renew_missing_vehicle_documents_for_fee()
 
