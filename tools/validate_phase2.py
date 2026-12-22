@@ -64,7 +64,7 @@ checks = {
         "requested = active && isActiveAndEnabled",
         "(vehicle == null || vehicle.isActiveAndEnabled)",
         "if (!requested) IsBoosting = false;",
-        "Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f",
+        "Vector3.ProjectOnPlane(body.velocity, Vector3.up)", "Vector3.Dot(planarVelocity, transform.forward) * 3.6f", "forwardRoadSpeedKph >= minimumSpeedKph",
     ),
     "camera": ("Vector3.ProjectOnPlane(vehicleBody.velocity, Vector3.up)", "planarVelocity.magnitude * 3.6f", "private static float SafeFinite", "RestoreBaseFov();", "CaptureBaseFov();", "Mathf.Clamp(currentFov, 1f, 179f)", "private void OnDisable()", "private void OnEnable()"),
     "follow": (
