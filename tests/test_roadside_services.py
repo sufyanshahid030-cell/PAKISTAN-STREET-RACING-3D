@@ -1811,3 +1811,13 @@ def test_automatic_headlights_follow_ambient_light_with_hysteresis_and_mobile_to
     assert "(headlightsOn || AutomaticHeadlightsActive)" in lighting
     assert "lighting.ToggleAutomaticHeadlights()" in hud
     assert "lighting.AutomaticHeadlightsActive" in hud
+
+
+def test_vehicle_has_third_high_mount_brake_light_with_brake_pressure_intensity():
+    lighting = read("Assets/Scripts/Vehicle/VehicleLightingController.cs")
+    assert 'CreateLamp("HighMountBrakeLight"' in lighting
+    assert "SetLamp(highMountBrakeLight, braking" in lighting
+    assert "float brakeLoad = vehicle != null ? Mathf.Clamp01(vehicle.BrakeInput) : 0f" in lighting
+    assert "2.2f + brakeLoad * 4.8f" in lighting
+    assert "2.5f + brakeLoad * 5.5f" in lighting
+    assert "private void SetLamp(Light lamp, bool enabled)" in lighting
