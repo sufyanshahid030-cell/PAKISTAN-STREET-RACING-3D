@@ -116,6 +116,13 @@ def main():
             name = first(tags, ("name:en", "name", "name:ur", "name:pa"))
             district = first(tags, ("addr:district", "district", "is_in:district"))
             tehsil = first(tags, ("addr:subdistrict", "subdistrict", "tehsil", "is_in:county"))
+            # Many OSM extracts do not carry district/tehsil tags. Only inherit an
+            # administrative label when this normalized place name is unique in PBS.
+            if name and not district and not tehsil:
+                candidates = [item for key, item in records.items() if key[0] == norm(name)]
+                if len(candidates) == 1:
+                    district = candidates[0]["district"]
+                    tehsil = candidates[0]["tehsil"]
             place = first(tags, ("place", "type"))
             upsert(name, district, tehsil, place, coords[1], coords[0], "OpenStreetMap contributors", False)
 
