@@ -1,4 +1,4 @@
-using UnityEngine;
+using System.Collections.Generic;\nusing UnityEngine;
 
 namespace PakistanStreetRacing
 {
@@ -23,7 +23,7 @@ namespace PakistanStreetRacing
         private float elapsed;
         private TrafficSignalState state;
         private static TrafficSignalController prioritySignal;
-        private static UnityEngine.Object priorityOwner;
+        private static UnityEngine.Object priorityOwner;\n        private static readonly List<TrafficSignalController> activeSignals = new List<TrafficSignalController>(64);
 
         public TrafficSignalState State => prioritySignal != null &&
             prioritySignal.junctionGroupId == junctionGroupId
