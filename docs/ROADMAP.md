@@ -169,3 +169,10 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: player profile schema is now version 2; legacy version-1 profiles are normalized on load and gain the persistent unique-reward claim ledger without losing career/story progress.
 
 - [x] Source: garage startup now repairs invalid/unowned saved vehicle selections to the starter Mehran slot and persists normalized vehicle/paint indices, avoiding repeated bad selection on every launch.
+
+
+## Career attempt history pass
+- [x] Source: career wins and failed first-place attempts are recorded with chapter/event, finishing position and race time in a bounded 20-entry local history.
+- [x] Source: corrupt history JSON falls back safely; positions and elapsed times are normalized before persistence.
+- [x] Source: career HUD displays the latest recorded attempt; history is separate from progression rewards and cannot grant cash or unlocks.
+- [ ] Unity scene wiring and on-device history display validation.
