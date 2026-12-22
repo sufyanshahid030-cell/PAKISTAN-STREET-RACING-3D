@@ -17,6 +17,7 @@ namespace PakistanStreetRacing
         [SerializeField, Min(1)] private int checkpointCount = 2;
         [SerializeField, Min(1)] private int totalLaps = 1;
         [SerializeField, Min(0f)] private float countdownSeconds = 3f;
+        [SerializeField, Range(0.75f, 1.25f)] private float aiDifficultyMultiplier = 1f;
         [SerializeField] private Transform player;
         [SerializeField] private Vector3 spawnPosition;
         [SerializeField] private Quaternion spawnRotation;
@@ -78,6 +79,8 @@ namespace PakistanStreetRacing
             totalLaps = Mathf.Clamp(totalLaps, 1, 100);
             countdownSeconds = IsFinite(countdownSeconds)
                 ? Mathf.Clamp(countdownSeconds, 0f, 30f) : 3f;
+            aiDifficultyMultiplier = IsFinite(aiDifficultyMultiplier)
+                ? Mathf.Clamp(aiDifficultyMultiplier, 0.75f, 1.25f) : 1f;
             if (!IsFinite(spawnPosition)) spawnPosition = Vector3.zero;
             if (!IsFinite(spawnRotation) || spawnRotation.sqrMagnitude < 0.000001f)
                 spawnRotation = Quaternion.identity;
@@ -154,12 +157,22 @@ namespace PakistanStreetRacing
             {
                 if (!registeredDrivers.Contains(driver)) registeredDrivers.Add(driver);
                 driver.SetRaceSession(this);
+                driver.SetRaceDifficulty(aiDifficultyMultiplier);
                 // A rival registered after the countdown must join an already-running race.
                 driver.enabled = raceStarted && !finished;
             }
         }
 
         public void SetCareerRewardsEnabled(bool enabled) { careerRewardsEnabled = enabled; }
+
+        public void SetAIDifficulty(float multiplier)
+        {
+            aiDifficultyMultiplier = IsFinite(multiplier)
+                ? Mathf.Clamp(multiplier, 0.75f, 1.25f) : 1f;
+            for (int i = 0; i < registeredDrivers.Count; i++)
+                if (registeredDrivers[i] != null)
+                    registeredDrivers[i].SetRaceDifficulty(aiDifficultyMultiplier);
+        }
 
         public void SetResultLabel(string label)
         {
