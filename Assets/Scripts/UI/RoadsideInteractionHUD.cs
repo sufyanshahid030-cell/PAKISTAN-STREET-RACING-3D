@@ -127,6 +127,11 @@ namespace PakistanStreetRacing
                 if (engine != null)
                 {
                     GUILayout.Label("STARTER BATTERY: " + engine.BatteryChargePercent.ToString("0") + "%");
+                    GUILayout.Label("ALTERNATOR: " + engine.AlternatorHealth.ToString("0") + "% | WIRING: " + engine.WiringHealth.ToString("0") + "%");
+                    if (!string.IsNullOrEmpty(engine.ElectricalWarning)) GUILayout.Label("WARNING: " + engine.ElectricalWarning);
+                    GUI.enabled = nearbyWorkshop.CanService && engine.HasElectricalFault;
+                    if (GUILayout.Button("REPAIR ALTERNATOR / WIRING - Rs " + VehicleEngineController.ElectricalRepairPrice, GUILayout.Height(34f)))
+                        feedback = nearbyWorkshop.TryRepairElectricalSystem(progression) ? "Electrical system repaired" : "Electrical repair failed - check cash";
                     GUI.enabled = nearbyWorkshop.CanService && engine.BatteryChargePercent < 8f;
                     if (GUILayout.Button("JUMP START BATTERY - Rs " + VehicleEngineController.JumpStartPrice, GUILayout.Height(34f)))
                         feedback = nearbyWorkshop.TryJumpStartBattery(progression) ? "Jump start successful - start engine manually" : "Jump start failed - check fuel, cash and battery";
