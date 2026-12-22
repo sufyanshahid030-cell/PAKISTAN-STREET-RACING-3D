@@ -36,7 +36,9 @@ namespace PakistanStreetRacing
             if (priorityOwner != null && priorityOwner != owner) return false;
             priorityOwner = owner;
             prioritySignal = this;
-            ApplyLampState();
+            TrafficSignalController[] signals = FindObjectsOfType<TrafficSignalController>();
+            for (int i = 0; i < signals.Length; i++)
+                if (signals[i] != null) signals[i].ApplyLampState();
             return true;
         }
 
