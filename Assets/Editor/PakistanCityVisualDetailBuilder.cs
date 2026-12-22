@@ -31,6 +31,7 @@ public static class PakistanCityVisualDetailBuilder
         float half = city.worldSize * 0.5f;
         float roadHalf = city.roadWidth * 1.45f * 0.5f;
         BuildArterialMarkings(city, half, roadHalf);
+        BuildIntersectionMarkings(city, roadHalf);
         BuildStreetFurniture(city, half, roadHalf);
         BuildPerimeterGreenery(city, half);
         BuildBuildingFacadeDetails(city);
@@ -53,6 +54,32 @@ public static class PakistanCityVisualDetailBuilder
                 new Vector3(sidewalkWidth, 0.22f, city.worldSize), concrete);
             Cube("Arterial Sidewalk EW", new Vector3(0f, -0.34f, side * (roadHalf + sidewalkWidth * 0.5f)),
                 new Vector3(city.worldSize, 0.22f, sidewalkWidth), concrete);
+        }
+    }
+
+    private static void BuildIntersectionMarkings(PakistanStreetRacing.PakistanCityDefinition city, float roadHalf)
+    {
+        float y = -0.405f;
+        float crossingWidth = Mathf.Max(5f, city.roadWidth * 0.62f);
+        float stripeDepth = 0.72f;
+        float gap = 0.62f;
+        float start = roadHalf + 1.5f;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            for (int stripe = 0; stripe < 7; stripe++)
+            {
+                float z = side * (start + stripe * (stripeDepth + gap));
+                Cube("Zebra Crossing NS", new Vector3(0f, y, z),
+                    new Vector3(crossingWidth, 0.035f, stripeDepth), asphaltMarking);
+                float x = side * (start + stripe * (stripeDepth + gap));
+                Cube("Zebra Crossing EW", new Vector3(x, y, 0f),
+                    new Vector3(stripeDepth, 0.035f, crossingWidth), asphaltMarking);
+            }
+            float stopOffset = roadHalf + 1.1f;
+            Cube("Arterial Stop Line NS", new Vector3(0f, y, side * stopOffset),
+                new Vector3(crossingWidth + 2f, 0.035f, 0.32f), asphaltMarking);
+            Cube("Arterial Stop Line EW", new Vector3(side * stopOffset, y, 0f),
+                new Vector3(0.32f, 0.035f, crossingWidth + 2f), asphaltMarking);
         }
     }
 
