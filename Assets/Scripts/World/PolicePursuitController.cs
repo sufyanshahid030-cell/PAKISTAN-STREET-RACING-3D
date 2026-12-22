@@ -173,6 +173,7 @@ namespace PakistanStreetRacing
             {
                 siren.Stop();
                 if (siren.clip != null) Destroy(siren.clip);
+                siren.clip = null;
             }
             if (cruiser != null) Destroy(cruiser.gameObject);
         }
