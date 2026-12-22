@@ -36,7 +36,7 @@ python tools/audit_settlement_coverage.py \\
   --report build/settlement-coverage.json
 ```
 
-Add every required district and tehsil for the target world to the command. A passing audit means the imported records meet these data checks; it does not prove that unrecorded hamlets exist in the source datasets or that the roads/3D world are complete.
+Add every required district and tehsil for the target world to the command. A passing audit means the imported records meet these data checks; it does not prove that unrecorded hamlets exist in the source datasets or that the roads/3D world are complete. The audit also rejects duplicate IDs, missing names/IDs/sources, malformed rows, unverified coordinates and points outside broad Pakistan sanity bounds (23.5–37.5°N, 60.5–77.9°E). Those bounds are only a typo detector, not official borders; verify edge cases against authoritative GIS before release.
 
 ## Game integration contract
 
