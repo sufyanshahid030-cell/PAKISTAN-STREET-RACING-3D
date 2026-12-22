@@ -7,11 +7,13 @@ namespace PakistanStreetRacing
     {
         private const string HealthKey = "PSR_Medical_Health";
         private const string InjuryKey = "PSR_Medical_Injury";
+        private const string HospitalizedKey = "PSR_Medical_Hospitalized";
         private float lastInjuryTime = -10f;
         [SerializeField, Range(0, 100)] private int health = 100;
         [SerializeField, Range(0, 100)] private int injurySeverity;
         public int Health => Mathf.Clamp(health, 0, 100);
         public int InjurySeverity => Mathf.Clamp(injurySeverity, 0, 100);
+        public bool IsHospitalized { get; private set; }
         public bool NeedsSurgery => injurySeverity >= 65;
         public string Condition => injurySeverity >= 65 ? "Critical injury - surgery advised" :
             injurySeverity >= 25 ? "Injured - treatment required" :
@@ -21,6 +23,7 @@ namespace PakistanStreetRacing
         {
             health = Mathf.Clamp(PlayerPrefs.GetInt(HealthKey, 100), 0, 100);
             injurySeverity = Mathf.Clamp(PlayerPrefs.GetInt(InjuryKey, 0), 0, 100);
+            IsHospitalized = PlayerPrefs.GetInt(HospitalizedKey, 0) == 1;
         }
 
         private void OnCollisionEnter(Collision collision)
@@ -37,6 +40,12 @@ namespace PakistanStreetRacing
             int amount = Mathf.Clamp(severity, 1, 40);
             injurySeverity = Mathf.Clamp(injurySeverity + amount, 0, 100);
             health = Mathf.Clamp(health - amount, 0, 100);
+            Save();
+        }
+
+        public void SetHospitalized(bool hospitalized)
+        {
+            IsHospitalized = hospitalized;
             Save();
         }
 
@@ -67,6 +76,7 @@ namespace PakistanStreetRacing
         {
             PlayerPrefs.SetInt(HealthKey, health);
             PlayerPrefs.SetInt(InjuryKey, injurySeverity);
+            PlayerPrefs.SetInt(HospitalizedKey, IsHospitalized ? 1 : 0);
             PlayerPrefs.Save();
         }
     }
