@@ -195,3 +195,8 @@ The siren and flashing lights are procedural prototype effects. Unity runtime, a
 - Hospital admission is saved with the medical profile, preventing an immediate repeated ambulance request while the patient is admitted.
 - Checkup, treatment and surgery mark the player as admitted. The player can use the hospital discharge interaction once no operation is running.
 - Hospital interaction buttons are locked during the timed operation, and the operating-theatre light follows the procedure state.
+
+
+### Police pursuit vehicle detail
+
+The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof bar, wheels, alternating red/blue emergency beacons and a procedural police siren. The siren and lights stop and are cleaned up when the driver is arrested at the station. This remains a prototype procedural cruiser, not a final scanned police vehicle or traffic-aware police driving AI.
