@@ -11,6 +11,8 @@ namespace PakistanStreetRacing
         private const string WheelFinishPrefix = "PSR_Garage_WheelFinish_";
         private const string SpoilerPrefix = "PSR_Garage_Spoiler_";
         private const string PlatePrefix = "PSR_Garage_Plate_";
+        private const string TintPrefix = "PSR_Garage_WindowTint_";
+        private const string GlowPrefix = "PSR_Garage_Underglow_";
         private const string OwnedPrefix = "PSR_Garage_Owned_";
         [SerializeField] private ArcadeVehicleController vehicleController;
         [SerializeField] private Renderer[] paintRenderers;
@@ -22,6 +24,8 @@ namespace PakistanStreetRacing
         [SerializeField] private int selectedWheelFinishIndex;
         [SerializeField] private int selectedSpoilerStyle;
         [SerializeField] private string selectedPlateText = "PSR 0001";
+        [SerializeField] private int selectedWindowTintIndex;
+        [SerializeField] private int selectedUnderglowIndex;
         private MaterialPropertyBlock paintBlock;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
@@ -31,6 +35,8 @@ namespace PakistanStreetRacing
         public int SelectedWheelFinishIndex => selectedWheelFinishIndex;
         public int SelectedSpoilerStyle => selectedSpoilerStyle;
         public string SelectedPlateText => selectedPlateText;
+        public int SelectedWindowTintIndex => selectedWindowTintIndex;
+        public int SelectedUnderglowIndex => selectedUnderglowIndex;
         public int SelectedVehicleIndex => selectedVehicleIndex;
         public bool SelectedVehicleOwned => IsOwned(selectedVehicleIndex);
         public int Cash => progression != null ? progression.Cash : 0;
@@ -119,9 +125,6 @@ namespace PakistanStreetRacing
             selectedPaintIndex = (index % GarageCatalog.Paints.Length + GarageCatalog.Paints.Length) % GarageCatalog.Paints.Length;
             SaveSelectedPaint();
             ApplyPaint();
-            ApplyWheelFinish();
-            ApplySpoilerStyle();
-            ApplyPlateText();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
         }
 
@@ -163,6 +166,24 @@ public void SelectSpoilerStyle(int index)
             return result.Length == 0 ? "PSR 0001" : result.ToString();
         }
 
+        public void SelectWindowTint(int index)
+        {
+            selectedWindowTintIndex = (index % GarageCatalog.WindowTints.Length + GarageCatalog.WindowTints.Length) % GarageCatalog.WindowTints.Length;
+            PlayerPrefs.SetInt(TintPrefix + SelectedVehicle.id, selectedWindowTintIndex);
+            PlayerPrefs.Save();
+            ApplyWindowTint();
+            SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
+        public void SelectUnderglow(int index)
+        {
+            selectedUnderglowIndex = (index % GarageCatalog.UnderglowColors.Length + GarageCatalog.UnderglowColors.Length) % GarageCatalog.UnderglowColors.Length;
+            PlayerPrefs.SetInt(GlowPrefix + SelectedVehicle.id, selectedUnderglowIndex);
+            PlayerPrefs.Save();
+            ApplyUnderglow();
+            SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
         public void Configure(ArcadeVehicleController controller, Renderer[] renderers)
         {
             vehicleController = controller;
@@ -201,6 +222,8 @@ private void LoadCosmeticsForSelectedVehicle()
             string id = SelectedVehicle.id;
             selectedSpoilerStyle = Mathf.Clamp(PlayerPrefs.GetInt(SpoilerPrefix + id, 0), 0, 4);
             selectedPlateText = SanitizePlate(PlayerPrefs.GetString(PlatePrefix + id, "PSR " + (selectedVehicleIndex + 1).ToString("0000")));
+            selectedWindowTintIndex = Mathf.Clamp(PlayerPrefs.GetInt(TintPrefix + id, 0), 0, GarageCatalog.WindowTints.Length - 1);
+            selectedUnderglowIndex = Mathf.Clamp(PlayerPrefs.GetInt(GlowPrefix + id, 0), 0, GarageCatalog.UnderglowColors.Length - 1);
             PlayerPrefs.SetString(PlatePrefix + id, selectedPlateText);
             PlayerPrefs.Save();
         }
@@ -232,7 +255,19 @@ private void LoadCosmeticsForSelectedVehicle()
             ApplyWheelFinish();
             ApplySpoilerStyle();
             ApplyPlateText();
+            ApplyWindowTint();
+            ApplyUnderglow();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
+private void ApplyWindowTint()
+        {
+            if (carVisual != null) carVisual.SetWindowTint(GarageCatalog.WindowTints[selectedWindowTintIndex]);
+        }
+
+        private void ApplyUnderglow()
+        {
+            if (carVisual != null) carVisual.SetUnderglow(GarageCatalog.UnderglowColors[selectedUnderglowIndex]);
         }
 
         private void ApplySpoilerStyle()
