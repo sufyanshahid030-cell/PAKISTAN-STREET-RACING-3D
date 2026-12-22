@@ -1040,3 +1040,15 @@ def test_on_foot_police_station_hud_shows_saved_case_history():
     assert "SAVED POLICE CASES:" in hud
     assert "PoliceCaseLedger.Latest" in hud
     assert "LATEST CASE #" in hud
+
+
+def test_on_foot_medical_changes_sync_back_to_vehicle_before_character_destroy():
+    medical = read("Assets/Scripts/World/PlayerMedicalProfile.cs")
+    assert "public void CopyStateTo(PlayerMedicalProfile target)" in medical
+    assert "target.health = health" in medical
+    assert "target.injurySeverity = injurySeverity" in medical
+    assert "target.IsHospitalized = IsHospitalized" in medical
+    exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    enter = exit_controller[exit_controller.index("public void EnterVehicle()"):exit_controller.index("private void OnGUI()")]
+    assert "walkingMedical.CopyStateTo(vehicleMedical)" in enter
+    assert enter.index("CopyStateTo") < enter.index("Destroy(human)")
