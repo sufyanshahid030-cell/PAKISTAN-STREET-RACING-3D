@@ -1775,3 +1775,11 @@ def test_vehicle_lighting_prefers_authored_per_car_lamp_anchors_with_bounds_fall
     assert "lamp.transform.SetParent(authoredAnchor, false)" in lighting
     assert "bounds.extents.x" in lighting and "bounds.extents.z" in lighting
     assert "candidateKey = candidateName.Replace(\"left\", \"\").Replace(\"right\", \"\")" in lighting
+
+
+def test_shared_lamp_material_emission_does_not_cross_dim_other_active_indicators():
+    lighting = read("Assets/Scripts/Vehicle/VehicleLightingController.cs")
+    set_state = lighting[lighting.index("private void SetLensState(Light lamp"):lighting.index("private void SetLensState(Light[] lamps")]
+    assert "renderer.enabled = enabled" in set_state
+    assert 'SetColor("_EmissionColor"' not in set_state
+    assert 'material.SetColor("_EmissionColor", color * 1.8f)' in lighting
