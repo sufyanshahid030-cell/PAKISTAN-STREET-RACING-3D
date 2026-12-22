@@ -24,6 +24,7 @@ namespace PakistanStreetRacing
         private Light[] fogLights;
         private Light[] tailLights;
         private Light[] brakeLights;
+        private Light highMountBrakeLight;
         private Light[] reverseLights;
         private Light[] leftIndicators;
         private Light[] rightIndicators;
@@ -61,6 +62,7 @@ namespace PakistanStreetRacing
             fogLights = CreatePair("FogLight", new Vector3(0.5f, 0.2f, 0.96f), LightType.Spot, 12f, 22f, new Color(1f, 0.86f, 0.62f));
             tailLights = CreatePair("TailLight", new Vector3(0.72f, 0.32f, -1f), LightType.Point, 2.2f, 4f, new Color(1f, 0.08f, 0.04f));
             brakeLights = CreatePair("BrakeLight", new Vector3(0.72f, 0.32f, -1.02f), LightType.Point, 4f, 5.5f, new Color(1f, 0.02f, 0.01f));
+            highMountBrakeLight = CreateLamp("HighMountBrakeLight", 0f, -1.08f, LightType.Point, 5.5f, 6f, new Color(1f, 0.015f, 0.005f));
             reverseLights = CreatePair("ReverseLight", new Vector3(0.42f, 0.32f, -1.04f), LightType.Point, 3.5f, 6f, Color.white);
             leftIndicators = new[] { CreateLamp("FrontLeftIndicator", -0.78f, 1f, LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f)) };
             rightIndicators = new[] { CreateLamp("FrontRightIndicator", 0.78f, 1f, LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f)) };
@@ -302,6 +304,10 @@ namespace PakistanStreetRacing
             SetEnabled(fogLights, fogLightsOn && HasElectricalPower() && faults != null && faults.HeadlightFuseGood);
             SetEnabled(tailLights, HasElectricalPower() && faults.RearFuseGood);
             SetEnabled(brakeLights, braking && HasElectricalPower() && faults.RearFuseGood);
+            SetLamp(highMountBrakeLight, braking && HasElectricalPower() && faults.RearFuseGood);
+            float brakeLoad = vehicle != null ? Mathf.Clamp01(vehicle.BrakeInput) : 0f;
+            if (brakeLights != null) for (int i = 0; i < brakeLights.Length; i++) if (brakeLights[i] != null) brakeLights[i].intensity = 2.2f + brakeLoad * 4.8f;
+            if (highMountBrakeLight != null) highMountBrakeLight.intensity = 2.5f + brakeLoad * 5.5f;
             SetEnabled(leftIndicators, flash && (hazardsOn || leftOn) && HasElectricalPower() && faults.SignalFuseGood && faults.IndicatorRelayHealth > 5f && faults.IsBulbWorking(0));
             SetEnabled(rightIndicators, flash && (hazardsOn || rightOn) && HasElectricalPower() && faults.SignalFuseGood && faults.IndicatorRelayHealth > 5f && faults.IsBulbWorking(1));
             SetEnabled(rearLeftIndicators, flash && (hazardsOn || leftOn) && HasElectricalPower() && faults.SignalFuseGood && faults.IndicatorRelayHealth > 5f && faults.IsBulbWorking(2));
@@ -363,6 +369,13 @@ namespace PakistanStreetRacing
                 rightOn = false;
                 ApplyLights();
             }
+        }
+
+        private void SetLamp(Light lamp, bool enabled)
+        {
+            if (lamp == null) return;
+            lamp.enabled = enabled;
+            SetLensState(lamp, enabled);
         }
 
         private void SetEnabled(Light[] lamps, bool enabled)
