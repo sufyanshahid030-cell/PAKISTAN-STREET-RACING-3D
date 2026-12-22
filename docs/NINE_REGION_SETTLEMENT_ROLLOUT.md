@@ -240,3 +240,8 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 
 - Ambulance traffic-following now detects other active vehicle controllers ahead with a non-trigger sphere cast and brakes to a configurable safe gap before proceeding. The player car is also treated as an obstacle, so the ambulance can stop beside the patient rather than drive through the vehicle.
 - The procedural ambulance visual pass now includes front and side glass, rear doors and medical cross, grille, headlamps, roof lightbar base, and side emergency identity labels. Red/blue beacon lights and the generated spatial siren remain active during response and are released on completion or timeout.
+
+
+### Walkable character mobile interaction pass
+- Added an on-screen EXIT VEHICLE control for mobile when the car is stopped. The exit routine checks both sides of the vehicle for a clear character spawn point and raycasts to the road surface before creating the on-foot character.
+- Existing on-foot movement pad and ENTER CAR control remain available. This is a source-level control pass; touch-device layout, camera transitions, and character collision still need Unity/device validation.
