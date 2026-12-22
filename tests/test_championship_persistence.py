@@ -36,6 +36,14 @@ class ChampionshipPersistenceTests(unittest.TestCase):
         self.assertIn("championship.StandingsSummary", hud)
         self.assertIn("RUN " + '" + runNumber', self.championship)
 
+    def test_event_position_and_elapsed_time_are_persisted_and_restored(self):
+        self.assertIn('Key("Position_" + i)', self.championship)
+        self.assertIn('Key("Time_" + i)', self.championship)
+        self.assertIn("GetEventPosition(int eventIndex)", self.championship)
+        self.assertIn("GetEventTime(int eventIndex)", self.championship)
+        self.assertIn("RecordEventResult(int finishingPosition, bool finishedRace, float elapsedSeconds = 0f)", self.championship)
+        self.assertIn("race.ElapsedSeconds", (ROOT / "Assets/Scripts/UI/ChampionshipHUD.cs").read_text(encoding="utf-8"))
+
     def test_duplicate_event_result_is_rejected(self):
         self.assertIn("eventRecorded[currentEvent]", self.championship)
 
