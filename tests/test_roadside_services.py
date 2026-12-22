@@ -1649,3 +1649,30 @@ def test_workshop_can_repair_alternator_and_wiring_faults():
     assert "engine.TryRepairElectricalSystem(wallet)" in workshop
     assert "REPAIR ALTERNATOR / WIRING - Rs " in hud
     assert "engine.ElectricalWarning" in hud
+
+
+def test_vehicle_lighting_controller_generates_headlights_tail_brake_and_four_way_indicators():
+    lighting = read("Assets/Scripts/Vehicle/VehicleLightingController.cs")
+    controller = read("Assets/Scripts/Vehicle/ArcadeVehicleController.cs")
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    assert 'CreatePair("Headlight"' in lighting
+    assert 'CreatePair("TailLight"' in lighting
+    assert 'CreatePair("BrakeLight"' in lighting
+    assert 'CreatePair("LeftIndicator"' in lighting
+    assert 'CreatePair("RightIndicator"' in lighting
+    assert 'CreatePair("RearLeftIndicator"' in lighting
+    assert 'CreatePair("RearRightIndicator"' in lighting
+    assert "vehicle.BrakeInput > 0.08f" in lighting
+    assert "ToggleHeadlights()" in hud and "ToggleHazards()" in hud
+    assert "ToggleLeftIndicator()" in hud and "ToggleRightIndicator()" in hud
+    assert "lighting.Honk()" in hud
+    assert "gameObject.AddComponent<VehicleLightingController>()" in controller
+
+
+def test_vehicle_horn_is_3d_procedural_audio_and_indicator_flash_is_time_based():
+    lighting = read("Assets/Scripts/Vehicle/VehicleLightingController.cs")
+    assert "spatialBlend = 1f" in lighting
+    assert "AudioClip.Create(\"PSR3D_Horn\"" in lighting
+    assert "PlayOneShot(hornClip)" in lighting
+    assert "Mathf.Repeat(indicatorClock * indicatorFlashRate, 1f)" in lighting
+    assert "SetEnabled(brakeLights, braking)" in lighting
