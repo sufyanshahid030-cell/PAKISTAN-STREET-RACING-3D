@@ -101,6 +101,24 @@ public static class PakistanCityBlockoutBuilder
         for (int x = -410; x <= 410; x += 12)
             AddMarking(roadMarkings.transform, "Cross Avenue Dash", new Vector3(x, 0.15f, 0f), new Vector3(5f, 0.035f, 0.22f), markingMaterial);
 
+        // Raised pedestrian pavements and zebra crossings improve junction readability.
+        Material pavementMaterial = MakeMaterial(new Color(0.38f, 0.39f, 0.37f));
+        AddSurface(roadMarkings.transform, "Boulevard West Sidewalk", new Vector3(-17f, 0.12f, 0f), new Vector3(4f, 0.22f, 880f), pavementMaterial);
+        AddSurface(roadMarkings.transform, "Boulevard East Sidewalk", new Vector3(17f, 0.12f, 0f), new Vector3(4f, 0.22f, 880f), pavementMaterial);
+        AddSurface(roadMarkings.transform, "Cross Avenue North Sidewalk", new Vector3(0f, 0.12f, 15f), new Vector3(880f, 0.22f, 3f), pavementMaterial);
+        AddSurface(roadMarkings.transform, "Cross Avenue South Sidewalk", new Vector3(0f, 0.12f, -15f), new Vector3(880f, 0.22f, 3f), pavementMaterial);
+        for (int stripe = -5; stripe <= 5; stripe++)
+        {
+            float stripeX = stripe * 2f;
+            AddMarking(roadMarkings.transform, "North Zebra Crossing", new Vector3(stripeX, 0.17f, 18f), new Vector3(1.1f, 0.035f, 4f), markingMaterial);
+            AddMarking(roadMarkings.transform, "South Zebra Crossing", new Vector3(stripeX, 0.17f, -18f), new Vector3(1.1f, 0.035f, 4f), markingMaterial);
+        }
+        for (int z = -410; z <= 410; z += 12)
+        {
+            AddMarking(roadMarkings.transform, "West Lane Edge", new Vector3(-12.5f, 0.15f, z), new Vector3(0.18f, 0.035f, 5f), markingMaterial);
+            AddMarking(roadMarkings.transform, "East Lane Edge", new Vector3(12.5f, 0.15f, z), new Vector3(0.18f, 0.035f, 5f), markingMaterial);
+        }
+
         GameObject trafficTemplate = GameObject.CreatePrimitive(PrimitiveType.Cube);
         trafficTemplate.name = "Traffic Vehicle Template";
         trafficTemplate.transform.position = new Vector3(0f, -20f, 0f);
@@ -179,6 +197,16 @@ public static class PakistanCityBlockoutBuilder
         lamp.range = 15f;
         lamp.shadows = LightShadows.None;
         lights.Add(lamp);
+    }
+
+    private static void AddSurface(Transform parent, string label, Vector3 position, Vector3 scale, Material material)
+    {
+        GameObject surface = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        surface.name = label;
+        surface.transform.SetParent(parent);
+        surface.transform.position = position;
+        surface.transform.localScale = scale;
+        surface.GetComponent<Renderer>().sharedMaterial = material;
     }
 
     private static void AddMarking(Transform parent, string label, Vector3 position, Vector3 scale, Material material)
