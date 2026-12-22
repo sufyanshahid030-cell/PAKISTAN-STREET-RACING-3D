@@ -38,7 +38,7 @@ checks = {
                 "pooledPrefab != vehiclePrefab", "DiscardPool", "pooledPrefab = prefab",
                 "if (i < spawned.Count) spawned[i] = car", "private void Awake()", "private void OnValidate() { NormalizeSettings(); }", "private void NormalizeSettings()",
                 "spawnSpacing = float.IsNaN(spawnSpacing)", "Mathf.Clamp(spawnSpacing, 2f, 100f)",
-                "CalculateRouteLength()", "private float CalculateRouteLength()", "routeCapacity", "Mathf.CeilToInt(routeLength / spawnSpacing)", "int segmentCount = loopRoute ? route.Length : route.Length - 1;", "int spawnCount = Mathf.Min(vehicleCount, routeCapacity)", "TryGetSpawnPose(i * spawnSpacing", "private bool TryGetSpawnPose(float distanceAlongRoute",
+                "CalculateRouteLength()", "private float CalculateRouteLength()", "routeCapacity", "Mathf.CeilToInt(routeLength / spawnSpacing)", "int segmentCount = loopRoute ? route.Length : route.Length - 1;", "int spawnCount = Mathf.Min(vehicleCount, routeCapacity)", "TryFindClearSpawnPose(i * spawnSpacing", "private bool TryGetSpawnPose(float distanceAlongRoute",
                 "Mathf.Repeat(distanceAlongRoute, totalLength)", "distanceAlongRoute >= totalLength",
                 "Vector3.Distance(from.position, to.position)", "Quaternion.LookRotation(delta / segmentLength, Vector3.up)", "private bool hasStarted", "hasStarted = true", "if (hasStarted && spawnOnStart) SpawnTraffic()", "private void OnDisable()", "ClearTraffic();"),
     "police": ("StartChase", "captureTimer", "escapeTimer",
