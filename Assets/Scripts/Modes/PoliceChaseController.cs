@@ -34,7 +34,7 @@ namespace PakistanStreetRacing
         public bool IsFinished => finished;
         public bool Escaped => escaped;
         public float EscapeProgress => Mathf.Clamp01(escapeTimer / Mathf.Max(0.1f, escapeHoldSeconds));
-        public string Status => !active ? "POLICE CHASE READY" : !finished ? "POLICE PURSUIT - ESCAPE!" : escaped ? "YOU ESCAPED THE POLICE" : "BUSTED! CHASE OVER";
+        public string Status => !active && !finished ? "POLICE CHASE READY" : !finished ? "POLICE PURSUIT - ESCAPE!" : escaped ? "YOU ESCAPED THE POLICE" : "BUSTED! CHASE OVER";
 
         private void Awake() { NormalizeSettings(); }
 
