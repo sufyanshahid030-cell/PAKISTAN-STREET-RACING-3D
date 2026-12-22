@@ -36,7 +36,7 @@ namespace PakistanStreetRacing
             if (!PlayerPrefs.HasKey(OwnedPrefix + GarageCatalog.GetVehicle(0).id))
                 PlayerPrefs.SetInt(OwnedPrefix + GarageCatalog.GetVehicle(0).id, 1);
             if (!IsOwned(selectedVehicleIndex)) selectedVehicleIndex = 60;
-            LoadPaintForSelectedVehicle();
+            LoadPaintForSelectedVehicle(true);
             if (PlayerPrefs.GetInt(SelectedKey, -1) != selectedVehicleIndex) PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
             PlayerPrefs.SetInt(PaintKey, selectedPaintIndex);
             PlayerPrefs.Save();
@@ -49,7 +49,7 @@ namespace PakistanStreetRacing
         public void SelectVehicle(int index)
         {
             selectedVehicleIndex = (index % GarageCatalog.VehicleCount + GarageCatalog.VehicleCount) % GarageCatalog.VehicleCount;
-            LoadPaintForSelectedVehicle();
+            LoadPaintForSelectedVehicle(false);
             if (IsOwned(selectedVehicleIndex))
             {
                 PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
@@ -119,10 +119,10 @@ namespace PakistanStreetRacing
             ApplySelection();
         }
 
-        private void LoadPaintForSelectedVehicle()
+        private void LoadPaintForSelectedVehicle(bool migrateLegacyPaint)
         {
             string key = VehiclePaintPrefix + SelectedVehicle.id;
-            int fallback = PlayerPrefs.GetInt(PaintKey, 0);
+            int fallback = migrateLegacyPaint ? PlayerPrefs.GetInt(PaintKey, 0) : 0;
             selectedPaintIndex = Mathf.Clamp(PlayerPrefs.GetInt(key, fallback), 0, GarageCatalog.Paints.Length - 1);
             if (!PlayerPrefs.HasKey(key))
             {
