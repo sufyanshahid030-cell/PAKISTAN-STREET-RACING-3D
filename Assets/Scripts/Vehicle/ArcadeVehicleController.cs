@@ -73,9 +73,11 @@ namespace PakistanStreetRacing
         }
         private void FixedUpdate()
         {
-            float forwardSpeed = Vector3.Dot(body.velocity, transform.forward);
             float speedLimit = maxSpeedKph / 3.6f;
             Vector3 planarVelocity = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
+            Vector3 planarForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            if (planarForward.sqrMagnitude < 0.0001f) planarForward = transform.forward;
+            float forwardSpeed = Vector3.Dot(planarVelocity, planarForward);
             // Opposite-direction throttle first brakes the car, then engages reverse/forward.
             // Braking uses planar velocity so airborne vertical motion is not converted into road braking.
             float planarSpeed = planarVelocity.magnitude;
@@ -86,7 +88,10 @@ namespace PakistanStreetRacing
                 if (planarSpeed > 0.05f)
                 {
                     float brakeInputStrength = brakeInput > 0f ? brakeInput : Mathf.Abs(throttleInput);
-                    body.AddForce(-planarVelocity.normalized * (brakeInputStrength * brakeStrength), ForceMode.Force);
+                    // Do not let one braking tick reverse the car's planar velocity.
+                    float stopForce = planarSpeed * body.mass / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
+                    float appliedBrakeForce = Mathf.Min(brakeInputStrength * brakeStrength, stopForce);
+                    body.AddForce(-planarVelocity.normalized * appliedBrakeForce, ForceMode.Force);
                 }
             }
             else if (throttleInput > 0f && planarSpeed < speedLimit)
@@ -121,7 +126,8 @@ namespace PakistanStreetRacing
             float speedSteering = Mathf.Lerp(1f, highSpeedSteeringScale, NormalizedSpeed);
             float direction = forwardSpeed >= -0.5f ? 1f : -1f;
             float yaw = steerInput * steeringDegreesPerSecond * speedFactor * speedSteering * direction * Time.fixedDeltaTime;
-            if (body.velocity.sqrMagnitude > 1f) body.MoveRotation(body.rotation * Quaternion.Euler(0f, yaw, 0f));
+            // Airborne vertical velocity alone must not enable steering rotation.
+            if (planarVelocity.sqrMagnitude > 1f) body.MoveRotation(body.rotation * Quaternion.Euler(0f, yaw, 0f));
         }
         public void ApplyGarageStats(float newAcceleration, float newMaxSpeedKph, float normalizedHandling, float newBrakeStrength = 11000f)
         {
