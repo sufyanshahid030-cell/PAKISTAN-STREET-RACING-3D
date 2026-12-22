@@ -275,8 +275,14 @@ namespace PakistanStreetRacing
             float rightClearance = GetSideClearance(origin, transform.right);
             float minimumLaneClearance = obstacleDetectionRadius * 2f + 0.5f;
             // Do not steer into a lane when both sides are blocked; brake/crawl until space opens.
-            if (leftClearance < minimumLaneClearance && rightClearance < minimumLaneClearance)
+            bool leftLaneSafe = leftClearance >= minimumLaneClearance;
+            bool rightLaneSafe = rightClearance >= minimumLaneClearance;
+            if (!leftLaneSafe && !rightLaneSafe)
                 avoidanceSteer = 0f;
+            else if (leftLaneSafe && !rightLaneSafe)
+                avoidanceSteer = -1f;
+            else if (rightLaneSafe && !leftLaneSafe)
+                avoidanceSteer = 1f;
             else
                 avoidanceSteer = leftClearance > rightClearance + 0.25f ? -1f
                     : rightClearance > leftClearance + 0.25f ? 1f : preferredSide;
