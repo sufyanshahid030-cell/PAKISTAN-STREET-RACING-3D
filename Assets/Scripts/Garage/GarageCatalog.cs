@@ -34,6 +34,15 @@ namespace PakistanStreetRacing
             new Color32(150, 25, 80, 255), new Color32(205, 205, 205, 255)
         };
 
+        public static readonly string[] WheelFinishNames = { "Silver", "Gunmetal", "Black", "Gold", "Bronze", "White", "Blue", "Red" };
+        public static readonly Color[] WheelFinishes =
+        {
+            new Color32(185, 190, 198, 255), new Color32(65, 72, 82, 255),
+            new Color32(18, 20, 24, 255), new Color32(190, 145, 48, 255),
+            new Color32(135, 82, 48, 255), new Color32(235, 235, 230, 255),
+            new Color32(35, 95, 170, 255), new Color32(165, 35, 42, 255)
+        };
+
         private static readonly VehicleDefinition[] Vehicles =
         {
             new VehicleDefinition("psr-001","Mehr Compact","Street",0.30f,0.58f,0.35f,0),
@@ -175,6 +184,7 @@ namespace PakistanStreetRacing
         {
             if (Vehicles.Length != VehicleCount) { error = "Vehicle count does not match VehicleCount."; return false; }
             if (Paints == null || Paints.Length != 20) { error = "Garage must contain exactly 20 paint colours."; return false; }
+            if (WheelFinishNames == null || WheelFinishes == null || WheelFinishNames.Length != 8 || WheelFinishes.Length != 8) { error = "Garage must contain exactly 8 wheel finishes."; return false; }
             System.Collections.Generic.HashSet<string> ids = new System.Collections.Generic.HashSet<string>();
             for (int i = 0; i < Vehicles.Length; i++)
             {
