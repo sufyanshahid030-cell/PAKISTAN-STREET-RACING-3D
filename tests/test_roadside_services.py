@@ -548,7 +548,7 @@ def test_police_station_cannot_release_player_before_escort_arrives():
     station = read("Assets/Scripts/World/PoliceStationFacility.cs")
     assert "if (escortingToStation)" in pursuit
     assert "Station release unavailable - police escort has not arrived yet." in pursuit
-    assert 'Status.Contains("Police escort reached station")' in station
+    assert "arrestedPursuit.IsReadyForStationRelease" in station
 
 
 def test_police_station_mobile_hud_shows_actual_release_refusal_reason():
