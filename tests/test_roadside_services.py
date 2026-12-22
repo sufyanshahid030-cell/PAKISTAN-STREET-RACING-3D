@@ -1714,3 +1714,39 @@ def test_driving_dashboard_displays_electrical_fault_warning():
     hud = read("Assets/Scripts/UI/VehicleHUD.cs")
     assert "engine.ElectricalWarning" in hud
     assert "new Rect(Screen.width - 205f, 166f, 205f, 20f)" in hud
+
+
+def test_vehicle_lighting_fuses_bulbs_and_indicator_relay_fail_and_persist_per_vehicle():
+    faults = read("Assets/Scripts/Vehicle/VehicleLightingFaultProfile.cs")
+    assert "HeadlightFuseGood" in faults and "SignalFuseGood" in faults and "RearFuseGood" in faults
+    assert "IndicatorRelayHealth" in faults
+    assert "failedBulbMask" in faults and "IsBulbWorking(int index)" in faults
+    assert 'SavePrefix = "PSR_LightingFaults_"' in faults
+    assert "garage.SelectedVehicle.id" in faults
+    assert "ApplyImpact(float impactSpeedKph)" in faults
+
+
+def test_collision_damage_disables_vehicle_lights_and_workshop_repairs_them():
+    lighting = read("Assets/Scripts/Vehicle/VehicleLightingController.cs")
+    condition = read("Assets/Scripts/World/VehicleConditionController.cs")
+    workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "faults.HeadlightFuseGood" in lighting
+    assert "faults.SignalFuseGood" in lighting
+    assert "faults.RearFuseGood" in lighting
+    assert "faults.IndicatorRelayHealth > 5f" in lighting
+    assert "lighting.ApplyImpact(impactSpeedKph)" in condition
+    assert "TryRepairLightingFaults(PlayerProgression wallet)" in workshop
+    assert "lighting.TryRepair(wallet)" in workshop
+    assert "REPAIR LIGHTS / FUSES / RELAY - Rs " in hud
+
+
+def test_lighting_fault_repair_requires_cash_and_restores_all_circuits():
+    faults = read("Assets/Scripts/Vehicle/VehicleLightingFaultProfile.cs")
+    assert "public const int RepairPrice = 2200" in faults
+    assert "wallet.TrySpendCash(RepairPrice)" in faults
+    assert "headlightFuse = true" in faults
+    assert "signalFuse = true" in faults
+    assert "rearFuse = true" in faults
+    assert "indicatorRelayHealth = 100f" in faults
+    assert "failedBulbMask = 0" in faults
