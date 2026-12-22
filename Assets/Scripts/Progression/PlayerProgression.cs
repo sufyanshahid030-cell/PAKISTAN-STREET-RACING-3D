@@ -14,12 +14,15 @@ namespace PakistanStreetRacing
         private const string ChapterKey = "PSR_Profile_Chapter";
         private const string WinsKey = "PSR_Profile_Wins";
         private const string CareerEventsKey = "PSR_Profile_CareerEvents";
+        private const string StoryChaptersKey = "PSR_Profile_StoryChapters";
+        private const string LegacyStoryProgressKey = "PSR_Story_CompletedChapters";
 
         public int Cash { get; private set; }
         public int Reputation { get; private set; }
         public int UnlockedChapter { get; private set; }
         public int Wins { get; private set; }
         public int CompletedCareerEvents { get; private set; }
+        public int CompletedStoryChapters { get; private set; }
         public CareerEventDefinition NextCareerEvent => CareerEventCatalog.Get(CompletedCareerEvents);
 
         private void Awake() { Load(); }
@@ -36,6 +39,7 @@ namespace PakistanStreetRacing
             UnlockedChapter = Mathf.Clamp(UnlockedChapter, 1, 8);
             Wins = Mathf.Max(0, Wins);
             CompletedCareerEvents = Mathf.Clamp(CompletedCareerEvents, 0, CareerEventCount);
+            CompletedStoryChapters = Mathf.Clamp(CompletedStoryChapters, 0, 8);
             if (CareerEventCatalog.ValidateCatalog(out _))
             {
                 CareerEventDefinition nextEvent = CareerEventCatalog.Get(CompletedCareerEvents);
@@ -59,6 +63,7 @@ namespace PakistanStreetRacing
             UnlockedChapter = Mathf.Clamp(PlayerPrefs.GetInt(ChapterKey, 1), 1, 8);
             Wins = Mathf.Max(0, PlayerPrefs.GetInt(WinsKey, 0));
             CompletedCareerEvents = Mathf.Clamp(PlayerPrefs.GetInt(CareerEventsKey, 0), 0, CareerEventCount);
+            CompletedStoryChapters = Mathf.Clamp(PlayerPrefs.GetInt(StoryChaptersKey, PlayerPrefs.GetInt(LegacyStoryProgressKey, 0)), 0, 8);
             NormalizeProfile();
             // Version-zero profiles already used these keys. Preserve their progress,
             // normalize unsafe values, then stamp the current schema exactly once.
@@ -87,6 +92,18 @@ namespace PakistanStreetRacing
             Save();
         }
 
+        public bool CompleteStoryChapter(int cashReward, int reputationReward, int completedChapters)
+        {
+            int nextCompleted = Mathf.Clamp(completedChapters, 0, 8);
+            if (nextCompleted != CompletedStoryChapters + 1 || nextCompleted > 8) return false;
+            Cash = UnlimitedMoneyEnabled ? UnlimitedCashDisplay : AddNonNegative(Cash, cashReward);
+            Reputation = AddNonNegative(Reputation, reputationReward);
+            Wins = AddNonNegative(Wins, 1);
+            CompletedStoryChapters = nextCompleted;
+            UnlockChapter(Mathf.Min(8, CompletedStoryChapters + 1));
+            Save();
+            return true;
+        }
         public void AwardDrift(int cashReward, int reputationReward)
         {
             Cash = AddNonNegative(Cash, cashReward);
@@ -118,6 +135,7 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(ChapterKey, UnlockedChapter);
             PlayerPrefs.SetInt(WinsKey, Wins);
             PlayerPrefs.SetInt(CareerEventsKey, CompletedCareerEvents);
+            PlayerPrefs.SetInt(StoryChaptersKey, CompletedStoryChapters);
             PlayerPrefs.Save();
         }
     }
