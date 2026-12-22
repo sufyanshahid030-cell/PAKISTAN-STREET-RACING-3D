@@ -11,10 +11,14 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float currentLitres = 32f;
         [SerializeField, Min(0f)] private float litresPer100Km = 8.5f;
         [SerializeField, Min(0f)] private float idleLitresPerMinute = 0.025f;
+        private const string FuelSavePrefix = "PSR_VehicleFuel_";
 
         private Rigidbody body;
         private ArcadeVehicleController vehicle;
         private VehicleEngineController engine;
+        private GarageSelection garage;
+        private string vehicleId = "starter";
+        private float lastSavedLitres = -1f;
         public float CapacityLitres => Mathf.Max(1f, capacityLitres);
         public float CurrentLitres => Mathf.Clamp(currentLitres, 0f, CapacityLitres);
         public float Fuel01 => CurrentLitres / CapacityLitres;
@@ -26,9 +30,68 @@ namespace PakistanStreetRacing
             body = GetComponent<Rigidbody>();
             vehicle = GetComponent<ArcadeVehicleController>();
             engine = GetComponent<VehicleEngineController>();
+            garage = GetComponent<GarageSelection>();
             capacityLitres = Mathf.Max(1f, capacityLitres);
             currentLitres = Mathf.Clamp(currentLitres, 0f, capacityLitres);
             ApplyEngineState();
+        }
+
+        private void OnEnable()
+        {
+            if (garage == null) garage = GetComponent<GarageSelection>();
+            if (garage != null) garage.SelectionChanged += HandleVehicleSelectionChanged;
+        }
+
+        private void Start()
+        {
+            ResolveVehicleId();
+            LoadFuel();
+        }
+
+        private void HandleVehicleSelectionChanged(VehicleDefinition definition, int paintIndex)
+        {
+            if (definition == null || string.IsNullOrWhiteSpace(definition.id) ||
+                definition.id == vehicleId) return;
+            SaveFuel();
+            vehicleId = definition.id;
+            LoadFuel();
+        }
+
+        private void ResolveVehicleId()
+        {
+            if (garage == null) garage = GetComponent<GarageSelection>();
+            if (garage != null && garage.SelectedVehicle != null &&
+                !string.IsNullOrWhiteSpace(garage.SelectedVehicle.id))
+                vehicleId = garage.SelectedVehicle.id;
+        }
+
+        private void LoadFuel()
+        {
+            currentLitres = Mathf.Clamp(PlayerPrefs.GetFloat(FuelSavePrefix + vehicleId, currentLitres),
+                0f, CapacityLitres);
+            lastSavedLitres = currentLitres;
+            ApplyEngineState();
+            FuelChanged?.Invoke(CurrentLitres, CapacityLitres);
+        }
+
+        private void SaveFuel()
+        {
+            currentLitres = Mathf.Clamp(currentLitres, 0f, CapacityLitres);
+            if (lastSavedLitres >= 0f && Mathf.Abs(currentLitres - lastSavedLitres) < 0.05f) return;
+            PlayerPrefs.SetFloat(FuelSavePrefix + vehicleId, currentLitres);
+            PlayerPrefs.Save();
+            lastSavedLitres = currentLitres;
+        }
+
+        private void OnDisable()
+        {
+            SaveFuel();
+            if (garage != null) garage.SelectionChanged -= HandleVehicleSelectionChanged;
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveFuel();
         }
 
         private void FixedUpdate()
@@ -47,6 +110,7 @@ namespace PakistanStreetRacing
                 currentLitres = next;
                 ApplyEngineState();
                 FuelChanged?.Invoke(CurrentLitres, CapacityLitres);
+                if (Mathf.Abs(currentLitres - lastSavedLitres) >= 0.1f) SaveFuel();
             }
         }
 
@@ -58,6 +122,7 @@ namespace PakistanStreetRacing
             currentLitres = Mathf.Clamp(currentLitres + litres, 0f, CapacityLitres);
             ApplyEngineState();
             FuelChanged?.Invoke(CurrentLitres, CapacityLitres);
+            SaveFuel();
         }
 
         private void ApplyEngineState()
