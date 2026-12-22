@@ -375,3 +375,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Mobile hospital UI shows charges before the player selects a procedure. A treatment or operation cannot start unless the wallet successfully pays; insufficient cash leaves the procedure unstarted and shows the required amount.
 - Doctor checkup remains free. Ambulance handover uses the same hospital treatment/surgery gate. Last successful bill amount is displayed while the patient remains at the hospital.
 - These are game-economy prototype prices, not real-world medical prices. Unity runtime and ambulance handover testing remain pending.
+
+
+### Hospital admission and patient-history pass
+- A bounded local hospital visit ledger now stores walk-in/ambulance admissions, doctor checkups, treatment, surgery start/completion, and discharge events with hospital type, details, amount and local timestamp. The latest 50 events are retained on device.
+- Hospital HUD shows current admission number, latest recorded event, amount, time and total retained records.
+- Ambulance handover now counts as a successful admission even when treatment/surgery payment is pending. The patient remains admitted and the hospital reports the required amount instead of falsely reporting that admission failed.
+- History is device-local prototype data, not cloud medical records. Unity runtime, actual ambulance path and treatment workflow remain unverified.
