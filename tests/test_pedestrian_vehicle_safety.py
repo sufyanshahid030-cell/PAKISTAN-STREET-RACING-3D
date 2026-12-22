@@ -1,0 +1,34 @@
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "Assets/Scripts/World/PedestrianWalker.cs"
+
+
+class PedestrianSafetyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.source = SOURCE.read_text(encoding="utf-8")
+
+    def test_pedestrian_detects_approaching_drivable_vehicles(self):
+        self.assertIn("Physics.SphereCastNonAlloc", self.source)
+        self.assertIn("GetComponentInParent<ArcadeVehicleController>()", self.source)
+        self.assertIn("vehicle.SpeedKph > 2f", self.source)
+
+    def test_pedestrian_waits_and_stops_walk_cycle_for_vehicle(self):
+        self.assertIn("if (IsVehicleApproaching(directionVector))", self.source)
+        self.assertIn("AnimateWalkCycle(false)", self.source)
+        self.assertIn("return;", self.source)
+
+    def test_pedestrian_aligns_to_ground_without_allocating_raycast_arrays(self):
+        self.assertIn("Physics.RaycastNonAlloc", self.source)
+        self.assertIn("AlignToGround()", self.source)
+        self.assertIn("private readonly RaycastHit[] groundHits", self.source)
+
+    def test_pedestrian_obstacle_detection_is_configurable(self):
+        self.assertIn("obstacleDetectionDistance", self.source)
+        self.assertIn("obstacleDetectionRadius", self.source)
+
+
+if __name__ == "__main__":
+    unittest.main()
