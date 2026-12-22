@@ -17,6 +17,7 @@ namespace PakistanStreetRacing
         private string vehicleId = "starter";
         private float nextDamageTime;
 
+        public string VehicleId => vehicleId;
         public float BodyHealth => bodyHealth;
         public float TyreHealth => tyreHealth;
         public bool HasPuncture => tyreHealth <= 0.01f;
