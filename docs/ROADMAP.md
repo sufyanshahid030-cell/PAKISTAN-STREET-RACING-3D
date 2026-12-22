@@ -160,3 +160,8 @@ A phase is complete only after its code exists, relevant checks pass, and device
 
 - [x] Source: story chapter completion now updates the profile's reward, reputation, win count and chapter progress through one guarded save operation; existing legacy story progress is imported into the versioned profile.
 - [ ] Unity Play Mode verification of story completion, reload persistence and reward-once behavior.
+
+- [x] Source: championship event count, event points, total score, run identity and best score are now persisted per series; reloading resumes at the next unplayed event.
+- [x] Source: championship completion rewards use a profile-level unique reward claim, so a reload between reward save and series bookkeeping cannot pay the same completion twice.
+- [x] Source: vehicle unlock purchases and per-car engine/handling/brake upgrades now write payment and ownership/level in one profile save transaction.
+- [ ] Unity Play Mode verification of championship reload/reward recovery and garage purchase persistence on device.
