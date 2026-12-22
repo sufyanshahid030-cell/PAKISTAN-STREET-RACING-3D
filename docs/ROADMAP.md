@@ -114,3 +114,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: traffic-spawner count/spacing values normalize in Inspector and runtime; police chase deactivates the previous roster before reconfiguration/restart and aborts safely if its configured police-body roster becomes inconsistent.
 
 - [x] Source: AI forward sensing now shares one sphere-cast result between signal compliance and obstacle avoidance, computes adjacent-lane clearance only for the nearest obstacle, and clears vehicle inputs when the driver component is disabled; AI tuning also normalizes in the Inspector.
+
+- [x] Source: AI lane selection now refuses lateral steering when both adjacent clearance probes report blocked space; the vehicle remains on its current line and slows instead of swerving into another obstruction.
