@@ -34,5 +34,13 @@ namespace PakistanStreetRacing
         public bool Checkup() => patient != null && patient.Checkup();
         public bool Treat() => patient != null && patient.Treat();
         public bool Surgery() => patient != null && patient.PerformSurgery();
+
+        public bool ReceiveAmbulance(PlayerMedicalProfile arrivingPatient)
+        {
+            if (arrivingPatient == null) return false;
+            patient = arrivingPatient;
+            if (patient.NeedsSurgery) return patient.PerformSurgery();
+            return patient.Treat();
+        }
     }
 }
