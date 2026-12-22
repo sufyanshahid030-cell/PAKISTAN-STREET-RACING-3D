@@ -20,6 +20,10 @@ namespace PakistanStreetRacing
         private readonly List<Vector3> activeRoadPath = new List<Vector3>();
         private int pathIndex;
         private bool pathConfigured;
+        [SerializeField, Min(0.5f)] private float signalStopDistance = 3.5f;
+        [SerializeField, Min(0.1f)] private float signalDetectionRadius = 1.1f;
+        private readonly RaycastHit[] signalHits = new RaycastHit[16];
+        private bool waitingAtSignal;
         [SerializeField, Min(1f)] private float pickupRadius = 7f;
         [SerializeField, Min(1f)] private float hospitalArrivalRadius = 9f;
         private PlayerMedicalProfile patient;
@@ -317,9 +321,49 @@ namespace PakistanStreetRacing
                 direction = point - ambulance.position;
             }
             if (direction.sqrMagnitude < 0.04f) return;
+
+            TrafficSignalController signal;
+            RaycastHit signalHit;
+            if (TryFindSignalAhead(direction, out signal, out signalHit) && signal.RequiresStop)
+            {
+                waitingAtSignal = true;
+                float safeDistance = Mathf.Max(0f, signalHit.distance - signalStopDistance);
+                Vector3 stopPoint = ambulance.position + direction.normalized * safeDistance;
+                ambulance.rotation = Quaternion.Slerp(ambulance.rotation,
+                    Quaternion.LookRotation(direction.normalized, Vector3.up), Time.deltaTime * 2.8f);
+                ambulance.position = Vector3.MoveTowards(ambulance.position, stopPoint,
+                    responseSpeed * Time.deltaTime);
+                return;
+            }
+
+            waitingAtSignal = false;
             ambulance.rotation = Quaternion.Slerp(ambulance.rotation,
                 Quaternion.LookRotation(direction.normalized, Vector3.up), Time.deltaTime * 2.8f);
             ambulance.position = Vector3.MoveTowards(ambulance.position, point, responseSpeed * Time.deltaTime);
+        }
+
+        private bool TryFindSignalAhead(Vector3 direction, out TrafficSignalController signal,
+            out RaycastHit nearestHit)
+        {
+            signal = null;
+            nearestHit = default(RaycastHit);
+            if (ambulance == null || direction.sqrMagnitude < 0.04f) return false;
+            Vector3 origin = ambulance.position + Vector3.up * 0.9f;
+            float distance = Mathf.Min(direction.magnitude, Mathf.Max(8f, responseSpeed * 1.5f));
+            int hitCount = Physics.SphereCastNonAlloc(origin, signalDetectionRadius,
+                direction.normalized, signalHits, distance, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+            float nearest = float.MaxValue;
+            for (int i = 0; i < hitCount; i++)
+            {
+                TrafficSignalController candidate = signalHits[i].collider != null
+                    ? signalHits[i].collider.GetComponentInParent<TrafficSignalController>() : null;
+                if (candidate == null || signalHits[i].distance >= nearest) continue;
+                nearest = signalHits[i].distance;
+                nearestHit = signalHits[i];
+                signal = candidate;
+            }
+            return signal != null;
         }
 
         private void OnGUI()
@@ -374,6 +418,7 @@ namespace PakistanStreetRacing
             if (vehicle != null) vehicle.SetTrafficStop(false);
             status = treated ? "Hospital arrival - " + destination.Status : "Hospital arrival - doctor checkup required";
             state = ResponseState.Idle;
+            waitingAtSignal = false;
             if (siren != null) siren.Stop();
             if (ambulance != null) Destroy(ambulance.gameObject);
             ambulance = null;
