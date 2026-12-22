@@ -58,7 +58,7 @@ namespace PakistanStreetRacing
             if (routeLength < 0.1f) return;
             int routeCapacity = loopRoute
                 ? Mathf.Max(1, Mathf.FloorToInt(routeLength / spawnSpacing))
-                : Mathf.Max(1, Mathf.FloorToInt(routeLength / spawnSpacing) + 1);
+                : Mathf.Max(1, Mathf.CeilToInt(routeLength / spawnSpacing));
             int spawnCount = Mathf.Min(vehicleCount, routeCapacity);
             for (int i = 0; i < spawnCount; i++)
             {
@@ -110,6 +110,7 @@ namespace PakistanStreetRacing
             else if (distanceAlongRoute >= totalLength) return false;
 
             float traversed = 0f;
+            int segmentCount = loopRoute ? route.Length : route.Length - 1;
             for (int i = 0; i < segmentCount; i++)
             {
                 Transform from = route[i];
