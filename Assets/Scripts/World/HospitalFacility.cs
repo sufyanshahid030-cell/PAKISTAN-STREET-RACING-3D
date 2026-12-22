@@ -12,7 +12,9 @@ namespace PakistanStreetRacing
         private bool operationInProgress;
         private float operationRemaining;
         private string procedureStatus = "";
+        private Light operatingTheatreLight;
         private const float OperationDurationSeconds = 8f;
+        public bool IsOperating => operationInProgress;
         public string HospitalName { get; private set; } = "Pakistan Hospital";
         public HospitalType Type => hospitalType;
         public string Status => patient == null ? "Park and enter hospital area" :
@@ -23,6 +25,12 @@ namespace PakistanStreetRacing
         {
             HospitalName = string.IsNullOrWhiteSpace(displayName) ? "Pakistan Hospital" : displayName;
             hospitalType = type;
+        }
+
+        public void ConfigureOperatingTheatreLight(Light theatreLight)
+        {
+            operatingTheatreLight = theatreLight;
+            if (operatingTheatreLight != null) operatingTheatreLight.enabled = false;
         }
 
         private void OnTriggerEnter(Collider other)
@@ -72,6 +80,7 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
+            if (operatingTheatreLight != null) operatingTheatreLight.enabled = operationInProgress;
             if (!operationInProgress || patient == null) return;
             operationRemaining -= Time.deltaTime;
             if (operationRemaining > 0f) return;
