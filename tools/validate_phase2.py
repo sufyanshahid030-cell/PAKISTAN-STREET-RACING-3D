@@ -59,7 +59,7 @@ checks = {
         "capacitySeconds = SafeFinite(capacitySeconds, 5f, 1f, 120f)",
         "rechargePerSecond = SafeFinite(rechargePerSecond, 0.65f, 0.1f, 10f)",
         "minimumSpeedKph = SafeFinite(minimumSpeedKph, 12f, 0f, 300f)",
-        "if (body == null)", "float.IsNaN(roadSpeedKph)",
+        "if (body == null)", "Vector3.Dot(planarVelocity, transform.forward) * 3.6f", "float.IsNaN(forwardRoadSpeedKph)", "forwardRoadSpeedKph >= minimumSpeedKph",
         "body.AddForce(transform.forward * boostForce",
         "requested = active && isActiveAndEnabled",
         "(vehicle == null || vehicle.isActiveAndEnabled)",
