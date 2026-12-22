@@ -152,11 +152,24 @@ namespace PakistanStreetRacing
 
         private void ApplyLights()
         {
-            SetEnabled(headlights, headlightsOn);
+            ApplyHeadlightMode();
             SetEnabled(tailLights, true);
         }
 
-        private void ApplyHeadlightMode()\n        {\n            if (headlights == null) return;\n            for (int i = 0; i < headlights.Length; i++)\n            {\n                if (headlights[i] == null) continue;\n                headlights[i].enabled = headlightsOn;\n                headlights[i].intensity = highBeamOn ? 28f : 18f;\n                headlights[i].range = highBeamOn ? 58f : 38f;\n                headlights[i].spotAngle = highBeamOn ? 78f : 52f;\n            }\n        }\n\n        private static void SetEnabled(Light[] lamps, bool enabled)
+        private void ApplyHeadlightMode()
+        {
+            if (headlights == null) return;
+            for (int i = 0; i < headlights.Length; i++)
+            {
+                if (headlights[i] == null) continue;
+                headlights[i].enabled = headlightsOn;
+                headlights[i].intensity = highBeamOn ? 28f : 18f;
+                headlights[i].range = highBeamOn ? 58f : 38f;
+                headlights[i].spotAngle = highBeamOn ? 78f : 52f;
+            }
+        }
+
+        private static void SetEnabled(Light[] lamps, bool enabled)
         {
             if (lamps == null) return;
             for (int i = 0; i < lamps.Length; i++) if (lamps[i] != null) lamps[i].enabled = enabled;
