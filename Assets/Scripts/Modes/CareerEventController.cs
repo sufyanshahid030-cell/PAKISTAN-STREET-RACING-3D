@@ -11,8 +11,9 @@ namespace PakistanStreetRacing
         private bool resultApplied;
 
         public bool IsActive => eventActive;
-        public bool CanStart => race != null && progression != null && !eventActive &&
-            !IsCareerComplete && !race.IsRunning && race.CareerRewardsEnabled;
+        public bool CanStart => HasValidCatalog && Current != null && race != null &&
+            progression != null && !eventActive && !IsCareerComplete &&
+            !race.IsRunning && race.CareerRewardsEnabled;
         private bool HasValidCatalog => CareerEventCatalog.ValidateCatalog(out _);
         public bool IsCareerComplete => !HasValidCatalog || progression == null ||
             CareerEventCatalog.IsComplete(progression.CompletedCareerEvents);
