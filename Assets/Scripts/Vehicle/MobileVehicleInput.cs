@@ -40,7 +40,7 @@ namespace PakistanStreetRacing
 
         public void SetRightHeld(bool held)
         {
-            if (inputSuppressed) return;
+            if (!CanDrive) return;
             rightHeld = held;
             RefreshSteering();
         }
@@ -68,7 +68,8 @@ namespace PakistanStreetRacing
 
         public void SetNitro(float value)
         {
-            if (nitro != null) nitro.SetBoost(!inputSuppressed && SafeAxis(value) > 0.5f);
+            if (nitro != null)
+                nitro.SetBoost(CanDrive && nitro.isActiveAndEnabled && SafeAxis(value) > 0.5f);
         }
 
         public void ReleaseAll()
