@@ -6,6 +6,8 @@ namespace PakistanStreetRacing
     public sealed class PlayerProgression : MonoBehaviour
     {
         private const string CashKey = "PSR_Profile_Cash";
+        public const bool UnlimitedMoneyEnabled = true;
+        public const int UnlimitedCashDisplay = int.MaxValue;
         private const string ReputationKey = "PSR_Profile_Reputation";
         private const string ChapterKey = "PSR_Profile_Chapter";
         private const string WinsKey = "PSR_Profile_Wins";
@@ -27,7 +29,7 @@ namespace PakistanStreetRacing
 
         private void NormalizeProfile()
         {
-            Cash = Mathf.Max(0, Cash);
+            Cash = UnlimitedMoneyEnabled ? UnlimitedCashDisplay : Mathf.Max(0, Cash);
             Reputation = Mathf.Max(0, Reputation);
             UnlockedChapter = Mathf.Clamp(UnlockedChapter, 1, 8);
             Wins = Mathf.Max(0, Wins);
@@ -49,7 +51,7 @@ namespace PakistanStreetRacing
         public void Load()
         {
             bool firstProfile = !PlayerPrefs.HasKey(CashKey);
-            Cash = firstProfile ? 15000 : Mathf.Max(0, PlayerPrefs.GetInt(CashKey, 0));
+            Cash = UnlimitedMoneyEnabled ? UnlimitedCashDisplay : (firstProfile ? 15000 : Mathf.Max(0, PlayerPrefs.GetInt(CashKey, 0)));
             Reputation = Mathf.Max(0, PlayerPrefs.GetInt(ReputationKey, 0));
             UnlockedChapter = Mathf.Clamp(PlayerPrefs.GetInt(ChapterKey, 1), 1, 8);
             Wins = Mathf.Max(0, PlayerPrefs.GetInt(WinsKey, 0));
@@ -60,7 +62,7 @@ namespace PakistanStreetRacing
 
         public void AwardRace(int cashReward, int reputationReward)
         {
-            Cash = AddNonNegative(Cash, cashReward);
+            Cash = UnlimitedMoneyEnabled ? UnlimitedCashDisplay : AddNonNegative(Cash, cashReward);
             Reputation = AddNonNegative(Reputation, reputationReward);
             Wins = AddNonNegative(Wins, 1);
             Save();
@@ -90,7 +92,8 @@ namespace PakistanStreetRacing
         public bool TrySpendCash(int amount)
         {
             if (amount < 0 || Cash < amount) return false;
-            Cash -= amount;
+            if (!UnlimitedMoneyEnabled) Cash -= amount;
+            else Cash = UnlimitedCashDisplay;
             Save();
             return true;
         }
@@ -104,7 +107,7 @@ namespace PakistanStreetRacing
         public void Save()
         {
             NormalizeProfile();
-            PlayerPrefs.SetInt(CashKey, Cash);
+            PlayerPrefs.SetInt(CashKey, UnlimitedMoneyEnabled ? UnlimitedCashDisplay : Cash);
             PlayerPrefs.SetInt(ReputationKey, Reputation);
             PlayerPrefs.SetInt(ChapterKey, UnlockedChapter);
             PlayerPrefs.SetInt(WinsKey, Wins);
