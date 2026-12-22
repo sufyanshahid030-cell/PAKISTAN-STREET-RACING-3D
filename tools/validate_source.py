@@ -144,6 +144,10 @@ if ai_driver_path.is_file():
     for token in ("public void ResetForRace()", "targetLaneOffset = 0f", "junctionAllowed = true", "body.velocity = Vector3.zero", "body.angularVelocity = Vector3.zero", "vehicle.ClearInputs()"):
         if token not in ai_driver:
             errors.append(f"reused AI vehicle reset is incomplete: {token}")
+    if ai_driver.count("public void ResetForRace()") != 1:
+        errors.append("AI driver must define exactly one ResetForRace method")
+    if "spawnPosition = transform.position;" not in ai_driver or "spawnRotation = transform.rotation;" not in ai_driver:
+        errors.append("AI route configuration must capture its own spawn pose before reset")
 results_hud_path = root / "Assets/Scripts/UI/RaceResultsHUD.cs"
 if results_hud_path.is_file():
     results_hud = results_hud_path.read_text(encoding="utf-8")
