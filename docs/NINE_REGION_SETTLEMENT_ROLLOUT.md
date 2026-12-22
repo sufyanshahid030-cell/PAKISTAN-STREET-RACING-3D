@@ -547,3 +547,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Fuel consumption now pauses while the engine is OFF or STALLED, so a coasting vehicle does not burn fuel as if its engine were running. Existing distance-based and idle consumption remain active while running.
 - Driving HUD displays live fuel percentage/litres and starter battery charge. Battery charge is a session-level prototype value; battery degradation, parked parasitic drain, jump-starting, battery replacement and persistent per-car battery profiles are not yet implemented.
 - Petrol station refuelling uses the existing wallet transaction and restores fuel availability; the driver must manually restart a stalled engine after refuelling. Unity/Android interaction and charging rates still need runtime verification.
+
+
+### Per-vehicle battery persistence, jump-start and replacement
+- Starter battery charge now saves locally per selected garage vehicle ID and reloads when that vehicle is selected again. Battery state is flushed on disable and application pause, with bounded writes during normal charge changes.
+- A vehicle with insufficient battery cannot crank. At a stopped workshop, the player can pay Rs 1,200 for a jump-start, restoring a limited 25% charge; the engine must still be started manually and fuel must be available.
+- A paid battery replacement costs Rs 4,500 and restores charge to 100%. Both actions require the vehicle to be stopped and use the normal wallet transaction, so failed payments do not change battery state.
+- Workshop HUD exposes live battery percentage and both actions. Battery ageing, cold-weather start load, alternator faults, battery model tiers and actual cable/technician animations remain future work. Unity compilation and device-level persistence/transaction tests remain pending.
