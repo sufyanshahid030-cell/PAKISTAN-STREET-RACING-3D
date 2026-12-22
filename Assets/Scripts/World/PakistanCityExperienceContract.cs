@@ -41,6 +41,8 @@ namespace PakistanStreetRacing
             "Punjab Police, Traffic Police and Commando Stations",
             "Government and Private Hospitals",
             "Hospital Checkup, Emergency Treatment and Surgery",
+            "Ambulance Dispatch, Pickup and Hospital Transport",
+            "Hospital Emergency Triage and Treatment Rooms",
             "Three Car Showrooms Per City",
             "Walkable Human Character and Vehicle Enter/Exit",
             "Relaxed Tour Mode with Scenery Photos and Selfies"
