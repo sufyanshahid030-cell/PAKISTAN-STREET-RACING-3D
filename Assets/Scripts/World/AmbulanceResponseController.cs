@@ -465,7 +465,7 @@ namespace PakistanStreetRacing
                 Collider hitCollider = signalHits[i].collider;
                 if (hitCollider == null) continue;
                 ArcadeVehicleController candidate = hitCollider.GetComponentInParent<ArcadeVehicleController>();
-                if (candidate == null || candidate == vehicle || signalHits[i].distance >= nearest) continue;
+                if (candidate == null || signalHits[i].distance >= nearest) continue;
                 nearest = signalHits[i].distance;
                 nearestHit = signalHits[i];
                 blockingVehicle = candidate;
