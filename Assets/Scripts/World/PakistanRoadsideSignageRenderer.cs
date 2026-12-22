@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -32,6 +33,7 @@ namespace PakistanStreetRacing
 
         private PakistanRouteProgressTracker tracker;
         private float nextRefresh;
+        private readonly List<GameObject> generatedBoards = new List<GameObject>();
 
         public void Configure(Transform target, Transform[] waypoints, string[] names,
             PakistanSettlementKind[] kinds, float[] chainageKm, BoardPlacement[] placements,
@@ -60,6 +62,9 @@ namespace PakistanStreetRacing
 
         private void Rebuild()
         {
+            for (int i = 0; i < generatedBoards.Count; i++)
+                if (generatedBoards[i] != null) Destroy(generatedBoards[i]);
+            generatedBoards.Clear();
             tracker = GetComponent<PakistanRouteProgressTracker>();
             if (tracker == null) tracker = gameObject.AddComponent<PakistanRouteProgressTracker>();
             tracker.Configure(player, roadWaypoints, cumulativeRoadKm);
@@ -81,6 +86,7 @@ namespace PakistanStreetRacing
             if (placement == null || placement.anchor == null) return;
             GameObject root = new GameObject("Road Destination Sign - " + placement.boardLabel);
             root.transform.SetParent(placement.anchor, false);
+            generatedBoards.Add(root);
             CreatePart(root.transform, "Left Post", new Vector3(-1.35f, 1.25f, 0f),
                 new Vector3(0.12f, 2.5f, 0.12f), new Color(0.22f, 0.22f, 0.2f));
             CreatePart(root.transform, "Right Post", new Vector3(1.35f, 1.25f, 0f),
@@ -110,6 +116,11 @@ namespace PakistanStreetRacing
         {
             if (routeDistanceHud == null || tracker == null) return;
             PakistanRoadSignEntry[] upcoming;
+            if (tracker.RouteProgressKm >= cumulativeRoadKm[cumulativeRoadKm.Length - 1] - 0.05f)
+            {
+                routeDistanceHud.text = roadLabel + "  |  ARRIVED";
+                return;
+            }
             if (!PakistanRoadSignage.TryBuildUpcomingSigns(roadLabel, orderedStopNames,
                 stopKinds, cumulativeRoadKm, tracker.RouteProgressKm, 1, out upcoming))
             {
