@@ -26,7 +26,7 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertNotIn("PlayerPrefs.SetInt(prefix + vehicleId, level + 1)", self.upgrades)
 
     def test_purchase_methods_reject_invalid_or_duplicate_transactions(self):
-        self.assertIn("PlayerPrefs.GetInt(ownershipKey, 0) == 1", self.progression)
+        self.assertIn("PlayerPrefs.GetInt(ownershipKey, 0) > 0", self.progression)
         self.assertIn("newLevel != PlayerPrefs.GetInt(upgradeKey, 0) + 1 || newLevel > 5", self.progression)
         self.assertIn("amount < 0", self.progression)
 
