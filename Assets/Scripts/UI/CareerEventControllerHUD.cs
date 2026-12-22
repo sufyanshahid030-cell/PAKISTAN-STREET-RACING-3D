@@ -32,11 +32,11 @@ namespace PakistanStreetRacing
             if (eventLabel != null)
             {
                 if (career.IsCareerComplete) eventLabel.text = career.Status;
-                else if (career.Current == null) eventLabel.text = career.Status;
+                else if (career.Current == null) eventLabel.text = career.Status + "\nRECENT: " + career.HistorySummary;
                 else eventLabel.text = "CAREER " + career.Current.chapter + " | " +
                     career.Current.title + " - " + career.Current.district + "\n" +
                     "REWARD Rs " + career.Current.cashReward.ToString("N0") +
-                    " | REP " + career.Current.reputationReward + "\n" + career.Status;
+                    " | REP " + career.Current.reputationReward + "\n" + career.Status +\n                    "\nRECENT: " + career.HistorySummary;
             }
             if (startButton != null)
             {
