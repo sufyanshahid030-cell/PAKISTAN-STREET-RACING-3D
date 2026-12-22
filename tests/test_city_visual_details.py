@@ -16,6 +16,19 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("PSR Shared Facade Glass", self.source)
         self.assertIn("MaterialCache", self.source)
 
+    def test_asphalt_material_is_generated_and_applied_to_city_roads(self):
+        self.assertIn("LoadOrCreateAsphaltMaterial", self.source)
+        self.assertIn("PSR_Asphalt_Albedo.asset", self.source)
+        self.assertIn("PSR_Asphalt_Surface.mat", self.source)
+        self.assertIn("ApplyRoadSurfaceMaterials();", self.source)
+        self.assertIn("road.name.StartsWith(\"Primary \" )".replace(" \" )", "\" )"), self.source)
+
+    def test_road_texture_tiling_is_per_renderer_not_shared_material_mutation(self):
+        self.assertIn("MaterialPropertyBlock", self.source)
+        self.assertIn('properties.SetVector("_BaseMap_ST"', self.source)
+        self.assertIn('properties.SetVector("_MainTex_ST"', self.source)
+        self.assertNotIn("sharedMaterial.mainTextureScale", self.source)
+
     def test_main_intersections_have_zebra_crossings_and_stop_lines(self):
         self.assertIn("BuildIntersectionMarkings(city, roadHalf)", self.source)
         self.assertIn("Zebra Crossing NS", self.source)
