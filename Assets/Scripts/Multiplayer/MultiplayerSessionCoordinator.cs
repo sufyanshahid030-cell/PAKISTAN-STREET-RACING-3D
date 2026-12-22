@@ -105,8 +105,10 @@ namespace PakistanStreetRacing
         private void Awake()
         {
             transport = transportComponent as IMultiplayerTransport;
-            if (string.IsNullOrWhiteSpace(localPlayerId))
+            if (string.IsNullOrWhiteSpace(localPlayerId) || localPlayerId.Trim().Length > 64)
                 localPlayerId = Guid.NewGuid().ToString("N");
+            else
+                localPlayerId = localPlayerId.Trim();
             if (transportComponent != null && transport == null)
                 SetError("Transport component does not implement IMultiplayerTransport.");
         }
@@ -169,6 +171,10 @@ namespace PakistanStreetRacing
             if ((!transport.IsConnected && !transport.Connect(out error)) || !transport.JoinRoom(code, out error))
                 return Fail(string.IsNullOrEmpty(error) ? "Could not join room." : error);
             IsHost = false;
+            players.Clear();
+            // Seed the local identity so ready-state updates have a concrete
+            // local record even before the first authoritative roster arrives.
+            AddLocalPlayer();
             State = MultiplayerSessionState.InRoom;
             ClearError();
             return true;
@@ -177,10 +183,11 @@ namespace PakistanStreetRacing
         public bool SetLocalReady(bool ready)
         {
             if (State != MultiplayerSessionState.InRoom || transport == null) return false;
+            MultiplayerPlayerRecord local = FindLocalPlayer();
+            if (local == null) return RecoverableError("Local player is not present in the room roster yet.");
             string error;
             if (!transport.SetReady(ready, out error)) return RecoverableError(error);
-            MultiplayerPlayerRecord local = FindLocalPlayer();
-            if (local != null) local.isReady = ready;
+            local.isReady = ready;
             ClearError();
             return true;
         }
