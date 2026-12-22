@@ -114,7 +114,7 @@ if pause_menu.is_file():
     for token in ("Time.timeScale > 0.0001f", "if (paused && Time.timeScale",
                   "private float previousTimeScale = 1f;",
                   "previousTimeScale = Mathf.Max(0f, Time.timeScale);",
-                  "Time.timeScale = paused ? 0f : previousTimeScale;",
+                  "if (paused)", "else if (isPaused)", "Time.timeScale = 0f;", "Time.timeScale = previousTimeScale;",
                   "Time.timeScale = previousTimeScale;"):
         if token not in source:
             errors.append(f"pause menu lifecycle safety missing: {token}")
