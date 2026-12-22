@@ -5,9 +5,9 @@ import sys
 
 root = Path(__file__).resolve().parents[1]
 files = {
-    "career_catalog": root / "Assets/Scripts/Modes/CareerEventCatalog.cs",
+    "career_catalog": ("Events", "ValidateCatalog", "Events.Length != 24", "cashReward", "reputationReward", "chaptersSeen", "Career catalog is missing chapter", "completedEvents >= Events.Length) return null"),
     "story_catalog": root / "Assets/Scripts/Modes/StoryChapterCatalog.cs",
-    "career_controller": root / "Assets/Scripts/Modes/CareerEventController.cs",
+    "career_controller": ("StartNextEvent", "CompleteCareerEvent", "SetCareerRewardsEnabled(false)", "resultApplied", "CancelEvent", "OnDisable", "!race.CareerRewardsEnabled", "public bool CanStart => race != null", "!race.IsRunning", "if (eventActive && race != null)", 'race.SetResultLabel("FREE RACE")', "bool wasActive = eventActive", 'race.SetResultLabel("FREE RACE")', 'race.SetResultLabel("CAREER: " + Current.title)', "race.GetRacePosition(race.PlayerTransform)", "CAREER FAILED - FINISH FIRST"),
     "story_controller": root / "Assets/Scripts/Modes/StoryChapterController.cs",
     "progression": root / "Assets/Scripts/Progression/PlayerProgression.cs",
     "career_hud": root / "Assets/Scripts/UI/CareerEventControllerHUD.cs",
