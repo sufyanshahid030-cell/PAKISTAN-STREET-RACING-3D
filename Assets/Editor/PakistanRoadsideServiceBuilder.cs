@@ -18,6 +18,7 @@ public static class PakistanRoadsideServiceBuilder
         BuildShops(city);
         BuildPetrolStations(city);
         BuildPoliceCheckpoint(city);
+        BuildTollPlaza(city);
     }
 
     private static void BuildShops(PakistanCityDefinition city)
@@ -111,6 +112,43 @@ public static class PakistanRoadsideServiceBuilder
         booth.transform.localScale = new Vector3(5f, 4f, 5f);
         SetColor(booth, new Color(0.18f, 0.31f, 0.39f));
         CreateLabel("Traffic Police Sign", position + Vector3.up * 6f, "DOCUMENT CHECK");
+    }
+
+
+    private static void BuildTollPlaza(PakistanCityDefinition city)
+    {
+        // A single stylized toll plaza on the outer arterial approach of each city greybox.
+        Vector3 position = new Vector3(0f, 0f, city.worldSize * 0.43f);
+        GameObject plaza = new GameObject(city.displayName + " Toll Plaza");
+        plaza.transform.position = position;
+        BoxCollider trigger = plaza.AddComponent<BoxCollider>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector3(city.roadWidth * 2.1f, 5f, 24f);
+        TollPlaza toll = plaza.AddComponent<TollPlaza>();
+        toll.Configure(city.displayName + " Toll Plaza", 0);
+
+        for (int lane = -1; lane <= 1; lane++)
+        {
+            float x = lane * city.roadWidth * 0.48f;
+            GameObject booth = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            booth.name = "Toll Booth Lane " + (lane + 2);
+            booth.transform.position = position + new Vector3(x, 2.1f, 0f);
+            booth.transform.localScale = new Vector3(5f, 4.2f, 6f);
+            SetColor(booth, new Color(0.78f, 0.72f, 0.55f));
+
+            GameObject roof = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            roof.name = "Toll Canopy Lane " + (lane + 2);
+            roof.transform.position = position + new Vector3(x, 4.5f, 0f);
+            roof.transform.localScale = new Vector3(8f, 0.55f, 15f);
+            SetColor(roof, new Color(0.12f, 0.28f, 0.38f));
+
+            GameObject barrier = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            barrier.name = "Toll Barrier Lane " + (lane + 2);
+            barrier.transform.position = position + new Vector3(x, 1.3f, 8f);
+            barrier.transform.localScale = new Vector3(4.5f, 0.22f, 0.22f);
+            SetColor(barrier, new Color(0.9f, 0.82f, 0.12f));
+        }
+        CreateLabel("Toll Plaza Sign", position + Vector3.up * 7f, city.displayName.ToUpperInvariant() + " TOLL PLAZA");
     }
 
     private static void CreateLabel(string objectName, Vector3 position, string text)
