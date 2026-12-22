@@ -419,3 +419,8 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 ### On-foot to vehicle medical-state synchronization
 - Injury, health and hospitalization changes made while walking are copied back into the vehicle's medical profile before the temporary human character is destroyed on vehicle re-entry.
 - This prevents the car's older in-memory medical values from overwriting newer hospital treatment/recovery values after the player gets back into the car.
+
+
+### Vehicle-to-foot service proximity handoff
+- The vehicle roadside HUD now exposes its currently detected hospital and police station to the exit controller.
+- When the human character is spawned, its on-foot service HUD inherits those facilities immediately. This avoids losing the hospital/custody interaction if the character spawns already inside a trigger and Unity does not emit a fresh trigger-enter event.
