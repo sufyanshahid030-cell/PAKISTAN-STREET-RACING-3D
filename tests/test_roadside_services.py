@@ -550,6 +550,11 @@ def test_police_station_cannot_release_player_before_escort_arrives():
     assert "Station release unavailable - police escort has not arrived yet." in pursuit
     assert 'Status.Contains("Police escort reached station")' in station
 
+
+def test_police_station_mobile_hud_shows_actual_release_refusal_reason():
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert 'nearbyPoliceStation.ReleasePlayer() ? "Released - drive safely" : nearbyPoliceStation.Status' in hud
+
 class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
         test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
@@ -685,4 +690,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_45_station_release_waits_for_police_escort_arrival(self):
         test_police_station_cannot_release_player_before_escort_arrives()
+
+    def test_source_46_police_hud_displays_station_release_reason(self):
+        test_police_station_mobile_hud_shows_actual_release_refusal_reason()
 
