@@ -56,6 +56,12 @@ public static class PrototypeSceneValidator
             string modeCatalogError;
             if (!GameModeCatalog.ValidateCatalog(out modeCatalogError))
                 throw new InvalidOperationException("Game mode catalog is invalid: " + modeCatalogError);
+            string careerCatalogError;
+            if (!CareerEventCatalog.ValidateCatalog(out careerCatalogError))
+                throw new InvalidOperationException("Career event catalog is invalid: " + careerCatalogError);
+            string storyCatalogError;
+            if (!StoryChapterCatalog.ValidateCatalog(out storyCatalogError))
+                throw new InvalidOperationException("Story chapter catalog is invalid: " + storyCatalogError);
             MainMenuHUD mainMenu = RequireSingle<MainMenuHUD>(roots, "premium main menu HUD");
             RequireAssignedReference(mainMenu, "root", "main menu root");
             RequireAssignedReference(mainMenu, "sectionTitle", "main menu section title");
