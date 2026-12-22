@@ -26,7 +26,18 @@ public static class PrototypeSceneValidator
 
             GameObject[] roots = scene.GetRootGameObjects();
             int count = 0;
-            foreach (GameObject root in roots) count += root.GetComponentsInChildren<Transform>(true).Length;
+            foreach (GameObject root in roots)
+            {
+                Transform[] hierarchy = root.GetComponentsInChildren<Transform>(true);
+                count += hierarchy.Length;
+                foreach (Transform node in hierarchy)
+                {
+                    int missingScripts = GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(node.gameObject);
+                    if (missingScripts > 0)
+                        throw new InvalidOperationException("Prototype contains " + missingScripts +
+                            " missing script component(s) on: " + node.name);
+                }
+            }
 
             Require<ArcadeVehicleController>(roots, "player driving controller");
             Require<Rigidbody>(roots, "player rigidbody");
@@ -165,6 +176,16 @@ public static class PrototypeSceneValidator
                 !switcher.ChaseCamera.GetComponent<AudioListener>().enabled ||
                 switcher.CockpitCamera.GetComponent<AudioListener>().enabled)
                 throw new InvalidOperationException("Prototype must start in chase view with exactly its chase AudioListener enabled.");
+            if (!switcher.ChaseCamera.CompareTag("MainCamera") ||
+                switcher.CockpitCamera.CompareTag("MainCamera"))
+                throw new InvalidOperationException("Only the active chase camera must carry the MainCamera tag.");
+            if (switcher.ChaseCamera.targetDisplay != 0 || switcher.CockpitCamera.targetDisplay != 0)
+                throw new InvalidOperationException("Both gameplay cameras must render to the primary mobile display.");
+            int enabledCameras = 0;
+            foreach (Camera camera in cameras)
+                if (camera.enabled && camera.gameObject.activeInHierarchy) enabledCameras++;
+            if (enabledCameras != 1)
+                throw new InvalidOperationException("Prototype must start with exactly one enabled gameplay camera; found " + enabledCameras + ".");
             int enabledListeners = 0;
             AudioListener[] listeners = Find<AudioListener>(roots);
             foreach (AudioListener listener in listeners)
