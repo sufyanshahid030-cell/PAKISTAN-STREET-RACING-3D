@@ -457,3 +457,8 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - A hospitalized on-foot character is now held in place during the admission/recovery state. This prevents leaving the ward while surgery or supervised recovery is required.
 - The walking controller observes the medical profile, so a successful hospital discharge automatically unlocks movement without requiring a scene reload. Vehicle re-entry remains separately blocked until discharge.
 - Police custody remains the higher-priority movement lock; Unity trigger and UI timing still need device validation.
+
+
+### Responsive roadside interaction panels
+- Both the in-vehicle roadside/emergency panel and on-foot services panel now use a scroll view inside their bounded screen area.
+- Hospital history rows, police booking controls, petrol actions and shop purchases remain accessible on smaller phone screens instead of extending beyond the fixed panel and becoming unreachable.
