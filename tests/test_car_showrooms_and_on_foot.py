@@ -53,3 +53,15 @@ def test_character_limb_parts_use_rotating_pivots():
     assert 'GameObject pivot = new GameObject(name)' in source
     assert 'mesh.transform.SetParent(pivot.transform, false)' in source
     assert 'mesh.transform.localPosition = Vector3.zero' in source
+
+def test_procedural_cars_use_shared_pbr_surface_materials():
+    source = read("Assets/Scripts/Garage/ProceduralCarVisual.cs")
+    for token in ("PSR Vehicle Metallic Paint", "PSR Vehicle Tinted Glass",
+                  "PSR Vehicle Tyre Rubber", "PSR Vehicle Machined Alloy",
+                  "PSR Vehicle Headlamp Lens", "PSR Vehicle Tail Lamp Lens",
+                  "SetEmission(headlampMaterial", "SetEmission(tailLampMaterial",
+                  "renderer.sharedMaterial = rubberMaterial",
+                  "ResolveSurfaceMaterial(label, paintable)",
+                  "MaterialPropertyBlock", "renderer.SetPropertyBlock(colorBlock)"):
+        assert token in source
+    assert "renderer.material" not in source
