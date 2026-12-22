@@ -23,6 +23,21 @@ python tools/build_settlement_database.py \
 
 Repeat `--pbs-csv` or `--osm-geojson` for multiple source files. PBS rows may have no coordinates; matching OSM points by normalized name, district and tehsil can fill coordinates. The importer never fabricates a location. Review spelling variants, duplicates and boundary assignments before accepting an export.
 
+## Coverage audit (required before world placement)
+
+Run the audit after every import. It reports record totals by district/tehsil, missing GPS coordinates, unverified coordinate/admin provenance, duplicate keys and missing expected administrative units. It exits with code 2 while any required coverage or verification is incomplete.
+
+```bash
+python tools/audit_settlement_coverage.py \\
+  --database Assets/StreamingAssets/PakistanSettlements.json \\
+  --expected-district Sahiwal \\
+  --expected-tehsil Sahiwal:Sahiwal \\
+  --expected-tehsil Sahiwal:Chichawatni \\
+  --report build/settlement-coverage.json
+```
+
+Add every required district and tehsil for the target world to the command. A passing audit means the imported records meet these data checks; it does not prove that unrecorded hamlets exist in the source datasets or that the roads/3D world are complete.
+
 ## Game integration contract
 
 `PakistanSettlementDatabase.Load(TextAsset)` reads the generated JSON. Records preserve district, tehsil, kind, provenance and separate administrative/coordinate verification flags. Do not place a settlement in a drivable world until it has a valid coordinate and a road-graph connection. Ungeocoded PBS settlements remain in the database for research and are not silently dropped.
