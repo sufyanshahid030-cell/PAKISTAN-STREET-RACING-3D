@@ -138,3 +138,5 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source safety: AI forward obstacle sensing now expands with current speed and reaction/stopping margin (bounded to 200 m), so the speed-aware braking model is not limited by the old fixed 9 m cast range.
 
 - [x] Source safety: AI obstacle avoidance now checks both lateral clearance and the forward-diagonal entry corridor on each candidate side before changing lanes, avoiding a merge into a vehicle just ahead of the flank probe.
+
+- [x] Source handling: AI cornering now scales throttle and braking progressively with waypoint turn severity, replacing the previous abrupt fixed-angle brake trigger; corner tuning values are finite-clamped and validator-covered.
