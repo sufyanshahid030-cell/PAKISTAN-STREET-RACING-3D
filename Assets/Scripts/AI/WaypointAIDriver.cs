@@ -324,10 +324,18 @@ namespace PakistanStreetRacing
 
             float leftClearance = GetSideClearance(origin, -transform.right);
             float rightClearance = GetSideClearance(origin, transform.right);
+            // A side can be empty at the car's flank but occupied just ahead.
+            // Check the forward-diagonal entry corridor before committing to either lane.
+            Vector3 leftMergeDirection = (transform.forward - transform.right).normalized;
+            Vector3 rightMergeDirection = (transform.forward + transform.right).normalized;
+            float leftForwardClearance = GetSideClearance(origin, leftMergeDirection);
+            float rightForwardClearance = GetSideClearance(origin, rightMergeDirection);
             float minimumLaneClearance = obstacleDetectionRadius * 2f + 0.5f;
-            // Do not steer into a lane when both sides are blocked; brake/crawl until space opens.
-            bool leftLaneSafe = leftClearance >= minimumLaneClearance;
-            bool rightLaneSafe = rightClearance >= minimumLaneClearance;
+            // Do not steer into a lane when its flank or forward entry corridor is blocked.
+            bool leftLaneSafe = leftClearance >= minimumLaneClearance &&
+                leftForwardClearance >= minimumLaneClearance;
+            bool rightLaneSafe = rightClearance >= minimumLaneClearance &&
+                rightForwardClearance >= minimumLaneClearance;
             if (!leftLaneSafe && !rightLaneSafe)
                 avoidanceSteer = 0f;
             else if (leftLaneSafe && !rightLaneSafe)
