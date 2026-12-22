@@ -1353,3 +1353,23 @@ def test_vehicle_odometer_and_oil_flush_on_disable_and_mobile_pause():
     assert "private void OnDisable()" in condition
     assert "private void OnApplicationPause(bool paused)" in condition
     assert "if (paused) Save();" in condition
+
+
+def test_engine_overheating_uses_load_coolant_and_speed_cooling():
+    condition = read("Assets/Scripts/World/VehicleConditionController.cs")
+    vehicle = read("Assets/Scripts/Vehicle/ArcadeVehicleController.cs")
+    assert "UpdateEngineCooling()" in condition
+    assert "overheatThresholdC" in condition and "overheatDamagePerSecond" in condition
+    assert "CoolantPrefix" in condition and "EngineLoad01" in condition
+    assert "speedCooling" in condition and "CoolingSystemQuote()" in condition
+    assert "EngineLoad01 =>" in vehicle
+
+
+def test_workshop_can_service_radiator_and_full_service_includes_coolant():
+    workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
+    condition = read("Assets/Scripts/World/VehicleConditionController.cs")
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "TryServiceCoolingSystem" in workshop
+    assert "NeedsCoolingService" in workshop
+    assert "CoolingSystemQuote()" in condition
+    assert "RADIATOR / COOLANT SERVICE" in hud
