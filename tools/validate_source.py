@@ -68,6 +68,13 @@ for relative in required:
     if not (root / relative).is_file():
         errors.append(f"missing required source: {relative}")
 
+# Weather effects must not permanently overwrite the scene lighting configuration.
+weather_path = root / "Assets/Scripts/World/WeatherController.cs"
+if weather_path.is_file():
+    weather_source = weather_path.read_text(encoding="utf-8")
+    for token in ("CaptureFogSettings()", "originalFogEnabled", "originalFogMode", "originalFogColor", "originalFogDensity", "RenderSettings.fog = originalFogEnabled"):
+        if token not in weather_source:
+            errors.append(f"weather controller does not restore scene fog state: {token}")
 manifest_path = root / "Packages/manifest.json"
 if manifest_path.is_file():
     try:
