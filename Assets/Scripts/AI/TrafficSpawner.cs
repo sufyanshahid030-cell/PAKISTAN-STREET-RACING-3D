@@ -17,6 +17,7 @@ namespace PakistanStreetRacing
         private bool hasStarted;
         [SerializeField, Min(0.5f)] private float spawnVehicleClearanceRadius = 3.8f;
         private readonly Collider[] spawnOverlaps = new Collider[24];
+        private static readonly float[] SpawnSlotOffsets = { 0f, 0.5f, -0.5f, 1f, -1f, 1.5f, -1.5f };
         private int skippedSpawnCount;
         public int SkippedSpawnCount => skippedSpawnCount;
 
@@ -102,10 +103,9 @@ namespace PakistanStreetRacing
             // Check the nominal route slot first, then nearby half-spacing alternatives.
             // Every accepted spawn is activated before the next query, so the overlap
             // test also reserves space against vehicles spawned earlier in this batch.
-            float[] offsets = { 0f, 0.5f, -0.5f, 1f, -1f, 1.5f, -1.5f };
-            for (int i = 0; i < offsets.Length; i++)
+            for (int i = 0; i < SpawnSlotOffsets.Length; i++)
             {
-                float candidateDistance = preferredDistance + offsets[i] * spawnSpacing;
+                float candidateDistance = preferredDistance + SpawnSlotOffsets[i] * spawnSpacing;
                 if (candidateDistance < 0f && !loopRoute) continue;
                 if (!TryGetSpawnPose(candidateDistance, out position, out rotation)) continue;
                 if (IsVehicleSpawnClear(position)) return true;
