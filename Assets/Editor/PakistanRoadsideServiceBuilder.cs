@@ -32,6 +32,8 @@ public static class PakistanRoadsideServiceBuilder
         BuildShops(city);
         BuildPetrolStations(city);
         BuildPoliceCheckpoint(city);
+        BuildPoliceStations(city);
+        BuildHospitals(city);
         BuildTollPlaza(city);
     }
 
@@ -222,6 +224,9 @@ public static class PakistanRoadsideServiceBuilder
         trigger.isTrigger = true;
         trigger.size = new Vector3(city.roadWidth * 1.45f, 4f, 16f);
         checkpoint.AddComponent<TrafficPoliceCheckpoint>();
+        PolicePursuitController pursuit = checkpoint.AddComponent<PolicePursuitController>();
+        Transform stationArrival = BuildPoliceStations(city);
+        pursuit.Configure(stationArrival);
 
         GameObject booth = GameObject.CreatePrimitive(PrimitiveType.Cube);
         booth.name = "Traffic Police Booth";
@@ -276,6 +281,77 @@ public static class PakistanRoadsideServiceBuilder
                 policeWarningMaterial.EnableKeyword("_EMISSION");
                 policeWarningMaterial.SetColor("_EmissionColor", new Color(1f, 0.015f, 0.005f) * 2.2f);
             }
+        }
+    }
+
+
+    private static Transform BuildPoliceStations(PakistanCityDefinition city)
+    {
+        Transform primaryArrival = null;
+        PoliceStationType[] types = { PoliceStationType.PunjabPolice, PoliceStationType.TrafficPolice, PoliceStationType.Commando };
+        string[] labels = { "PUNJAB POLICE", "TRAFFIC POLICE", "PUNJAB ELITE / COMMANDO" };
+        for (int i = 0; i < types.Length; i++)
+        {
+            Vector3 position = new Vector3(-city.worldSize * 0.34f + i * 15f, 0f, city.worldSize * 0.29f);
+            GameObject station = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            station.name = city.displayName + " " + labels[i] + " STATION";
+            station.transform.position = position + Vector3.up * 2f;
+            station.transform.localScale = new Vector3(17f, 4f, 13f);
+            SetColor(station, i == 0 ? new Color(0.08f, 0.19f, 0.34f) :
+                i == 1 ? new Color(0.12f, 0.28f, 0.36f) : new Color(0.12f, 0.16f, 0.22f));
+            Collider solid = station.GetComponent<Collider>();
+            if (solid != null) Object.DestroyImmediate(solid);
+            BoxCollider range = station.AddComponent<BoxCollider>();
+            range.isTrigger = true;
+            range.size = new Vector3(22f, 5f, 18f);
+            GameObject arrival = new GameObject("Police Station Arrest Arrival");
+            arrival.transform.SetParent(station.transform, false);
+            arrival.transform.localPosition = new Vector3(0f, 0f, -11f);
+            PoliceStationFacility facility = station.AddComponent<PoliceStationFacility>();
+            facility.Configure(city.displayName + " " + labels[i], types[i], arrival.transform);
+            CreateLabel("Police Station Sign", position + Vector3.up * 5f, labels[i]);
+            if (i == 0) primaryArrival = arrival.transform;
+        }
+        return primaryArrival;
+    }
+
+    private static void BuildHospitals(PakistanCityDefinition city)
+    {
+        HospitalType[] types = { HospitalType.Government, HospitalType.Private };
+        string[] names = { "GOVERNMENT DISTRICT HEADQUARTERS HOSPITAL", "PRIVATE GENERAL HOSPITAL" };
+        for (int i = 0; i < types.Length; i++)
+        {
+            Vector3 position = new Vector3(city.worldSize * 0.34f, 0f, -city.worldSize * 0.28f + i * 19f);
+            GameObject hospital = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            hospital.name = city.displayName + " " + names[i];
+            hospital.transform.position = position + Vector3.up * 3f;
+            hospital.transform.localScale = new Vector3(23f, 6f, 17f);
+            SetColor(hospital, i == 0 ? new Color(0.78f, 0.82f, 0.78f) : new Color(0.72f, 0.76f, 0.84f));
+            Collider solid = hospital.GetComponent<Collider>();
+            if (solid != null) Object.DestroyImmediate(solid);
+            BoxCollider range = hospital.AddComponent<BoxCollider>();
+            range.isTrigger = true;
+            range.size = new Vector3(29f, 7f, 24f);
+            HospitalFacility facility = hospital.AddComponent<HospitalFacility>();
+            facility.Configure(city.displayName + " " + names[i], types[i]);
+            CreateLabel("Hospital Sign", position + Vector3.up * 7f, i == 0 ? "GOVT HOSPITAL - EMERGENCY" : "PRIVATE HOSPITAL - 24/7");
+            for (int wing = -1; wing <= 1; wing += 2)
+            {
+                GameObject window = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                window.name = "Hospital Glass Window";
+                window.transform.position = position + new Vector3(wing * 7f, 3.1f, -8.65f);
+                window.transform.localScale = new Vector3(5f, 2.3f, 0.08f);
+                SetColor(window, new Color(0.18f, 0.48f, 0.62f));
+                Collider windowCollider = window.GetComponent<Collider>();
+                if (windowCollider != null) Object.DestroyImmediate(windowCollider);
+            }
+            GameObject emergency = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            emergency.name = "Hospital Emergency Entrance";
+            emergency.transform.position = position + new Vector3(0f, 1.1f, -8.8f);
+            emergency.transform.localScale = new Vector3(4f, 2.2f, 0.35f);
+            SetColor(emergency, new Color(0.78f, 0.12f, 0.1f));
+            Collider emergencyCollider = emergency.GetComponent<Collider>();
+            if (emergencyCollider != null) Object.DestroyImmediate(emergencyCollider);
         }
     }
 
