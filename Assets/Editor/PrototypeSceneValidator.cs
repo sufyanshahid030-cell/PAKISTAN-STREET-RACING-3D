@@ -54,6 +54,18 @@ public static class PrototypeSceneValidator
             Require<RaceResultsHUD>(roots, "race results HUD");
             Require<RacePauseMenu>(roots, "pause/restart menu");
             MainMenuHUD mainMenu = Require<MainMenuHUD>(roots, "premium main menu HUD");
+            RequireAssignedReference(mainMenu, "root", "main menu root");
+            RequireAssignedReference(mainMenu, "sectionTitle", "main menu section title");
+            RequireAssignedReference(mainMenu, "sectionDescription", "main menu section description");
+            RequireAssignedReference(mainMenu, "playButton", "main menu play button");
+            RequireAssignedReference(mainMenu, "canvasGroup", "main menu canvas group");
+            SerializedObject menuSerialized = new SerializedObject(mainMenu);
+            SerializedProperty menuRoot = menuSerialized.FindProperty("root");
+            SerializedProperty menuCanvasGroup = menuSerialized.FindProperty("canvasGroup");
+            if (menuRoot == null || menuRoot.objectReferenceValue == null ||
+                !((GameObject)menuRoot.objectReferenceValue).activeSelf ||
+                menuCanvasGroup == null || menuCanvasGroup.objectReferenceValue == null)
+                throw new InvalidOperationException("Main menu must start visible with its CanvasGroup assigned.");
             if (mainMenu.GaragePanel == null || mainMenu.GaragePanel.activeSelf)
                 throw new InvalidOperationException("Main menu must bind a separate garage screen that starts hidden.");
             if (mainMenu.GaragePanel.GetComponentsInChildren<Button>(true).Length < 8)
