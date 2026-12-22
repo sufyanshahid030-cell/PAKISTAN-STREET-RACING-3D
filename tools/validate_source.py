@@ -66,6 +66,10 @@ required = [
     "docs/NINE_REGION_SETTLEMENT_ROLLOUT.md",
     "Assets/Editor/PakistanCityWorldBuilder.cs",
     "Assets/Editor/PakistanRoadsideServiceBuilder.cs",
+    "Assets/Editor/PakistanCarShowroomBuilder.cs",
+    "Assets/Scripts/World/CarShowroom.cs",
+    "Assets/Scripts/World/PlayerOnFootController.cs",
+    "Assets/Scripts/World/PlayerVehicleExitController.cs",
     "Assets/Editor/PrototypeSceneBuilder.cs",
     "Assets/Editor/AndroidBuildSetup.cs",
     "Assets/Scripts/Vehicle/NitroBoostController.cs",
@@ -98,6 +102,30 @@ if city_contract_path.is_file():
     for token in ("RequiredCityCount = 9", "DistrictsPerCity = 9", "LandmarksPerCity = 6", "BuildingsPerDistrict = 8", "SharedGameplaySystems", "ValidateCatalog()"):
         if token not in city_contract:
             errors.append(f"shared city experience contract is missing: {token}")
+showroom_builder_path = root / "Assets/Editor/PakistanCarShowroomBuilder.cs"
+showroom_path = root / "Assets/Scripts/World/CarShowroom.cs"
+on_foot_path = root / "Assets/Scripts/World/PlayerOnFootController.cs"
+vehicle_exit_path = root / "Assets/Scripts/World/PlayerVehicleExitController.cs"
+if showroom_builder_path.is_file():
+    showroom_builder = showroom_builder_path.read_text(encoding="utf-8")
+    for token in ("ShowroomsPerCity = 3", "CarsPerShowroom = 3", "CarShowroom.VehicleIndexForSlot", "NEW CAR -"):
+        if token not in showroom_builder:
+            errors.append(f"city showroom generation is missing: {token}")
+if showroom_path.is_file():
+    showroom = showroom_path.read_text(encoding="utf-8")
+    for token in ("public bool BuyVehicle(int slot, GarageSelection garage)", "garage.BuySelectedVehicle()", "VehicleIndexForSlot"):
+        if token not in showroom:
+            errors.append(f"showroom purchase flow is missing: {token}")
+if on_foot_path.is_file():
+    on_foot = on_foot_path.read_text(encoding="utf-8")
+    for token in ("controller.SimpleMove", "nearbyShowroom.BuyVehicle(i, garage)", "ENTER CAR"):
+        if token not in on_foot:
+            errors.append(f"walkable player/showroom interaction is missing: {token}")
+if vehicle_exit_path.is_file():
+    vehicle_exit = vehicle_exit_path.read_text(encoding="utf-8")
+    for token in ("public void ExitVehicle()", "public void EnterVehicle()", "SetCameraTarget(human.transform)", "SetCameraTarget(transform)"):
+        if token not in vehicle_exit:
+            errors.append(f"vehicle exit/entry flow is missing: {token}")
 if city_builder_path.is_file():
     city_builder = city_builder_path.read_text(encoding="utf-8")
     for token in ("PakistanCityExperienceContract.ValidateCatalog()", "PakistanCityExperienceContract.BuildingsPerDistrict", "BuildDistrict(city", "BuildLandmarks(city", "BuildRegionalFeatures(city"):
