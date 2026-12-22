@@ -491,3 +491,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 
 ### Driving HUD vehicle-condition warnings
 - The driving HUD now displays live body and tyre condition while the player is on the road. A punctured tyre is explicitly labelled, and low condition uses warning colours so the player knows when workshop service is needed.
+
+
+### Vehicle odometer, engine-oil wear and workshop oil-change pass
+- Each selected garage vehicle now retains its own odometer and engine-oil condition locally. Distance accumulates from measured planar driving speed; oil condition gradually wears with distance and is saved in bounded intervals to avoid writing PlayerPrefs every frame.
+- Low oil condition reduces engine acceleration and top speed through a separate engine-condition multiplier. Workshop HUD displays engine-oil percentage and odometer, and exposes a paid oil-change action. Combined full service includes body repair, tyres and oil change in one quote.
+- Vehicle switching reloads that vehicle saved oil and odometer values. This is a gameplay maintenance model, not a real engine-temperature or mechanical simulation. Unity runtime and Android testing remain pending.
