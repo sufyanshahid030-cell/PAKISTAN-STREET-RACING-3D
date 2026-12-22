@@ -56,7 +56,6 @@ public static class PakistanScenicTourBuilder
 
         GameObject sign = Part(root.transform, "TOUR STOP SIGN - " + feature, PrimitiveType.Cube,
             new Vector3(0f, 2.05f, -16f), new Vector3(8f, 3.2f, 0.28f), board);
-        sign.AddComponent<BoxCollider>();
     }
 
     private static GameObject Part(Transform parent, string name, PrimitiveType type,
