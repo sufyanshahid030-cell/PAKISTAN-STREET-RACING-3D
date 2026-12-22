@@ -1382,3 +1382,12 @@ def test_severe_collision_can_damage_cooling_system_and_full_service_restores_it
     assert "coolantHealth = Mathf.Max(0f, coolantHealth -" in impact
     assert "coolantHealth = 100f;" in full_service
     assert "engineTemperatureC = 25f;" in full_service
+
+
+def test_engine_cooling_update_is_invoked_and_coolant_loads_for_each_vehicle():
+    condition = read("Assets/Scripts/World/VehicleConditionController.cs")
+    update = condition[condition.index("private void Update()"):condition.index("public void ApplyImpact")]
+    start = condition[condition.index("private void Start()"):condition.index("private void Update()")]
+    assert "UpdateEngineCooling();" in update
+    assert "CoolantPrefix + vehicleId" in start
+    assert "CoolantPrefix + vehicleId" in update
