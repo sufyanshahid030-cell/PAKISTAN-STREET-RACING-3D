@@ -85,11 +85,12 @@ if "driver" in sources:
             errors.append(f"red-light wait must clear recovery state: {token}")
     if sources["driver"].count("private float GetObstacleDistance") != 1:
         errors.append("expected one obstacle detection method")
-    if "hitCollider.isTrigger" not in sources["driver"]:
-        errors.append("AI obstacle detection must ignore trigger colliders")
-    for token in ("Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, direction",
-                  "hitCollider.isTrigger", "hitCollider.GetComponentInParent<TrafficSignalController>()",
-                  "sideHits[i].distance < nearest"):
+    for token in ("QueryTriggerInteraction.Ignore", "if (hitCount >= obstacleHits.Length)",
+                  "Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward",
+                  "if (hitCount >= sideHits.Length)",
+                  "Physics.SphereCastAll(origin, obstacleDetectionRadius, direction",
+                  "hitCollider.GetComponentInParent<TrafficSignalController>()",
+                  "hits[i].distance < nearest"):
         if token not in sources["driver"]:
             errors.append(f"AI side-clearance filtering missing: {token}")
     for token in ("GetTrafficSignalAhead", "signal.RequiresStop",
