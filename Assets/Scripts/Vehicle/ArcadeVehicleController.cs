@@ -20,6 +20,7 @@ namespace PakistanStreetRacing
         [SerializeField] private Transform centerOfMass;
         private Rigidbody body;
         private VehicleEngineAudio vehicleAudio;
+        private VehicleTransmissionController transmission;
         private float steerInput, throttleInput, brakeInput;
         private bool handbrake;
         private bool fuelCutoff;
@@ -30,6 +31,7 @@ namespace PakistanStreetRacing
         // Speed shown to the player and used for steering is ground-plane speed; jumps must not inflate it.
         public float SpeedKph => body == null ? 0f : Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
         public float EngineLoad01 => Mathf.Clamp01(Mathf.Abs(throttleInput));
+        public float ThrottleInput => throttleInput;
         public float NormalizedSpeed => Mathf.Clamp01(SpeedKph / Mathf.Max(1f, maxSpeedKph));
         public float MaxSpeedKph => SafeRange(maxSpeedKph, 220f, 80f, 500f);
         private static float SafeRange(float value, float fallback, float minimum, float maximum)
@@ -58,6 +60,8 @@ namespace PakistanStreetRacing
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            transmission = GetComponent<VehicleTransmissionController>();
+            if (transmission == null) transmission = gameObject.AddComponent<VehicleTransmissionController>();
             vehicleAudio = GetComponent<VehicleEngineAudio>();
             if (vehicleAudio == null) vehicleAudio = gameObject.AddComponent<VehicleEngineAudio>();
             if (GetComponent<VehicleConditionController>() == null)
@@ -86,7 +90,8 @@ namespace PakistanStreetRacing
         {
             if (trafficStop) { throttleInput = 0f; brakeInput = 1f; handbrake = false; }
             if (fuelCutoff) throttleInput = 0f;
-            float speedLimit = maxSpeedKph * Mathf.Lerp(0.55f, 1f, bodyConditionMultiplier) *
+            float gearLimit = transmission != null ? Mathf.Min(maxSpeedKph, transmission.GearSpeedLimitKph(maxSpeedKph)) : maxSpeedKph;
+            float speedLimit = gearLimit * Mathf.Lerp(0.55f, 1f, bodyConditionMultiplier) *
                 Mathf.Lerp(0.45f, 1f, tyreConditionMultiplier) / 3.6f;
             Vector3 planarVelocity = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
             Vector3 planarForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
@@ -110,7 +115,8 @@ namespace PakistanStreetRacing
             }
             else if (throttleInput > 0f && planarSpeed < speedLimit)
             {
-                body.AddForce(transform.forward * (throttleInput * acceleration * bodyConditionMultiplier * engineConditionMultiplier), ForceMode.Force);
+                body.AddForce(transform.forward * (throttleInput * acceleration * bodyConditionMultiplier * engineConditionMultiplier *
+                    (transmission != null ? transmission.TorqueMultiplier : 1f)), ForceMode.Force);
             }
             else if (throttleInput < 0f && forwardSpeed >= -8f)
             {
