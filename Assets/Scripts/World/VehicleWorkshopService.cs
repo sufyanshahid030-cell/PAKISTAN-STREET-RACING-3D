@@ -59,11 +59,13 @@ namespace PakistanStreetRacing
             return CanServiceVehicle(target) && offersTyres && target.NeedsTyres && target.TryReplaceTyres(wallet);
         }
 
+        public bool TryChangeOil(PlayerProgression wallet) => CanService && nearbyVehicle != null && nearbyVehicle.NeedsOilService && nearbyVehicle.TryChangeOil(wallet);
+
         public bool TryFullService(PlayerProgression wallet) => TryFullServiceVehicle(nearbyVehicle, wallet);
 
         public bool TryFullServiceVehicle(VehicleConditionController target, PlayerProgression wallet)
         {
-            return CanServiceVehicle(target) && (target.NeedsRepair || target.NeedsTyres) &&
+            return CanServiceVehicle(target) && (target.NeedsRepair || target.NeedsTyres || target.NeedsOilService) &&
                 target.TryFullService(wallet);
         }
     }
