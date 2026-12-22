@@ -308,7 +308,6 @@ namespace PakistanStreetRacing
             bool braking = vehicle != null && vehicle.BrakeInput > 0.08f;
             SetEnabled(fogLights, fogLightsOn && HasElectricalPower() && faults != null && faults.HeadlightFuseGood);
             SetLamp(rearFogLight, rearFogLightOn && HasElectricalPower() && faults != null && faults.RearFuseGood);
-            SetLamp(rearFogLight, rearFogLightOn && HasElectricalPower() && faults != null && faults.RearFuseGood);
             SetEnabled(tailLights, HasElectricalPower() && faults.RearFuseGood);
             SetEnabled(brakeLights, braking && HasElectricalPower() && faults.RearFuseGood);
             SetLamp(highMountBrakeLight, braking && HasElectricalPower() && faults.RearFuseGood);
@@ -326,6 +325,7 @@ namespace PakistanStreetRacing
             ApplyHeadlightMode();
             SetEnabled(tailLights, HasElectricalPower() && faults != null && faults.RearFuseGood);
             SetEnabled(fogLights, fogLightsOn && HasElectricalPower() && faults != null && faults.HeadlightFuseGood);
+            SetLamp(rearFogLight, rearFogLightOn && HasElectricalPower() && faults != null && faults.RearFuseGood);
         }
 
         private void ApplyHeadlightMode()
