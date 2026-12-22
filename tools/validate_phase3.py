@@ -81,6 +81,16 @@ if visual_path.is_file():
     if "private static void DestroyObject" not in source or "DestroyImmediate(target)" not in source:
         errors.append("procedural car visual rebuilds must safely remove generated objects in edit mode")
 
+if visual_path.is_file():
+    source = visual_path.read_text(encoding="utf-8")
+    for token in ("PSR Vehicle Metallic Paint", "PSR Vehicle Tinted Glass",
+                  "PSR Vehicle Tyre Rubber", "PSR Vehicle Machined Alloy",
+                  "PSR Vehicle Headlamp Lens", "PSR Vehicle Tail Lamp Lens",
+                  "SetEmission(headlampMaterial", "SetEmission(tailLampMaterial)",
+                  "ResolveSurfaceMaterial(label, paintable)"):
+        if token not in source:
+            errors.append(f"procedural vehicle PBR material missing: {token}")
+
 if errors:
     print("\\n".join("ERROR: " + item for item in errors))
     sys.exit(1)
