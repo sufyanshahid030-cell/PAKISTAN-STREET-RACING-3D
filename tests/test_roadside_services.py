@@ -1220,3 +1220,63 @@ def test_in_vehicle_shop_ui_displays_stock_and_disables_unavailable_purchases():
     assert "GUI.enabled = product.stock > 0" in shop
     assert "progression.Cash >= product.price" in shop
     assert "GUI.enabled = true;" in shop
+
+
+def test_vehicle_collision_damage_persists_per_selected_car_and_affects_handling():
+    condition = read("Assets/Scripts/World/VehicleConditionController.cs")
+    assert "HealthPrefix = \"PSR_VehicleCondition_\"" in condition
+    assert "TyrePrefix = \"PSR_VehicleTyres_\"" in condition
+    assert "PlayerPrefs.GetFloat(HealthPrefix + vehicleId" in condition
+    assert "PlayerPrefs.GetFloat(TyrePrefix + vehicleId" in condition
+    assert "PlayerPrefs.SetFloat(HealthPrefix + vehicleId, bodyHealth)" in condition
+    assert "PlayerPrefs.SetFloat(TyrePrefix + vehicleId, tyreHealth)" in condition
+    assert "public void ApplyImpact(float impactSpeedKph)" in condition
+    assert "impactSpeedKph >= impactThresholdKph * 1.65f" in condition
+    assert "vehicle.ApplyConditionMultipliers" in condition
+    arcade = read("Assets/Scripts/Vehicle/ArcadeVehicleController.cs")
+    assert "gameObject.AddComponent<VehicleConditionController>()" in arcade
+    assert "private void OnCollisionEnter(Collision collision)" in arcade
+    assert "condition.ApplyImpact(collision.relativeVelocity.magnitude * 3.6f)" in arcade
+    assert "bodyConditionMultiplier" in arcade and "tyreConditionMultiplier" in arcade
+
+
+def test_vehicle_condition_repairs_and_tyre_replacement_require_payment():
+    condition = read("Assets/Scripts/World/VehicleConditionController.cs")
+    assert "public int RepairQuote()" in condition
+    assert "public int TyreQuote()" in condition
+    assert "public bool TryRepair(PlayerProgression progression)" in condition
+    assert "public bool TryReplaceTyres(PlayerProgression progression)" in condition
+    assert "public bool TryFullService(PlayerProgression progression)" in condition
+    for method in ["TryRepair", "TryReplaceTyres", "TryFullService"]:
+        start = condition.index("public bool " + method)
+        end = condition.find("\n        public ", start + 12)
+        if end < 0: end = condition.index("private void ApplyHandling", start)
+        assert "progression.TrySpendCash" in condition[start:end]
+
+
+def test_workshop_and_tyre_shops_are_generated_in_each_city_and_require_stopped_car():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    assert "RoadsideShopCategory.Workshop" in builder
+    assert "RoadsideShopCategory.TyreAndPuncture" in builder
+    assert "shop.AddComponent<VehicleWorkshopService>()" in builder
+    service = read("Assets/Scripts/World/VehicleWorkshopService.cs")
+    assert "controller.SpeedKph <= 1.5f" in service
+    assert "Vector3.Distance(transform.position, target.transform.position) > 28f" in service
+    assert "TryReplaceTyresVehicle" in service
+    assert "TryFullServiceVehicle" in service
+
+
+def test_vehicle_and_onfoot_huds_offer_body_repair_and_tyre_replacement():
+    vehicle_hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "public VehicleWorkshopService NearbyWorkshop => nearbyWorkshop" in vehicle_hud
+    assert "BODY CONDITION:" in vehicle_hud
+    assert "REPLACE TYRES" in vehicle_hud
+    assert "FULL VEHICLE SERVICE" in vehicle_hud
+    exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    assert "vehicleServices.NearbyWorkshop" in exit_controller
+    assert "GetComponent<VehicleConditionController>()" in exit_controller
+    foot_hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert "VehicleWorkshopService nearbyWorkshop = null" in foot_hud
+    assert "VehicleConditionController vehicleCondition = null" in foot_hud
+    assert "TryRepairVehicle(parkedVehicleCondition, wallet)" in foot_hud
+    assert "TryReplaceTyresVehicle(parkedVehicleCondition, wallet)" in foot_hud
