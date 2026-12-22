@@ -10,6 +10,11 @@ namespace PakistanStreetRacing
         [SerializeField] private PoliceStationType stationType;
         [SerializeField] private Transform releasePoint;
         private PolicePursuitController pursuit;
+        private bool caseRegistered;
+        private int caseNumber;
+        private static int nextCaseNumber = 1001;
+        public bool HasRegisteredCase => caseRegistered;
+        public int CaseNumber => caseNumber;
         public string StationName { get; private set; } = "Police Station";
         public PoliceStationType StationType => stationType;
         public string Status { get; private set; } = "Police station";
@@ -26,7 +31,9 @@ namespace PakistanStreetRacing
             if (arrestedPursuit == null || !arrestedPursuit.IsReadyForStationRelease ||
                 !arrestedPursuit.IsAssignedToStation(releasePoint)) return;
             pursuit = arrestedPursuit;
-            Status = "Vehicle and driver registered at " + StationName;
+            caseRegistered = false;
+            caseNumber = 0;
+            Status = "Arrest received at " + StationName + " - case registration required";
         }
 
         private void OnTriggerEnter(Collider other)
@@ -40,15 +47,34 @@ namespace PakistanStreetRacing
                     pursuits[i].IsAssignedToStation(releasePoint))
                 {
                     pursuit = pursuits[i];
-                    Status = "Vehicle and driver registered at " + StationName;
+                    caseRegistered = false;
+                    caseNumber = 0;
+                    Status = "Arrest received at " + StationName + " - case registration required";
                     break;
                 }
             }
         }
 
+        public bool RegisterCase()
+        {
+            if (pursuit == null || !pursuit.IsReadyForStationRelease ||
+                !pursuit.IsAssignedToStation(releasePoint)) return false;
+            if (!caseRegistered)
+            {
+                caseNumber = nextCaseNumber++;
+                caseRegistered = true;
+            }
+            Status = "Case #" + caseNumber + " registered - driver in station custody";
+            return true;
+        }
+
         public bool ReleasePlayer()
         {
-            if (pursuit == null) return false;
+            if (pursuit == null || !caseRegistered)
+            {
+                Status = "Release denied - register the arrest case first";
+                return false;
+            }
             if (!pursuit.ReleaseAtStation())
             {
                 Status = pursuit.Status;
@@ -58,6 +84,8 @@ namespace PakistanStreetRacing
             for (int i = 0; i < checkpoints.Length; i++)
                 if (checkpoints[i] != null) checkpoints[i].ResetAfterRelease();
             pursuit = null;
+            caseRegistered = false;
+            caseNumber = 0;
             Status = "Release completed - documents and case cleared";
             return true;
         }
