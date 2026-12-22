@@ -11,6 +11,9 @@ namespace PakistanStreetRacing
         private readonly List<Renderer> spoilerPaintParts = new List<Renderer>();
         private readonly List<Renderer> glassParts = new List<Renderer>();
         private Transform underglowRoot;
+        private readonly List<Renderer> underglowRenderers = new List<Renderer>();
+        private Transform exhaustRoot;
+        private Transform bodyKitRoot;
         private Transform spoilerRoot;
         private TextMesh frontPlateText;
         private TextMesh rearPlateText;
@@ -29,6 +32,7 @@ namespace PakistanStreetRacing
         private static Material tailLampMaterial;
         private static Material underglowMaterial;
         private string builtStyle = string.Empty;
+        private float neonPulsePhase;
 
         private void Awake()
         {
@@ -40,6 +44,93 @@ namespace PakistanStreetRacing
         }
 
         public Renderer[] GetPaintRenderers() => paintParts.ToArray();
+
+        private void Update()
+        {
+            if (underglowRenderers.Count == 0) return;
+            neonPulsePhase += Time.deltaTime * 2.4f;
+            float pulse = 1.55f + Mathf.Sin(neonPulsePhase) * 0.38f;
+            Color glow = GarageCatalog.UnderglowColors[0];
+            for (int i = 0; i < underglowRenderers.Count; i++)
+            {
+                Renderer renderer = underglowRenderers[i];
+                if (renderer == null) continue;
+                if (colorBlock == null) colorBlock = new MaterialPropertyBlock();
+                renderer.GetPropertyBlock(colorBlock);
+                Color current = colorBlock.GetColor(EmissionColorId);
+                if (current.maxColorComponent <= 0.01f) continue;
+                colorBlock.SetColor(EmissionColorId, current.normalized * pulse);
+                renderer.SetPropertyBlock(colorBlock);
+            }
+        }
+
+        public void SetBodyKitStyle(int style)
+        {
+            if (visualRoot == null) return;
+            if (bodyKitRoot != null) DestroyObject(bodyKitRoot.gameObject);
+            bodyKitRoot = new GameObject("Body Kit Style " + style).transform;
+            bodyKitRoot.SetParent(visualRoot, false);
+            Color trim = new Color(0.035f, 0.045f, 0.055f);
+            if (style >= 1)
+                CreateStylePart(bodyKitRoot, "Front Lower Lip", new Vector3(0f, -0.205f, bodyLength * 0.49f), new Vector3(bodyWidth * (style >= 2 ? 1.08f : 0.92f), 0.07f, 0.24f), trim);
+            if (style >= 2)
+            {
+                CreateStylePart(bodyKitRoot, "Widebody Left", new Vector3(-bodyWidth * 0.54f, -0.015f, 0f), new Vector3(0.10f, 0.18f, bodyLength * 0.66f), bodyColor);
+                CreateStylePart(bodyKitRoot, "Widebody Right", new Vector3(bodyWidth * 0.54f, -0.015f, 0f), new Vector3(0.10f, 0.18f, bodyLength * 0.66f), bodyColor);
+            }
+            if (style >= 3)
+            {
+                CreateStylePart(bodyKitRoot, "Rear Diffuser", new Vector3(0f, -0.205f, -bodyLength * 0.49f), new Vector3(bodyWidth * 0.88f, 0.08f, 0.26f), trim);
+                CreateStylePart(bodyKitRoot, "Left Side Skirt Extension", new Vector3(-bodyWidth * 0.51f, -0.19f, 0f), new Vector3(0.13f, 0.10f, bodyLength * 0.58f), trim);
+                CreateStylePart(bodyKitRoot, "Right Side Skirt Extension", new Vector3(bodyWidth * 0.51f, -0.19f, 0f), new Vector3(0.13f, 0.10f, bodyLength * 0.58f), trim);
+            }
+            if (style >= 4)
+            {
+                CreateStylePart(bodyKitRoot, "Rally Front Skid Plate", new Vector3(0f, -0.26f, bodyLength * 0.42f), new Vector3(bodyWidth * 0.70f, 0.045f, 0.34f), new Color(0.48f, 0.50f, 0.53f));
+                CreateStylePart(bodyKitRoot, "Rally Rear Skid Plate", new Vector3(0f, -0.25f, -bodyLength * 0.42f), new Vector3(bodyWidth * 0.65f, 0.045f, 0.30f), new Color(0.48f, 0.50f, 0.53f));
+            }
+        }
+
+        public void SetExhaustStyle(int style)
+        {
+            if (visualRoot == null) return;
+            if (exhaustRoot != null) DestroyObject(exhaustRoot.gameObject);
+            exhaustRoot = new GameObject("Exhaust Style " + style).transform;
+            exhaustRoot.SetParent(visualRoot, false);
+            if (style <= 0) return;
+            int pipes = style == 1 ? 1 : style == 2 ? 2 : style == 3 ? 4 : 2;
+            float spacing = style >= 3 ? 0.25f : 0.34f;
+            for (int i = 0; i < pipes; i++)
+            {
+                float x = (i - (pipes - 1) * 0.5f) * spacing;
+                GameObject pipe = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                pipe.name = "Exhaust Tip " + (i + 1);
+                pipe.transform.SetParent(exhaustRoot, false);
+                pipe.transform.localPosition = new Vector3(x, -0.13f, -bodyLength * 0.515f);
+                pipe.transform.localRotation = Quaternion.Euler(90f, 0f, style == 4 ? 8f : 0f);
+                pipe.transform.localScale = new Vector3(0.105f, 0.13f, 0.105f);
+                Renderer renderer = pipe.GetComponent<Renderer>();
+                if (alloyMaterial != null) renderer.sharedMaterial = alloyMaterial;
+                SetRendererColor(renderer, style == 4 ? new Color(0.28f, 0.32f, 0.38f) : new Color(0.62f, 0.65f, 0.68f));
+                Collider collider = pipe.GetComponent<Collider>();
+                if (collider != null) DestroyObject(collider);
+            }
+        }
+
+        private Renderer CreateStylePart(Transform parent, string label, Vector3 position, Vector3 scale, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = label;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = scale;
+            Renderer renderer = part.GetComponent<Renderer>();
+            if (color == bodyColor && bodyPaintMaterial != null) renderer.sharedMaterial = bodyPaintMaterial;
+            SetRendererColor(renderer, color);
+            Collider collider = part.GetComponent<Collider>();
+            if (collider != null) DestroyObject(collider);
+            return renderer;
+        }
 
         public void SetWheelFinish(Color finish)
         {
@@ -58,6 +149,7 @@ namespace PakistanStreetRacing
             if (visualRoot == null) return;
             if (underglowRoot != null) DestroyObject(underglowRoot.gameObject);
             underglowRoot = null;
+            underglowRenderers.Clear();
             if (glow.a <= 0.01f) return;
             underglowRoot = new GameObject("Underglow Lighting").transform;
             underglowRoot.SetParent(visualRoot, false);
@@ -82,6 +174,7 @@ namespace PakistanStreetRacing
             colorBlock.SetColor(LegacyColorId, glow);
             colorBlock.SetColor(EmissionColorId, glow * 2.2f);
             renderer.SetPropertyBlock(colorBlock);
+            underglowRenderers.Add(renderer);
             Collider collider = part.GetComponent<Collider>();
             if (collider != null) DestroyObject(collider);
         }
@@ -240,6 +333,8 @@ namespace PakistanStreetRacing
             rearPlateText = CreatePlateText("Rear Plate Registration", new Vector3(0f,-0.12f,-length*0.531f), Quaternion.Euler(0f,180f,0f));
             SetPlateText("PSR 0001");
             SetSpoilerStyle(sedan || sport ? 1 : 0);
+            SetBodyKitStyle(0);
+            SetExhaustStyle(0);
             if (pickup)
             {
                 CreatePart("Pickup Bed Floor", PrimitiveType.Cube, new Vector3(0f,0.29f,-length*0.34f), new Vector3(width*0.82f,0.08f,length*0.27f), new Color(0.15f,0.16f,0.17f), false);
