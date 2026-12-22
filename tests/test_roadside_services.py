@@ -298,16 +298,26 @@ def test_hospitals_generate_receptionist_doctor_nurse_surgeon_and_patient_monito
     assert "Object.DestroyImmediate(collider)" in builder
 
 
-def test_ambulance_requires_authored_road_waypoints_and_rebuilds_hospital_route():
+def test_ambulance_uses_connected_road_graph_and_shortest_path():
     ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
-    assert "Transform[] roadWaypoints" in ambulance
+    assert "[System.Serializable]" in ambulance
+    assert "struct AmbulanceRoadLink" in ambulance
+    assert "Transform pointA" in ambulance and "Transform pointB" in ambulance
+    assert "AmbulanceRoadLink[] roadLinks" in ambulance
+    assert "GetOrAddRoadNode" in ambulance
+    assert "AddRoadEdge(ai, bi, distance" in ambulance
+    assert "AddRoadEdge(bi, ai, distance" in ambulance
+    assert "float[] distances = new float[count]" in ambulance
+    assert "int[] previous = new int[count]" in ambulance
+    assert "bool[] visited = new bool[count]" in ambulance
+    assert "if (distances[endIndex] == float.MaxValue) return false;" in ambulance
     assert "BuildRoadPath(transform.position, destination.transform.position)" in ambulance
-    assert "roadWaypoints == null || roadWaypoints.Length < 2" in ambulance
-    assert "MoveAlongRoadPath();" in ambulance
-    assert "startDistance > 45f * 45f || endDistance > 45f * 45f" in ambulance
-    assert "activeRoadPath.Add(end);" in ambulance
     assert "BuildRoadPath(ambulance.position, destination.transform.position)" in ambulance
-    assert "Ambulance route unavailable - road waypoints must be authored" in ambulance
+    assert "startIndex == endIndex" in ambulance
+    assert "45f * 45f" in ambulance
+    assert "activeRoadPath.Add(end);" in ambulance
+    assert "MoveAlongRoadPath();" in ambulance
+    assert "roadLinks.Length > 4096" in ambulance
     assert "MoveAmbulanceTowards" not in ambulance
 
 
