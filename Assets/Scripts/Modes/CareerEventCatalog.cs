@@ -58,7 +58,8 @@ namespace PakistanStreetRacing
             return Events[index];
         }
 
-        public static bool IsComplete(int completedEvents) => completedEvents >= Events.Length;
+        public static bool IsComplete(int completedEvents) =>
+            Events == null || Events.Length == 0 || completedEvents >= Events.Length;
 
         public static bool ValidateCatalog(out string error)
         {
