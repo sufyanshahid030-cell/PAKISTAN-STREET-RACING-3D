@@ -59,8 +59,7 @@ namespace PakistanStreetRacing
         {
             VehicleDefinition data = SelectedVehicle;
             if (IsOwned(selectedVehicleIndex)) return true;
-            if (progression == null || !progression.TrySpendCash(data.unlockCost)) return false;
-            PlayerPrefs.SetInt(OwnedPrefix + data.id, 1);
+            if (progression == null || !progression.TryPurchaseUnlock(data.unlockCost, OwnedPrefix + data.id)) return false;
             PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
             PlayerPrefs.Save();
             ApplySelection();
