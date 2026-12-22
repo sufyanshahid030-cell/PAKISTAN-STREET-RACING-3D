@@ -61,7 +61,10 @@ namespace PakistanStreetRacing
             onFoot = human.AddComponent<PlayerOnFootController>();
             onFoot.Configure(garage, this);
             PlayerOnFootServiceHUD serviceHud = human.AddComponent<PlayerOnFootServiceHUD>();
-            serviceHud.Configure(GetComponent<PlayerProgression>(), humanMedical);
+            RoadsideInteractionHUD vehicleServices = GetComponent<RoadsideInteractionHUD>();
+            serviceHud.Configure(GetComponent<PlayerProgression>(), humanMedical,
+                vehicleServices != null ? vehicleServices.NearbyHospital : null,
+                vehicleServices != null ? vehicleServices.NearbyPoliceStation : null);
             SetVehicleVisible(false);
             vehicle.enabled = false;
             if (mobileInput != null) mobileInput.enabled = false;
