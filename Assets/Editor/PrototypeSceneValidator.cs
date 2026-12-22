@@ -77,6 +77,16 @@ public static class PrototypeSceneValidator
             Require<EventSystem>(roots, "event system");
             Require<GraphicRaycaster>(roots, "HUD graphic raycaster");
             Require<SafeAreaFitter>(roots, "Android HUD safe-area fitter");
+            Canvas[] canvases = Find<Canvas>(roots);
+            if (canvases.Length != 1 || canvases[0].renderMode != RenderMode.ScreenSpaceOverlay)
+                throw new InvalidOperationException("Prototype must use one screen-space overlay HUD canvas.");
+            CanvasScaler canvasScaler = canvases[0].GetComponent<CanvasScaler>();
+            if (canvasScaler == null || canvasScaler.uiScaleMode != CanvasScaler.ScaleMode.ScaleWithScreenSize ||
+                canvasScaler.referenceResolution.x < 1280f || canvasScaler.referenceResolution.y < 720f)
+                throw new InvalidOperationException("HUD canvas must scale from a landscape reference resolution.");
+            EventSystem[] eventSystems = Find<EventSystem>(roots);
+            if (eventSystems.Length != 1 || !eventSystems[0].gameObject.activeInHierarchy)
+                throw new InvalidOperationException("Prototype must have exactly one active EventSystem for touch UI.");
 
             MobileVehicleInput mobileInput = Require<MobileVehicleInput>(roots, "mobile input");
             HoldControlButton[] controls = Find<HoldControlButton>(roots);
@@ -151,6 +161,24 @@ public static class PrototypeSceneValidator
             if (switcher.ChaseCamera.GetComponent<AudioListener>() == null ||
                 switcher.CockpitCamera.GetComponent<AudioListener>() == null)
                 throw new InvalidOperationException("Both camera views must have an AudioListener for switching.");
+            if (!switcher.ChaseCamera.enabled || switcher.CockpitCamera.enabled ||
+                !switcher.ChaseCamera.GetComponent<AudioListener>().enabled ||
+                switcher.CockpitCamera.GetComponent<AudioListener>().enabled)
+                throw new InvalidOperationException("Prototype must start in chase view with exactly its chase AudioListener enabled.");
+            int enabledListeners = 0;
+            AudioListener[] listeners = Find<AudioListener>(roots);
+            foreach (AudioListener listener in listeners)
+                if (listener.enabled && listener.gameObject.activeInHierarchy) enabledListeners++;
+            if (enabledListeners != 1)
+                throw new InvalidOperationException("Prototype must have exactly one active AudioListener; found " + enabledListeners + ".");
+
+            VisualQualityManager quality = Require<VisualQualityManager>(roots, "quality manager");
+            SerializedObject qualitySerialized = new SerializedObject(quality);
+            SerializedProperty qualityCameras = qualitySerialized.FindProperty("gameCameras");
+            if (qualityCameras == null || qualityCameras.arraySize != 2 ||
+                qualityCameras.GetArrayElementAtIndex(0).objectReferenceValue != switcher.ChaseCamera ||
+                qualityCameras.GetArrayElementAtIndex(1).objectReferenceValue != switcher.CockpitCamera)
+                throw new InvalidOperationException("Graphics quality manager must control both gameplay cameras.");
 
             if (race.PlayerTransform == null || race.CompetitorCount != 3)
                 throw new InvalidOperationException("Race session must bind exactly one player and two AI competitors.");
