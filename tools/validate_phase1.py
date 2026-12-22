@@ -39,7 +39,10 @@ if android_setup.is_file():
                   'AndroidArchitecture.ARM64', 'ScriptingImplementation.IL2CPP',
                   'UIOrientation.LandscapeLeft', 'BuildTarget.Android',
                   'Assets/Scenes/Prototype.unity', 'Builds/Android/PSR-Android-ARM64.apk',
-                  'PrototypeSceneValidator.ValidatePrototypeScene()'):
+                  'PrototypeSceneValidator.ValidatePrototypeScene()',
+                  'Application.unityVersion',
+                  'BuildPipeline.IsBuildTargetSupported',
+                  'Android Build Support is unavailable'):
         if token not in source:
             errors.append(f"Android build foundation missing: {token}")
 
