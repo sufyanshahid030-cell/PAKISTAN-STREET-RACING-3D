@@ -43,6 +43,19 @@ namespace PakistanStreetRacing
         {
             patient = GetComponent<PlayerMedicalProfile>();
             vehicle = GetComponent<ArcadeVehicleController>();
+            ResolveRoadNetwork();
+        }
+
+        private void ResolveRoadNetwork()
+        {
+            if (roadLinks != null && roadLinks.Length > 0) return;
+            AmbulanceRoadNetwork[] networks = FindObjectsOfType<AmbulanceRoadNetwork>();
+            for (int i = 0; i < networks.Length; i++)
+            {
+                if (networks[i] == null || networks[i].Links == null || networks[i].Links.Length == 0) continue;
+                roadLinks = networks[i].Links;
+                return;
+            }
         }
 
         public bool IsDispatched => state != ResponseState.Idle;
@@ -247,6 +260,7 @@ namespace PakistanStreetRacing
         {
             activeRoadPath.Clear();
             pathConfigured = false;
+            ResolveRoadNetwork();
             if (roadLinks == null || roadLinks.Length < 1 || roadLinks.Length > 4096) return false;
 
             List<Transform> nodes = new List<Transform>();
