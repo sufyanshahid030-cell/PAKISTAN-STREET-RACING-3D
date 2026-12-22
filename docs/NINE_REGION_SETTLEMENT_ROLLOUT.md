@@ -424,3 +424,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 ### Vehicle-to-foot service proximity handoff
 - The vehicle roadside HUD now exposes its currently detected hospital and police station to the exit controller.
 - When the human character is spawned, its on-foot service HUD inherits those facilities immediately. This avoids losing the hospital/custody interaction if the character spawns already inside a trigger and Unity does not emit a fresh trigger-enter event.
+
+
+### Ambulance hospital-capacity and handover guard
+- Ambulance route selection now filters out hospitals that are already treating another admitted patient or are in an active operation/recovery state, while allowing the same arriving patient profile.
+- At arrival, hospital admission is confirmed before the player vehicle is moved to the hospital arrival point. If the selected facility can no longer accept the patient, dispatch is safely cancelled instead of falsely reporting an arrival.
+- Current facilities remain single-patient prototype wards; Unity scene and multi-trigger behaviour require runtime verification.
