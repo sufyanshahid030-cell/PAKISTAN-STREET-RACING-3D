@@ -72,6 +72,11 @@ namespace PakistanStreetRacing
             {
                 GUI.color = engine.CanDrive ? new Color(0.35f, 1f, 0.48f) : new Color(1f, 0.55f, 0.25f);
                 GUI.Label(new Rect(Screen.width - 205f, 112f, 205f, 22f), "ENGINE " + engine.StatusLabel + " | BATTERY " + engine.BatteryChargePercent.ToString("0") + "%");
+                if (!string.IsNullOrEmpty(engine.ElectricalWarning))
+                {
+                    GUI.color = new Color(1f, 0.28f, 0.16f);
+                    GUI.Label(new Rect(Screen.width - 205f, 166f, 205f, 20f), engine.ElectricalWarning);
+                }
                 GUI.color = Color.white;
                 if (GUI.Button(new Rect(Screen.width - 205f, 136f, 205f, 30f), engine.IsStarting ? "STARTING..." : (engine.CanDrive ? "STOP ENGINE" : "START ENGINE")))
                     engine.ToggleEngine();
