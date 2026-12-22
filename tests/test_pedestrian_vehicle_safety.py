@@ -20,6 +20,14 @@ class PedestrianSafetyTests(unittest.TestCase):
         self.assertIn("AnimateWalkCycle(false)", self.source)
         self.assertIn("return;", self.source)
 
+    def test_pedestrian_holds_yield_after_vehicle_clears(self):
+        self.assertIn("vehicleClearHoldSeconds", self.source)
+        self.assertIn("vehicleClearTimer = vehicleClearHoldSeconds", self.source)
+        self.assertIn("vehicleClearTimer > 0f", self.source)
+
+    def test_ground_alignment_does_not_snap_to_vehicle_body(self):
+        self.assertIn("GetComponentInParent<ArcadeVehicleController>() != null) continue", self.source)
+
     def test_pedestrian_aligns_to_ground_without_allocating_raycast_arrays(self):
         self.assertIn("Physics.RaycastNonAlloc", self.source)
         self.assertIn("AlignToGround()", self.source)
