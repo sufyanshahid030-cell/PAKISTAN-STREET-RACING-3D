@@ -51,7 +51,7 @@ namespace PakistanStreetRacing
                 int maxIndex = Mathf.Min(forwardGearCount - 1, shiftUpSpeedKph.Length - 1);
                 if (gear <= maxIndex && speed >= shiftUpSpeedKph[gear - 1] && gear < forwardGearCount)
                     ShiftTo(gear + 1);
-                else if (gear > 1 && gear - 1 < shiftDownSpeedKph.Length && speed <= shiftDownSpeedKph[gear - 2])
+                else if (gear > 1 && gear < shiftDownSpeedKph.Length && speed <= shiftDownSpeedKph[gear - 1])
                     ShiftTo(gear - 1);
             }
             float ratio = gear <= 0 ? 0f : Mathf.InverseLerp(0f, Mathf.Max(18f, GearSpeedLimitKph(vehicle.MaxSpeedKph)), speed);
