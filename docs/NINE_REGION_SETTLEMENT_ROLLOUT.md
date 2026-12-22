@@ -614,3 +614,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Added a separate AUTO LIGHTS control. It samples scene ambient illumination (and directional sun intensity when assigned) and switches headlights on below a dark threshold, off above a brighter threshold.
 - Two thresholds provide hysteresis to reduce rapid flickering around dusk/dawn. Automatic headlamps still respect battery charge and the headlight fuse, and their actual use contributes to parked accessory battery drain.
 - The feature depends on the scene's ambient lighting / sun values being driven by the day-night system. It is not a clock-based Pakistan sunrise/sunset model; tune thresholds and validate across day, night, weather and graphics presets in Unity.
+
+
+### High-mounted brake lamp and brake-pressure response
+- Added a third high-mounted centre brake lamp with its own visible lens, alongside the left/right brake lamps.
+- Brake lamp intensity now scales with the vehicle brake input instead of staying at one fixed brightness. All brake lamps remain tied to the rear-light fuse and battery.
+- This is a generated third-light anchor/point-light approximation; actual placement depends on matching authored model anchor names or the bounds fallback. Validate on each car prefab in Unity.
