@@ -77,6 +77,7 @@ namespace PakistanStreetRacing
                 case UpgradeType.Engine: return upgrades.EngineLevel(id);
                 case UpgradeType.Handling: return upgrades.HandlingLevel(id);
                 case UpgradeType.Brakes: return upgrades.BrakesLevel(id);
+                case UpgradeType.Suspension: return upgrades.SuspensionLevel(id);
                 default: return 0;
             }
         }
