@@ -38,7 +38,7 @@ namespace PakistanStreetRacing
 
         public bool TransferPatientProfile(PlayerMedicalProfile from, PlayerMedicalProfile to)
         {
-            if (from == null || to == null || patient != from || IsBusy) return false;
+            if (from == null || to == null || patient != from) return false;
             patient = to;
             PlayerProgression transferredWallet = to.GetComponent<PlayerProgression>();
             if (transferredWallet != null) wallet = transferredWallet;
