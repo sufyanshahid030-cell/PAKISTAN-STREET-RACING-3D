@@ -42,11 +42,6 @@ namespace PakistanStreetRacing
                 if (shiftClip != null) engineSource.PlayOneShot(shiftClip, 0.22f);
                 previousGear = transmission.CurrentGear;
             }
-            if (transmission != null && transmission.CurrentGear != previousGear)
-            {
-                if (shiftClip != null) engineSource.PlayOneShot(shiftClip, 0.22f);
-                previousGear = transmission.CurrentGear;
-            }
             float throttleLoad = vehicle.EngineLoad01;
             float engineLoad = Mathf.Max(0.08f, Mathf.Lerp(0.12f, 1f, speedLoad * 0.78f + throttleLoad * 0.42f));
             float temperature = condition != null ? condition.EngineTemperatureC : 25f;
