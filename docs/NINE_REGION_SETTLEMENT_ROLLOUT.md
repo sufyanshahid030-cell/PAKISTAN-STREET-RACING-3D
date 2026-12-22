@@ -468,3 +468,7 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Each shop now stores remaining stock per product in local PlayerPrefs. The storage key uses the shop name/category, rounded world position and item ID, so different shops do not share one global stock count.
 - Purchases decrement and save stock immediately. Returning to the same shop or restarting the game reloads the remaining quantity instead of replenishing its shelf stock.
 - This is device-local prototype inventory; multiplayer/server-authoritative stock and restocking schedules remain future work.
+
+
+### In-car stock-aware shop controls
+- The in-vehicle roadside shop panel now displays each product's remaining shelf quantity and price, and disables buying when stock is empty or the player cannot afford it. The on-foot and in-car purchase paths share the same persistent shop stock and wallet checks.
