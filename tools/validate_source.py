@@ -442,7 +442,7 @@ if ai_driver_path.is_file():
     for token in ("reverseSafetyDistance", "private bool IsRearPathClear()", "if (!IsRearPathClear())",
                   "Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, -transform.forward",
                   "Physics.SphereCastAll(origin, obstacleDetectionRadius, -transform.forward",
-                  "vehicle.SetTrafficStop(true)"):
+                  "vehicle.SetBrake(1f)"):
         if token not in ai_driver_source:
             errors.append(f"AI reverse recovery rear-clearance safety is missing: {token}")
 
@@ -633,7 +633,7 @@ roadside_requirements = {
     "Assets/Scripts/World/RoadsideShop.cs": ("RoadsideShopCategory", "progression.TrySpendCash(product.price)", "inventory.Add(product.itemId, 1)"),
     "Assets/Scripts/World/PetrolStation.cs": ("CanRefuel", "maximumRefuelSpeedKph", "progression.TrySpendCash(totalCost)", "nearbyTank.AddFuel(litres)"),
     "Assets/Scripts/World/VehicleDocumentProfile.cs": ("HasDrivingLicence", "HasRegistration", "HasInsurance", "HasVehicleFitness", "AllClear"),
-    "Assets/Scripts/World/TrafficPoliceCheckpoint.cs": ("documents.AllClear", "vehicle.SetBrake(1f)", "missingDocumentFine", "if (found == null || found != vehicle || !released) return;"),
+    "Assets/Scripts/World/TrafficPoliceCheckpoint.cs": ("documents.AllClear", "vehicle.SetTrafficStop(true)", "missingDocumentFine", "if (found == null || found != vehicle || !released) return;"),
 }
 for relative, tokens in roadside_requirements.items():
     path = root / relative
