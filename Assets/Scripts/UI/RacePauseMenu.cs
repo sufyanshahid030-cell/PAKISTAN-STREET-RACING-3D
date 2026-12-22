@@ -94,6 +94,19 @@ namespace PakistanStreetRacing
                 {
                     previousTimeScale = Mathf.Max(0f, Time.timeScale);
                     isPaused = true;
+                    if (race != null && race.PlayerTransform != null)
+                    {
+                        MobileVehicleInput mobileInput = race.PlayerTransform.GetComponent<MobileVehicleInput>();
+                        if (mobileInput != null)
+                            mobileInput.ReleaseAll();
+                        else
+                        {
+                            ArcadeVehicleController vehicle = race.PlayerTransform.GetComponent<ArcadeVehicleController>();
+                            if (vehicle != null) vehicle.ClearInputs();
+                            NitroBoostController nitro = race.PlayerTransform.GetComponent<NitroBoostController>();
+                            if (nitro != null) nitro.SetBoost(false);
+                        }
+                    }
                     Time.timeScale = 0f;
                 }
             }
