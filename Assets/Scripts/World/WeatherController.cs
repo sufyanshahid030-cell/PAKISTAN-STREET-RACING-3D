@@ -74,6 +74,11 @@ namespace PakistanStreetRacing
             }
         }
 
+        private void OnEnable()
+        {
+            if (capturedFogSettings) Apply(preset);
+        }
+
         private void OnDisable()
         {
             if (capturedFogSettings)
