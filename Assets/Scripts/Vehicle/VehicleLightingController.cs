@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace PakistanStreetRacing
 {
@@ -25,6 +26,8 @@ namespace PakistanStreetRacing
         private float indicatorStartedAt;
         private Vector3 indicatorStartForward;
         private float travelledWhileIndicating;
+        private readonly Dictionary<Light, Renderer> lampLenses = new Dictionary<Light, Renderer>();
+        private readonly Dictionary<Light, Material> lampLensMaterials = new Dictionary<Light, Material>();
         private AudioSource hornSource;
         private AudioClip hornClip;
         private float hornTimer;
@@ -90,6 +93,9 @@ namespace PakistanStreetRacing
                 light.range = range;
                 light.spotAngle = 62f;
                 light.enabled = false;
+                CreateVisibleLens(lamp.transform, label, color, bounds.extents.x);
+                lampLenses[light] = lamp.GetComponentInChildren<Renderer>();
+                if (lampLenses[light] != null) lampLensMaterials[light] = lampLenses[light].material;
                 result[i] = light;
             }
             return result;
@@ -114,7 +120,53 @@ namespace PakistanStreetRacing
             light.intensity = intensity;
             light.range = range;
             light.enabled = false;
+            CreateVisibleLens(lamp.transform, label, color, bounds.extents.x);
+            lampLenses[light] = lamp.GetComponentInChildren<Renderer>();
+            if (lampLenses[light] != null) lampLensMaterials[light] = lampLenses[light].material;
             return light;
+        }
+
+
+        private void CreateVisibleLens(Transform parent, string label, Color color, float vehicleHalfWidth)
+        {
+            GameObject lens = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            lens.name = label + "_VisibleLens";
+            lens.transform.SetParent(parent, false);
+            lens.transform.localPosition = Vector3.zero;
+            float radius = Mathf.Clamp(vehicleHalfWidth * 0.075f, 0.035f, 0.095f);
+            lens.transform.localScale = new Vector3(radius * 1.6f, radius, radius * 0.55f);
+            Collider collider = lens.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            Renderer renderer = lens.GetComponent<Renderer>();
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader != null)
+            {
+                Material material = new Material(shader);
+                material.color = color;
+                if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+                if (material.HasProperty("_EmissionColor"))
+                {
+                    material.EnableKeyword("_EMISSION");
+                    material.SetColor("_EmissionColor", color * 0.15f);
+                }
+                renderer.material = material;
+            }
+            renderer.enabled = false;
+        }
+
+        private void SetLensState(Light lamp, bool enabled)
+        {
+            if (lamp == null || !lampLenses.TryGetValue(lamp, out Renderer renderer) || renderer == null) return;
+            renderer.enabled = enabled;
+            if (lampLensMaterials.TryGetValue(lamp, out Material material) && material != null && material.HasProperty("_EmissionColor"))
+                material.SetColor("_EmissionColor", enabled ? lamp.color * 1.8f : lamp.color * 0.15f);
+        }
+
+        private void SetLensState(Light[] lamps, bool enabled)
+        {
+            if (lamps == null) return;
+            for (int i = 0; i < lamps.Length; i++) SetLensState(lamps[i], enabled);
         }
 
         private AudioClip CreateHornClip()
@@ -208,6 +260,7 @@ namespace PakistanStreetRacing
             {
                 if (headlights[i] == null) continue;
                 headlights[i].enabled = headlightsOn && HasElectricalPower() && faults != null && faults.HeadlightFuseGood;
+                SetLensState(headlights[i], headlights[i].enabled);
                 float batteryScale = engine != null && engine.BatteryChargePercent < 15f ? engine.BatteryChargePercent / 15f : 1f;
                 headlights[i].intensity = (highBeamOn ? 28f : 18f) * batteryScale;
                 headlights[i].range = highBeamOn ? 58f : 38f;
@@ -238,15 +291,20 @@ namespace PakistanStreetRacing
             }
         }
 
-        private static void SetEnabled(Light[] lamps, bool enabled)
+        private void SetEnabled(Light[] lamps, bool enabled)
         {
             if (lamps == null) return;
-            for (int i = 0; i < lamps.Length; i++) if (lamps[i] != null) lamps[i].enabled = enabled;
+            for (int i = 0; i < lamps.Length; i++) if (lamps[i] != null)
+            {
+                lamps[i].enabled = enabled;
+                SetLensState(lamps[i], enabled);
+            }
         }
 
         private void OnDestroy()
         {
             if (hornClip != null) Destroy(hornClip);
+            foreach (Material material in lampLensMaterials.Values) if (material != null) Destroy(material);
         }
     }
 }
