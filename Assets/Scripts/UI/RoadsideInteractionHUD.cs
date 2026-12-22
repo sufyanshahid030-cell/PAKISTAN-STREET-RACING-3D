@@ -118,18 +118,25 @@ namespace PakistanStreetRacing
                         " | Rs " + visit.amount + " | " + visit.recordedAt);
                     GUILayout.Label(visit.details);
                 }
-                if (!nearbyHospital.IsOperating)
+                if (!nearbyHospital.IsBusy)
                 {
                     if (GUILayout.Button("DOCTOR CHECKUP", GUILayout.Height(32f)))
                         feedback = nearbyHospital.Checkup() ? "Checkup complete - treatment advised" : "No injury detected";
                     if (GUILayout.Button("EMERGENCY TREATMENT - Rs " + nearbyHospital.TreatmentFee, GUILayout.Height(32f)))
-                        feedback = nearbyHospital.Treat() ? "Treatment complete" : "Treatment not required";
+                        feedback = nearbyHospital.Treat() ? "Treatment complete" : nearbyHospital.Status;
                     if (GUILayout.Button("SURGERY / OPERATION - Rs " + nearbyHospital.SurgeryFee, GUILayout.Height(32f)))
-                        feedback = nearbyHospital.Surgery() ? "Operation started - wait for completion" : "Surgery not required";
-                    if (GUILayout.Button("DISCHARGE FROM HOSPITAL", GUILayout.Height(32f)))
-                        feedback = nearbyHospital.DischargePatient() ? "Patient discharged" : "Discharge unavailable";
+                        feedback = nearbyHospital.Surgery() ? "Operation started - wait for completion" : nearbyHospital.Status;
+                    if (GUILayout.Button("START SUPERVISED RECOVERY", GUILayout.Height(32f)))
+                        feedback = nearbyHospital.BeginRecovery() ? "Recovery started - stay in hospital" : nearbyHospital.Status;
+                    if (nearbyHospital.CanDischarge)
+                    {
+                        if (GUILayout.Button("DISCHARGE FROM HOSPITAL", GUILayout.Height(32f)))
+                            feedback = nearbyHospital.DischargePatient() ? "Patient discharged - fit to drive" : nearbyHospital.Status;
+                    }
+                    else GUILayout.Label("Discharge locked: full recovery is required.");
                 }
-                else GUILayout.Label("Operation chal raha hai - please wait");
+                else GUILayout.Label(nearbyHospital.IsOperating ?
+                    "Operation chal raha hai - please wait" : "Recovery ward mein rest - please wait");
             }
             if (nearbyStation != null)
             {
