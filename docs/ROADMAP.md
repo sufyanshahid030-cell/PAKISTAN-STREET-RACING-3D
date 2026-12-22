@@ -29,6 +29,7 @@
 - [x] Source: local profile values are normalized on load/save; corrupt career progress is clamped to the validated 24-event catalog.
 - [x] Source: race-finish reward grants cash and reputation once per completed race.
 - [x] Source: 24 sequential Pakistan career events across eight chapters, with districts and escalating cash/reputation rewards.
+- [x] Source: career/story controllers fail safely when catalog data is invalid; career HUD handles unavailable event data without dereferencing null.
 - [x] Source: race completion advances the next career event and persists chapter progress.
 - [ ] Career event selection graph, save migration and reward balancing.
 - [x] Source: ordered checkpoint validation and timed finish for a single test race.
