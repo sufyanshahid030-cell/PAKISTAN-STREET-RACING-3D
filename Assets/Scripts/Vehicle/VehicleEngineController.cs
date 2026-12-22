@@ -14,13 +14,22 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0.1f)] private float stallDelay = 0.8f;
         [SerializeField, Min(0f)] private float stallSpeedKph = 3.5f;
         [SerializeField, Range(0f, 1f)] private float stallThrottleThreshold = 0.35f;
+        [Header("Battery and Starter")]
+        [SerializeField, Range(0f, 100f)] private float batteryChargePercent = 100f;
+        [SerializeField, Range(0f, 100f)] private float starterChargeCostPercent = 2.5f;
+        [SerializeField, Range(0f, 100f)] private float alternatorChargePerMinute = 0.18f;
+        [SerializeField, Range(0f, 100f)] private float minimumStartChargePercent = 8f;
         private ArcadeVehicleController vehicle;
         private VehicleTransmissionController transmission;
+        private FuelTankController fuelTank;
+        private bool fuelAvailable = true;
         private float startTimer;
         private float stallTimer;
         public VehicleEngineState State { get; private set; }
         public bool CanDrive => State == VehicleEngineState.Running;
         public bool IsStarting => State == VehicleEngineState.Starting;
+        public float BatteryChargePercent => Mathf.Clamp(batteryChargePercent, 0f, 100f);
+        public float StarterChargeCostPercent => Mathf.Max(0f, starterChargeCostPercent);
         public string StatusLabel => State == VehicleEngineState.Running ? "RUNNING" :
             State == VehicleEngineState.Starting ? "CRANKING" :
             State == VehicleEngineState.Stalled ? "STALLED" : "OFF";
@@ -29,11 +38,21 @@ namespace PakistanStreetRacing
         {
             vehicle = GetComponent<ArcadeVehicleController>();
             transmission = GetComponent<VehicleTransmissionController>();
-            State = startRunningOnSpawn ? VehicleEngineState.Running : VehicleEngineState.Off;
+            fuelTank = GetComponent<FuelTankController>();
+            fuelAvailable = fuelTank == null || fuelTank.HasFuel;
+            State = startRunningOnSpawn && fuelAvailable ? VehicleEngineState.Running :
+                (fuelAvailable ? VehicleEngineState.Off : VehicleEngineState.Stalled);
         }
 
         private void Update()
         {
+            if (State == VehicleEngineState.Running && !fuelAvailable)
+            {
+                State = VehicleEngineState.Stalled;
+                if (vehicle != null) vehicle.SetThrottle(0f);
+            }
+            if (State == VehicleEngineState.Running)
+                batteryChargePercent = Mathf.Clamp(batteryChargePercent + alternatorChargePerMinute * Time.deltaTime / 60f, 0f, 100f);
             if (State == VehicleEngineState.Starting)
             {
                 startTimer -= Time.deltaTime;
@@ -63,6 +82,9 @@ namespace PakistanStreetRacing
         {
             if (State == VehicleEngineState.Running || State == VehicleEngineState.Starting) return false;
             if (vehicle != null && vehicle.SpeedKph > 8f) return false;
+            if (!fuelAvailable || (fuelTank != null && !fuelTank.HasFuel)) return false;
+            if (batteryChargePercent < minimumStartChargePercent) return false;
+            batteryChargePercent = Mathf.Max(0f, batteryChargePercent - starterChargeCostPercent);
             State = VehicleEngineState.Starting;
             startTimer = starterDuration;
             stallTimer = 0f;
@@ -77,6 +99,17 @@ namespace PakistanStreetRacing
             stallTimer = 0f;
             if (vehicle != null) vehicle.SetThrottle(0f);
             return true;
+        }
+
+        public void SetFuelAvailable(bool available)
+        {
+            fuelAvailable = available;
+            if (!available && (State == VehicleEngineState.Running || State == VehicleEngineState.Starting))
+            {
+                State = VehicleEngineState.Stalled;
+                startTimer = 0f;
+                if (vehicle != null) vehicle.SetThrottle(0f);
+            }
         }
 
         public bool ToggleEngine()
