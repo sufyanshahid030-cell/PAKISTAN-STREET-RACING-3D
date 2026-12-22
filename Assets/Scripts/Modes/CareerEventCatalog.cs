@@ -63,6 +63,7 @@ namespace PakistanStreetRacing
         public static bool ValidateCatalog(out string error)
         {
             if (Events == null || Events.Length != 24) { error = "Expected exactly 24 career events."; return false; }
+            bool[] chaptersSeen = new bool[9];
             for (int i = 0; i < Events.Length; i++)
             {
                 CareerEventDefinition item = Events[i];
@@ -70,8 +71,14 @@ namespace PakistanStreetRacing
                     string.IsNullOrEmpty(item.title) || string.IsNullOrEmpty(item.district) ||
                     item.cashReward < 0 || item.reputationReward < 0)
                 { error = "Career event " + (i + 1) + " has invalid event data."; return false; }
+                chaptersSeen[item.chapter] = true;
                 if (i > 0 && item.chapter < Events[i - 1].chapter)
                 { error = "Career events must be ordered by chapter."; return false; }
+            }
+            for (int chapter = 1; chapter <= 8; chapter++)
+            {
+                if (!chaptersSeen[chapter])
+                { error = "Career catalog is missing chapter " + chapter + "."; return false; }
             }
             error = null;
             return true;
