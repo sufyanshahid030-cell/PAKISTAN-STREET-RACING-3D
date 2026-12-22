@@ -956,3 +956,22 @@ def test_hospital_creates_admission_record_for_direct_treatment_and_surgery():
     assert 'EnsureAdmission("Treatment admission")' in hospital
     assert 'EnsureAdmission("Surgery admission")' in hospital
     assert 'EnsureAdmission("Ambulance admission")' in hospital
+
+
+def test_on_foot_player_receives_medical_profile_and_service_hud():
+    exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    assert "human.AddComponent<PlayerMedicalProfile>()" in exit_controller
+    assert "human.AddComponent<PlayerOnFootServiceHUD>()" in exit_controller
+    assert "serviceHud.Configure(GetComponent<PlayerProgression>(), humanMedical)" in exit_controller
+
+
+def test_on_foot_service_hud_supports_hospital_and_police_custody_actions():
+    hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    for control in ["DOCTOR CHECKUP", "TREATMENT - Rs ", "SURGERY - Rs ",
+                    "START RECOVERY", "DISCHARGE - FIT TO LEAVE",
+                    "REGISTER ARREST CASE", "RELEASE FROM CUSTODY"]:
+        assert control in hud
+    assert "hospital.CanDischarge" in hud
+    assert "policeStation.HasRegisteredCase" in hud
+    assert "GetComponentInParent<HospitalFacility>()" in hud
+    assert "GetComponentInParent<PoliceStationFacility>()" in hud
