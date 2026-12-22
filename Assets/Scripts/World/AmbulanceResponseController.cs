@@ -252,9 +252,16 @@ namespace PakistanStreetRacing
                 GUI.enabled = stopped;
                 if (GUILayout.Button("LOAD PATIENT - GO TO HOSPITAL", GUILayout.Height(42f)))
                 {
-                    if (vehicle != null) vehicle.SetTrafficStop(true);
-                    state = ResponseState.Transporting;
-                    status = "Patient loaded - ambulance taking you to " + destination.HospitalName;
+                    if (!BuildRoadPath(ambulance.position, destination.transform.position))
+                    {
+                        status = "Hospital road route unavailable - patient not loaded";
+                    }
+                    else
+                    {
+                        if (vehicle != null) vehicle.SetTrafficStop(true);
+                        state = ResponseState.Transporting;
+                        status = "Patient loaded - ambulance taking you to " + destination.HospitalName;
+                    }
                 }
                 GUI.enabled = true;
                 if (!stopped) GUILayout.Label("Stop your car before boarding the ambulance");
