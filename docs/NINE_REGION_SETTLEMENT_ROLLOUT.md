@@ -137,3 +137,11 @@ The player progression profile has an always-on unlimited-cash mode: the cash di
 
 - Every generated city now receives three procedural scenic tour stops, each with a marked visitor parking bay, viewing deck, benches, trees and a clearly named photo-point sign based on that city's existing landmark catalog.
 - This is a shared baseline so the Tour Mode experience is not limited to Sahiwal. The current structures are greybox placeholders placed algorithmically inside each city footprint; they are not surveyed real-world viewpoints, and their final road access, collision clearance, scenery art and photo framing still require Unity scene and device testing.
+
+
+### Walk-cycle and mobile on-foot controls
+
+- The procedural human now has separate shoulder/hip pivot objects for both arms and legs, so the walk cycle swings limbs around their joints rather than around the character origin.
+- A speed-scaled procedural walk cycle animates both arms and legs while moving; the character returns to a neutral pose when stationary.
+- Android on-foot movement now has a four-direction touch pad using repeat-press input. Desktop keyboard movement remains available.
+- These are placeholder procedural animations and UI controls. They still need Unity compilation, Play Mode checks, and touch testing on the target Android device; they are not motion-captured character animation.
