@@ -35,7 +35,7 @@ checks = {
         "recoveryFrameThresholdMs = Mathf.Clamp(recoveryFrameThresholdMs, 1f, slowFrameThresholdMs)",
         "slowSamplesBeforeDowngrade = Mathf.Max(1, slowSamplesBeforeDowngrade)"
     ),
-    "daynight": ("fullDayDurationSeconds = Mathf.Max(60f", "ApplyLighting", "BuildAmbientGradient", "private static float SafeFinite", "SafeFinite(normalizedTime, timeOfDay)", "sun = directionalLight;\\n            // Awake may run before a runtime-built scene assigns its sun.", "CaptureOriginalLighting();\\n            fullDayDurationSeconds = Mathf.Max(60f, SafeFinite(dayDuration, 900f))"),
+    "daynight": ("fullDayDurationSeconds = Mathf.Max(60f", "ApplyLighting", "BuildAmbientGradient", "private static float SafeFinite", "SafeFinite(normalizedTime, timeOfDay)", "sun = directionalLight;\n            // Awake may run before a runtime-built scene assigns its sun.", "CaptureOriginalLighting();\n            fullDayDurationSeconds = Mathf.Max(60f, SafeFinite(dayDuration, 900f))"),
     "weather": ("WeatherPreset", "private static float SafeRainRate", "Mathf.Clamp(value, 0f, 10000f)", "rainParticles.Stop", "RenderSettings.fog",
                 "System.Enum.IsDefined(typeof(WeatherPreset), next)", "private void OnDisable()",
                 "CaptureFogSettings()", "originalFogEnabled", "originalFogMode", "originalFogColor", "originalFogDensity", "RenderSettings.fog = originalFogEnabled", "ParticleSystemStopBehavior.StopEmittingAndClear", "private static float SafeRainRate", "Mathf.Clamp(value, 0f, 10000f)")
