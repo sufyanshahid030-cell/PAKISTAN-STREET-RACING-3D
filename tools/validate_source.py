@@ -152,6 +152,13 @@ if ai_driver_path.is_file():
         errors.append("AI driver must define exactly one ResetForRace method")
     if "spawnPosition = transform.position;" not in ai_driver or "spawnRotation = transform.rotation;" not in ai_driver:
         errors.append("AI route configuration must capture its own spawn pose before reset")
+traffic_spawner_path = root / "Assets/Scripts/AI/TrafficSpawner.cs"
+if traffic_spawner_path.is_file():
+    traffic_spawner = traffic_spawner_path.read_text(encoding="utf-8")
+    for token in ("private float CalculateRouteLength()", "routeCapacity", "int spawnCount = Mathf.Min(vehicleCount, routeCapacity)", "TryGetSpawnPose(i * spawnSpacing", "Mathf.Repeat(distanceAlongRoute, totalLength)"):
+        if token not in traffic_spawner:
+            errors.append(f"traffic spawner route spacing/capacity is missing: {token}")
+
 results_hud_path = root / "Assets/Scripts/UI/RaceResultsHUD.cs"
 if results_hud_path.is_file():
     results_hud = results_hud_path.read_text(encoding="utf-8")
