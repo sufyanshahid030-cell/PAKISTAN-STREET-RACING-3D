@@ -602,3 +602,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Lamp generation now searches the vehicle hierarchy for matching authored transforms such as headlight-left/right, tail-light-left/right, front/rear indicator-left/right, brake-light and reverse-light anchors.
 - When a matching socket exists, the Light and visible lens are parented directly to that model anchor. If no matching socket exists, the existing renderer-bounds placement is retained as a safe generic fallback.
 - This enables different car prefabs to supply their own lamp positions without changing the shared controller. Existing catalog prefabs still need anchor naming/authoring review; the fallback is not a substitute for per-model validation.
+
+
+### Front fog-light control pass
+- Added a separate pair of warm front fog lamps, with their own mobile HUD toggle.
+- Fog lamps follow the headlight fuse and available battery power; leaving them on while the engine is off consumes additional accessory charge.
+- This is a simple generated spot-light/lens representation. Beam spread, fog-volume scattering and per-car factory fog-lamp placement require in-engine visual tuning.
