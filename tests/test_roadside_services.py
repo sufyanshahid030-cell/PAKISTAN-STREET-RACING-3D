@@ -1317,3 +1317,13 @@ def test_vehicle_service_history_is_visible_in_vehicle_and_onfoot_huds():
         assert "VehicleServiceLedger.Count" in hud
         assert "VehicleServiceLedger.TotalSpent" in hud
         assert "VehicleServiceLedger.Latest" in hud
+
+
+def test_driving_hud_shows_live_vehicle_body_and_tyre_condition_warning():
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    assert "private VehicleConditionController condition" in hud
+    assert "condition = GetComponent<VehicleConditionController>()" in hud
+    assert "private void OnGUI()" in hud
+    assert '"BODY " + Mathf.RoundToInt(body)' in hud
+    assert 'condition.HasPuncture ? "PUNCTURE"' in hud
+    assert "body < 35f || tyres < 25f" in hud
