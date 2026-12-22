@@ -13,6 +13,7 @@ namespace PakistanStreetRacing
         private ArcadeVehicleController vehicle;
         private VehicleTransmissionController transmission;
         private VehicleEngineController engine;
+        private VehicleLightingFaultProfile faults;
         private Light[] headlights;
         private Light[] tailLights;
         private Light[] brakeLights;
@@ -42,6 +43,8 @@ namespace PakistanStreetRacing
             vehicle = GetComponent<ArcadeVehicleController>();
             transmission = GetComponent<VehicleTransmissionController>();
             engine = GetComponent<VehicleEngineController>();
+            faults = GetComponent<VehicleLightingFaultProfile>();
+            if (faults == null) faults = gameObject.AddComponent<VehicleLightingFaultProfile>();
             headlights = CreatePair("Headlight", new Vector3(0.72f, 0.36f, 1f), LightType.Spot, 18f, 38f, Color.white);
             tailLights = CreatePair("TailLight", new Vector3(0.72f, 0.32f, -1f), LightType.Point, 2.2f, 4f, new Color(1f, 0.08f, 0.04f));
             brakeLights = CreatePair("BrakeLight", new Vector3(0.72f, 0.32f, -1.02f), LightType.Point, 4f, 5.5f, new Color(1f, 0.02f, 0.01f));
@@ -162,6 +165,8 @@ namespace PakistanStreetRacing
             travelledWhileIndicating = 0f;
         }
 
+        public void ApplyImpact(float impactSpeedKph) { if (faults != null) faults.ApplyImpact(impactSpeedKph); }
+
         public void Honk()
         {
             if (hornSource != null && hornClip != null)
@@ -177,21 +182,23 @@ namespace PakistanStreetRacing
             UpdateIndicatorAutoCancel();
             UpdateAccessoryPower();
             if (hornTimer > 0f) hornTimer -= Time.deltaTime;
+            bool reversing = transmission != null && transmission.CurrentGear == -1;
+            SetEnabled(reverseLights, reversing && HasElectricalPower() && faults != null && faults.RearFuseGood);
             bool flash = Mathf.Repeat(indicatorClock * indicatorFlashRate, 1f) < 0.5f;
             ApplyHeadlightMode();
             bool braking = vehicle != null && vehicle.BrakeInput > 0.08f;
-            SetEnabled(tailLights, HasElectricalPower());
-            SetEnabled(brakeLights, braking && HasElectricalPower());
-            SetEnabled(leftIndicators, flash && (hazardsOn || leftOn) && HasElectricalPower());
-            SetEnabled(rightIndicators, flash && (hazardsOn || rightOn) && HasElectricalPower());
-            SetEnabled(rearLeftIndicators, flash && (hazardsOn || leftOn) && HasElectricalPower());
-            SetEnabled(rearRightIndicators, flash && (hazardsOn || rightOn) && HasElectricalPower());
+            SetEnabled(tailLights, HasElectricalPower() && faults.RearFuseGood);
+            SetEnabled(brakeLights, braking && HasElectricalPower() && faults.RearFuseGood);
+            SetEnabled(leftIndicators, flash && (hazardsOn || leftOn) && HasElectricalPower() && faults.SignalFuseGood && faults.IndicatorRelayHealth > 5f && faults.IsBulbWorking(0));
+            SetEnabled(rightIndicators, flash && (hazardsOn || rightOn) && HasElectricalPower() && faults.SignalFuseGood && faults.IndicatorRelayHealth > 5f && faults.IsBulbWorking(1));
+            SetEnabled(rearLeftIndicators, flash && (hazardsOn || leftOn) && HasElectricalPower() && faults.SignalFuseGood && faults.IndicatorRelayHealth > 5f && faults.IsBulbWorking(2));
+            SetEnabled(rearRightIndicators, flash && (hazardsOn || rightOn) && HasElectricalPower() && faults.SignalFuseGood && faults.IndicatorRelayHealth > 5f && faults.IsBulbWorking(3));
         }
 
         private void ApplyLights()
         {
             ApplyHeadlightMode();
-            SetEnabled(tailLights, true);
+            SetEnabled(tailLights, HasElectricalPower() && faults != null && faults.RearFuseGood);
         }
 
         private void ApplyHeadlightMode()
@@ -200,10 +207,12 @@ namespace PakistanStreetRacing
             for (int i = 0; i < headlights.Length; i++)
             {
                 if (headlights[i] == null) continue;
-                headlights[i].enabled = headlightsOn;
-                headlights[i].intensity = highBeamOn ? 28f : 18f;
+                headlights[i].enabled = headlightsOn && HasElectricalPower() && faults != null && faults.HeadlightFuseGood && faults.IsBulbWorking(i);
+                float batteryScale = engine != null && engine.BatteryChargePercent < 15f ? engine.BatteryChargePercent / 15f : 1f;
+                headlights[i].intensity = (highBeamOn ? 28f : 18f) * batteryScale;
                 headlights[i].range = highBeamOn ? 58f : 38f;
                 headlights[i].spotAngle = highBeamOn ? 78f : 52f;
+                headlights[i].enabled = headlightsOn && HasElectricalPower() && faults != null && faults.HeadlightFuseGood && faults.IsBulbWorking(i);
             }
         }
 
