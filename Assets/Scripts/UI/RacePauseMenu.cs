@@ -88,11 +88,22 @@ namespace PakistanStreetRacing
 
         private void SetPaused(bool paused)
         {
-            if (paused && !isPaused)
-                previousTimeScale = Mathf.Max(0f, Time.timeScale);
-            isPaused = paused;
-            Time.timeScale = paused ? 0f : previousTimeScale;
-            if (panel != null) panel.SetActive(paused);
+            if (paused)
+            {
+                if (!isPaused)
+                {
+                    previousTimeScale = Mathf.Max(0f, Time.timeScale);
+                    isPaused = true;
+                    Time.timeScale = 0f;
+                }
+            }
+            else if (isPaused)
+            {
+                isPaused = false;
+                Time.timeScale = previousTimeScale;
+            }
+
+            if (panel != null) panel.SetActive(isPaused);
         }
     }
 }
