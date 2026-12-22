@@ -44,21 +44,21 @@ namespace PakistanStreetRacing
         private void Update()
         {
             if (vehicle == null || released) return;
+            vehicle.SetTrafficStop(true);
             if (vehicle.SpeedKph > stopSpeedKph)
             {
-                vehicle.SetBrake(1f);
                 Status = "Please stop at the police checkpoint";
                 stoppedTimer = 0f;
                 return;
             }
 
-            vehicle.SetBrake(0f);
             stoppedTimer += Time.deltaTime;
             if (stoppedTimer < inspectionSeconds) { Status = "Checking driving licence and vehicle papers..."; return; }
 
             if (documents != null && documents.AllClear)
             {
                 Status = "Documents clear - you may go";
+                vehicle.SetTrafficStop(false);
                 released = true;
                 return;
             }
@@ -70,6 +70,7 @@ namespace PakistanStreetRacing
                 {
                     fineProcessed = true;
                     Status = "Fine paid: " + missing + ". You may go after inspection.";
+                    vehicle.SetTrafficStop(false);
                     released = true;
                 }
                 else
@@ -83,7 +84,7 @@ namespace PakistanStreetRacing
         {
             ArcadeVehicleController found = other.GetComponentInParent<ArcadeVehicleController>();
             if (found == null || found != vehicle || !released) return;
-            vehicle.SetBrake(0f);
+            vehicle.SetTrafficStop(false);
             vehicle = null;
             documents = null;
             progression = null;
