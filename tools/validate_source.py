@@ -661,3 +661,10 @@ prototype_text = (root / "Assets/Editor/PrototypeSceneBuilder.cs").read_text(enc
 for token in ("AddComponent<FuelTankController>()", "AddComponent<VehicleDocumentProfile>()", "AddComponent<PlayerRoadsideInventory>()", "AddComponent<RoadsideInteractionHUD>()"):
     if token not in prototype_text:
         errors.append(f"player prototype is missing roadside service component: {token}")
+
+roadside_hud_path = root / "Assets/Scripts/UI/RoadsideInteractionHUD.cs"
+if roadside_hud_path.is_file():
+    roadside_hud = roadside_hud_path.read_text(encoding="utf-8")
+    for token in ("TryRefuelToFull(progression)", "nearbyShop.TryBuy(i, progression, inventory)", "nearbyCheckpoint.Status"):
+        if token not in roadside_hud:
+            errors.append(f"roadside interaction HUD is missing: {token}")
