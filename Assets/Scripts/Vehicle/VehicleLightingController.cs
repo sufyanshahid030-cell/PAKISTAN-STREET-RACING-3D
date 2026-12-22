@@ -12,6 +12,7 @@ namespace PakistanStreetRacing
         [SerializeField] private float indicatorFlashRate = 1.8f;
         private ArcadeVehicleController vehicle;
         private VehicleTransmissionController transmission;
+        private VehicleEngineController engine;
         private Light[] headlights;
         private Light[] tailLights;
         private Light[] brakeLights;
@@ -20,6 +21,11 @@ namespace PakistanStreetRacing
         private Light[] rightIndicators;
         private Light[] rearLeftIndicators;
         private Light[] rearRightIndicators;
+        private float indicatorStartedAt;
+        private Vector3 indicatorStartForward;
+        private float indicatorStartDistance;
+        private float travelledWhileIndicating;
+        private float lastIndicatorPositionZ;
         private AudioSource hornSource;
         private AudioClip hornClip;
         private float hornTimer;
@@ -37,14 +43,15 @@ namespace PakistanStreetRacing
         {
             vehicle = GetComponent<ArcadeVehicleController>();
             transmission = GetComponent<VehicleTransmissionController>();
+            engine = GetComponent<VehicleEngineController>();
             headlights = CreatePair("Headlight", new Vector3(0.72f, 0.36f, 1f), LightType.Spot, 18f, 38f, Color.white);
             tailLights = CreatePair("TailLight", new Vector3(0.72f, 0.32f, -1f), LightType.Point, 2.2f, 4f, new Color(1f, 0.08f, 0.04f));
             brakeLights = CreatePair("BrakeLight", new Vector3(0.72f, 0.32f, -1.02f), LightType.Point, 4f, 5.5f, new Color(1f, 0.02f, 0.01f));
             reverseLights = CreatePair("ReverseLight", new Vector3(0.42f, 0.32f, -1.04f), LightType.Point, 3.5f, 6f, Color.white);
-            leftIndicators = CreatePair("LeftIndicator", new Vector3(-0.78f, 0.3f, 1f), LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f));
-            rightIndicators = CreatePair("RightIndicator", new Vector3(0.78f, 0.3f, 1f), LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f));
-            rearLeftIndicators = CreatePair("RearLeftIndicator", new Vector3(0.78f, 0.3f, -1f), LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f));
-            rearRightIndicators = CreatePair("RearRightIndicator", new Vector3(0.78f, 0.3f, -1f), LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f));
+            leftIndicators = new[] { CreateLamp("FrontLeftIndicator", -0.78f, 1f, LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f)) };
+            rightIndicators = new[] { CreateLamp("FrontRightIndicator", 0.78f, 1f, LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f)) };
+            rearLeftIndicators = new[] { CreateLamp("RearLeftIndicator", -0.78f, -1f, LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f)) };
+            rearRightIndicators = new[] { CreateLamp("RearRightIndicator", 0.78f, -1f, LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f)) };
             hornSource = gameObject.AddComponent<AudioSource>();
             hornSource.playOnAwake = false;
             hornSource.spatialBlend = 1f;
@@ -87,6 +94,28 @@ namespace PakistanStreetRacing
             return result;
         }
 
+        private Light CreateLamp(string label, float side, float forward, LightType type, float intensity, float range, Color color)
+        {
+            Bounds bounds = new Bounds(transform.position, Vector3.one * 2f);
+            Renderer[] renderers = GetComponentsInChildren<Renderer>();
+            if (renderers.Length > 0)
+            {
+                bounds = renderers[0].bounds;
+                for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
+            }
+            GameObject lamp = new GameObject(label);
+            lamp.transform.SetParent(transform, false);
+            lamp.transform.localPosition = new Vector3(side * bounds.extents.x,
+                Mathf.Max(0.15f, bounds.extents.y * 0.6f), forward * bounds.extents.z);
+            Light light = lamp.AddComponent<Light>();
+            light.type = type;
+            light.color = color;
+            light.intensity = intensity;
+            light.range = range;
+            light.enabled = false;
+            return light;
+        }
+
         private AudioClip CreateHornClip()
         {
             const int rate = 22050;
@@ -117,6 +146,7 @@ namespace PakistanStreetRacing
             hazardsOn = false;
             leftOn = !leftOn;
             if (leftOn) rightOn = false;
+            BeginIndicatorTurn();
             ApplyLights();
         }
         public void ToggleRightIndicator()
@@ -124,9 +154,10 @@ namespace PakistanStreetRacing
             hazardsOn = false;
             rightOn = !rightOn;
             if (rightOn) leftOn = false;
+            BeginIndicatorTurn();
             ApplyLights();
         }
-        public void Honk()
+        private void BeginIndicatorTurn()\n        {\n            indicatorStartedAt = Time.time;\n            indicatorStartForward = transform.forward;\n            indicatorStartDistance = vehicle != null ? vehicle.SpeedKph : 0f;\n            travelledWhileIndicating = 0f;\n            lastIndicatorPositionZ = transform.position.z;\n        }\n\n        public void Honk()
         {
             if (hornSource != null && hornClip != null)
             {
@@ -137,17 +168,17 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
-            indicatorClock += Time.deltaTime;
+            indicatorClock += Time.deltaTime;\n            UpdateIndicatorAutoCancel();\n            UpdateAccessoryPower();
             if (hornTimer > 0f) hornTimer -= Time.deltaTime;
             bool flash = Mathf.Repeat(indicatorClock * indicatorFlashRate, 1f) < 0.5f;
-            SetEnabled(headlights, headlightsOn);
+            ApplyHeadlightMode();
             bool braking = vehicle != null && vehicle.BrakeInput > 0.08f;
             SetEnabled(tailLights, true);
-            SetEnabled(brakeLights, braking);
-            SetEnabled(leftIndicators, flash && (hazardsOn || leftOn));
-            SetEnabled(rightIndicators, flash && (hazardsOn || rightOn));
-            SetEnabled(rearLeftIndicators, flash && (hazardsOn || leftOn));
-            SetEnabled(rearRightIndicators, flash && (hazardsOn || rightOn));
+            SetEnabled(brakeLights, braking && HasElectricalPower());
+            SetEnabled(leftIndicators, flash && (hazardsOn || leftOn) && HasElectricalPower());
+            SetEnabled(rightIndicators, flash && (hazardsOn || rightOn) && HasElectricalPower());
+            SetEnabled(rearLeftIndicators, flash && (hazardsOn || leftOn) && HasElectricalPower());
+            SetEnabled(rearRightIndicators, flash && (hazardsOn || rightOn) && HasElectricalPower());
         }
 
         private void ApplyLights()
@@ -166,6 +197,29 @@ namespace PakistanStreetRacing
                 headlights[i].intensity = highBeamOn ? 28f : 18f;
                 headlights[i].range = highBeamOn ? 58f : 38f;
                 headlights[i].spotAngle = highBeamOn ? 78f : 52f;
+            }
+        }
+
+        private bool HasElectricalPower() => engine == null || engine.BatteryChargePercent > 0.5f;
+
+        private void UpdateAccessoryPower()
+        {
+            if (engine == null || engine.State == VehicleEngineState.Running) return;
+            float drainPerMinute = (headlightsOn ? (highBeamOn ? 0.55f : 0.3f) : 0f) +
+                (hazardsOn ? 0.12f : 0f) + ((leftOn || rightOn) ? 0.06f : 0f);
+            if (drainPerMinute > 0f) engine.ConsumeAccessoryPower(drainPerMinute * Time.deltaTime / 60f);
+        }
+
+        private void UpdateIndicatorAutoCancel()
+        {
+            if (!leftOn && !rightOn) return;
+            travelledWhileIndicating += Mathf.Abs(vehicle != null ? vehicle.SpeedKph : 0f) * Time.deltaTime / 3600f;
+            float turnAngle = Mathf.Abs(Vector3.SignedAngle(indicatorStartForward, transform.forward, Vector3.up));
+            if (turnAngle >= 65f || Time.time - indicatorStartedAt >= 12f || travelledWhileIndicating >= 0.18f)
+            {
+                leftOn = false;
+                rightOn = false;
+                ApplyLights();
             }
         }
 
