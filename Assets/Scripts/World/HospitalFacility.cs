@@ -72,20 +72,23 @@ namespace PakistanStreetRacing
             }
         }
 
+        private void EnsureAdmission(string source)
+        {
+            if (patient == null || admissionNumber != 0) return;
+            patient.SetHospitalized(true);
+            HospitalVisitEntry entry = HospitalVisitLedger.Record(HospitalName, Type.ToString(),
+                "Admission", source + ": " + patient.Condition);
+            admissionNumber = entry != null ? entry.recordNumber : 0;
+        }
+
         public bool Checkup()
         {
-            if (patient == null) return false;
+            if (patient == null || IsBusy) return false;
             procedureStatus = patient.Condition;
             bool needsCare = patient.Checkup();
             if (needsCare)
             {
-                patient.SetHospitalized(true);
-                if (admissionNumber == 0)
-                {
-                    HospitalVisitEntry entry = HospitalVisitLedger.Record(HospitalName, Type.ToString(),
-                        "Admission", "Walk-in admission: " + patient.Condition);
-                    admissionNumber = entry != null ? entry.recordNumber : 0;
-                }
+                EnsureAdmission("Walk-in admission");
                 HospitalVisitLedger.Record(HospitalName, Type.ToString(), "Doctor checkup",
                     "Health " + patient.Health + "/100; injury " + patient.InjurySeverity + "/100");
             }
@@ -96,6 +99,7 @@ namespace PakistanStreetRacing
         {
             if (patient == null || IsBusy) return false;
             if (!patient.Checkup()) return false;
+            EnsureAdmission("Treatment admission");
             if (!TryCharge(TreatmentFee, "treatment")) return false;
             bool treated = patient.Treat();
             if (treated) patient.SetHospitalized(true);
@@ -108,6 +112,7 @@ namespace PakistanStreetRacing
         public bool Surgery()
         {
             if (patient == null || !patient.NeedsSurgery || IsBusy) return false;
+            EnsureAdmission("Surgery admission");
             if (!TryCharge(SurgeryFee, "surgery")) return false;
             patient.SetHospitalized(true);
             operationInProgress = true;
@@ -125,9 +130,9 @@ namespace PakistanStreetRacing
             wallet = arrivingPatient.GetComponent<PlayerProgression>();
             if (wallet == null) wallet = FindObjectOfType<PlayerProgression>();
             patient.SetHospitalized(true);
-            HospitalVisitEntry admission = HospitalVisitLedger.Record(HospitalName, Type.ToString(),
-                "Ambulance admission", "Patient received from emergency ambulance: " + patient.Condition);
-            admissionNumber = admission != null ? admission.recordNumber : 0;
+            EnsureAdmission("Ambulance admission");
+            HospitalVisitLedger.Record(HospitalName, Type.ToString(),
+                "Ambulance handover", "Patient received from emergency ambulance: " + patient.Condition);
             procedureStatus = "Ambulance patient admitted - emergency triage";
             if (patient.NeedsSurgery)
             {
