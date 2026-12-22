@@ -228,30 +228,38 @@ namespace PakistanStreetRacing
         private float GetObstacleDistance(out float avoidanceSteer)
         {
             Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
-            int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward, obstacleHits, obstacleDetectionDistance);
+            int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward,
+                obstacleHits, obstacleDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            RaycastHit[] hits = obstacleHits;
+            // Use a complete query only when the fixed buffer saturates.
+            if (hitCount >= obstacleHits.Length)
+            {
+                hits = Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward,
+                    obstacleDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                hitCount = hits.Length;
+            }
+
             float nearest = float.PositiveInfinity;
             float nearestSteer = 0f;
             for (int i = 0; i < hitCount; i++)
             {
-                Collider hitCollider = obstacleHits[i].collider;
+                Collider hitCollider = hits[i].collider;
                 if (hitCollider == null || hitCollider.transform.IsChildOf(transform) || transform.IsChildOf(hitCollider.transform))
                     continue;
-                if (hitCollider.isTrigger) continue;
                 if (hitCollider.GetComponentInParent<TrafficSignalController>() != null) continue;
-                if (obstacleHits[i].distance >= nearest) continue;
+                if (hits[i].distance >= nearest) continue;
 
-                Vector3 localHit = transform.InverseTransformPoint(obstacleHits[i].point);
+                Vector3 localHit = transform.InverseTransformPoint(hits[i].point);
                 float preferredSide = Mathf.Abs(localHit.x) > 0.15f
                     ? -Mathf.Sign(localHit.x)
-                    : -Mathf.Sign(transform.InverseTransformDirection(obstacleHits[i].normal).x);
+                    : -Mathf.Sign(transform.InverseTransformDirection(hits[i].normal).x);
                 if (Mathf.Approximately(preferredSide, 0f)) preferredSide = 1f;
 
-                // Check both escape lanes so a head-on obstacle does not always force the same turn.
                 float leftClearance = GetSideClearance(origin, -transform.right);
                 float rightClearance = GetSideClearance(origin, transform.right);
                 float side = leftClearance > rightClearance + 0.25f ? -1f
                     : rightClearance > leftClearance + 0.25f ? 1f : preferredSide;
-                nearest = obstacleHits[i].distance;
+                nearest = hits[i].distance;
                 nearestSteer = side;
             }
             avoidanceSteer = nearestSteer;
@@ -263,18 +271,23 @@ namespace PakistanStreetRacing
             float maxDistance = obstacleDetectionDistance * 0.55f;
             int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, direction,
                 sideHits, maxDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            RaycastHit[] hits = sideHits;
+            if (hitCount >= sideHits.Length)
+            {
+                hits = Physics.SphereCastAll(origin, obstacleDetectionRadius, direction,
+                    maxDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                hitCount = hits.Length;
+            }
+
             float nearest = maxDistance;
             for (int i = 0; i < hitCount; i++)
             {
-                Collider hitCollider = sideHits[i].collider;
-                if (hitCollider == null || hitCollider.isTrigger ||
-                    hitCollider.transform.IsChildOf(transform) ||
+                Collider hitCollider = hits[i].collider;
+                if (hitCollider == null || hitCollider.transform.IsChildOf(transform) ||
                     transform.IsChildOf(hitCollider.transform) ||
                     hitCollider.GetComponentInParent<TrafficSignalController>() != null)
                     continue;
-
-                if (sideHits[i].distance < nearest)
-                    nearest = sideHits[i].distance;
+                if (hits[i].distance < nearest) nearest = hits[i].distance;
             }
             return nearest;
         }
