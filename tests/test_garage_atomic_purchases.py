@@ -1,0 +1,35 @@
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class GarageAtomicPurchaseTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.progression = (ROOT / "Assets/Scripts/Progression/PlayerProgression.cs").read_text(encoding="utf-8")
+        cls.selection = (ROOT / "Assets/Scripts/Garage/GarageSelection.cs").read_text(encoding="utf-8")
+        cls.upgrades = (ROOT / "Assets/Scripts/Garage/VehicleUpgradeSystem.cs").read_text(encoding="utf-8")
+
+    def test_vehicle_unlock_and_payment_share_one_save(self):
+        method = self.progression.split("public bool TryPurchaseUnlock", 1)[1].split("public bool TryPurchaseUpgrade", 1)[0]
+        self.assertIn("PlayerPrefs.SetInt(ownershipKey, 1)", method)
+        self.assertIn("Save();", method)
+        self.assertIn("TryPurchaseUnlock(data.unlockCost, OwnedPrefix + data.id)", self.selection)
+        self.assertNotIn("PlayerPrefs.SetInt(OwnedPrefix + data.id, 1)", self.selection)
+
+    def test_upgrade_level_and_payment_share_one_save(self):
+        method = self.progression.split("public bool TryPurchaseUpgrade", 1)[1].split("public bool TrySpendCash", 1)[0]
+        self.assertIn("PlayerPrefs.SetInt(upgradeKey, newLevel)", method)
+        self.assertIn("Save();", method)
+        self.assertIn("TryPurchaseUpgrade(Costs[level], prefix + vehicleId, level + 1)", self.upgrades)
+        self.assertNotIn("PlayerPrefs.SetInt(prefix + vehicleId, level + 1)", self.upgrades)
+
+    def test_purchase_methods_reject_invalid_or_duplicate_transactions(self):
+        self.assertIn("PlayerPrefs.GetInt(ownershipKey, 0) == 1", self.progression)
+        self.assertIn("newLevel <= PlayerPrefs.GetInt(upgradeKey, 0)", self.progression)
+        self.assertIn("amount < 0", self.progression)
+
+
+if __name__ == "__main__":
+    unittest.main()
