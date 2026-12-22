@@ -25,6 +25,7 @@ namespace PakistanStreetRacing
         private bool trafficStop;
         private float bodyConditionMultiplier = 1f;
         private float tyreConditionMultiplier = 1f;
+        private float engineConditionMultiplier = 1f;
         // Speed shown to the player and used for steering is ground-plane speed; jumps must not inflate it.
         public float SpeedKph => body == null ? 0f : Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
         public float NormalizedSpeed => Mathf.Clamp01(SpeedKph / Mathf.Max(1f, maxSpeedKph));
@@ -105,7 +106,7 @@ namespace PakistanStreetRacing
             }
             else if (throttleInput > 0f && planarSpeed < speedLimit)
             {
-                body.AddForce(transform.forward * (throttleInput * acceleration * bodyConditionMultiplier), ForceMode.Force);
+                body.AddForce(transform.forward * (throttleInput * acceleration * bodyConditionMultiplier * engineConditionMultiplier), ForceMode.Force);
             }
             else if (throttleInput < 0f && forwardSpeed >= -8f)
             {
@@ -146,6 +147,11 @@ namespace PakistanStreetRacing
             lateralGrip = Mathf.Lerp(4.5f, 11f, handling);
             handbrakeGrip = Mathf.Lerp(1.4f, 3.2f, handling);
             brakeStrength = SafeRange(newBrakeStrength, 11000f, 1000f, 60000f);
+        }
+        public void ApplyEngineConditionMultiplier(float engineHealthFactor)
+        {
+            engineConditionMultiplier = float.IsNaN(engineHealthFactor) || float.IsInfinity(engineHealthFactor)
+                ? 1f : Mathf.Clamp(engineHealthFactor, 0.4f, 1f);
         }
         public void ApplyConditionMultipliers(float bodyHealthFactor, float tyreHealthFactor)
         {
