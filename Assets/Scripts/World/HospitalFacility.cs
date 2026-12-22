@@ -11,6 +11,9 @@ namespace PakistanStreetRacing
         private PlayerMedicalProfile patient;
         private PlayerProgression wallet;
         private bool operationInProgress;
+        private bool recoveryInProgress;
+        private float recoveryRemaining;
+        private const float RecoveryDurationSeconds = 10f;
         [SerializeField, Min(0)] private int governmentTreatmentFee = 1200;
         [SerializeField, Min(0)] private int privateTreatmentFee = 3500;
         [SerializeField, Min(0)] private int governmentSurgeryFee = 8000;
@@ -26,10 +29,13 @@ namespace PakistanStreetRacing
         private Light operatingTheatreLight;
         private const float OperationDurationSeconds = 8f;
         public bool IsOperating => operationInProgress;
+        public bool IsRecovering => recoveryInProgress;
+        public bool IsBusy => operationInProgress || recoveryInProgress;
         public string HospitalName { get; private set; } = "Pakistan Hospital";
         public HospitalType Type => hospitalType;
         public string Status => patient == null ? "Park and enter hospital area" :
             operationInProgress ? "Operation in progress - " + Mathf.CeilToInt(operationRemaining) + "s remaining" :
+            recoveryInProgress ? "Hospital recovery in progress - " + Mathf.CeilToInt(recoveryRemaining) + "s remaining" :
             !string.IsNullOrEmpty(procedureStatus) ? procedureStatus : patient.Condition;
 
         public void Configure(string displayName, HospitalType type)
@@ -100,7 +106,7 @@ namespace PakistanStreetRacing
 
         public bool Surgery()
         {
-            if (patient == null || !patient.NeedsSurgery || operationInProgress) return false;
+            if (patient == null || !patient.NeedsSurgery || IsBusy) return false;
             if (!TryCharge(SurgeryFee, "surgery")) return false;
             patient.SetHospitalized(true);
             operationInProgress = true;
@@ -146,9 +152,20 @@ namespace PakistanStreetRacing
             return true;
         }
 
+        public bool BeginRecovery()
+        {
+            if (patient == null || IsBusy || patient.IsFullyRecovered || !patient.IsHospitalized) return false;
+            recoveryInProgress = true;
+            recoveryRemaining = RecoveryDurationSeconds;
+            procedureStatus = "Patient resting in recovery ward";
+            HospitalVisitLedger.Record(HospitalName, Type.ToString(), "Recovery started",
+                "Patient entered supervised hospital recovery", 0);
+            return true;
+        }
+
         public bool DischargePatient()
         {
-            if (patient == null || operationInProgress) return false;
+            if (patient == null || IsBusy || !patient.IsFullyRecovered) return false;
             HospitalVisitLedger.Record(HospitalName, Type.ToString(), "Discharge",
                 "Patient discharged from care; admission #" + admissionNumber, 0);
             patient.SetHospitalized(false);
@@ -162,16 +179,33 @@ namespace PakistanStreetRacing
         private void Update()
         {
             if (operatingTheatreLight != null) operatingTheatreLight.enabled = operationInProgress;
-            if (!operationInProgress || patient == null) return;
-            operationRemaining -= Time.deltaTime;
-            if (operationRemaining > 0f) return;
-            operationInProgress = false;
-            bool completed = patient.PerformSurgery();
-            procedureStatus = completed ? "Operation completed - recovery started" : "Operation ended - doctor review required";
-            HospitalVisitLedger.Record(HospitalName, Type.ToString(),
-                completed ? "Surgery completed" : "Surgery review required",
-                "Admission #" + admissionNumber + "; health " + patient.Health +
-                "/100; injury " + patient.InjurySeverity + "/100", 0);
+            if (patient == null) return;
+            if (operationInProgress)
+            {
+                operationRemaining -= Time.deltaTime;
+                if (operationRemaining > 0f) return;
+                operationInProgress = false;
+                bool completed = patient.PerformSurgery();
+                procedureStatus = completed ? "Operation completed - recovery is required" : "Operation ended - doctor review required";
+                HospitalVisitLedger.Record(HospitalName, Type.ToString(),
+                    completed ? "Surgery completed" : "Surgery review required",
+                    "Admission #" + admissionNumber + "; health " + patient.Health +
+                    "/100; injury " + patient.InjurySeverity + "/100", 0);
+                return;
+            }
+            if (recoveryInProgress)
+            {
+                recoveryRemaining -= Time.deltaTime;
+                if (recoveryRemaining > 0f) return;
+                recoveryInProgress = false;
+                bool recovered = patient.CompleteHospitalRecovery();
+                procedureStatus = recovered ? "Recovery complete - patient fit for discharge" :
+                    "Recovery ended - doctor review required";
+                HospitalVisitLedger.Record(HospitalName, Type.ToString(),
+                    recovered ? "Recovery completed" : "Recovery review required",
+                    "Admission #" + admissionNumber + "; health " + patient.Health +
+                    "/100; injury " + patient.InjurySeverity + "/100", 0);
+            }
         }
     }
 }
