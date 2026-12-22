@@ -43,6 +43,21 @@ namespace PakistanStreetRacing
             new Color32(35, 95, 170, 255), new Color32(165, 35, 42, 255)
         };
 
+public static readonly string[] WindowTintNames = { "Clear", "Smoke", "Midnight", "Blue", "Bronze", "Green" };
+        public static readonly Color[] WindowTints =
+        {
+            new Color(0.30f, 0.42f, 0.52f, 0.38f), new Color(0.10f, 0.13f, 0.17f, 0.72f),
+            new Color(0.025f, 0.035f, 0.05f, 0.88f), new Color(0.06f, 0.18f, 0.30f, 0.78f),
+            new Color(0.26f, 0.16f, 0.09f, 0.74f), new Color(0.07f, 0.20f, 0.15f, 0.74f)
+        };
+        public static readonly string[] UnderglowNames = { "Off", "Blue", "Cyan", "Purple", "Red", "Green" };
+        public static readonly Color[] UnderglowColors =
+        {
+            Color.clear, new Color(0.05f, 0.20f, 1f, 1f), new Color(0.02f, 0.85f, 1f, 1f),
+            new Color(0.55f, 0.08f, 1f, 1f), new Color(1f, 0.035f, 0.02f, 1f),
+            new Color(0.05f, 1f, 0.18f, 1f)
+        };
+
         private static readonly VehicleDefinition[] Vehicles =
         {
             new VehicleDefinition("psr-001","Mehr Compact","Street",0.30f,0.58f,0.35f,0),
@@ -185,6 +200,8 @@ namespace PakistanStreetRacing
             if (Vehicles.Length != VehicleCount) { error = "Vehicle count does not match VehicleCount."; return false; }
             if (Paints == null || Paints.Length != 20) { error = "Garage must contain exactly 20 paint colours."; return false; }
             if (WheelFinishNames == null || WheelFinishes == null || WheelFinishNames.Length != 8 || WheelFinishes.Length != 8) { error = "Garage must contain exactly 8 wheel finishes."; return false; }
+            if (WindowTintNames == null || WindowTints == null || WindowTintNames.Length != 6 || WindowTints.Length != 6) { error = "Garage must contain exactly 6 window tints."; return false; }
+            if (UnderglowNames == null || UnderglowColors == null || UnderglowNames.Length != 6 || UnderglowColors.Length != 6) { error = "Garage must contain exactly 6 underglow presets."; return false; }
             System.Collections.Generic.HashSet<string> ids = new System.Collections.Generic.HashSet<string>();
             for (int i = 0; i < Vehicles.Length; i++)
             {
