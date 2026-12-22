@@ -42,8 +42,18 @@ namespace PakistanStreetRacing
             GUI.color = body < 35f || tyres < 25f ? new Color(1f, 0.38f, 0.25f) :
                 (body < 70f || tyres < 65f ? new Color(1f, 0.82f, 0.35f) : Color.white);
             string tyreState = condition.HasPuncture ? "PUNCTURE" : Mathf.RoundToInt(tyres) + "%";
-            GUI.Label(new Rect(Screen.width - 205f, 16f, 190f, 26f),
+            GUI.Label(new Rect(Screen.width - 205f, 16f, 198f, 26f),
                 "BODY " + Mathf.RoundToInt(body) + "% | TYRES " + tyreState);
+            float temperature = Mathf.Clamp(condition.EngineTemperatureC, 20f, 130f);
+            float coolant = Mathf.Clamp(condition.CoolantHealth, 0f, 100f);
+            bool overheating = condition.IsOverheating;
+            GUI.color = overheating ? new Color(1f, 0.25f, 0.18f) :
+                (coolant < 45f ? new Color(1f, 0.72f, 0.25f) : Color.white);
+            string thermalWarning = overheating ? "  OVERHEATING - STOP" :
+                (coolant < 25f ? "  COOLANT LOW" : string.Empty);
+            GUI.Label(new Rect(Screen.width - 205f, 42f, 205f, 26f),
+                "ENGINE " + Mathf.RoundToInt(temperature) + " C | COOLANT " +
+                Mathf.RoundToInt(coolant) + "%" + thermalWarning);
             GUI.color = Color.white;
         }
 
