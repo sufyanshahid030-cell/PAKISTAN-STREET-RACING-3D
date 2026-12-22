@@ -110,6 +110,9 @@ public static class PrototypeSceneValidator
             EventSystem[] eventSystems = Find<EventSystem>(roots);
             if (eventSystems.Length != 1 || !eventSystems[0].gameObject.activeInHierarchy)
                 throw new InvalidOperationException("Prototype must have exactly one active EventSystem for touch UI.");
+            BaseInputModule inputModule = eventSystems[0].GetComponent<BaseInputModule>();
+            if (inputModule == null || !inputModule.enabled)
+                throw new InvalidOperationException("Active EventSystem must have an enabled UI input module for Android touch events.");
 
             MobileVehicleInput mobileInput = Require<MobileVehicleInput>(roots, "mobile input");
             HoldControlButton[] controls = Find<HoldControlButton>(roots);
