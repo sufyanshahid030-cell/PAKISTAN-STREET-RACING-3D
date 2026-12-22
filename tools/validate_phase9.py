@@ -61,7 +61,10 @@ if "city_visuals" in src:
                   "PrepareDecorative(obj)", "StaticEditorFlags.BatchingStatic",
                   "MakeEmissiveMaterial", "Warm Lamp Lens - emissive",
                   "BuildIntersectionMarkings(city, roadHalf)", "Zebra Crossing NS",
-                  "Zebra Crossing EW", "Arterial Stop Line NS", "Arterial Stop Line EW"):
+                  "Zebra Crossing EW", "Arterial Stop Line NS", "Arterial Stop Line EW",
+                  "BuildRoofDetails(p, size, trim)", "Roof Parapet Front", "Roof Parapet Rear",
+                  "Rooftop HVAC Unit", "Rooftop HVAC Fan", "BuildFacadeBalcony",
+                  "Balcony Front Rail"):
         if token not in src["city_visuals"]:
             errors.append(f"city visuals missing contract: {token}")
     if "AddComponent<Light>()" in src["city_visuals"]:
