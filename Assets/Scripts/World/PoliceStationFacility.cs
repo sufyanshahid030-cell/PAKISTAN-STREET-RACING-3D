@@ -41,6 +41,9 @@ namespace PakistanStreetRacing
         {
             if (pursuit == null) return false;
             pursuit.ReleaseAtStation();
+            TrafficPoliceCheckpoint[] checkpoints = FindObjectsOfType<TrafficPoliceCheckpoint>();
+            for (int i = 0; i < checkpoints.Length; i++)
+                if (checkpoints[i] != null) checkpoints[i].ResetAfterRelease();
             pursuit = null;
             Status = "Release completed - documents and case cleared";
             return true;
