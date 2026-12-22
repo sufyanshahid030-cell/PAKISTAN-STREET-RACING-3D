@@ -1842,3 +1842,11 @@ def test_rear_fog_lamp_and_weather_visibility_adaptation():
     assert "RenderSettings.fogDensity * densityScale" in lighting
     assert "headlights[i].range = (highBeamOn ? 58f : 38f) * visibility" in lighting
     assert "lighting.ToggleRearFogLight()" in hud
+
+
+def test_mobile_lighting_controls_keep_rear_fog_button_inside_screen_bounds():
+    hud = read("Assets/Scripts/UI/VehicleHUD.cs")
+    assert 'new Rect(204f, Screen.height - 160f, 92f, 30f), lighting.HighBeamOn' in hud
+    assert 'new Rect(204f, Screen.height - 124f, 92f, 30f), lighting.FogLightsOn' in hud
+    assert 'new Rect(204f, Screen.height - 88f, 92f, 30f), lighting.AutomaticHeadlightsOn' in hud
+    assert 'new Rect(204f, Screen.height - 52f, 92f, 30f), lighting.RearFogLightOn' in hud
