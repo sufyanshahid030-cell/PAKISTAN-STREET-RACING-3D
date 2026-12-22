@@ -49,6 +49,7 @@ namespace PakistanStreetRacing
         {
             if (patient == null) return false;
             procedureStatus = patient.Condition;
+            if (patient.Checkup()) patient.SetHospitalized(true);
             return patient.Checkup();
         }
 
@@ -56,6 +57,7 @@ namespace PakistanStreetRacing
         {
             if (patient == null) return false;
             bool treated = patient.Treat();
+            if (treated) patient.SetHospitalized(true);
             procedureStatus = treated ? "Emergency treatment completed" : "No treatment required";
             return treated;
         }
@@ -63,6 +65,7 @@ namespace PakistanStreetRacing
         public bool Surgery()
         {
             if (patient == null || !patient.NeedsSurgery || operationInProgress) return false;
+            patient.SetHospitalized(true);
             operationInProgress = true;
             operationRemaining = OperationDurationSeconds;
             procedureStatus = "Operation started - please wait";
