@@ -1,10 +1,16 @@
 #if UNITY_EDITOR
 using PakistanStreetRacing;
 using UnityEngine;
+using UnityEditor;
 
 /// <summary>Creates shared roadside service locations in every generated Pakistan city greybox.</summary>
 public static class PakistanRoadsideServiceBuilder
 {
+    private static Material storefrontGlass;
+    private static Material shutterMaterial;
+    private static Material signBoardMaterial;
+    private static Material awningMaterial;
+    private static Material doorMaterial;
     private static readonly RoadsideShopCategory[] Categories =
     {
         RoadsideShopCategory.Grocery, RoadsideShopCategory.GeneralStore, RoadsideShopCategory.MedicalStore,
@@ -37,6 +43,7 @@ public static class PakistanRoadsideServiceBuilder
             shop.transform.position = position + Vector3.up * 2.1f;
             shop.transform.localScale = new Vector3(15f, 4.2f, 11f);
             SetColor(shop, i % 2 == 0 ? new Color(0.69f, 0.47f, 0.27f) : new Color(0.31f, 0.48f, 0.55f));
+            BuildShopFront(shop.transform, Categories[i].ToString().ToUpperInvariant());
             BoxCollider shopRange = shop.AddComponent<BoxCollider>();
             shopRange.isTrigger = true;
             shopRange.size = new Vector3(24f, 5f, 22f);
@@ -47,8 +54,65 @@ public static class PakistanRoadsideServiceBuilder
                 new RoadsideShopProduct { itemId = "snack_pack", displayName = "Snack Pack", price = 120, stock = 35 },
                 new RoadsideShopProduct { itemId = "basic_toolkit", displayName = "Basic Toolkit", price = 650, stock = 12 }
             });
-            CreateLabel("Shop Sign", position + Vector3.up * 5.2f, Categories[i].ToString().ToUpperInvariant());
+            CreateLabel("Shop Sign", position + new Vector3(0f, 4.55f, -6.2f), Categories[i].ToString().ToUpperInvariant());
         }
+    }
+
+    private static void BuildShopFront(Transform shop, string category)
+    {
+        EnsureShopMaterials();
+        float frontZ = -5.58f;
+        CreateDetailCube(shop, "Shop Sign Fascia", new Vector3(0f, 1.52f, frontZ), new Vector3(12.8f, 0.82f, 0.22f), signBoardMaterial);
+        CreateDetailCube(shop, "Shop Entrance Door", new Vector3(0f, -0.88f, frontZ - 0.035f), new Vector3(1.55f, 2.35f, 0.12f), doorMaterial);
+        CreateDetailCube(shop, "Shop Door Glass", new Vector3(0f, -0.72f, frontZ - 0.11f), new Vector3(1.12f, 1.52f, 0.035f), storefrontGlass);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            float x = side * 4.05f;
+            CreateDetailCube(shop, "Shop Display Window", new Vector3(x, -0.45f, frontZ - 0.06f), new Vector3(3.25f, 1.9f, 0.09f), storefrontGlass);
+            CreateDetailCube(shop, "Shop Window Frame Top", new Vector3(x, 0.56f, frontZ - 0.13f), new Vector3(3.45f, 0.12f, 0.12f), shutterMaterial);
+            CreateDetailCube(shop, "Shop Window Frame Bottom", new Vector3(x, -1.46f, frontZ - 0.13f), new Vector3(3.45f, 0.12f, 0.12f), shutterMaterial);
+            CreateDetailCube(shop, "Shop Window Frame Left", new Vector3(x - 1.67f, -0.45f, frontZ - 0.13f), new Vector3(0.12f, 2.05f, 0.12f), shutterMaterial);
+            CreateDetailCube(shop, "Shop Window Frame Right", new Vector3(x + 1.67f, -0.45f, frontZ - 0.13f), new Vector3(0.12f, 2.05f, 0.12f), shutterMaterial);
+        }
+        CreateDetailCube(shop, "Shop Awning", new Vector3(0f, 0.95f, frontZ - 0.75f), new Vector3(13.5f, 0.16f, 1.55f), awningMaterial);
+        for (int post = -1; post <= 1; post += 2)
+            CreateDetailCube(shop, "Shop Awning Support", new Vector3(post * 6.2f, 0.1f, frontZ - 0.72f), new Vector3(0.12f, 1.75f, 0.12f), shutterMaterial);
+        CreateDetailCube(shop, "Shop Roller Shutter", new Vector3(0f, -0.86f, frontZ - 0.18f), new Vector3(1.7f, 2.2f, 0.055f), shutterMaterial);
+        CreateLabel("Store Category Sign", shop.position + new Vector3(0f, 2.65f, frontZ - 0.3f), category);
+    }
+
+    private static void EnsureShopMaterials()
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        if (shader == null) return;
+        if (storefrontGlass == null) storefrontGlass = CreateSharedMaterial(shader, "PSR Shop Display Glass", new Color(0.12f, 0.25f, 0.29f), 0.62f, 0.72f);
+        if (shutterMaterial == null) shutterMaterial = CreateSharedMaterial(shader, "PSR Shop Shutter Metal", new Color(0.28f, 0.31f, 0.32f), 0.72f, 0.58f);
+        if (signBoardMaterial == null) signBoardMaterial = CreateSharedMaterial(shader, "PSR Shop Sign Fascia", new Color(0.08f, 0.19f, 0.25f), 0.12f, 0.42f);
+        if (awningMaterial == null) awningMaterial = CreateSharedMaterial(shader, "PSR Shop Awning Fabric", new Color(0.72f, 0.18f, 0.10f), 0.02f, 0.3f);
+        if (doorMaterial == null) doorMaterial = CreateSharedMaterial(shader, "PSR Shop Door Frame", new Color(0.16f, 0.12f, 0.09f), 0.22f, 0.4f);
+    }
+
+    private static Material CreateSharedMaterial(Shader shader, string materialName, Color color, float metallic, float smoothness)
+    {
+        Material material = new Material(shader) { name = materialName, color = color };
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+        return material;
+    }
+
+    private static void CreateDetailCube(Transform parent, string objectName, Vector3 localPosition, Vector3 localScale, Material material)
+    {
+        GameObject detail = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        detail.name = objectName;
+        detail.transform.SetParent(parent, false);
+        detail.transform.localPosition = localPosition;
+        detail.transform.localScale = localScale;
+        Renderer renderer = detail.GetComponent<Renderer>();
+        if (renderer != null && material != null) renderer.sharedMaterial = material;
+        Collider collider = detail.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
+        GameObjectUtility.SetStaticEditorFlags(detail, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
     }
 
     private static void BuildPetrolStations(PakistanCityDefinition city)
