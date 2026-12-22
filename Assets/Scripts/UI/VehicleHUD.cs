@@ -10,6 +10,7 @@ namespace PakistanStreetRacing
         [SerializeField] private MobileVehicleInput mobileInput;
         [SerializeField] private Text speedText;
         private VehicleConditionController condition;
+        private VehicleTransmissionController transmission;
 
         public void Configure(ArcadeVehicleController targetVehicle, MobileVehicleInput targetInput, Text targetSpeedText)
         {
@@ -21,6 +22,7 @@ namespace PakistanStreetRacing
         private void Awake()
         {
             condition = GetComponent<VehicleConditionController>();
+            transmission = GetComponent<VehicleTransmissionController>();
         }
 
         private void Update()
@@ -54,6 +56,23 @@ namespace PakistanStreetRacing
             GUI.Label(new Rect(Screen.width - 205f, 42f, 205f, 26f),
                 "ENGINE " + Mathf.RoundToInt(temperature) + " C | COOLANT " +
                 Mathf.RoundToInt(coolant) + "%" + thermalWarning);
+            if (transmission != null)
+            {
+                GUI.color = Color.white;
+                GUI.Label(new Rect(Screen.width - 205f, 68f, 205f, 24f),
+                    "GEAR " + transmission.GearLabel + " | RPM " + Mathf.RoundToInt(transmission.EngineRpm));
+                GUI.Label(new Rect(Screen.width - 205f, 90f, 205f, 18f),
+                    "RPM " + new string('|', Mathf.Clamp(Mathf.RoundToInt(transmission.EngineRpm /
+                    transmission.RedlineRpm * 18f), 0, 18)));
+                if (GUI.Button(new Rect(Screen.width - 205f, 112f, 92f, 28f),
+                    transmission.IsAutomatic ? "AUTO" : "MANUAL"))
+                    transmission.SetAutomatic(!transmission.IsAutomatic);
+                if (!transmission.IsAutomatic)
+                {
+                    if (GUI.Button(new Rect(Screen.width - 108f, 112f, 50f, 28f), "G -")) transmission.ShiftDown();
+                    if (GUI.Button(new Rect(Screen.width - 54f, 112f, 50f, 28f), "G +")) transmission.ShiftUp();
+                }
+            }
             GUI.color = Color.white;
         }
 
