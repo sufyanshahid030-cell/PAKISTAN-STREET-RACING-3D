@@ -182,3 +182,10 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Fixed malformed career HUD string concatenation that stopped source validation.
 - [x] Updated garage transaction regression expectation to match the current non-negative upgrade-level guard.
 - [ ] Unity Editor compile and Android HUD layout validation remain pending.
+
+
+## Championship result-detail persistence pass
+- [x] Source: championship saves and restores each event's finishing position and elapsed time alongside points.
+- [x] Source: standings summary includes finishing place and formatted time when available.
+- [x] Source: race HUD passes the measured race elapsed time to the series controller.
+- [ ] Unity scene race-resume and HUD layout validation remain pending.
