@@ -10,6 +10,7 @@ public static class AndroidBuildSetup
 {
     private const string PrototypeScene = "Assets/Scenes/Prototype.unity";
     private const string OutputPath = "Builds/Android/PSR-Android-ARM64.apk";
+    private const string StagingOutputPath = "Builds/Android/PSR-Android-ARM64.staging.apk";
 
     [MenuItem("PSR/Android/Configure Android Build")]
     public static void ConfigureAndroid()
@@ -88,10 +89,17 @@ public static class AndroidBuildSetup
                 throw new InvalidOperationException("APK output directory could not be resolved.");
             Directory.CreateDirectory(outputDirectory);
 
+            string stagingOutput = Path.GetFullPath(StagingOutputPath);
+            string stagingDirectory = Path.GetDirectoryName(stagingOutput);
+            if (string.IsNullOrEmpty(stagingDirectory))
+                throw new InvalidOperationException("APK staging directory could not be resolved.");
+            Directory.CreateDirectory(stagingDirectory);
+            if (File.Exists(stagingOutput)) File.Delete(stagingOutput);
+
             BuildPlayerOptions options = new BuildPlayerOptions
             {
                 scenes = new[] { PrototypeScene },
-                locationPathName = absoluteOutput,
+                locationPathName = stagingOutput,
                 target = BuildTarget.Android,
                 options = BuildOptions.None
             };
@@ -101,12 +109,19 @@ public static class AndroidBuildSetup
             {
                 Debug.LogError("PSR APK build failed: " + report.summary.result + " | " + report.summary.totalErrors + " errors.");
                 if (!Application.isBatchMode)
-                    EditorUtility.DisplayDialog("APK Build Failed", "Unity reported " + report.summary.totalErrors + " build errors. Check the Console for details.", "OK");
+                    EditorUtility.DisplayDialog("APK Build Failed", "Unity reported " + report.summary.totalErrors + " build errors. The previous verified APK, if present, was preserved. Check the Console for details.", "OK");
                 return false;
             }
 
+            if (!File.Exists(stagingOutput) || new FileInfo(stagingOutput).Length == 0)
+                throw new IOException("Unity reported success but the newly staged APK is missing or empty.");
+
+            // Publish only the newly built artifact. A failed build never overwrites the
+            // last known APK, and an old APK cannot satisfy this build's output check.
+            File.Copy(stagingOutput, absoluteOutput, true);
+            File.Delete(stagingOutput);
             if (!File.Exists(absoluteOutput) || new FileInfo(absoluteOutput).Length == 0)
-                throw new IOException("Unity reported success but the APK is missing or empty.");
+                throw new IOException("The staged APK could not be published to the final output path.");
 
             Debug.Log("PSR APK build succeeded: " + absoluteOutput + " (" + report.summary.totalSize + " bytes)");
             if (!Application.isBatchMode)
@@ -120,6 +135,13 @@ public static class AndroidBuildSetup
         {
             Debug.LogException(exception);
             return false;
+        }
+        finally
+        {
+            // Staging is disposable; never leave a partial APK that could be mistaken
+            // for a completed release artifact on the next build.
+            string stagingOutput = Path.GetFullPath(StagingOutputPath);
+            if (File.Exists(stagingOutput)) File.Delete(stagingOutput);
         }
     }
 }
