@@ -121,6 +121,21 @@ if main_menu.is_file():
         if token not in source:
             errors.append(f"main menu UI contract missing: {token}")
 
+    start_at = source.find("private void Start()")
+    destroy_at = source.find("private void OnDestroy()", start_at)
+    start_body = source[start_at:destroy_at] if start_at >= 0 and destroy_at > start_at else ""
+    if not start_body or start_body.find("previousTimeScale = Mathf.Max(0f, Time.timeScale);") > start_body.find("Time.timeScale = 0f;"):
+        errors.append("main menu must capture the prior time scale before pausing at startup")
+    open_at = source.find("public void OpenMenu()")
+    close_at = source.find("public void CloseMenu()", open_at)
+    open_body = source[open_at:close_at] if open_at >= 0 and close_at > open_at else ""
+    if "if (!menuOpen)" not in open_body or "previousTimeScale = Mathf.Max(0f, Time.timeScale);" not in open_body:
+        errors.append("main menu must capture the current time scale when opening from closed state")
+    close_end = source.find("private static Text MakeText", close_at)
+    close_body = source[close_at:close_end] if close_at >= 0 and close_end > close_at else ""
+    if "Time.timeScale = previousTimeScale;" not in close_body:
+        errors.append("main menu close must restore the captured time scale")
+
 if mode_catalog.is_file():
     source = mode_catalog.read_text(encoding="utf-8")
     for token in ("GetAvailabilityLabel", "ONLINE SERVICE REQUIRED", "CAREER PROTOTYPE",
