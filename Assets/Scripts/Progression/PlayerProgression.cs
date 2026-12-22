@@ -6,7 +6,7 @@ namespace PakistanStreetRacing
     public sealed class PlayerProgression : MonoBehaviour
     {
         private const string SaveVersionKey = "PSR_Profile_SaveVersion";
-        private const int CurrentSaveVersion = 1;
+        private const int CurrentSaveVersion = 2;
         private const string CashKey = "PSR_Profile_Cash";
         public const bool UnlimitedMoneyEnabled = true;
         public const int UnlimitedCashDisplay = int.MaxValue;
