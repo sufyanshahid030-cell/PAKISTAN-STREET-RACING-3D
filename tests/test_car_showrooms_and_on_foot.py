@@ -65,3 +65,13 @@ def test_procedural_cars_use_shared_pbr_surface_materials():
                   "MaterialPropertyBlock", "renderer.SetPropertyBlock(colorBlock)"):
         assert token in source
     assert "renderer.material" not in source
+
+def test_vehicle_glass_is_transparent_and_missing_surface_materials_are_safe():
+    source = read("Assets/Scripts/Garage/ProceduralCarVisual.cs")
+    for token in ("ConfigureTransparentGlass(glassMaterial)",
+                  "UnityEngine.Rendering.BlendMode.SrcAlpha",
+                  "BlendMode.OneMinusSrcAlpha",
+                  "RenderQueue.Transparent",
+                  "new Color(0.06f,0.13f,0.19f,0.58f)",
+                  "if (surface != null) renderer.sharedMaterial = surface"):
+        assert token in source
