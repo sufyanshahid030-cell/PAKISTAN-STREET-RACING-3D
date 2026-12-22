@@ -264,7 +264,7 @@ if speed_camera_path.is_file():
 nitro_path = root / "Assets/Scripts/Vehicle/NitroBoostController.cs"
 if nitro_path.is_file():
     nitro_source = nitro_path.read_text(encoding="utf-8")
-    if "Vector3.ProjectOnPlane(body.velocity, Vector3.up)" not in nitro_source or "Vector3.Dot(planarVelocity, transform.forward) * 3.6f" not in nitro_source:
+    if "Vector3.ProjectOnPlane(body.velocity, Vector3.up)" not in nitro_source or "Vector3.Dot(planarVelocity, planarForward) * 3.6f" not in nitro_source:
         errors.append("nitro activation must use signed forward planar road speed, excluding vertical/reverse/lateral velocity")
     for token in ("charge = Mathf.Max(0f", "charge = Mathf.Min(1f", "body.AddForce(transform.forward * safeForce", "remainingDeltaSpeed * body.mass / dt", "private static float SafeFinite", "capacitySeconds = SafeFinite(capacitySeconds, 5f, 1f, 120f)", "minimumSpeedKph = SafeFinite(minimumSpeedKph, 12f, 0f, 300f)", "private void OnDisable()", "requested = false", "IsBoosting = false"):
         if token not in nitro_source:
