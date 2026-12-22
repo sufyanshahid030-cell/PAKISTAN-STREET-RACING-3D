@@ -245,8 +245,22 @@ namespace PakistanStreetRacing
 
         private void OnDestroy()
         {
-            if (!ownsGlobalVolume && globalVolume != null)
+            if (ownsGlobalVolume && globalVolume != null)
+            {
+                // This manager created the Volume object, so release both the
+                // scene object and its runtime-only profile when it is removed.
+                GameObject ownedVolumeObject = globalVolume.gameObject;
+                globalVolume.sharedProfile = null;
+                globalVolume = null;
+                if (Application.isPlaying) Destroy(ownedVolumeObject);
+                else DestroyImmediate(ownedVolumeObject);
+            }
+            else if (globalVolume != null)
+            {
+                // Never leave a scene-owned Volume pointing at our temporary clone.
                 globalVolume.sharedProfile = previousSharedProfile;
+            }
+
             if (runtimeProfile != null)
             {
                 if (Application.isPlaying) Destroy(runtimeProfile);
