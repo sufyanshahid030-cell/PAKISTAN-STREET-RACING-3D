@@ -10,6 +10,7 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0.1f)] private float rechargePerSecond = 0.65f;
         [SerializeField] private float minimumSpeedKph = 12f;
         private Rigidbody body;
+        private ArcadeVehicleController vehicle;
         private float charge = 1f;
         private bool requested;
 
@@ -29,12 +30,19 @@ namespace PakistanStreetRacing
             rechargePerSecond = SafeFinite(rechargePerSecond, 0.65f, 0.1f, 10f);
             minimumSpeedKph = SafeFinite(minimumSpeedKph, 12f, 0f, 300f);
             body = GetComponent<Rigidbody>();
+            vehicle = GetComponent<ArcadeVehicleController>();
             charge = SafeFinite(charge, 1f, 0f, 1f);
         }
 
         private void FixedUpdate()
         {
             if (body == null) return;
+            if (vehicle != null && !vehicle.isActiveAndEnabled)
+            {
+                requested = false;
+                IsBoosting = false;
+                return;
+            }
             // Nitro activation is based on road speed, not vertical jump/fall velocity.
             float roadSpeedKph = Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
             bool canBoost = requested && charge > 0f && roadSpeedKph >= minimumSpeedKph;
