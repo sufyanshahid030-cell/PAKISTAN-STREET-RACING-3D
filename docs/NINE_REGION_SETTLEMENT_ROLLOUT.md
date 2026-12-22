@@ -627,3 +627,6 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Headlight reach and intensity now respond to Unity scene fog settings (linear, exponential and exponential-squared). Front fog lamps extend their effective range modestly as scene fog thickens.
 - Corrected a HUD control-flow defect found during review: the high-beam toggle call had become detached from its button condition, so GUI repaints could repeatedly toggle the beam. It now runs only when the HIGH/LOW BEAM button is pressed.
 - Weather response is driven by RenderSettings fog, not a fully simulated rain/wet-road visibility model. Scene weather presets must configure these fog values; verify all vehicle prefabs and screen layouts in Unity.
+
+
+- Follow-up HUD layout pass moved the rear fog control fully inside the bottom screen bounds and spaced the four right-column lighting controls consistently. Device safe-area and different aspect-ratio checks remain part of Unity validation.
