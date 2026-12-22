@@ -231,3 +231,11 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Six per-car underglow presets with shared emissive material and four chassis strips.
 - [x] Garage controls, source tests and Phase 3 validator updated.
 - [ ] Verify mobile GPU cost, glass rendering and UI safe-area in Unity/Android.
+
+
+## Garage tint, glow and mobile layout
+- [x] Six per-car window tint presets and glass renderer application.
+- [x] Six per-car underglow presets with shared emissive material and four chassis strips.
+- [x] Scrollable garage viewport contains the customization and upgrade controls.
+- [x] Garage controls, source tests and Phase 3 validator updated.
+- [ ] Verify mobile GPU cost, glass rendering, touch scrolling and safe-area on Android.
