@@ -662,7 +662,7 @@ private static InputField CreateInputField(Transform parent, string placeholder,
         input.textComponent = valueText;
         input.placeholder = hint;
         input.characterLimit = 8;
-        input.contentType = InputField.ContentType.Alphanumeric;
+        input.contentType = InputField.ContentType.Standard;
         input.lineType = InputField.LineType.SingleLine;
         return input;
     }
