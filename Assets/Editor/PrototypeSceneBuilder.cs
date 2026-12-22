@@ -58,6 +58,10 @@ public static class PrototypeSceneBuilder
         rb.angularDrag = 1.8f;
         rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
         ArcadeVehicleController vehicle = car.AddComponent<ArcadeVehicleController>();
+        car.AddComponent<FuelTankController>();
+        car.AddComponent<VehicleDocumentProfile>();
+        car.AddComponent<PlayerRoadsideInventory>();
+        car.AddComponent<RoadsideInteractionHUD>();
         DriftScoreController driftScoring = car.AddComponent<DriftScoreController>();
         NitroBoostController nitro = car.AddComponent<NitroBoostController>();
         MobileVehicleInput mobileInput = car.AddComponent<MobileVehicleInput>();
