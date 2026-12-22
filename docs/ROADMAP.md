@@ -27,6 +27,7 @@
 - [x] Source: input ownership is cleared on pause, focus loss, disable and destruction; static regression checks cover all five mobile input channels.
 - [x] Source: nitro charge, force, capacity, recharge and minimum-speed values are sanitized at initialization and every physics tick; missing Rigidbody and non-finite road speed shut boost down safely.
 - [x] Source: nitro minimum-speed gating uses signed forward road speed, preventing charge loss while reversing or sliding laterally.
+- [x] Source: nitro boost also respects the selected vehicle's sanitized top-speed cap; boost cannot continue accelerating beyond the configured road-speed limit.
 - [x] Source: race results overlay with replay action and player progression summary.
 - [ ] Unity play-test of generated results overlay.
 
