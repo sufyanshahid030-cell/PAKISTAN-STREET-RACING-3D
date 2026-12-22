@@ -8,6 +8,8 @@ namespace PakistanStreetRacing
         private bool leftHeld;
         private bool rightHeld;
         private bool inputSuppressed;
+        private bool applicationFocused = true;
+        private bool applicationPaused;
 
         private void Awake()
         {
@@ -76,20 +78,39 @@ namespace PakistanStreetRacing
             if (nitro != null) nitro.SetBoost(false);
         }
 
-        private void OnDisable() { inputSuppressed = true; ReleaseAll(); }
+        private void SetInputSuppressed(bool suppressed)
+        {
+            if (inputSuppressed == suppressed) return;
+            inputSuppressed = suppressed;
+            if (inputSuppressed) ReleaseAll();
+        }
 
-        private void OnEnable() { inputSuppressed = false; }
+        private void RefreshApplicationInputState()
+        {
+            SetInputSuppressed(!applicationFocused || applicationPaused);
+        }
+
+        private void OnDisable()
+        {
+            SetInputSuppressed(true);
+            ReleaseAll();
+        }
+
+        private void OnEnable()
+        {
+            RefreshApplicationInputState();
+        }
 
         private void OnApplicationFocus(bool hasFocus)
         {
-            inputSuppressed = !hasFocus;
-            if (!hasFocus) ReleaseAll();
+            applicationFocused = hasFocus;
+            RefreshApplicationInputState();
         }
 
         private void OnApplicationPause(bool paused)
         {
-            inputSuppressed = paused;
-            if (paused) ReleaseAll();
+            applicationPaused = paused;
+            RefreshApplicationInputState();
         }
     }
 }
