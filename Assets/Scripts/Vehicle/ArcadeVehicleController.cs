@@ -23,6 +23,8 @@ namespace PakistanStreetRacing
         private bool handbrake;
         private bool fuelCutoff;
         private bool trafficStop;
+        private float bodyConditionMultiplier = 1f;
+        private float tyreConditionMultiplier = 1f;
         // Speed shown to the player and used for steering is ground-plane speed; jumps must not inflate it.
         public float SpeedKph => body == null ? 0f : Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
         public float NormalizedSpeed => Mathf.Clamp01(SpeedKph / Mathf.Max(1f, maxSpeedKph));
@@ -77,7 +79,8 @@ namespace PakistanStreetRacing
         {
             if (trafficStop) { throttleInput = 0f; brakeInput = 1f; handbrake = false; }
             if (fuelCutoff) throttleInput = 0f;
-            float speedLimit = maxSpeedKph / 3.6f;
+            float speedLimit = maxSpeedKph * Mathf.Lerp(0.55f, 1f, bodyConditionMultiplier) *
+                Mathf.Lerp(0.45f, 1f, tyreConditionMultiplier) / 3.6f;
             Vector3 planarVelocity = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
             Vector3 planarForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
             if (planarForward.sqrMagnitude < 0.0001f) planarForward = transform.forward;
@@ -95,16 +98,16 @@ namespace PakistanStreetRacing
                     // Do not let one braking tick reverse the car's planar velocity.
                     float stopForce = planarSpeed * body.mass / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
                     float appliedBrakeForce = Mathf.Min(brakeInputStrength * brakeStrength, stopForce);
-                    body.AddForce(-planarVelocity.normalized * appliedBrakeForce, ForceMode.Force);
+                    body.AddForce(-planarVelocity.normalized * appliedBrakeForce * bodyConditionMultiplier * tyreConditionMultiplier, ForceMode.Force);
                 }
             }
             else if (throttleInput > 0f && planarSpeed < speedLimit)
             {
-                body.AddForce(transform.forward * (throttleInput * acceleration), ForceMode.Force);
+                body.AddForce(transform.forward * (throttleInput * acceleration * bodyConditionMultiplier), ForceMode.Force);
             }
             else if (throttleInput < 0f && forwardSpeed >= -8f)
             {
-                body.AddForce(-transform.forward * (-throttleInput * reverseAcceleration), ForceMode.Force);
+                body.AddForce(-transform.forward * (-throttleInput * reverseAcceleration * bodyConditionMultiplier), ForceMode.Force);
             }
             // Enforce the configured speed limit without clamping vertical motion.
             if (planarVelocity.sqrMagnitude > speedLimit * speedLimit)
@@ -112,7 +115,7 @@ namespace PakistanStreetRacing
                 Vector3 verticalVelocity = Vector3.Project(body.velocity, Vector3.up);
                 body.velocity = planarVelocity.normalized * speedLimit + verticalVelocity;
             }
-            float grip = handbrake ? handbrakeGrip : lateralGrip;
+            float grip = (handbrake ? handbrakeGrip : lateralGrip) * tyreConditionMultiplier;
             Vector3 localVelocity = transform.InverseTransformDirection(body.velocity);
             body.AddForce(-transform.right * (localVelocity.x * grip), ForceMode.Acceleration);
 
@@ -142,6 +145,21 @@ namespace PakistanStreetRacing
             handbrakeGrip = Mathf.Lerp(1.4f, 3.2f, handling);
             brakeStrength = SafeRange(newBrakeStrength, 11000f, 1000f, 60000f);
         }
+        public void ApplyConditionMultipliers(float bodyHealthFactor, float tyreHealthFactor)
+        {
+            bodyConditionMultiplier = float.IsNaN(bodyHealthFactor) || float.IsInfinity(bodyHealthFactor)
+                ? 1f : Mathf.Clamp(bodyHealthFactor, 0.35f, 1f);
+            tyreConditionMultiplier = float.IsNaN(tyreHealthFactor) || float.IsInfinity(tyreHealthFactor)
+                ? 1f : Mathf.Clamp(tyreHealthFactor, 0.25f, 1f);
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (collision == null || collision.collider == null) return;
+            VehicleConditionController condition = GetComponent<VehicleConditionController>();
+            if (condition != null) condition.ApplyImpact(collision.relativeVelocity.magnitude * 3.6f);
+        }
+
         public void SetSteering(float value) => steerInput = SafeRange(value, 0f, -1f, 1f);
         public void SetThrottle(float value) => throttleInput = SafeRange(value, 0f, -1f, 1f);
         public void SetBrake(float value) => brakeInput = SafeRange(value, 0f, 0f, 1f);
