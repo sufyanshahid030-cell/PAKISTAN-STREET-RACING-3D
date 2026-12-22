@@ -342,7 +342,7 @@ if mobile_input_path.is_file() and hold_button_path.is_file():
     for token in ("private void OnDisable()", "private void OnApplicationFocus(bool hasFocus)", "private void OnApplicationPause(bool paused)", "applicationFocused = hasFocus", "applicationPaused = paused", "SetInputSuppressed(!applicationFocused || applicationPaused)", "if (inputSuppressed) ReleaseAll()"):
         if token not in mobile_input:
             errors.append(f"mobile input interruption safety is missing: {token}")
-    for token in ("SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld"):
+    for token in ("SetSteeringHeld(int sourceId", "leftHeld || leftSources.Count > 0", "rightHeld || rightSources.Count > 0"):
         if token not in mobile_input:
             errors.append(f"mobile steering multi-touch handling is missing: {token}")
     for token in ("input.SetSteeringHeld(SourceId, true, true)", "input.SetSteeringHeld(SourceId, false, true)", "input.SetSteeringHeld(SourceId, true, false)", "input.SetSteeringHeld(SourceId, false, false)"):
