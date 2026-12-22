@@ -151,3 +151,17 @@ The player progression profile has an always-on unlimited-cash mode: the cash di
 - Every generated city visual-detail pass now adds four approach-specific traffic signal heads, emissive red/yellow/green lamps, and timed opposing/cross-traffic phases.
 - Each approach has a non-trigger stop-line collider carrying `TrafficSignalController`, so `WaypointAIDriver` can detect the signal and brake before treating it as a generic obstacle.
 - Signal geometry is procedural greybox content; approach lane alignment, player stopping distance, signal timing, and visual visibility still require Unity Play Mode/device validation.
+
+
+## Police pursuit, stations and hospital gameplay
+
+The city roadside builder now adds the same emergency-service baseline to every generated hub:
+
+- Each checkpoint checks the player's documents when the driver stops. Driving through above the configured evasion speed escalates to a police pursuit instead of silently applying the ordinary document fine.
+- A pursuit cruiser follows the player's vehicle. When it catches the player, the vehicle is stopped and moved to the designated police-station arrival bay; the station interaction provides a release action.
+- Each city receives three station facilities: Punjab Police, Traffic Police and Punjab Elite/Commando.
+- Each city receives a Government hospital and a Private hospital, with emergency entrance and a vehicle interaction zone.
+- Player collision impacts can add persistent injury severity. Hospital interactions provide doctor checkup, emergency treatment and surgery when the injury severity reaches the surgery threshold. Health and injury values persist locally.
+- The prototype player vehicle is wired with the medical profile; the roadside HUD exposes hospital and station interactions.
+
+**Verification limits:** this is newly committed source and regression-test coverage, not yet Unity-compiled or Play Mode/device-tested. Pursuit vehicle movement is currently a prototype follow behaviour rather than a fully traffic-aware police AI fleet; siren audio, officer animations, custody dialogue, ambulance driving, hospital interiors, beds, operating theatre animations and medical staff are not yet complete. Generated facilities are greybox placements, not surveyed real-world locations or exact official station/hospital branches. The government/private distinction is a gameplay category, not a verified directory of every city's hospitals.
