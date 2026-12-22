@@ -36,14 +36,15 @@ namespace PakistanStreetRacing
         public static bool TryBuildUpcomingSigns(
             string roadLabel,
             string[] orderedStopNames,
+            PakistanSettlementKind[] stopKinds,
             float[] cumulativeRoadKm,
             float playerRouteKm,
             int maximumSigns,
             out PakistanRoadSignEntry[] signs)
         {
             signs = Array.Empty<PakistanRoadSignEntry>();
-            if (string.IsNullOrWhiteSpace(roadLabel) || orderedStopNames == null ||
-                cumulativeRoadKm == null || orderedStopNames.Length != cumulativeRoadKm.Length ||
+            if (string.IsNullOrWhiteSpace(roadLabel) || orderedStopNames == null || stopKinds == null || cumulativeRoadKm == null ||
+                orderedStopNames.Length != stopKinds.Length || orderedStopNames.Length != cumulativeRoadKm.Length ||
                 orderedStopNames.Length < 2 || float.IsNaN(playerRouteKm) ||
                 float.IsInfinity(playerRouteKm) || playerRouteKm < 0f || maximumSigns <= 0)
                 return false;
@@ -68,7 +69,7 @@ namespace PakistanStreetRacing
                 float remaining = cumulativeRoadKm[i] - playerRouteKm;
                 if (remaining < -0.01f) continue;
                 upcoming.Add(new PakistanRoadSignEntry(
-                    orderedStopNames[i], InferKind(i, orderedStopNames.Length),
+                    orderedStopNames[i], stopKinds[i],
                     Mathf.Max(0f, remaining), roadLabel));
             }
             signs = upcoming.ToArray();
@@ -89,10 +90,6 @@ namespace PakistanStreetRacing
             return roadLabel + "  |  " + destination + " " + Mathf.CeilToInt(remainingKm) + " KM";
         }
 
-        private static PakistanSettlementKind InferKind(int index, int count)
-        {
-            if (index == 0 || index == count - 1) return PakistanSettlementKind.City;
-            return PakistanSettlementKind.Town;
-        }
+
     }
 }
