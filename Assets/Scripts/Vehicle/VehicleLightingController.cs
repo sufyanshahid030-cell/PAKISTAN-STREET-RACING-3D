@@ -15,6 +15,8 @@ namespace PakistanStreetRacing
         private Light[] brakeLights;
         private Light[] leftIndicators;
         private Light[] rightIndicators;
+        private Light[] rearLeftIndicators;
+        private Light[] rearRightIndicators;
         private AudioSource hornSource;
         private AudioClip hornClip;
         private float hornTimer;
@@ -35,6 +37,8 @@ namespace PakistanStreetRacing
             brakeLights = CreatePair("BrakeLight", new Vector3(0.72f, 0.32f, -1.02f), LightType.Point, 4f, 5.5f, new Color(1f, 0.02f, 0.01f));
             leftIndicators = CreatePair("LeftIndicator", new Vector3(-0.78f, 0.3f, 1f), LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f));
             rightIndicators = CreatePair("RightIndicator", new Vector3(0.78f, 0.3f, 1f), LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f));
+            rearLeftIndicators = CreatePair("RearLeftIndicator", new Vector3(0.78f, 0.3f, -1f), LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f));
+            rearRightIndicators = CreatePair("RearRightIndicator", new Vector3(0.78f, 0.3f, -1f), LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f));
             hornSource = gameObject.AddComponent<AudioSource>();
             hornSource.playOnAwake = false;
             hornSource.spatialBlend = 1f;
@@ -135,6 +139,8 @@ namespace PakistanStreetRacing
             SetEnabled(brakeLights, braking);
             SetEnabled(leftIndicators, flash && (hazardsOn || leftOn));
             SetEnabled(rightIndicators, flash && (hazardsOn || rightOn));
+            SetEnabled(rearLeftIndicators, flash && (hazardsOn || leftOn));
+            SetEnabled(rearRightIndicators, flash && (hazardsOn || rightOn));
         }
 
         private void ApplyLights()
