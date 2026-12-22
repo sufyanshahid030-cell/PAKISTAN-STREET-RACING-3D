@@ -10,6 +10,7 @@ namespace PakistanStreetRacing
         [SerializeField] private bool headlightsOn;
         [SerializeField] private bool highBeamOn;
         [SerializeField] private bool fogLightsOn;
+        [SerializeField] private bool rearFogLightOn;
         [SerializeField] private bool automaticHeadlightsOn;
         [SerializeField, Range(0.05f, 0.5f)] private float autoHeadlightDarkThreshold = 0.22f;
         [SerializeField, Range(0.1f, 0.7f)] private float autoHeadlightBrightThreshold = 0.32f;
@@ -25,6 +26,7 @@ namespace PakistanStreetRacing
         private Light[] tailLights;
         private Light[] brakeLights;
         private Light highMountBrakeLight;
+        private Light rearFogLight;
         private Light[] reverseLights;
         private Light[] leftIndicators;
         private Light[] rightIndicators;
@@ -45,6 +47,7 @@ namespace PakistanStreetRacing
         public bool HeadlightsOn => headlightsOn;
         public bool HighBeamOn => highBeamOn;
         public bool FogLightsOn => fogLightsOn;
+        public bool RearFogLightOn => rearFogLightOn;
         public bool AutomaticHeadlightsOn => automaticHeadlightsOn;
         public bool AutomaticHeadlightsActive => automaticHeadlightsOn && ambientIsDark;
         public bool HazardsOn => hazardsOn;
@@ -63,6 +66,7 @@ namespace PakistanStreetRacing
             tailLights = CreatePair("TailLight", new Vector3(0.72f, 0.32f, -1f), LightType.Point, 2.2f, 4f, new Color(1f, 0.08f, 0.04f));
             brakeLights = CreatePair("BrakeLight", new Vector3(0.72f, 0.32f, -1.02f), LightType.Point, 4f, 5.5f, new Color(1f, 0.02f, 0.01f));
             highMountBrakeLight = CreateLamp("HighMountBrakeLight", 0f, -1.08f, LightType.Point, 5.5f, 6f, new Color(1f, 0.015f, 0.005f));
+            rearFogLight = CreateLamp("RearFogLight", 0f, -1.12f, LightType.Point, 4.5f, 7f, new Color(1f, 0.025f, 0.01f));
             reverseLights = CreatePair("ReverseLight", new Vector3(0.42f, 0.32f, -1.04f), LightType.Point, 3.5f, 6f, Color.white);
             leftIndicators = new[] { CreateLamp("FrontLeftIndicator", -0.78f, 1f, LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f)) };
             rightIndicators = new[] { CreateLamp("FrontRightIndicator", 0.78f, 1f, LightType.Point, 2.4f, 3.5f, new Color(1f, 0.42f, 0.02f)) };
@@ -248,6 +252,7 @@ namespace PakistanStreetRacing
         public void ToggleHeadlights() { headlightsOn = !headlightsOn; ApplyLights(); }
         public void ToggleHighBeam() { highBeamOn = !highBeamOn; ApplyLights(); }
         public void ToggleFogLights() { fogLightsOn = !fogLightsOn; ApplyLights(); }
+        public void ToggleRearFogLight() { rearFogLightOn = !rearFogLightOn; ApplyLights(); }
         public void ToggleAutomaticHeadlights() { automaticHeadlightsOn = !automaticHeadlightsOn; UpdateAmbientHeadlightState(); ApplyLights(); }
         public void ToggleHazards()
         {
@@ -302,6 +307,8 @@ namespace PakistanStreetRacing
             ApplyHeadlightMode();
             bool braking = vehicle != null && vehicle.BrakeInput > 0.08f;
             SetEnabled(fogLights, fogLightsOn && HasElectricalPower() && faults != null && faults.HeadlightFuseGood);
+            SetLamp(rearFogLight, rearFogLightOn && HasElectricalPower() && faults != null && faults.RearFuseGood);
+            SetLamp(rearFogLight, rearFogLightOn && HasElectricalPower() && faults != null && faults.RearFuseGood);
             SetEnabled(tailLights, HasElectricalPower() && faults.RearFuseGood);
             SetEnabled(brakeLights, braking && HasElectricalPower() && faults.RearFuseGood);
             SetLamp(highMountBrakeLight, braking && HasElectricalPower() && faults.RearFuseGood);
@@ -330,12 +337,22 @@ namespace PakistanStreetRacing
                 headlights[i].enabled = (headlightsOn || AutomaticHeadlightsActive) && HasElectricalPower() && faults != null && faults.HeadlightFuseGood;
                 SetLensState(headlights[i], headlights[i].enabled);
                 float batteryScale = engine != null && engine.BatteryChargePercent < 15f ? engine.BatteryChargePercent / 15f : 1f;
-                headlights[i].intensity = (highBeamOn ? 28f : 18f) * batteryScale;
-                headlights[i].range = highBeamOn ? 58f : 38f;
+                float visibility = GetWeatherVisibilityFactor();
+                headlights[i].intensity = (highBeamOn ? 28f : 18f) * batteryScale * visibility;
+                headlights[i].range = (highBeamOn ? 58f : 38f) * visibility;
                 headlights[i].spotAngle = highBeamOn ? 78f : 52f;
             }
         }
 
+
+        private float GetWeatherVisibilityFactor()
+        {
+            if (!RenderSettings.fog) return 1f;
+            if (RenderSettings.fogMode == FogMode.Linear)
+                return Mathf.Clamp01((RenderSettings.fogEndDistance - RenderSettings.fogStartDistance) / 600f);
+            float densityScale = RenderSettings.fogMode == FogMode.ExponentialSquared ? 20f : 12f;
+            return Mathf.Clamp(1f - RenderSettings.fogDensity * densityScale, 0.35f, 1f);
+        }
 
         private void UpdateAmbientHeadlightState()
         {
@@ -354,7 +371,7 @@ namespace PakistanStreetRacing
         {
             if (engine == null || engine.State == VehicleEngineState.Running) return;
             float drainPerMinute = ((headlightsOn || AutomaticHeadlightsActive) ? (highBeamOn ? 0.55f : 0.3f) : 0f) +
-                (hazardsOn ? 0.12f : 0f) + ((leftOn || rightOn) ? 0.06f : 0f) + (fogLightsOn ? 0.4f : 0f);
+                (hazardsOn ? 0.12f : 0f) + ((leftOn || rightOn) ? 0.06f : 0f) + (fogLightsOn ? 0.4f : 0f) + (rearFogLightOn ? 0.35f : 0f);
             if (drainPerMinute > 0f) engine.ConsumeAccessoryPower(drainPerMinute * Time.deltaTime / 60f);
         }
 
