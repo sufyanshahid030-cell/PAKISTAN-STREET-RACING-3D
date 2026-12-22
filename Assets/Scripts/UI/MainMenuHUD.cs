@@ -20,6 +20,7 @@ namespace PakistanStreetRacing
         [SerializeField] private CanvasGroup canvasGroup;
         private bool menuOpen = true;
         private float previousTimeScale = 1f;
+        private bool lifecycleInitialized;
         public GameObject GaragePanel => garagePanel;
         public GameObject CareerPanel => careerPanel;
         public GameObject SettingsPanel => settingsPanel;
@@ -84,12 +85,29 @@ namespace PakistanStreetRacing
         private void Start()
         {
             previousTimeScale = Mathf.Max(0f, Time.timeScale);
+            lifecycleInitialized = true;
             Time.timeScale = 0f;
+        }
+
+        private void OnEnable()
+        {
+            // Re-enabling this HUD must restore its pause behavior without
+            // replacing the time scale captured during the previous disable.
+            if (!lifecycleInitialized || !menuOpen) return;
+            previousTimeScale = Mathf.Max(0f, Time.timeScale);
+            Time.timeScale = 0f;
+        }
+
+        private void OnDisable()
+        {
+            if (lifecycleInitialized && menuOpen)
+                Time.timeScale = previousTimeScale;
         }
 
         private void OnDestroy()
         {
-            if (menuOpen) Time.timeScale = previousTimeScale;
+            if (lifecycleInitialized && menuOpen)
+                Time.timeScale = previousTimeScale;
         }
 
         private void Build()
