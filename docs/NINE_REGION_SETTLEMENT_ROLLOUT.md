@@ -382,3 +382,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Hospital HUD shows current admission number, latest recorded event, amount, time and total retained records.
 - Ambulance handover now counts as a successful admission even when treatment/surgery payment is pending. The patient remains admitted and the hospital reports the required amount instead of falsely reporting that admission failed.
 - History is device-local prototype data, not cloud medical records. Unity runtime, actual ambulance path and treatment workflow remain unverified.
+
+
+### Supervised hospital recovery and discharge safety
+- Hospital recovery is now an explicit 10-second supervised ward process. It restores the admitted patient's health to 100 and injury severity to zero, then records recovery completion.
+- Discharge is locked while an operation/recovery is active or until the patient is fully recovered. The patient remains assigned to the hospital while recovery runs, even if a trigger exit event occurs.
+- Direct treatment/surgery and ambulance handover ensure an admission record exists before recording procedures.
+- Hospital HUD exposes START SUPERVISED RECOVERY and only enables discharge when the patient is fit. Unity/device validation remains pending.
