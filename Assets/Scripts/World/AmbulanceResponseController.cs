@@ -14,6 +14,8 @@ namespace PakistanStreetRacing
         private HospitalFacility destination;
         private Transform ambulance;
         private AudioSource siren;
+        private Light redBeacon;
+        private Light blueBeacon;
         private ResponseState state;
         private string status = "Emergency service ready";
 
@@ -55,7 +57,8 @@ namespace PakistanStreetRacing
             CreatePart("Red Medical Stripe", new Vector3(0f, 1.12f, -0.02f), new Vector3(2.08f, 0.28f, 4.82f), new Color(0.78f, 0.08f, 0.08f));
             CreatePart("Medical Cross Left", new Vector3(-1.04f, 1.55f, -0.45f), new Vector3(0.035f, 0.7f, 0.7f), Color.red);
             CreatePart("Medical Cross Right", new Vector3(1.04f, 1.55f, -0.45f), new Vector3(0.035f, 0.7f, 0.7f), Color.red);
-            CreatePart("Roof Lightbar", new Vector3(0f, 2.68f, 0.2f), new Vector3(1.25f, 0.16f, 0.32f), new Color(0.08f, 0.2f, 0.95f));
+            redBeacon = CreateBeacon("Red Emergency Beacon", new Vector3(-0.38f, 2.72f, 0.2f), Color.red);
+            blueBeacon = CreateBeacon("Blue Emergency Beacon", new Vector3(0.38f, 2.72f, 0.2f), new Color(0.05f, 0.25f, 1f));
             CreateWheel(-0.95f, 0.48f, 1.45f);
             CreateWheel(0.95f, 0.48f, 1.45f);
             CreateWheel(-0.95f, 0.48f, -1.45f);
@@ -80,6 +83,25 @@ namespace PakistanStreetRacing
             if (collider != null) Destroy(collider);
             Renderer renderer = part.GetComponent<Renderer>();
             if (renderer != null) renderer.material.color = color;
+        }
+
+        private Light CreateBeacon(string label, Vector3 localPosition, Color color)
+        {
+            GameObject beacon = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            beacon.name = label;
+            beacon.transform.SetParent(ambulance, false);
+            beacon.transform.localPosition = localPosition;
+            beacon.transform.localScale = new Vector3(0.42f, 0.18f, 0.28f);
+            Collider collider = beacon.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            Renderer renderer = beacon.GetComponent<Renderer>();
+            if (renderer != null) renderer.material.color = color;
+            Light light = beacon.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = color;
+            light.intensity = 2.4f;
+            light.range = 11f;
+            return light;
         }
 
         private void CreateWheel(float x, float y, float z)
@@ -115,6 +137,7 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
+            UpdateEmergencyLights();
             if (state == ResponseState.Responding && ambulance != null)
             {
                 MoveAmbulanceTowards(transform.position - transform.forward * 4f);
@@ -130,6 +153,13 @@ namespace PakistanStreetRacing
                 if (Vector3.Distance(ambulance.position, destination.transform.position) <= hospitalArrivalRadius)
                     CompleteHospitalTransfer();
             }
+        }
+
+        private void UpdateEmergencyLights()
+        {
+            bool redOn = Mathf.Sin(Time.time * 18f) > 0f;
+            if (redBeacon != null) redBeacon.enabled = redOn;
+            if (blueBeacon != null) blueBeacon.enabled = !redOn;
         }
 
         private void MoveAmbulanceTowards(Vector3 point)
