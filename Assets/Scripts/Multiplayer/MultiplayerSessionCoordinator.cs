@@ -101,7 +101,30 @@ namespace PakistanStreetRacing
         public string LastError { get; private set; }
         // Return a copy so callers cannot mutate the authoritative local room limits.
         public MultiplayerRoomSettings CurrentRoom => CloneRoomSettings(currentRoom);
-        public IReadOnlyList<MultiplayerPlayerRecord> Players => players;
+        // Expose detached player records so UI code cannot mutate authoritative ready state,
+        // identity, or roster data through a cast or a retained record reference.
+        public IReadOnlyList<MultiplayerPlayerRecord> Players
+        {
+            get
+            {
+                List<MultiplayerPlayerRecord> snapshot = new List<MultiplayerPlayerRecord>(players.Count);
+                for (int i = 0; i < players.Count; i++)
+                {
+                    MultiplayerPlayerRecord player = players[i];
+                    if (player == null) continue;
+                    snapshot.Add(new MultiplayerPlayerRecord
+                    {
+                        playerId = player.playerId,
+                        displayName = player.displayName,
+                        vehicleId = player.vehicleId,
+                        paintIndex = player.paintIndex,
+                        isReady = player.isReady,
+                        pingMilliseconds = player.pingMilliseconds
+                    });
+                }
+                return snapshot;
+            }
+        }
         public bool IsHost { get; private set; }
 
         private void Awake()
