@@ -124,6 +124,10 @@ if "mobile" in src:
 
 if "follow" in src:
     follow = src["follow"]
+    if "private void Awake()\n        private void OnValidate()" in follow:
+        errors.append("camera follow contains a malformed empty Awake declaration before OnValidate")
+    if follow.count("private void OnValidate()") != 1:
+        errors.append("camera follow must contain exactly one editor validation method")
     late_update = extract_method(follow, "private void LateUpdate()")
     if "hitCount >= CollisionHits.Length" not in late_update or "Physics.SphereCastAll" not in late_update:
         errors.append("camera collision query must recover complete hit data when its NonAlloc buffer saturates")
