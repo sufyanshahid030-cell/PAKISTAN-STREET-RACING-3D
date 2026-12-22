@@ -1,0 +1,15 @@
+# Phase 2 — Driving and Mobile Input
+
+## Implemented source safeguards
+- Mobile input ignores steering, throttle, braking, handbrake and nitro commands while the component is disabled or the application is unfocused/paused.
+- Focus and pause are tracked independently. Regaining window focus cannot accidentally re-enable driving input while Android still reports the app as paused.
+- Input is cleared when suppression begins, releasing held steering/throttle/brake/nitro state.
+- The Phase 2 static validator checks this combined lifecycle contract.
+
+## Runtime validation still required
+- Unity 6 C# compilation with zero errors.
+- Play Mode tests for simultaneous focus/pause callback order and touch release.
+- Physical Android testing for touch input across app switching, notification shade, screen lock and resume.
+- Vehicle handling, braking, suspension/road contact and performance measurements on target hardware.
+
+Static source checks do not establish real-device behavior or production vehicle handling.
