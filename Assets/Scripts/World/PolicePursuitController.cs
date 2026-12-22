@@ -8,6 +8,9 @@ namespace PakistanStreetRacing
     {
         [SerializeField, Min(1f)] private float pursuitSpeed = 24f;
         [SerializeField, Min(1f)] private float catchDistance = 5f;
+        [SerializeField, Min(1f)] private float trafficStopDistance = 5f;
+        [SerializeField, Min(0.2f)] private float trafficDetectionRadius = 1.25f;
+        private readonly RaycastHit[] trafficHits = new RaycastHit[16];
         [SerializeField, Min(0.1f)] private float arrestDelay = 1.5f;
         [SerializeField, Min(1)] private int evasionFine = 5000;
         private PlayerProgression progression;
@@ -55,8 +58,12 @@ namespace PakistanStreetRacing
             siren = root.AddComponent<AudioSource>();
             siren.clip = CreatePoliceSirenClip();
             siren.loop = true;
-            siren.volume = 0.32f;
-            siren.spatialBlend = 0f;
+            siren.volume = 0.38f;
+            siren.spatialBlend = 1f;
+            siren.rolloffMode = AudioRolloffMode.Linear;
+            siren.minDistance = 8f;
+            siren.maxDistance = 120f;
+            siren.dopplerLevel = 0.12f;
             siren.Play();
         }
 
@@ -125,7 +132,14 @@ namespace PakistanStreetRacing
         private void Update()
         {
             UpdateEmergencyLights();
-            if (!active || arrested || target == null || cruiser == null) return;
+            if (!active || arrested) return;
+            if (target == null || cruiser == null)
+            {
+                CleanupCruiser();
+                active = false;
+                Status = "Police pursuit ended - vehicle unavailable";
+                return;
+            }
             Vector3 destination = target.transform.position - target.transform.forward * 3.2f;
             destination.y = cruiser.position.y;
             Vector3 delta = destination - cruiser.position;
@@ -133,9 +147,16 @@ namespace PakistanStreetRacing
             {
                 Quaternion look = Quaternion.LookRotation(delta.normalized, Vector3.up);
                 cruiser.rotation = Quaternion.Slerp(cruiser.rotation, look, Time.deltaTime * 3.5f);
-                float targetSpeed = target.SpeedKph / 3.6f;
-                float effectiveSpeed = Mathf.Max(pursuitSpeed, targetSpeed * 1.35f);
-                cruiser.position = Vector3.MoveTowards(cruiser.position, destination, effectiveSpeed * Time.deltaTime);
+                if (HasTrafficVehicleAhead(delta))
+                {
+                    Status = "Police cruiser slowing for traffic";
+                }
+                else
+                {
+                    float targetSpeed = target.SpeedKph / 3.6f;
+                    float effectiveSpeed = Mathf.Max(pursuitSpeed, targetSpeed * 1.35f);
+                    cruiser.position = Vector3.MoveTowards(cruiser.position, destination, effectiveSpeed * Time.deltaTime);
+                }
             }
             if (Vector3.Distance(cruiser.position, target.transform.position) <= catchDistance)
             {
@@ -146,11 +167,46 @@ namespace PakistanStreetRacing
             }
         }
 
+        private bool HasTrafficVehicleAhead(Vector3 direction)
+        {
+            if (cruiser == null || direction.sqrMagnitude < 0.04f) return false;
+            Vector3 origin = cruiser.position + Vector3.up * 0.8f;
+            int count = Physics.SphereCastNonAlloc(origin, trafficDetectionRadius,
+                direction.normalized, trafficHits, Mathf.Min(direction.magnitude, 18f),
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                Collider hit = trafficHits[i].collider;
+                if (hit == null) continue;
+                ArcadeVehicleController other = hit.GetComponentInParent<ArcadeVehicleController>();
+                if (other != null && other != target)
+                    return trafficHits[i].distance < trafficStopDistance + 4f;
+            }
+            return false;
+        }
+
         private void UpdateEmergencyLights()
         {
             bool redOn = Mathf.Sin(Time.time * 18f) > 0f;
             if (redBeacon != null) redBeacon.enabled = redOn;
             if (blueBeacon != null) blueBeacon.enabled = !redOn;
+        }
+
+        private void CleanupCruiser()
+        {
+            if (siren != null)
+            {
+                siren.Stop();
+                AudioClip generated = siren.clip;
+                siren.clip = null;
+                if (generated != null) Destroy(generated);
+                siren = null;
+            }
+            if (cruiser != null)
+            {
+                Destroy(cruiser.gameObject);
+                cruiser = null;
+            }
         }
 
         private void ArrestAtStation()
@@ -169,18 +225,12 @@ namespace PakistanStreetRacing
             else target.transform.SetPositionAndRotation(destination.position + Vector3.up * 0.8f, destination.rotation);
             if (progression != null) progression.TrySpendCash(evasionFine);
             Status = "ARRESTED - Rs " + evasionFine + " evasion fine issued. Police station pohanch gaye.";
-            if (siren != null)
-            {
-                siren.Stop();
-                if (siren.clip != null) Destroy(siren.clip);
-                siren.clip = null;
-            }
-            if (cruiser != null) Destroy(cruiser.gameObject);
+            CleanupCruiser();
         }
 
         private void OnDestroy()
         {
-            if (siren != null && siren.clip != null) Destroy(siren.clip);
+            CleanupCruiser();
         }
 
         public void ReleaseAtStation()
