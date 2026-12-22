@@ -207,7 +207,7 @@ namespace PakistanStreetRacing
             for (int i = 0; i < headlights.Length; i++)
             {
                 if (headlights[i] == null) continue;
-                headlights[i].enabled = headlightsOn && HasElectricalPower() && faults != null && faults.HeadlightFuseGood && faults.IsBulbWorking(i);
+                headlights[i].enabled = headlightsOn && HasElectricalPower() && faults != null && faults.HeadlightFuseGood;
                 float batteryScale = engine != null && engine.BatteryChargePercent < 15f ? engine.BatteryChargePercent / 15f : 1f;
                 headlights[i].intensity = (highBeamOn ? 28f : 18f) * batteryScale;
                 headlights[i].range = highBeamOn ? 58f : 38f;
