@@ -23,3 +23,10 @@
 - The garage HUD exposes a fourth suspension upgrade button in the generated prototype scene.
 - Upgrade purchase uses the existing atomic profile transaction and is applied to the active vehicle.
 - Real vehicle-specific suspension calibration and Unity driving validation remain pending.
+
+
+## Per-vehicle paint profiles
+- Each vehicle now saves its own selected paint swatch under a vehicle-ID-specific key; changing cars restores that car's previous color instead of applying one global paint choice to the whole garage.
+- Existing profiles migrate their legacy selected paint to the currently selected vehicle only. Other vehicles begin with the default swatch until customized.
+- Paint remains a cosmetic preview/body-renderer change and does not modify performance or purchase ownership.
+- Regression coverage checks per-car save/load, legacy migration, and selection switching. Unity renderer appearance and save/reload behavior still require Play Mode/device verification.
