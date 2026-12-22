@@ -2,51 +2,100 @@ using UnityEngine;
 
 namespace PakistanStreetRacing
 {
-    /// <summary>Lightweight third-person on-foot controller and walk-up showroom interaction.</summary>
+    /// <summary>Third-person on-foot movement, procedural walk cycle and mobile touch pad.</summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerOnFootController : MonoBehaviour
     {
         [SerializeField] private float moveSpeed = 4.2f;
         [SerializeField] private Transform cameraPivot;
+        [SerializeField, Range(2f, 18f)] private float turnSpeed = 12f;
         private CharacterController controller;
         private CarShowroom nearbyShowroom;
         private GarageSelection garage;
         private PlayerVehicleExitController vehicleOwner;
-        private float yaw;
+        private Transform leftArm, rightArm, leftLeg, rightLeg, head;
+        private float yaw, walkPhase;
         private string message = "Walk to a showroom and choose a car";
+        private Vector2 mobileMove;
+        public bool IsMoving { get; private set; }
+
         public void Configure(GarageSelection selection, PlayerVehicleExitController owner)
         {
             garage = selection; vehicleOwner = owner;
         }
-        public void SetNearbyShowroom(CarShowroom showroom) { nearbyShowroom = showroom; if (showroom != null) message = showroom.ShowroomName; }
+        public void SetNearbyShowroom(CarShowroom showroom)
+        {
+            nearbyShowroom = showroom;
+            if (showroom != null) message = showroom.ShowroomName;
+        }
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
             if (cameraPivot == null && Camera.main != null) cameraPivot = Camera.main.transform;
             if (cameraPivot != null) yaw = cameraPivot.eulerAngles.y;
+            CacheRig();
+        }
+        private void CacheRig()
+        {
+            Transform[] parts = GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                switch (parts[i].name)
+                {
+                    case "Left Arm": leftArm = parts[i]; break;
+                    case "Right Arm": rightArm = parts[i]; break;
+                    case "Left Leg": leftLeg = parts[i]; break;
+                    case "Right Leg": rightLeg = parts[i]; break;
+                    case "Head": head = parts[i]; break;
+                }
+            }
         }
         private void Update()
         {
-            float h = Input.GetAxisRaw("Horizontal");
-            float v = Input.GetAxisRaw("Vertical");
-            Vector3 input = new Vector3(h, 0f, v);
-            if (input.sqrMagnitude > 1f) input.Normalize();
+            Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+            if (Application.isMobilePlatform && mobileMove.sqrMagnitude > input.sqrMagnitude) input = mobileMove;
+            input = Vector2.ClampMagnitude(input, 1f);
             if (cameraPivot != null) yaw = cameraPivot.eulerAngles.y;
-            Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-            Vector3 right = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
-            Vector3 move = forward * input.z + right * input.x;
-            if (move.sqrMagnitude > 0.001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(move), Time.deltaTime * 12f);
+            Quaternion cameraYaw = Quaternion.Euler(0f, yaw, 0f);
+            Vector3 move = cameraYaw * new Vector3(input.x, 0f, input.y);
+            IsMoving = move.sqrMagnitude > 0.01f;
+            if (IsMoving)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(move), Time.deltaTime * turnSpeed);
             controller.SimpleMove(move * moveSpeed);
+            AnimateCharacter(IsMoving ? input.magnitude : 0f);
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (Input.GetKeyDown(KeyCode.E) && vehicleOwner != null && Vector3.Distance(transform.position, vehicleOwner.transform.position) < 4f)
                 vehicleOwner.EnterVehicle();
 #endif
         }
+        private void AnimateCharacter(float movement)
+        {
+            if (movement > 0.05f) walkPhase += Time.deltaTime * 9f * movement;
+            else walkPhase = Mathf.Lerp(walkPhase, 0f, Time.deltaTime * 7f);
+            float swing = Mathf.Sin(walkPhase) * 32f * movement;
+            SetSwing(leftArm, swing); SetSwing(rightArm, -swing);
+            SetSwing(leftLeg, -swing); SetSwing(rightLeg, swing);
+            if (head != null)
+                head.localRotation = Quaternion.Slerp(head.localRotation, Quaternion.identity, Time.deltaTime * 5f);
+        }
+        private static void SetSwing(Transform limb, float degrees)
+        {
+            if (limb != null) limb.localRotation = Quaternion.Euler(degrees, 0f, 0f);
+        }
         private void OnGUI()
         {
             float width = Mathf.Min(430f, Screen.width * 0.48f);
             GUI.Box(new Rect(16f, Screen.height - 165f, width, 145f), "ON FOOT");
-            if (Application.isMobilePlatform) GUI.Box(new Rect(18f, Screen.height - 260f, 125f, 82f), "MOVE");
+            if (Application.isMobilePlatform)
+            {
+                float x = 22f, y = Screen.height - 245f, size = 48f;
+                GUI.Box(new Rect(x, y, 156f, 148f), "MOVE");
+                mobileMove = Vector2.zero;
+                if (GUI.RepeatButton(new Rect(x + 52f, y + 8f, size, size), "▲")) mobileMove.y = 1f;
+                if (GUI.RepeatButton(new Rect(x + 52f, y + 94f, size, size), "▼")) mobileMove.y = -1f;
+                if (GUI.RepeatButton(new Rect(x + 5f, y + 51f, size, size), "◀")) mobileMove.x = -1f;
+                if (GUI.RepeatButton(new Rect(x + 99f, y + 51f, size, size), "▶")) mobileMove.x = 1f;
+            }
             GUI.Label(new Rect(28f, Screen.height - 135f, width - 24f, 25f), message);
             if (nearbyShowroom != null && garage != null)
             {
