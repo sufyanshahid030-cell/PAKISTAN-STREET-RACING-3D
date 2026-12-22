@@ -208,7 +208,7 @@ def test_ambulance_dispatch_pickup_transport_and_hospital_triage():
     prototype = read("Assets/Editor/PrototypeSceneBuilder.cs")
     for token in ("RequestAmbulance()", "SpawnAmbulance()", "CreateSirenClip()",
                   "ReadyForPickup", "LOAD PATIENT - GO TO HOSPITAL",
-                  "MoveAlongRoadPath()", "BuildRoadPath(ambulance.position, GetHospitalAccessPoint(destination)),
+                  "MoveAlongRoadPath()", "BuildRoadPath(ambulance.position, GetHospitalAccessPoint(destination))",
                   "CompleteHospitalTransfer()", "SetTrafficStop(true)"):
         assert token in ambulance
     assert "ReceiveAmbulance(PlayerMedicalProfile arrivingPatient)" in hospital
