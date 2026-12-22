@@ -195,7 +195,8 @@ namespace PakistanStreetRacing
                 // Slow down behind traffic instead of permanently stopping at any detected collider.
                 float speedMetersPerSecond = Mathf.Max(0f, vehicle.SpeedKph) / 3.6f;
                 float safeObstacleDistance = Mathf.Max(obstacleSlowDistance,
-                    speedMetersPerSecond * obstacleReactionSeconds + obstacleStoppingMargin);
+                    speedMetersPerSecond * obstacleReactionSeconds * GetRaceAwarenessMultiplier() +
+                    obstacleStoppingMargin);
                 float slowFactor = 1f - Mathf.Clamp01(obstacleDistance / safeObstacleDistance);
                 float laneShiftSteer = laneChangeDistance > 0.01f
                     ? Mathf.Clamp(currentLaneOffset / laneChangeDistance, -1f, 1f) * 0.32f : 0f;
@@ -303,7 +304,8 @@ namespace PakistanStreetRacing
             Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
             float speedMetersPerSecond = Mathf.Max(0f, vehicle != null ? vehicle.SpeedKph : 0f) / 3.6f;
             float forwardDetectionDistance = Mathf.Min(200f, Mathf.Max(obstacleDetectionDistance,
-                speedMetersPerSecond * obstacleReactionSeconds + obstacleStoppingMargin));
+                speedMetersPerSecond * obstacleReactionSeconds * GetRaceAwarenessMultiplier() +
+                obstacleStoppingMargin));
             int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward,
                 obstacleHits, forwardDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             RaycastHit[] hits = obstacleHits;
@@ -387,6 +389,15 @@ namespace PakistanStreetRacing
                 avoidanceSteer = leftLaneScore > rightLaneScore + 0.25f ? -1f
                     : rightLaneScore > leftLaneScore + 0.25f ? 1f : GetRacePassingSide(preferredSide);
             }
+        }
+
+        private float GetRaceAwarenessMultiplier()
+        {
+            if (raceSession == null) return 1f;
+            // Harder race rivals scan and react earlier; ambient traffic keeps
+            // the original reaction distance and timing.
+            return Mathf.Lerp(0.9f, 1.15f,
+                Mathf.InverseLerp(0.75f, 1.25f, raceDifficultyMultiplier));
         }
 
         private float GetRacePassingSide(float fallbackSide)
