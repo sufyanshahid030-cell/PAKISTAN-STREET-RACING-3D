@@ -189,9 +189,31 @@ namespace PakistanStreetRacing
                 return;
             }
 
-            targetLaneOffset = 0f;
-            currentLaneOffset = Mathf.MoveTowards(currentLaneOffset, 0f,
-                laneReturnSpeed * Time.fixedDeltaTime);
+            // Return to the route centre only when the adjacent space is clear.
+            // A car that has just overtaken must not sideswipe traffic occupying its lane.
+            if (Mathf.Abs(currentLaneOffset) > 0.05f)
+            {
+                Vector3 returnOrigin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
+                Vector3 returnDirection = currentLaneOffset > 0f ? -transform.right : transform.right;
+                float returnClearance = GetSideClearance(returnOrigin, returnDirection);
+                float minimumReturnClearance = obstacleDetectionRadius * 2f + 0.5f;
+                if (returnClearance >= minimumReturnClearance)
+                {
+                    targetLaneOffset = 0f;
+                    currentLaneOffset = Mathf.MoveTowards(currentLaneOffset, 0f,
+                        laneReturnSpeed * Time.fixedDeltaTime);
+                }
+                else
+                {
+                    // Keep the current offset until the lane back to the route is safe.
+                    targetLaneOffset = currentLaneOffset;
+                }
+            }
+            else
+            {
+                targetLaneOffset = 0f;
+                currentLaneOffset = 0f;
+            }
             Vector3 laneTarget = waypoints[targetIndex].position + transform.right * currentLaneOffset;
             Vector3 localTarget = transform.InverseTransformPoint(laneTarget);
             float distance = localTarget.magnitude;
