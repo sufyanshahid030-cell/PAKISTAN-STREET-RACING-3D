@@ -82,6 +82,15 @@ for relative in required:
     if not (root / relative).is_file():
         errors.append(f"missing required source: {relative}")
 
+# Unverified or ungeocoded research records must never be sent to world placement.
+settlement_loader_path = root / "Assets/Scripts/World/PakistanSettlementDatabase.cs"
+if settlement_loader_path.is_file():
+    settlement_loader = settlement_loader_path.read_text(encoding="utf-8")
+    for token in ("IsWithinPakistanBounds", "IsWorldPlaceable", "coordinateVerified", "administrativelyVerified", "ForWorldPlacement"):
+        if token not in settlement_loader:
+            errors.append(f"settlement world-placement gate is missing: {token}")
+
+
 # Weather effects must not permanently overwrite the scene lighting configuration.
 time_trial_path = root / "Assets/Scripts/Modes/TimeTrialController.cs"
 if time_trial_path.is_file():
