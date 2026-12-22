@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace PakistanStreetRacing
 {
@@ -7,6 +8,11 @@ namespace PakistanStreetRacing
     {
         private enum ResponseState { Idle, Responding, ReadyForPickup, Transporting }
         [SerializeField, Min(4f)] private float responseSpeed = 18f;
+        [SerializeField] private Transform[] roadWaypoints;
+        [SerializeField, Min(1f)] private float waypointReachRadius = 5f;
+        private readonly List<Vector3> activeRoadPath = new List<Vector3>();
+        private int pathIndex;
+        private bool pathConfigured;
         [SerializeField, Min(1f)] private float pickupRadius = 7f;
         [SerializeField, Min(1f)] private float hospitalArrivalRadius = 9f;
         private PlayerMedicalProfile patient;
@@ -40,6 +46,12 @@ namespace PakistanStreetRacing
                 if (distance < best) { best = distance; destination = hospitals[i]; }
             }
             if (destination == null) { status = "No hospital service found in this city"; return false; }
+            if (!BuildRoadPath(transform.position, destination.transform.position))
+            {
+                destination = null;
+                status = "Ambulance route unavailable - road waypoints must be authored";
+                return false;
+            }
             SpawnAmbulance();
             state = ResponseState.Responding;
             status = "Ambulance dispatched - follow the siren";
@@ -50,8 +62,11 @@ namespace PakistanStreetRacing
         {
             GameObject root = new GameObject("Pakistan Emergency Ambulance");
             ambulance = root.transform;
-            ambulance.position = transform.position - transform.forward * 28f + transform.right * 5f;
-            ambulance.rotation = transform.rotation;
+            Vector3 spawnPoint = activeRoadPath.Count > 0 ? activeRoadPath[0] : transform.position;
+            ambulance.position = spawnPoint + Vector3.up * 0.1f;
+            if (activeRoadPath.Count > 1)
+                ambulance.rotation = Quaternion.LookRotation(activeRoadPath[1] - activeRoadPath[0], Vector3.up);
+            else ambulance.rotation = transform.rotation;
             CreatePart("Ambulance Body", new Vector3(0f, 1.05f, 0f), new Vector3(2.05f, 1.65f, 4.8f), Color.white);
             CreatePart("Ambulance Cabin", new Vector3(0f, 2.05f, -0.65f), new Vector3(1.9f, 1.15f, 2.2f), new Color(0.78f, 0.88f, 0.92f));
             CreatePart("Red Medical Stripe", new Vector3(0f, 1.12f, -0.02f), new Vector3(2.08f, 0.28f, 4.82f), new Color(0.78f, 0.08f, 0.08f));
@@ -140,7 +155,7 @@ namespace PakistanStreetRacing
             UpdateEmergencyLights();
             if (state == ResponseState.Responding && ambulance != null)
             {
-                MoveAmbulanceTowards(transform.position - transform.forward * 4f);
+                MoveAlongRoadPath();
                 if (Vector3.Distance(ambulance.position, transform.position) <= pickupRadius)
                 {
                     state = ResponseState.ReadyForPickup;
@@ -149,8 +164,8 @@ namespace PakistanStreetRacing
             }
             else if (state == ResponseState.Transporting && ambulance != null && destination != null)
             {
-                MoveAmbulanceTowards(destination.transform.position);
-                if (Vector3.Distance(ambulance.position, destination.transform.position) <= hospitalArrivalRadius)
+                MoveAlongRoadPath();
+                if (pathIndex >= activeRoadPath.Count && Vector3.Distance(ambulance.position, destination.transform.position) <= hospitalArrivalRadius)
                     CompleteHospitalTransfer();
             }
         }
@@ -162,10 +177,56 @@ namespace PakistanStreetRacing
             if (blueBeacon != null) blueBeacon.enabled = !redOn;
         }
 
-        private void MoveAmbulanceTowards(Vector3 point)
+        private bool BuildRoadPath(Vector3 start, Vector3 end)
         {
+            activeRoadPath.Clear();
+            pathConfigured = false;
+            if (roadWaypoints == null || roadWaypoints.Length < 2) return false;
+            int startIndex = -1;
+            int endIndex = -1;
+            float startDistance = float.MaxValue;
+            float endDistance = float.MaxValue;
+            for (int i = 0; i < roadWaypoints.Length; i++)
+            {
+                Transform point = roadWaypoints[i];
+                if (point == null) continue;
+                float fromStart = (point.position - start).sqrMagnitude;
+                float fromEnd = (point.position - end).sqrMagnitude;
+                if (fromStart < startDistance) { startDistance = fromStart; startIndex = i; }
+                if (fromEnd < endDistance) { endDistance = fromEnd; endIndex = i; }
+            }
+            if (startIndex < 0 || endIndex < 0 || startIndex == endIndex) return false;
+            int step = endIndex > startIndex ? 1 : -1;
+            for (int i = startIndex; ; i += step)
+            {
+                if (roadWaypoints[i] == null) { activeRoadPath.Clear(); return false; }
+                activeRoadPath.Add(roadWaypoints[i].position);
+                if (i == endIndex) break;
+            }
+            if (Vector3.Distance(activeRoadPath[activeRoadPath.Count - 1], end) > 45f)
+            {
+                activeRoadPath.Clear();
+                return false;
+            }
+            pathIndex = activeRoadPath.Count > 1 ? 1 : 0;
+            pathConfigured = true;
+            return true;
+        }
+
+        private void MoveAlongRoadPath()
+        {
+            if (!pathConfigured || ambulance == null || pathIndex >= activeRoadPath.Count) return;
+            Vector3 point = activeRoadPath[pathIndex];
             point.y = ambulance.position.y;
             Vector3 direction = point - ambulance.position;
+            if (direction.sqrMagnitude <= waypointReachRadius * waypointReachRadius)
+            {
+                pathIndex++;
+                if (pathIndex >= activeRoadPath.Count) return;
+                point = activeRoadPath[pathIndex];
+                point.y = ambulance.position.y;
+                direction = point - ambulance.position;
+            }
             if (direction.sqrMagnitude < 0.04f) return;
             ambulance.rotation = Quaternion.Slerp(ambulance.rotation,
                 Quaternion.LookRotation(direction.normalized, Vector3.up), Time.deltaTime * 2.8f);
