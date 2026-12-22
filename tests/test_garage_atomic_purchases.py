@@ -30,6 +30,15 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertIn("TryPurchaseUpgrade(Costs[level], prefix + vehicleId, level + 1)", self.upgrades)
         self.assertNotIn("PlayerPrefs.SetInt(prefix + vehicleId, level + 1)", self.upgrades)
 
+    def test_suspension_upgrade_is_persisted_and_applied_to_physics(self):
+        self.assertIn("SuspensionPrefix", self.upgrades)
+        self.assertIn("SuspensionLevel(string vehicleId)", self.upgrades)
+        self.assertIn("UpgradeType.Suspension", self.upgrades)
+        suspension = (ROOT / "Assets/Scripts/Vehicle/VehicleSuspensionController.cs").read_text(encoding="utf-8")
+        self.assertIn("ApplyGarageUpgradeLevel(int level)", suspension)
+        self.assertIn("suspension.ApplyGarageUpgradeLevel(suspensionLevel)", self.upgrades)
+        self.assertIn("case UpgradeType.Suspension: return upgrades.SuspensionLevel(id);", self.selection)
+
     def test_purchase_methods_reject_invalid_or_duplicate_transactions(self):
         self.assertIn("PlayerPrefs.GetInt(ownershipKey, 0) > 0", self.progression)
         self.assertIn("newLevel != Mathf.Max(0, PlayerPrefs.GetInt(upgradeKey, 0)) + 1 || newLevel > 5", self.progression)
