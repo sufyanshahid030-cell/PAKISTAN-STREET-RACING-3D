@@ -94,8 +94,8 @@ namespace PakistanStreetRacing
             Part(root, "Hair", PrimitiveType.Sphere, new Vector3(0f, 2.00f, -0.025f), new Vector3(0.35f, 0.20f, 0.34f), hair);
             for (int s = -1; s <= 1; s += 2)
             {
-                Part(root, "Arm", PrimitiveType.Capsule, new Vector3(s * 0.34f, 1.12f, 0f), new Vector3(0.14f, 0.43f, 0.14f), shirt);
-                Part(root, "Leg", PrimitiveType.Capsule, new Vector3(s * 0.14f, 0.42f, 0f), new Vector3(0.16f, 0.43f, 0.16f), trousers);
+                Part(root, s < 0 ? "Left Arm" : "Right Arm", PrimitiveType.Capsule, new Vector3(s * 0.34f, 1.12f, 0f), new Vector3(0.14f, 0.43f, 0.14f), shirt);
+                Part(root, s < 0 ? "Left Leg" : "Right Leg", PrimitiveType.Capsule, new Vector3(s * 0.14f, 0.42f, 0f), new Vector3(0.16f, 0.43f, 0.16f), trousers);
                 Part(root, "Shoe", PrimitiveType.Cube, new Vector3(s * 0.14f, 0.10f, 0.08f), new Vector3(0.22f, 0.13f, 0.34f), hair);
             }
         }
