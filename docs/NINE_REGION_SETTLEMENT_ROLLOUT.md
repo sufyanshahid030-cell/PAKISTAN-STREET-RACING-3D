@@ -59,3 +59,22 @@ A region is data-ready only after:
 - the coverage audit passes.
 
 Even then, 3D building/road art, streaming, traffic, collision and Android performance need separate Unity and device verification.
+
+
+## Same complete game experience in every city
+
+Sahiwal is the starting hub, **not** a reduced or special-case template. Every one of the nine city hubs must receive the same minimum world/gameplay structure, while its architecture, road character, terrain, landmarks, local settlements and ambient details remain city-specific.
+
+The shared city scene minimum is currently enforced in `PakistanCityExperienceContract`:
+
+- 9 named city districts/areas per hub;
+- 6 landmark entries per hub;
+- 8 procedural building blocks per district (72 minimum per city greybox);
+- 2 primary arterials plus 10 district arterials in the common greybox layout;
+- a city identity, terrain, regional feature pass and landmark pass.
+
+The shared gameplay feature contract applies across hubs: Free Roam, Career/Story, races, drift/drag, police chase, parking, time trials, garage/upgrades, AI traffic/signals, day/night, weather, mobile HUD/controls, camera switching, graphics/performance settings and player progression. These are shared game systems, not a claim that every listed system has already been individually tested in every generated scene.
+
+The generator validates the city catalog before generating any city, and uses the same district building count for Sahiwal, Samundri and the other hubs. City-specific differences are intentional visual/geographic identity, never missing core gameplay or lower content standards.
+
+**Current quality label:** the procedural city generator still produces greybox geometry and landmark silhouettes. It does not yet represent finished detailed 3D cities, complete road networks, or the full verified settlement database. Unity scene generation and device performance remain unverified until run in the Unity Editor and on Android.
