@@ -23,7 +23,7 @@ checks = {
         "CreatePrivateRoom", "JoinRoom", "SetLocalReady", "TryStartRace",
         "ApplyServerRoster", "AcceptServerResult", "serverVerified",
         "verificationToken", "Only the room host", "Offline play remains available",
-        "State = MultiplayerSessionState.Racing", "int maximumPlayers = CurrentRoom != null ? CurrentRoom.maxPlayers : 8",
+        "State = MultiplayerSessionState.Racing", "int maximumPlayers = currentRoom != null ? currentRoom.maxPlayers : 8",
         "ids.Contains(localPlayerId)", "roster[i].displayName.Trim().Length > 24",
         "roster[i].vehicleId.Trim().Length > 64", "roster[i].paintIndex > 19",
         "roster[i].pingMilliseconds > 9999", "finishingPosition <= 8",
@@ -48,7 +48,9 @@ if "session" in src:
                   "roomCode = settings.roomCode", "trackId = settings.trackId",
                   "maxPlayers = settings.maxPlayers", "laps = settings.laps",
                   "isPrivate = settings.isPrivate", "transport.CreateRoom(roomSnapshot, out error)",
-                  "CurrentRoom = roomSnapshot"):
+                  "currentRoom = roomSnapshot", "public MultiplayerRoomSettings CurrentRoom => CloneRoomSettings(currentRoom)",
+                  "private static MultiplayerRoomSettings CloneRoomSettings(MultiplayerRoomSettings source)",
+                  "currentRoom = null", "int maximumPlayers = currentRoom != null ? currentRoom.maxPlayers : 8"):
         if token not in session:
             errors.append(f"room settings snapshot missing protection: {token}")
     if "players.Count < 2" not in src["session"]:
