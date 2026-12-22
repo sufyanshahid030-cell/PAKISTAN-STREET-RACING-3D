@@ -239,3 +239,7 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Scrollable garage viewport contains the customization and upgrade controls.
 - [x] Garage controls, source tests and Phase 3 validator updated.
 - [ ] Verify mobile GPU cost, glass rendering, touch scrolling and safe-area on Android.
+
+- [x] Source: per-vehicle exhaust-tip and body-kit customization profiles with save/load and garage controls.
+- [x] Source: animated emissive neon underglow using shared materials and property blocks; no per-strip realtime lights.
+- [ ] Unity preview, fitment, shader and Android performance verification for exhaust/body-kit/neon cosmetics.
