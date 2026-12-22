@@ -72,7 +72,7 @@ namespace PakistanStreetRacing
             {
                 GUILayout.Label(nearbyPoliceStation.StationName + " | " + nearbyPoliceStation.Status);
                 if (GUILayout.Button("RELEASE FROM POLICE STATION", GUILayout.Height(36f)))
-                    feedback = nearbyPoliceStation.ReleasePlayer() ? "Released - drive safely" : "No pending arrest at this station";
+                    feedback = nearbyPoliceStation.ReleasePlayer() ? "Released - drive safely" : nearbyPoliceStation.Status;
             }
             if (nearbyHospital != null)
             {
