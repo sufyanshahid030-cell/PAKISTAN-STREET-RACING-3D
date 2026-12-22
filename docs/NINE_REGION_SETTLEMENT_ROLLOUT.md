@@ -263,3 +263,11 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 
 
 - Ambulance and police cruiser emergency beacon meshes now alternate visibility in sync with their point lights; previously only the light components blinked while both colored beacon meshes remained visible.
+
+
+## Police pursuit connected-road routing pass
+
+- Police pursuit now discovers the generated city's shared ambulance road graph and computes a shortest connected path from the cruiser to the fleeing vehicle using the graph's bidirectional road links.
+- The cruiser follows ordered road waypoints instead of steering directly across buildings and blocks; the target route is refreshed at a configurable interval as the player moves.
+- Pursuit routing rejects missing, disconnected, or oversized graph data and retains the existing traffic-obstacle slowdown, siren, emergency light, arrest and cleanup behavior.
+- This uses the current authored city road graph as a first routing layer. It is not yet a verified full GIS street network, lane-level traffic navigation, or a Unity-tested police chase. If a route cannot be built, the existing direct pursuit steering remains as a fallback so the encounter does not silently freeze.
