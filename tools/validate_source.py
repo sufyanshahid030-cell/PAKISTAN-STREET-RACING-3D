@@ -489,6 +489,19 @@ if city_builder_path.is_file():
         if token not in city_builder:
             errors.append(f"Pakistan city scene generator is missing: {token}")
 
+# Connected Pakistan route graph: Sahiwal is the default hub and all major legs have ordered stops.
+route_catalog_path = root / "Assets/Scripts/World/PakistanRouteCatalog.cs"
+if route_catalog_path.is_file():
+    route_catalog = route_catalog_path.read_text(encoding="utf-8")
+    for token in ("StartingCityId = \"sahiwal\"", "sahiwal-lahore", "sahiwal-faisalabad", "sahiwal-multan",
+                  "lahore-islamabad", "multan-karachi", "islamabad-murree", "islamabad-peshawar",
+                  "faisalabad-multan", "PakistanSettlementKind.VillageBelt", "Qutab Shahana Bridge",
+                  "Chak 452 GB", "Samundri", "Yousafwala", "Habibabad", "Kacha Khuh"):
+        if token not in route_catalog:
+            errors.append(f"connected Pakistan route graph is missing: {token}")
+else:
+    errors.append("missing connected Pakistan route catalog")
+
 # Race-session registration is owned by the race manager, not the AI driver source.
 race_manager_path = root / "Assets/Scripts/Racing/RaceSessionManager.cs"
 if race_manager_path.is_file():
