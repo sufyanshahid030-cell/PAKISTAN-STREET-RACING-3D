@@ -40,7 +40,18 @@ namespace PakistanStreetRacing
             ApplyHandling();
         }
 
-        private void Update() => ApplyHandling();
+        private void Update()
+        {
+            if (garage != null && garage.SelectedVehicle != null &&
+                !string.IsNullOrWhiteSpace(garage.SelectedVehicle.id) &&
+                garage.SelectedVehicle.id != vehicleId)
+            {
+                vehicleId = garage.SelectedVehicle.id;
+                bodyHealth = Mathf.Clamp(PlayerPrefs.GetFloat(HealthPrefix + vehicleId, 100f), 0f, 100f);
+                tyreHealth = Mathf.Clamp(PlayerPrefs.GetFloat(TyrePrefix + vehicleId, 100f), 0f, 100f);
+            }
+            ApplyHandling();
+        }
 
         public void ApplyImpact(float impactSpeedKph)
         {
