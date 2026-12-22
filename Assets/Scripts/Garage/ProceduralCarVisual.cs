@@ -8,6 +8,7 @@ namespace PakistanStreetRacing
         [SerializeField] private Color bodyColor = new Color(0.08f, 0.28f, 0.62f);
         private readonly List<Renderer> paintParts = new List<Renderer>();
         private readonly List<Renderer> wheelFinishParts = new List<Renderer>();
+        private readonly List<Renderer> spoilerPaintParts = new List<Renderer>();
         private Transform spoilerRoot;
         private TextMesh frontPlateText;
         private TextMesh rearPlateText;
@@ -52,6 +53,8 @@ namespace PakistanStreetRacing
         public void SetSpoilerStyle(int style)
         {
             if (visualRoot == null) return;
+            for (int i = 0; i < spoilerPaintParts.Count; i++) paintParts.Remove(spoilerPaintParts[i]);
+            spoilerPaintParts.Clear();
             if (spoilerRoot != null) DestroyObject(spoilerRoot.gameObject);
             spoilerRoot = new GameObject("Spoiler Style " + style).transform;
             spoilerRoot.SetParent(visualRoot, false);
@@ -88,7 +91,11 @@ namespace PakistanStreetRacing
             SetRendererColor(renderer, color);
             Collider collider = part.GetComponent<Collider>();
             if (collider != null) DestroyObject(collider);
-            if (color == bodyColor) paintParts.Add(renderer);
+            if (color == bodyColor)
+            {
+                paintParts.Add(renderer);
+                spoilerPaintParts.Add(renderer);
+            }
             return renderer;
         }
 
@@ -146,6 +153,7 @@ namespace PakistanStreetRacing
             visualRoot.SetParent(transform, false);
             paintParts.Clear();
             wheelFinishParts.Clear();
+            spoilerPaintParts.Clear();
 
             CreatePart("Lower Body", PrimitiveType.Cube, new Vector3(0f, 0.02f, 0f), new Vector3(width, 0.48f, length), bodyColor, true);
             CreatePart("Front Bonnet", PrimitiveType.Cube, new Vector3(0f, 0.31f, length * 0.34f), new Vector3(width * 0.91f, 0.13f, length * 0.25f), bodyColor, true);
