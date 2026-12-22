@@ -49,6 +49,14 @@ for key, tokens in checks.items():
 
 
 if "city_visuals" in src:
+    for token in ("LoadOrCreateAsphaltMaterial", "PSR_Asphalt_Albedo.asset",
+                  "PSR_Asphalt_Surface.mat", "ApplyRoadSurfaceMaterials();",
+                  "MaterialPropertyBlock", 'properties.SetVector("_BaseMap_ST"',
+                  'properties.SetVector("_MainTex_ST"'):
+        if token not in src["city_visuals"]:
+            errors.append(f"city road surface missing contract: {token}")
+    if "sharedMaterial.mainTextureScale" in src["city_visuals"]:
+        errors.append("road texture tiling must not mutate shared material state")
     for token in ("Rear Facade Window", "Side Facade Window", "MaterialCache",
                   "PrepareDecorative(obj)", "StaticEditorFlags.BatchingStatic",
                   "MakeEmissiveMaterial", "Warm Lamp Lens - emissive",
