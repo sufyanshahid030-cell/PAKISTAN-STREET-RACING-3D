@@ -30,3 +30,11 @@
 - Existing profiles migrate their legacy selected paint to the currently selected vehicle only. Other vehicles begin with the default swatch until customized.
 - Paint remains a cosmetic preview/body-renderer change and does not modify performance or purchase ownership.
 - Regression coverage checks per-car save/load, legacy migration, and selection switching. Unity renderer appearance and save/reload behavior still require Play Mode/device verification.
+
+
+## Per-vehicle wheel finish customization
+- Added eight wheel/rim finish presets: silver, gunmetal, black, gold, bronze, white, blue and red.
+- Each vehicle saves its rim finish independently by vehicle ID; selecting another vehicle restores its own saved finish.
+- Procedural wheel-hub renderers receive the selected finish without creating per-frame materials.
+- Garage prototype UI exposes a NEXT RIM FINISH control and current finish label.
+- This is a procedural rim-color option, not a set of distinct licensed alloy-wheel mesh designs. Visual quality and persistence still require Unity Play Mode/device verification.
