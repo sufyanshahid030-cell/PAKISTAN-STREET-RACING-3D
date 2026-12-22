@@ -236,3 +236,7 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Response and hospital-transport legs have watchdog timeouts. Failure/cancellation paths release vehicle traffic stop, emergency signal priority, siren audio resources, and route state.
 - The siren is 3D world-space audio with distance falloff; red/blue beacon lights alternate. Emergency signal priority is scoped to the authored junction group.
 - The ambulance is still a procedural greybox vehicle and the authored graph is a generated local arterial/access-road approximation, not surveyed GIS navigation. Hospital staff remain static figures. Unity scene generation, C# compilation, runtime path following, collision, audio mix, and Android-device testing remain required before calling the feature release-ready.
+
+
+- Ambulance traffic-following now detects other active vehicle controllers ahead with a non-trigger sphere cast and brakes to a configurable safe gap before proceeding. The player car is also treated as an obstacle, so the ambulance can stop beside the patient rather than drive through the vehicle.
+- The procedural ambulance visual pass now includes front and side glass, rear doors and medical cross, grille, headlamps, roof lightbar base, and side emergency identity labels. Red/blue beacon lights and the generated spatial siren remain active during response and are released on completion or timeout.
