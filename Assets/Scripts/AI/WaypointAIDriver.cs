@@ -25,6 +25,7 @@ namespace PakistanStreetRacing
         [SerializeField, Min(1f)] private float stuckSpeedThreshold = 1.2f;
         [SerializeField, Min(0.5f)] private float stuckRecoveryDelay = 3f;
         [SerializeField, Min(0.5f)] private float reverseRecoveryDuration = 1.1f;
+        [SerializeField, Min(1f)] private float reverseSafetyDistance = 5f;
         private float stuckTimer;
         private float reverseRecoveryTimer;
         private float currentLaneOffset;
@@ -76,6 +77,7 @@ namespace PakistanStreetRacing
             stuckSpeedThreshold = SafeFinite(stuckSpeedThreshold, 1.2f, 0.1f, 20f);
             stuckRecoveryDelay = SafeFinite(stuckRecoveryDelay, 3f, 0.5f, 60f);
             reverseRecoveryDuration = SafeFinite(reverseRecoveryDuration, 1.1f, 0.5f, 15f);
+            reverseSafetyDistance = SafeFinite(reverseSafetyDistance, 5f, 1f, 30f);
             junctionPriority = Mathf.Clamp(junctionPriority, 0, 10);
             vehicle = GetComponent<ArcadeVehicleController>();
             lastPosition = transform.position;
@@ -118,7 +120,18 @@ namespace PakistanStreetRacing
 
             if (reverseRecoveryTimer > 0f)
             {
-                reverseRecoveryTimer -= Time.fixedDeltaTime;
+                // Re-check every physics step because traffic can enter the rear path.
+                if (!IsRearPathClear())
+                {
+                    reverseRecoveryTimer = 0f;
+                    stuckTimer = 0f;
+                    vehicle.SetSteering(0f);
+                    vehicle.SetThrottle(0f);
+                    vehicle.SetBrake(1f);
+                    lastPosition = transform.position;
+                    return;
+                }
+                reverseRecoveryTimer = Mathf.Max(0f, reverseRecoveryTimer - Time.fixedDeltaTime);
                 vehicle.SetSteering(0.65f);
                 vehicle.SetThrottle(-0.42f);
                 vehicle.SetBrake(0f);
@@ -135,6 +148,14 @@ namespace PakistanStreetRacing
             if (stuckTimer >= stuckRecoveryDelay)
             {
                 stuckTimer = 0f;
+                if (!IsRearPathClear())
+                {
+                    // Wait and retry rather than backing into a vehicle or wall.
+                    vehicle.SetSteering(0f);
+                    vehicle.SetThrottle(0f);
+                    vehicle.SetBrake(1f);
+                    return;
+                }
                 reverseRecoveryTimer = reverseRecoveryDuration;
                 vehicle.SetSteering(0.65f);
                 vehicle.SetThrottle(-0.42f);
@@ -286,6 +307,30 @@ namespace PakistanStreetRacing
             else
                 avoidanceSteer = leftClearance > rightClearance + 0.25f ? -1f
                     : rightClearance > leftClearance + 0.25f ? 1f : preferredSide;
+        }
+
+        private bool IsRearPathClear()
+        {
+            Vector3 origin = transform.position + Vector3.up * 0.55f - transform.forward * 0.8f;
+            int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, -transform.forward,
+                sideHits, reverseSafetyDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            RaycastHit[] hits = sideHits;
+            if (hitCount >= sideHits.Length)
+            {
+                hits = Physics.SphereCastAll(origin, obstacleDetectionRadius, -transform.forward,
+                    reverseSafetyDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                hitCount = hits.Length;
+            }
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider hitCollider = hits[i].collider;
+                if (hitCollider == null || hitCollider.transform.IsChildOf(transform) ||
+                    transform.IsChildOf(hitCollider.transform) ||
+                    hitCollider.GetComponentInParent<TrafficSignalController>() != null)
+                    continue;
+                return false;
+            }
+            return true;
         }
 
         private float GetSideClearance(Vector3 origin, Vector3 direction)
