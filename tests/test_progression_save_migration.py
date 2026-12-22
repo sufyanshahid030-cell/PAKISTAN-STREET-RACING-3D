@@ -12,7 +12,10 @@ class ProgressionSaveMigrationTests(unittest.TestCase):
 
     def test_profile_has_explicit_save_schema_version(self):
         self.assertIn('SaveVersionKey = "PSR_Profile_SaveVersion"', self.source)
-        self.assertIn("CurrentSaveVersion = 2", self.source)
+        self.assertIn("CurrentSaveVersion = 3", self.source)
+        self.assertIn("LastRacePositionKey", self.source)
+        self.assertIn("LastRaceCashRewardKey", self.source)
+        self.assertIn("LastRaceReputationRewardKey", self.source)
 
     def test_legacy_profile_is_loaded_before_migration_save(self):
         self.assertIn("storedSaveVersion = Mathf.Max(0, PlayerPrefs.GetInt(SaveVersionKey, 0))", self.source)
