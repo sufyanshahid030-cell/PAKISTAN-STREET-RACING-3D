@@ -111,3 +111,14 @@ def test_city_shopfronts_have_windows_shutters_awning_and_safe_trigger():
                   "shopRange.isTrigger = true"):
         assert token in builder
     assert "private static void BuildShopFront" in builder
+
+def test_fuel_pumps_have_display_nozzle_hose_and_shared_color_materials():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    for token in ("BuildFuelDispenserDetails(pump.transform)",
+                  "Fuel Display Glass", "Fuel Display Bezel",
+                  "Fuel Grade Button Panel", "Fuel Nozzle Handle",
+                  "Fuel Hose Vertical", "PSR Fuel Display Glass",
+                  "PSR Fuel Hose Rubber", "ColorMaterials",
+                  "ColorMaterials.TryGetValue", "renderer.sharedMaterial = material"):
+        assert token in builder
+    assert "Object.DestroyImmediate(collider)" in builder
