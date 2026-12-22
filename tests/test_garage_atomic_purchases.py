@@ -112,6 +112,33 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertIn("NEXT WINDOW TINT", scene)
         self.assertIn("NEXT UNDERGLOW", scene)
 
+    def test_exhaust_and_body_kit_profiles_are_saved_and_applied_per_vehicle(self):
+        visual = (ROOT / "Assets/Scripts/Garage/ProceduralCarVisual.cs").read_text(encoding="utf-8")
+        hud = (ROOT / "Assets/Scripts/Garage/GarageHUD.cs").read_text(encoding="utf-8")
+        scene = (ROOT / "Assets/Editor/PrototypeSceneBuilder.cs").read_text(encoding="utf-8")
+        self.assertIn("ExhaustPrefix", self.selection)
+        self.assertIn("BodyKitPrefix", self.selection)
+        self.assertIn("SelectExhaustStyle(int index)", self.selection)
+        self.assertIn("SelectBodyKitStyle(int index)", self.selection)
+        self.assertIn("selectedExhaustStyle = Mathf.Clamp(PlayerPrefs.GetInt(ExhaustPrefix + id, 0), 0, 4)", self.selection)
+        self.assertIn("selectedBodyKitStyle = Mathf.Clamp(PlayerPrefs.GetInt(BodyKitPrefix + id, 0), 0, 4)", self.selection)
+        self.assertIn("SetExhaustStyle(int style)", visual)
+        self.assertIn("SetBodyKitStyle(int style)", visual)
+        self.assertIn("NextExhaust()", hud)
+        self.assertIn("NextBodyKit()", hud)
+        self.assertIn("NEXT EXHAUST", scene)
+        self.assertIn("NEXT BODY KIT", scene)
+        self.assertIn("ApplyExhaustStyle();", self.selection)
+        self.assertIn("ApplyBodyKitStyle();", self.selection)
+
+    def test_neon_underglow_has_pulsing_emission_without_light_objects(self):
+        visual = (ROOT / "Assets/Scripts/Garage/ProceduralCarVisual.cs").read_text(encoding="utf-8")
+        self.assertIn("neonPulsePhase", visual)
+        self.assertIn("Mathf.Sin(neonPulsePhase)", visual)
+        self.assertIn("SetUnderglow(Color glow)", visual)
+        self.assertIn("underglowRenderers", visual)
+        self.assertNotIn('AddComponent<Light>()', visual)
+
     def test_garage_controls_are_inside_mobile_scroll_view(self):
         scene = (ROOT / "Assets/Editor/PrototypeSceneBuilder.cs").read_text(encoding="utf-8")
         self.assertIn('typeof(ScrollRect)', scene)
