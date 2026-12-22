@@ -16,7 +16,11 @@ namespace PakistanStreetRacing
         private GameObject pooledPrefab;
         private bool hasStarted;
 
-        private void Awake()
+        private void Awake() { NormalizeSettings(); }
+
+        private void OnValidate() { NormalizeSettings(); }
+
+        private void NormalizeSettings()
         {
             vehicleCount = Mathf.Clamp(vehicleCount, 1, 32);
             spawnSpacing = float.IsNaN(spawnSpacing) || float.IsInfinity(spawnSpacing)
@@ -49,7 +53,7 @@ namespace PakistanStreetRacing
                 DiscardPool();
                 pooledPrefab = vehiclePrefab;
             }
-            vehicleCount = Mathf.Clamp(vehicleCount, 1, 32);
+            NormalizeSettings();
             for (int i = 0; i < vehicleCount; i++)
             {
                 Transform start = route[i % route.Length];
@@ -90,9 +94,8 @@ namespace PakistanStreetRacing
             vehiclePrefab = prefab;
             pooledPrefab = prefab;
             route = waypoints;
-            vehicleCount = Mathf.Clamp(count, 1, 32);
-            spawnSpacing = float.IsNaN(spawnSpacing) || float.IsInfinity(spawnSpacing)
-                ? 18f : Mathf.Clamp(spawnSpacing, 2f, 100f);
+            vehicleCount = count;
+            NormalizeSettings();
             loopRoute = loop;
         }
 
