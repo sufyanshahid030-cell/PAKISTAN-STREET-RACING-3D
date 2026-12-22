@@ -14,6 +14,8 @@ namespace PakistanStreetRacing
         [SerializeField] private string seriesId = "national";
         [SerializeField] private PlayerProgression progression;
         private int[] eventPoints;
+        private int[] eventPositions;
+        private float[] eventTimes;
         private bool[] eventRecorded;
         private int currentEvent;
         private int runNumber;
@@ -41,6 +43,8 @@ namespace PakistanStreetRacing
                 {
                     if (i > 0) summary.Append("  ");
                     summary.Append("E").Append(i + 1).Append(":").Append(eventPoints[i]).Append("pt");
+                    if (eventPositions != null && eventPositions[i] > 0)
+                        summary.Append(" P").Append(eventPositions[i]).Append(" ").Append(RaceSessionManager.FormatTime(eventTimes[i]));
                 }
                 return summary.ToString();
             }
@@ -107,11 +111,16 @@ namespace PakistanStreetRacing
             runNumber = Mathf.Max(1, PlayerPrefs.GetInt(Key("Run"), 1));
             EventsCompleted = Mathf.Clamp(PlayerPrefs.GetInt(Key("Completed"), 0), 0, eventsRequired);
             eventPoints = new int[eventsRequired];
+            eventPositions = new int[eventsRequired];
+            eventTimes = new float[eventsRequired];
             eventRecorded = new bool[eventsRequired];
             TotalPoints = 0;
             for (int i = 0; i < EventsCompleted; i++)
             {
                 eventPoints[i] = Mathf.Clamp(PlayerPrefs.GetInt(Key("Points_" + i), 0), 0, PositionPoints[0]);
+                eventPositions[i] = Mathf.Clamp(PlayerPrefs.GetInt(Key("Position_" + i), 0), 0, 100);
+                float savedTime = PlayerPrefs.GetFloat(Key("Time_" + i), 0f);
+                eventTimes[i] = float.IsNaN(savedTime) || float.IsInfinity(savedTime) ? 0f : Mathf.Clamp(savedTime, 0f, 599999f);
                 eventRecorded[i] = true;
                 TotalPoints += eventPoints[i];
             }
@@ -125,6 +134,8 @@ namespace PakistanStreetRacing
             NormalizeSettings();
             runNumber = Mathf.Max(0, PlayerPrefs.GetInt(Key("Run"), 0)) + 1;
             eventPoints = new int[eventsRequired];
+            eventPositions = new int[eventsRequired];
+            eventTimes = new float[eventsRequired];
             eventRecorded = new bool[eventsRequired];
             EventsCompleted = 0;
             TotalPoints = 0;
@@ -143,6 +154,12 @@ namespace PakistanStreetRacing
             if (eventPoints != null)
                 for (int i = 0; i < eventPoints.Length; i++)
                     PlayerPrefs.SetInt(Key("Points_" + i), eventPoints[i]);
+            if (eventPositions != null && eventTimes != null)
+                for (int i = 0; i < eventPositions.Length; i++)
+                {
+                    PlayerPrefs.SetInt(Key("Position_" + i), eventPositions[i]);
+                    PlayerPrefs.SetFloat(Key("Time_" + i), eventTimes[i]);
+                }
             PlayerPrefs.Save();
         }
 
@@ -156,7 +173,7 @@ namespace PakistanStreetRacing
             SaveSeries();
         }
 
-        public bool RecordEventResult(int finishingPosition, bool finishedRace)
+        public bool RecordEventResult(int finishingPosition, bool finishedRace, float elapsedSeconds = 0f)
         {
             if (IsComplete || eventRecorded == null || currentEvent < 0 || currentEvent >= eventRecorded.Length ||
                 eventRecorded[currentEvent]) return false;
@@ -164,6 +181,9 @@ namespace PakistanStreetRacing
                 ? (finishingPosition <= PositionPoints.Length ? PositionPoints[finishingPosition - 1] : 0)
                 : 0;
             eventPoints[currentEvent] = points;
+            eventPositions[currentEvent] = finishedRace ? Mathf.Clamp(finishingPosition, 1, 100) : 0;
+            eventTimes[currentEvent] = float.IsNaN(elapsedSeconds) || float.IsInfinity(elapsedSeconds)
+                ? 0f : Mathf.Clamp(elapsedSeconds, 0f, 599999f);
             eventRecorded[currentEvent] = true;
             TotalPoints += points;
             EventsCompleted++;
@@ -178,6 +198,9 @@ namespace PakistanStreetRacing
             TryApplyCompletionReward();
             return true;
         }
+
+        public int GetEventPosition(int eventIndex) => eventPositions == null || eventIndex < 0 || eventIndex >= eventPositions.Length ? 0 : eventPositions[eventIndex];
+        public float GetEventTime(int eventIndex) => eventTimes == null || eventIndex < 0 || eventIndex >= eventTimes.Length ? 0f : eventTimes[eventIndex];
 
         public int GetEventPoints(int eventIndex)
         {
