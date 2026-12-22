@@ -124,6 +124,8 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertIn("selectedBodyKitStyle = Mathf.Clamp(PlayerPrefs.GetInt(BodyKitPrefix + id, 0), 0, 4)", self.selection)
         self.assertIn("SetExhaustStyle(int style)", visual)
         self.assertIn("SetBodyKitStyle(int style)", visual)
+        self.assertIn("bodyKitPaintParts", visual)
+        self.assertIn("SetRendererColor(bodyKitPaintParts[i], paint)", visual)
         self.assertIn("NextExhaust()", hud)
         self.assertIn("NextBodyKit()", hud)
         self.assertIn("NEXT EXHAUST", scene)
