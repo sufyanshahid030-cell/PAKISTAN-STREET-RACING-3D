@@ -58,3 +58,14 @@ def test_mobile_hud_and_city_generator_wire_roadside_services():
     assert "BuildPetrolStations(city)" in roadside_builder
     assert "BuildPoliceCheckpoint(city)" in roadside_builder
     assert "AddComponent<RoadsideInteractionHUD>()" in prototype
+
+
+def test_city_services_are_generated_once_and_placed_off_the_main_junction():
+    city_builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
+    service_builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    assert city_builder.count("PakistanRoadsideServiceBuilder.BuildCity(city);") == 1
+    assert "city.worldSize * 0.36f" in service_builder
+    assert "city.worldSize * 0.24f" in service_builder
+    assert "roadEdge + 18f" in service_builder
+    assert "Fuel Station Forecourt" in service_builder
+    assert "city.roadWidth * 1.45f" in service_builder
