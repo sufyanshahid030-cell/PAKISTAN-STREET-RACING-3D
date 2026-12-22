@@ -151,7 +151,13 @@ if "switcher" in src:
         errors.append("camera switcher must keep the active camera AudioListener synchronized")
 
 
+for key in ("vehicle", "nitro", "follow"):
+    if key in src and "private void Awake()\n        private void OnValidate()" in src[key]:
+        errors.append(f"{key} contains a malformed empty Awake declaration before OnValidate")
+
 for key, signature, required in (
+    ("vehicle", "private void Awake()", ("body = GetComponent<Rigidbody>()", "body.interpolation = RigidbodyInterpolation.Interpolate", "CollisionDetectionMode.ContinuousDynamic")),
+    ("nitro", "private void Awake()", ("body = GetComponent<Rigidbody>()", "vehicle = GetComponent<ArcadeVehicleController>()")),
     ("vehicle", "private void OnValidate()", ("acceleration = SafeRange(", "maxSpeedKph = SafeRange(", "rollingResistance = SafeRange(")),
     ("nitro", "private void OnValidate()", ("boostForce = SafeFinite(", "capacitySeconds = SafeFinite(", "minimumSpeedKph = SafeFinite(")),
     ("follow", "private void OnValidate()", ("localOffset = new Vector3(", "positionSmooth = SafeFinite(", "collisionRadius = SafeFinite(")),
