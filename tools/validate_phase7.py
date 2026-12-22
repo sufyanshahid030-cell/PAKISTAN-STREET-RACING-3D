@@ -46,6 +46,8 @@ if "career_controller" in src and "progression.CompleteCareerEvent();" not in sr
     errors.append("career event completion must advance progression")
 if "story_controller" in src and "progression.AwardDrift(chapter.cashReward, chapter.reputationReward);" not in src["story_controller"]:
     errors.append("story reward application missing")
+if "parking_controller" in src and "RewardClaimedKey" in src["parking_controller"]:
+    errors.append("parking rewards must not be globally locked after the first lifetime completion")
 
 if errors:
     print("\\n".join("ERROR: " + item for item in errors))
