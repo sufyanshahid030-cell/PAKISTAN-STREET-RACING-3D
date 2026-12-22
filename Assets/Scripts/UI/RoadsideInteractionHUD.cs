@@ -9,6 +9,8 @@ namespace PakistanStreetRacing
         private RoadsideShop nearbyShop;
         private TrafficPoliceCheckpoint nearbyCheckpoint;
         private TollPlaza nearbyToll;
+        private HospitalFacility nearbyHospital;
+        private PoliceStationFacility nearbyPoliceStation;
         private PlayerProgression progression;
         private PlayerRoadsideInventory inventory;
         private string feedback = "";
@@ -29,6 +31,10 @@ namespace PakistanStreetRacing
             if (checkpoint != null) nearbyCheckpoint = checkpoint;
             TollPlaza toll = other.GetComponentInParent<TollPlaza>();
             if (toll != null) nearbyToll = toll;
+            HospitalFacility hospital = other.GetComponentInParent<HospitalFacility>();
+            if (hospital != null) nearbyHospital = hospital;
+            PoliceStationFacility stationFacility = other.GetComponentInParent<PoliceStationFacility>();
+            if (stationFacility != null) nearbyPoliceStation = stationFacility;
         }
 
         private void OnTriggerExit(Collider other)
@@ -41,19 +47,41 @@ namespace PakistanStreetRacing
             if (checkpoint != null && checkpoint == nearbyCheckpoint) nearbyCheckpoint = null;
             TollPlaza toll = other.GetComponentInParent<TollPlaza>();
             if (toll != null && toll == nearbyToll) nearbyToll = null;
-            if (nearbyStation == null && nearbyShop == null && nearbyCheckpoint == null && nearbyToll == null) feedback = "";
+            HospitalFacility hospital = other.GetComponentInParent<HospitalFacility>();
+            if (hospital != null && hospital == nearbyHospital) nearbyHospital = null;
+            PoliceStationFacility stationFacility = other.GetComponentInParent<PoliceStationFacility>();
+            if (stationFacility != null && stationFacility == nearbyPoliceStation) nearbyPoliceStation = null;
+            if (nearbyStation == null && nearbyShop == null && nearbyCheckpoint == null && nearbyToll == null &&
+                nearbyHospital == null && nearbyPoliceStation == null) feedback = "";
         }
 
         private void OnGUI()
         {
-            if (nearbyStation == null && nearbyShop == null && nearbyCheckpoint == null && nearbyToll == null) return;
+            if (nearbyStation == null && nearbyShop == null && nearbyCheckpoint == null && nearbyToll == null &&
+                nearbyHospital == null && nearbyPoliceStation == null) return;
             float width = Mathf.Min(340f, Screen.width * 0.42f);
             float x = Screen.width - width - 18f;
             float y = Screen.height * 0.34f;
-            GUI.Box(new Rect(x, y, width, 270f), "ROADSIDE SERVICES");
-            GUILayout.BeginArea(new Rect(x + 10f, y + 28f, width - 20f, 234f));
+            GUI.Box(new Rect(x, y, width, 390f), "ROADSIDE / EMERGENCY SERVICES");
+            GUILayout.BeginArea(new Rect(x + 10f, y + 28f, width - 20f, 354f));
             if (nearbyCheckpoint != null) GUILayout.Label(nearbyCheckpoint.Status);
             if (nearbyToll != null) GUILayout.Label(nearbyToll.PlazaName + " | " + nearbyToll.Status + " | Rs " + nearbyToll.TollFee);
+            if (nearbyPoliceStation != null)
+            {
+                GUILayout.Label(nearbyPoliceStation.StationName + " | " + nearbyPoliceStation.Status);
+                if (GUILayout.Button("RELEASE FROM POLICE STATION", GUILayout.Height(36f)))
+                    feedback = nearbyPoliceStation.ReleasePlayer() ? "Released - drive safely" : "No pending arrest at this station";
+            }
+            if (nearbyHospital != null)
+            {
+                GUILayout.Label(nearbyHospital.HospitalName + " | " + nearbyHospital.Status);
+                if (GUILayout.Button("DOCTOR CHECKUP", GUILayout.Height(32f)))
+                    feedback = nearbyHospital.Checkup() ? "Checkup complete - treatment advised" : "No injury detected";
+                if (GUILayout.Button("EMERGENCY TREATMENT", GUILayout.Height(32f)))
+                    feedback = nearbyHospital.Treat() ? "Treatment complete - health restored" : "Treatment not required";
+                if (GUILayout.Button("SURGERY / OPERATION", GUILayout.Height(32f)))
+                    feedback = nearbyHospital.Surgery() ? "Operation successful - recovery started" : "Surgery not required";
+            }
             if (nearbyStation != null)
             {
                 GUILayout.Label(nearbyStation.StationName + " - Rs " + nearbyStation.PricePerLitre + "/L");
