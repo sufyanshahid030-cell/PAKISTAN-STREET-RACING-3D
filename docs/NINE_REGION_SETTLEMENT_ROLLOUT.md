@@ -165,3 +165,14 @@ The city roadside builder now adds the same emergency-service baseline to every 
 - The prototype player vehicle is wired with the medical profile; the roadside HUD exposes hospital and station interactions.
 
 **Verification limits:** this is newly committed source and regression-test coverage, not yet Unity-compiled or Play Mode/device-tested. Pursuit vehicle movement is currently a prototype follow behaviour rather than a fully traffic-aware police AI fleet; siren audio, officer animations, custody dialogue, ambulance driving, hospital interiors, beds, operating theatre animations and medical staff are not yet complete. Generated facilities are greybox placements, not surveyed real-world locations or exact official station/hospital branches. The government/private distinction is a gameplay category, not a verified directory of every city's hospitals.
+
+
+## Ambulance response and visible hospital interior pass
+
+- The player vehicle now has an emergency medical response controller. When the saved injury profile is not healthy, the player can request an ambulance from the emergency HUD.
+- A generated ambulance with medical markings, wheels, roof beacon and a procedural siren approaches the player. The player must stop before loading into the ambulance.
+- The ambulance then travels to the nearest generated Government or Private hospital and transfers the medical profile into hospital triage. Critical injuries use the surgery path; other injuries receive emergency treatment.
+- Each generated hospital now has an open-front shell, reception counter, emergency ward partitions, patient beds, operating theatre table and theatre lamp. These are visible greybox props, not a finished walkable clinical interior.
+- The ambulance controller is wired into the prototype player vehicle, and the city gameplay contract now requires ambulance dispatch, pickup, transport and hospital triage.
+
+**Verification limits:** source regression checks cover dispatch, pickup, transport, triage and generated interior props. The ambulance follows a direct prototype path, not a road-network route planner; it does not yet navigate traffic, avoid obstacles or use a real ambulance model. The procedural siren and primitive ambulance are placeholders. No doctors, paramedics, patient animations, stretcher transfer, operation animation, hospital room navigation or Unity/device runtime verification is complete. The generated hospitals are city greybox facilities, not verified real-world addresses.
