@@ -66,6 +66,29 @@ namespace PakistanStreetRacing
             ApplyLights();
         }
 
+
+        private Transform FindAuthoredLampAnchor(string label)
+        {
+            string key = label.ToLowerInvariant().Replace("front", "").Replace("rear", "")
+                .Replace("left", "").Replace("right", "").Replace("_", "").Replace("-", "");
+            bool wantsLeft = label.ToLowerInvariant().Contains("left") || label.EndsWith("_L");
+            bool wantsRight = label.ToLowerInvariant().Contains("right") || label.EndsWith("_R");
+            Transform[] children = GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+            {
+                Transform candidate = children[i];
+                if (candidate == transform || candidate.name.EndsWith("_VisibleLens")) continue;
+                string candidateName = candidate.name.ToLowerInvariant().Replace("_", "").Replace("-", "").Replace(" ", "");
+                if (!candidateName.Contains(key)) continue;
+                bool candidateLeft = candidateName.Contains("left") || candidateName.EndsWith("lamp_l") || candidateName.EndsWith("light_l");
+                bool candidateRight = candidateName.Contains("right") || candidateName.EndsWith("lamp_r") || candidateName.EndsWith("light_r");
+                if (wantsLeft && !candidateLeft) continue;
+                if (wantsRight && !candidateRight) continue;
+                return candidate;
+            }
+            return null;
+        }
+
         private Light[] CreatePair(string label, Vector3 offset, LightType type, float intensity, float range, Color color)
         {
             var result = new Light[2];
@@ -79,11 +102,20 @@ namespace PakistanStreetRacing
             for (int i = 0; i < 2; i++)
             {
                 GameObject lamp = new GameObject(label + (i == 0 ? "_L" : "_R"));
-                lamp.transform.SetParent(transform, false);
                 float side = i == 0 ? -1f : 1f;
-                lamp.transform.localPosition = new Vector3(offset.x * side * bounds.extents.x,
-                    Mathf.Max(0.15f, bounds.extents.y * offset.y * 2f),
-                    offset.z * bounds.extents.z);
+                Transform authoredAnchor = FindAuthoredLampAnchor(label + (i == 0 ? "Left" : "Right"));
+                if (authoredAnchor != null)
+                {
+                    lamp.transform.SetParent(authoredAnchor, false);
+                    lamp.transform.localPosition = Vector3.zero;
+                }
+                else
+                {
+                    lamp.transform.SetParent(transform, false);
+                    lamp.transform.localPosition = new Vector3(offset.x * side * bounds.extents.x,
+                        Mathf.Max(0.15f, bounds.extents.y * offset.y * 2f),
+                        offset.z * bounds.extents.z);
+                }
                 lamp.transform.localRotation = type == LightType.Spot && offset.z > 0f
                     ? Quaternion.Euler(4f, 0f, 0f) : Quaternion.identity;
                 Light light = lamp.AddComponent<Light>();
@@ -111,9 +143,18 @@ namespace PakistanStreetRacing
                 for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
             }
             GameObject lamp = new GameObject(label);
-            lamp.transform.SetParent(transform, false);
-            lamp.transform.localPosition = new Vector3(side * bounds.extents.x,
-                Mathf.Max(0.15f, bounds.extents.y * 0.6f), forward * bounds.extents.z);
+            Transform authoredAnchor = FindAuthoredLampAnchor(label);
+            if (authoredAnchor != null)
+            {
+                lamp.transform.SetParent(authoredAnchor, false);
+                lamp.transform.localPosition = Vector3.zero;
+            }
+            else
+            {
+                lamp.transform.SetParent(transform, false);
+                lamp.transform.localPosition = new Vector3(side * bounds.extents.x,
+                    Mathf.Max(0.15f, bounds.extents.y * 0.6f), forward * bounds.extents.z);
+            }
             Light light = lamp.AddComponent<Light>();
             light.type = type;
             light.color = color;
