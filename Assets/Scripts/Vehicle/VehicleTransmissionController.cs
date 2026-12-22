@@ -54,6 +54,7 @@ namespace PakistanStreetRacing
         private void Update()
         {
             if (vehicle == null) return;
+            if (engine == null) engine = GetComponent<VehicleEngineController>();
             if (engine != null && !engine.CanDrive)
             {
                 engineRpm = engine.IsStarting ? 260f : 0f;
