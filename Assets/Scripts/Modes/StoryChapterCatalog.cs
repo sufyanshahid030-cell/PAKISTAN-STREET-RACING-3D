@@ -50,6 +50,13 @@ namespace PakistanStreetRacing
             return Chapters[Math.Max(0, Math.Min(Chapters.Length - 1, index))];
         }
 
+        private static bool IsSupportedEventType(string eventType)
+        {
+            return eventType == "Street Race" || eventType == "Circuit" || eventType == "Time Trial" ||
+                eventType == "Drag" || eventType == "Driving Challenge" || eventType == "Championship" ||
+                eventType == "Drift" || eventType == "Parking" || eventType == "Police Chase";
+        }
+
         public static bool ValidateCatalog(out string error)
         {
             if (Chapters == null || Chapters.Length != 8) { error = "Expected exactly eight story chapters."; return false; }
@@ -60,7 +67,7 @@ namespace PakistanStreetRacing
                     string.IsNullOrEmpty(chapter.title) || string.IsNullOrEmpty(chapter.district) ||
                     string.IsNullOrEmpty(chapter.objective) || string.IsNullOrEmpty(chapter.rivalName) ||
                     string.IsNullOrEmpty(chapter.introLine) || string.IsNullOrEmpty(chapter.outroLine) ||
-                    string.IsNullOrEmpty(chapter.eventType) || chapter.cashReward < 0 || chapter.reputationReward < 0)
+                    !IsSupportedEventType(chapter.eventType) || chapter.cashReward < 0 || chapter.reputationReward < 0)
                 { error = "Story chapter " + (i + 1) + " has incomplete or invalid mission data."; return false; }
             }
             error = null;
