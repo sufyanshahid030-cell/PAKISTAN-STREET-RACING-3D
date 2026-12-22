@@ -57,8 +57,11 @@ namespace PakistanStreetRacing
             CharacterController characterCollider = human.AddComponent<CharacterController>();
             characterCollider.height = 1.75f; characterCollider.radius = 0.32f; characterCollider.center = new Vector3(0f, 0.88f, 0f);
             BuildHuman(human.transform);
+            PlayerMedicalProfile humanMedical = human.AddComponent<PlayerMedicalProfile>();
             onFoot = human.AddComponent<PlayerOnFootController>();
             onFoot.Configure(garage, this);
+            PlayerOnFootServiceHUD serviceHud = human.AddComponent<PlayerOnFootServiceHUD>();
+            serviceHud.Configure(GetComponent<PlayerProgression>(), humanMedical);
             SetVehicleVisible(false);
             vehicle.enabled = false;
             if (mobileInput != null) mobileInput.enabled = false;
