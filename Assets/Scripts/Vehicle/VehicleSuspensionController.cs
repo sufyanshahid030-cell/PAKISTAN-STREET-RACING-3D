@@ -50,9 +50,10 @@ namespace PakistanStreetRacing
         private void FixedUpdate()
         {
             if (body == null || body.isKinematic) return;
-            Vector3[] anchors = { frontLeftAnchor, frontRightAnchor, rearLeftAnchor, rearRightAnchor };
-            for (int i = 0; i < anchors.Length; i++)
-                SampleAndApply(i, anchors[i]);
+            SampleAndApply(0, frontLeftAnchor);
+            SampleAndApply(1, frontRightAnchor);
+            SampleAndApply(2, rearLeftAnchor);
+            SampleAndApply(3, rearRightAnchor);
 
             ApplyAntiRoll(0, 1);
             ApplyAntiRoll(2, 3);
