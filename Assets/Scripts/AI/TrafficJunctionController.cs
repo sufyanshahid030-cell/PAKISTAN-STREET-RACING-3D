@@ -13,9 +13,11 @@ namespace PakistanStreetRacing
     {
         private readonly List<WaypointAIDriver> waiting = new List<WaypointAIDriver>();
         private readonly Dictionary<WaypointAIDriver, int> overlapCounts = new Dictionary<WaypointAIDriver, int>();
+        private readonly Dictionary<WaypointAIDriver, float> waitStartedAt = new Dictionary<WaypointAIDriver, float>();
         private readonly List<WaypointAIDriver> staleDrivers = new List<WaypointAIDriver>();
         private WaypointAIDriver activeVehicle;
         [SerializeField, Min(0f)] private float priorityClaimWindow = 0.18f;
+        [SerializeField, Min(0f)] private float priorityAgingPerSecond = 0.35f;
         private float claimTimer;
 
         public int WaitingCount => waiting.Count;
@@ -25,6 +27,8 @@ namespace PakistanStreetRacing
         {
             priorityClaimWindow = float.IsNaN(priorityClaimWindow) || float.IsInfinity(priorityClaimWindow)
                 ? 0.18f : Mathf.Clamp(priorityClaimWindow, 0f, 2f);
+            priorityAgingPerSecond = float.IsNaN(priorityAgingPerSecond) || float.IsInfinity(priorityAgingPerSecond)
+                ? 0.35f : Mathf.Clamp(priorityAgingPerSecond, 0f, 5f);
             Collider zone = GetComponent<Collider>();
             if (zone != null) zone.isTrigger = true;
         }
@@ -33,6 +37,8 @@ namespace PakistanStreetRacing
         {
             priorityClaimWindow = float.IsNaN(priorityClaimWindow) || float.IsInfinity(priorityClaimWindow)
                 ? 0.18f : Mathf.Clamp(priorityClaimWindow, 0f, 2f);
+            priorityAgingPerSecond = float.IsNaN(priorityAgingPerSecond) || float.IsInfinity(priorityAgingPerSecond)
+                ? 0.35f : Mathf.Clamp(priorityAgingPerSecond, 0f, 5f);
         }
 
         private void Update()
@@ -55,6 +61,7 @@ namespace PakistanStreetRacing
                     {
                         waiting[i].SetJunctionPermission(true);
                         overlapCounts.Remove(waiting[i]);
+                        waitStartedAt.Remove(waiting[i]);
                     }
                     waiting.RemoveAt(i);
                 }
@@ -67,7 +74,11 @@ namespace PakistanStreetRacing
                 WaypointAIDriver driver = entry.Key;
                 if (driver == null || !driver.isActiveAndEnabled) staleDrivers.Add(driver);
             }
-            for (int i = 0; i < staleDrivers.Count; i++) overlapCounts.Remove(staleDrivers[i]);
+            for (int i = 0; i < staleDrivers.Count; i++)
+            {
+                overlapCounts.Remove(staleDrivers[i]);
+                waitStartedAt.Remove(staleDrivers[i]);
+            }
             staleDrivers.Clear();
 
             if (activeVehicle == null && waiting.Count > 0)
@@ -90,6 +101,7 @@ namespace PakistanStreetRacing
             if (!waiting.Contains(driver))
             {
                 waiting.Add(driver);
+                waitStartedAt[driver] = Time.time;
                 driver.SetJunctionPermission(false);
                 if (activeVehicle == null && waiting.Count == 1)
                     claimTimer = priorityClaimWindow;
@@ -110,6 +122,7 @@ namespace PakistanStreetRacing
                 return;
             }
             overlapCounts.Remove(driver);
+            waitStartedAt.Remove(driver);
 
             if (driver == activeVehicle)
             {
@@ -129,14 +142,17 @@ namespace PakistanStreetRacing
         private void PromoteNext()
         {
             int bestIndex = -1;
-            int bestPriority = int.MinValue;
+            float bestPriority = float.NegativeInfinity;
             for (int i = 0; i < waiting.Count; i++)
             {
                 WaypointAIDriver candidate = waiting[i];
                 if (candidate == null) continue;
-                if (candidate.JunctionPriority > bestPriority)
+                float arrivedAt;
+                if (!waitStartedAt.TryGetValue(candidate, out arrivedAt)) arrivedAt = Time.time;
+                float effectivePriority = candidate.JunctionPriority + Mathf.Max(0f, Time.time - arrivedAt) * priorityAgingPerSecond;
+                if (effectivePriority > bestPriority)
                 {
-                    bestPriority = candidate.JunctionPriority;
+                    bestPriority = effectivePriority;
                     bestIndex = i;
                 }
             }
@@ -144,6 +160,7 @@ namespace PakistanStreetRacing
             if (bestIndex < 0) return;
             activeVehicle = waiting[bestIndex];
             waiting.RemoveAt(bestIndex);
+            waitStartedAt.Remove(activeVehicle);
             claimTimer = 0f;
             activeVehicle.SetJunctionPermission(true);
         }
@@ -156,6 +173,7 @@ namespace PakistanStreetRacing
                 if (waiting[i] != null) waiting[i].SetJunctionPermission(true);
             waiting.Clear();
             overlapCounts.Clear();
+            waitStartedAt.Clear();
             claimTimer = 0f;
         }
     }
