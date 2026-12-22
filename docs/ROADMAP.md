@@ -30,7 +30,7 @@
 - [x] Source: unlocked chapter is reconciled to the next career event on load/save and advances when the previous chapter's event sequence is complete.
 - [x] Source: race-finish reward grants cash and reputation once per completed race.
 - [x] Source: 24 sequential Pakistan career events across eight chapters, with districts and escalating cash/reputation rewards.
-- [x] Source: career/story controllers fail safely when catalog data is invalid; career HUD handles unavailable event data without dereferencing null.
+- [x] Source: career/story controllers and both HUDs fail safely when catalog data is invalid, without dereferencing missing event/chapter data.
 - [x] Source: race completion advances the next career event and persists chapter progress.
 - [ ] Career event selection graph, save migration and reward balancing.
 - [x] Source: ordered checkpoint validation and timed finish for a single test race.
