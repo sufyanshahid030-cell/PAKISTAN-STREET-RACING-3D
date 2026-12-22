@@ -9,6 +9,9 @@ namespace PakistanStreetRacing
     public sealed class VehicleEngineController : MonoBehaviour
     {
         private const string BatterySavePrefix = "PSR_VehicleBattery_";
+        private const string AlternatorSavePrefix = "PSR_VehicleAlternator_";
+        private const string WiringSavePrefix = "PSR_VehicleWiring_";
+        public const int ElectricalRepairPrice = 1800;
         public const int JumpStartPrice = 1200;
         public const int BatteryReplacementPrice = 4500;
         [SerializeField] private bool startRunningOnSpawn = true;
@@ -22,6 +25,10 @@ namespace PakistanStreetRacing
         [SerializeField, Range(0f, 100f)] private float starterChargeCostPercent = 2.5f;
         [SerializeField, Range(0f, 100f)] private float alternatorChargePerMinute = 0.18f;
         [SerializeField, Range(0f, 100f)] private float minimumStartChargePercent = 8f;
+        [Header("Electrical System")]
+        [SerializeField, Range(0f, 100f)] private float alternatorHealth = 100f;
+        [SerializeField, Range(0f, 100f)] private float wiringHealth = 100f;
+        [SerializeField, Range(0f, 2f)] private float parkedBatteryDrainPerHour = 0.7f;
         private ArcadeVehicleController vehicle;
         private VehicleTransmissionController transmission;
         private FuelTankController fuelTank;
@@ -35,6 +42,10 @@ namespace PakistanStreetRacing
         public bool CanDrive => State == VehicleEngineState.Running;
         public bool IsStarting => State == VehicleEngineState.Starting;
         public float BatteryChargePercent => Mathf.Clamp(batteryChargePercent, 0f, 100f);
+        public float AlternatorHealth => Mathf.Clamp(alternatorHealth, 0f, 100f);
+        public float WiringHealth => Mathf.Clamp(wiringHealth, 0f, 100f);
+        public bool HasElectricalFault => alternatorHealth < 99.5f || wiringHealth < 99.5f;
+        public string ElectricalWarning => alternatorHealth < 20f ? "ALTERNATOR FAULT" : wiringHealth < 35f ? "WIRING FAULT - BATTERY DRAIN" : batteryChargePercent < 20f ? "LOW BATTERY" : "";
         public float StarterChargeCostPercent => Mathf.Max(0f, starterChargeCostPercent);
         public string StatusLabel => State == VehicleEngineState.Running ? "RUNNING" :
             State == VehicleEngineState.Starting ? "CRANKING" :
@@ -55,6 +66,8 @@ namespace PakistanStreetRacing
         {
             ResolveVehicleId();
             batteryChargePercent = Mathf.Clamp(PlayerPrefs.GetFloat(BatterySavePrefix + vehicleId, batteryChargePercent), 0f, 100f);
+            alternatorHealth = Mathf.Clamp(PlayerPrefs.GetFloat(AlternatorSavePrefix + vehicleId, alternatorHealth), 0f, 100f);
+            wiringHealth = Mathf.Clamp(PlayerPrefs.GetFloat(WiringSavePrefix + vehicleId, wiringHealth), 0f, 100f);
             lastSavedBattery = batteryChargePercent;
             if (batteryChargePercent < minimumStartChargePercent && State == VehicleEngineState.Running)
             {
@@ -71,7 +84,9 @@ namespace PakistanStreetRacing
                 if (vehicle != null) vehicle.SetThrottle(0f);
             }
             if (State == VehicleEngineState.Running)
-                batteryChargePercent = Mathf.Clamp(batteryChargePercent + alternatorChargePerMinute * Time.deltaTime / 60f, 0f, 100f);
+                batteryChargePercent = Mathf.Clamp(batteryChargePercent + alternatorChargePerMinute * (alternatorHealth / 100f) * (wiringHealth / 100f) * Time.deltaTime / 60f, 0f, 100f);
+            else
+                batteryChargePercent = Mathf.Max(0f, batteryChargePercent - parkedBatteryDrainPerHour * (1f + (100f - wiringHealth) / 35f) * Time.deltaTime / 3600f);
             if (Mathf.Abs(batteryChargePercent - lastSavedBattery) >= 0.5f) SaveBattery();
             if (State == VehicleEngineState.Starting)
             {
@@ -96,6 +111,32 @@ namespace PakistanStreetRacing
                 stallTimer = 0f;
                 vehicle.SetThrottle(0f);
             }
+        }
+
+        public void ApplyElectricalImpact(float impactSpeedKph)
+        {
+            if (float.IsNaN(impactSpeedKph) || float.IsInfinity(impactSpeedKph) || impactSpeedKph < 42f) return;
+            float damage = Mathf.Clamp((impactSpeedKph - 42f) * 0.12f, 1f, 24f);
+            alternatorHealth = Mathf.Max(0f, alternatorHealth - damage);
+            wiringHealth = Mathf.Max(0f, wiringHealth - damage * 0.65f);
+            SaveElectricalState();
+        }
+
+        public bool TryRepairElectricalSystem(PlayerProgression wallet)
+        {
+            if (wallet == null || !HasElectricalFault || (vehicle != null && vehicle.SpeedKph > 1.5f) ||
+                !wallet.TrySpendCash(ElectricalRepairPrice)) return false;
+            alternatorHealth = 100f;
+            wiringHealth = 100f;
+            SaveElectricalState();
+            return true;
+        }
+
+        private void SaveElectricalState()
+        {
+            PlayerPrefs.SetFloat(AlternatorSavePrefix + vehicleId, AlternatorHealth);
+            PlayerPrefs.SetFloat(WiringSavePrefix + vehicleId, WiringHealth);
+            PlayerPrefs.Save();
         }
 
         public bool StartEngine()
@@ -163,6 +204,8 @@ namespace PakistanStreetRacing
         private void SaveBattery()
         {
             PlayerPrefs.SetFloat(BatterySavePrefix + vehicleId, BatteryChargePercent);
+            PlayerPrefs.SetFloat(AlternatorSavePrefix + vehicleId, AlternatorHealth);
+            PlayerPrefs.SetFloat(WiringSavePrefix + vehicleId, WiringHealth);
             PlayerPrefs.Save();
             lastSavedBattery = batteryChargePercent;
         }
