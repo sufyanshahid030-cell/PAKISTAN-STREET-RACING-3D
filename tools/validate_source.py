@@ -56,6 +56,7 @@ required = [
     "tests/test_settlement_database.py",
     "tests/test_settlement_coverage_audit.py",
     "docs/PAKISTAN_SETTLEMENT_DATA.md",
+    "docs/NINE_REGION_SETTLEMENT_ROLLOUT.md",
     "Assets/Editor/PakistanCityWorldBuilder.cs",
     "Assets/Editor/PrototypeSceneBuilder.cs",
     "Assets/Editor/AndroidBuildSetup.cs",
