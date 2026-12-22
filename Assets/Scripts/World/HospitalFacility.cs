@@ -35,6 +35,15 @@ namespace PakistanStreetRacing
         public bool CanDischarge => patient != null && !IsBusy && patient.IsFullyRecovered;
         public bool CanAcceptAmbulance(PlayerMedicalProfile arrivingPatient) =>
             arrivingPatient != null && !IsBusy && (patient == null || patient == arrivingPatient);
+
+        public bool TransferPatientProfile(PlayerMedicalProfile from, PlayerMedicalProfile to)
+        {
+            if (from == null || to == null || patient != from || IsBusy) return false;
+            patient = to;
+            PlayerProgression transferredWallet = to.GetComponent<PlayerProgression>();
+            if (transferredWallet != null) wallet = transferredWallet;
+            return true;
+        }
         public string HospitalName { get; private set; } = "Pakistan Hospital";
         public HospitalType Type => hospitalType;
         public string Status => patient == null ? "Park and enter hospital area" :
