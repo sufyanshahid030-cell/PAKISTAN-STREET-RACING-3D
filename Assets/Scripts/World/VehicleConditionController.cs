@@ -151,6 +151,16 @@ namespace PakistanStreetRacing
             return true;
         }
 
+        private void OnDisable()
+        {
+            Save();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) Save();
+        }
+
         private void ApplyHandling()
         {
             if (vehicle == null) return;
