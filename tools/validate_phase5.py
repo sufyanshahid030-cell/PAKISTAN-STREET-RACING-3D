@@ -20,7 +20,7 @@ for key, path in targets.items():
         sources[key] = path.read_text(encoding="utf-8")
 
 checks = {
-    "driver": ("GetObstacleDistance", "GetSideClearance", "stuckTimer",
+    "driver": ("ScanForward", "GetSideClearance", "stuckTimer",
                "reverseRecoveryTimer", "SetThrottle(-0.42f)", "ResetForRace",
                "laneChangeDistance", "currentLaneOffset", "targetLaneOffset", "laneChangeCooldownTimer",
                "laneReturnSpeed", "Vector3 laneTarget", "laneShiftSteer", "avoidanceSteer", "junctionPriority",
@@ -85,7 +85,7 @@ if "junction" in sources:
         errors.append("junction exit must wait for the priority-claim window before promoting the next vehicle")
 
 if "driver" in sources:
-    signal_stop = sources["driver"].find("TrafficSignalController signal = GetTrafficSignalAhead();")
+    signal_stop = sources["driver"].find("ScanForward(out signal, out obstacleDistance, out obstacleSteering);")
     recovery = sources["driver"].find("if (reverseRecoveryTimer > 0f)")
     stuck_check = sources["driver"].find("if (moved < 0.08f")
     if signal_stop < 0 or recovery < 0 or stuck_check < 0 or not (signal_stop < recovery < stuck_check):
@@ -93,18 +93,18 @@ if "driver" in sources:
     for token in ("stuckTimer = 0f;", "reverseRecoveryTimer = 0f;", "lastPosition = transform.position;", "vehicle.SetBrake(1f);"):
         if token not in sources["driver"][signal_stop:recovery]:
             errors.append(f"red-light wait must clear recovery state: {token}")
-    if sources["driver"].count("private float GetObstacleDistance") != 1:
-        errors.append("expected one obstacle detection method")
+    if sources["driver"].count("private void ScanForward") != 1:
+        errors.append("expected one shared forward-sensing method")
     for token in ("QueryTriggerInteraction.Ignore", "if (hitCount >= obstacleHits.Length)",
                   "Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward",
-                  "private TrafficSignalController GetTrafficSignalAhead()", "RaycastHit[] hits = obstacleHits",
+                  "private void ScanForward(out TrafficSignalController nearestSignal", "RaycastHit[] hits = obstacleHits",
                   "if (hitCount >= sideHits.Length)",
                   "Physics.SphereCastAll(origin, obstacleDetectionRadius, direction",
                   "hitCollider.GetComponentInParent<TrafficSignalController>()",
                   "hits[i].distance < nearest"):
         if token not in sources["driver"]:
             errors.append(f"AI side-clearance filtering missing: {token}")
-    for token in ("GetTrafficSignalAhead", "signal.RequiresStop",
+    for token in ("ScanForward", "signal.RequiresStop",
                   "hitCollider.GetComponentInParent<TrafficSignalController>()"):
         if token not in sources["driver"]:
             errors.append(f"AI traffic-signal integration missing: {token}")
