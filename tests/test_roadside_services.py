@@ -208,7 +208,7 @@ def test_ambulance_dispatch_pickup_transport_and_hospital_triage():
     prototype = read("Assets/Editor/PrototypeSceneBuilder.cs")
     for token in ("RequestAmbulance()", "SpawnAmbulance()", "CreateSirenClip()",
                   "ReadyForPickup", "LOAD PATIENT - GO TO HOSPITAL",
-                  "MoveAlongRoadPath()", "BuildRoadPath(ambulance.position, destination.transform.position)",
+                  "MoveAlongRoadPath()", "BuildRoadPath(ambulance.position, GetHospitalAccessPoint(destination)),
                   "CompleteHospitalTransfer()", "SetTrafficStop(true)"):
         assert token in ambulance
     assert "ReceiveAmbulance(PlayerMedicalProfile arrivingPatient)" in hospital
@@ -311,7 +311,7 @@ def test_ambulance_uses_connected_road_graph_and_shortest_path():
     assert "int[] previous = new int[count]" in ambulance
     assert "bool[] visited = new bool[count]" in ambulance
     assert "if (distances[endIndex] == float.MaxValue) return false;" in ambulance
-    assert "BuildRoadPath(transform.position, destination.transform.position)" in ambulance
+    assert "BuildRoadPath(GetHospitalAccessPoint(destination), transform.position) in ambulance
     assert "BuildRoadPath(ambulance.position, GetHospitalAccessPoint(destination))" in ambulance
     assert "startIndex == endIndex" in ambulance
     assert "45f * 45f" in ambulance
@@ -371,7 +371,7 @@ def test_ambulance_dispatch_drives_from_hospital_to_player_before_pickup():
     ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
     request = ambulance[ambulance.index("public bool RequestAmbulance()"):
                         ambulance.index("private void SpawnAmbulance()")]
-    assert "BuildRoadPath(candidate.transform.position, transform.position)" in request
+    assert "BuildRoadPath(GetHospitalAccessPoint(candidate), transform.position) in request
     assert "SpawnAmbulance();" in request
     assert "state = ResponseState.Responding" in request
     assert "state = ResponseState.ReadyForPickup" in ambulance
