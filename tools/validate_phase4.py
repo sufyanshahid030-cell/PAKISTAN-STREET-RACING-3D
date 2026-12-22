@@ -17,7 +17,7 @@ if builder_path.is_file():
     source = builder_path.read_text(encoding="utf-8")
     for token in ("920f, 1f, 920f", "Outer Ring North", "Outer Ring South",
                   "Outer Ring East", "Outer Ring West", "districtChunks",
-                  "WorldChunkStreamer", "CreateStreetLamp", "Road Markings"):
+                  "WorldChunkStreamer", "CreateStreetLamp", "Road Markings", "Boulevard West Sidewalk", "Cross Avenue North Sidewalk", "North Zebra Crossing", "West Lane Edge", "AddSurface"):
         if token not in source:
             errors.append(f"world builder missing feature: {token}")
     if source.count("new Vector3(42f, height, 42f)") != 1:
