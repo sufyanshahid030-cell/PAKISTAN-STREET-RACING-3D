@@ -21,6 +21,8 @@ namespace PakistanStreetRacing
         private Rigidbody body;
         private float steerInput, throttleInput, brakeInput;
         private bool handbrake;
+        private bool fuelCutoff;
+        private bool trafficStop;
         // Speed shown to the player and used for steering is ground-plane speed; jumps must not inflate it.
         public float SpeedKph => body == null ? 0f : Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
         public float NormalizedSpeed => Mathf.Clamp01(SpeedKph / Mathf.Max(1f, maxSpeedKph));
@@ -73,6 +75,8 @@ namespace PakistanStreetRacing
         }
         private void FixedUpdate()
         {
+            if (trafficStop) { throttleInput = 0f; brakeInput = 1f; handbrake = false; }
+            if (fuelCutoff) throttleInput = 0f;
             float speedLimit = maxSpeedKph / 3.6f;
             Vector3 planarVelocity = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
             Vector3 planarForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
@@ -142,6 +146,8 @@ namespace PakistanStreetRacing
         public void SetThrottle(float value) => throttleInput = SafeRange(value, 0f, -1f, 1f);
         public void SetBrake(float value) => brakeInput = SafeRange(value, 0f, 0f, 1f);
         public void SetHandbrake(bool pressed) => handbrake = pressed;
+        public void SetFuelCutoff(bool enabled) => fuelCutoff = enabled;
+        public void SetTrafficStop(bool enabled) { trafficStop = enabled; if (enabled) { throttleInput = 0f; brakeInput = 1f; } else { brakeInput = 0f; } }
         public void ClearInputs() { steerInput = 0f; throttleInput = 0f; brakeInput = 0f; handbrake = false; }
     }
 }
