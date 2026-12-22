@@ -597,6 +597,16 @@ def test_police_station_can_renew_missing_vehicle_documents_for_fee():
     assert "RENEW ALL VEHICLE DOCUMENTS - Rs 7200" in hud
     assert "documents.TryPurchaseMissingDocuments(progression)" in hud
 
+
+def test_police_escort_arrival_registers_arrest_with_station_directly():
+    pursuit = read("Assets/Scripts/World/PolicePursuitController.cs")
+    station = read("Assets/Scripts/World/PoliceStationFacility.cs")
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    assert "destination.GetComponentInParent<PoliceStationFacility>()" in pursuit
+    assert "facility.RegisterArrest(this)" in pursuit
+    assert "public void RegisterArrest(PolicePursuitController arrestedPursuit)" in station
+    assert "arrival.transform.SetParent(station.transform, true)" in builder
+
 class RoadsideServiceRegressionTests(unittest.TestCase):
     def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
         test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
@@ -747,4 +757,7 @@ class RoadsideServiceRegressionTests(unittest.TestCase):
 
     def test_source_50_police_station_renews_missing_vehicle_documents(self):
         test_police_station_can_renew_missing_vehicle_documents_for_fee()
+
+    def test_source_51_station_registers_completed_police_escort(self):
+        test_police_escort_arrival_registers_arrest_with_station_directly()
 
