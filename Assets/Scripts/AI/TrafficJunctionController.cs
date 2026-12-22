@@ -32,6 +32,9 @@ namespace PakistanStreetRacing
         {
             if (activeVehicle != null && !activeVehicle.isActiveAndEnabled)
             {
+                // A pooled/temporarily disabled car must not retain a stop
+                // permission when it is enabled again outside this junction.
+                activeVehicle.SetJunctionPermission(true);
                 overlapCounts.Remove(activeVehicle);
                 activeVehicle = null;
                 claimTimer = priorityClaimWindow;
@@ -41,7 +44,11 @@ namespace PakistanStreetRacing
             {
                 if (waiting[i] == null || !waiting[i].isActiveAndEnabled)
                 {
-                    if (waiting[i] != null) overlapCounts.Remove(waiting[i]);
+                    if (waiting[i] != null)
+                    {
+                        waiting[i].SetJunctionPermission(true);
+                        overlapCounts.Remove(waiting[i]);
+                    }
                     waiting.RemoveAt(i);
                 }
             }
