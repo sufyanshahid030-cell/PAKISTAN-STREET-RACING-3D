@@ -33,7 +33,7 @@ namespace PakistanStreetRacing
         {
             if (currentLitres <= 0f) { ApplyEngineState(); return; }
             float distanceKm = body.velocity.magnitude * Time.fixedDeltaTime / 1000f;
-            float movingUse = distanceKm * Mathf.Max(0f, litresPer100Km) * 100f;
+            float movingUse = distanceKm * Mathf.Max(0f, litresPer100Km) / 100f;
             float idleUse = Mathf.Abs(vehicle != null ? vehicle.SpeedKph : 0f) < 1f
                 ? Mathf.Max(0f, idleLitresPerMinute) * Time.fixedDeltaTime / 60f : 0f;
             float next = Mathf.Max(0f, currentLitres - movingUse - idleUse);
