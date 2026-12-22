@@ -8,6 +8,7 @@ namespace PakistanStreetRacing
         [SerializeField] private GarageSelection garage;
         [SerializeField] private Text vehicleText;
         [SerializeField] private Text paintText;
+        [SerializeField] private Text wheelFinishText;
         [SerializeField] private Text cashText;
         [SerializeField] private Button buyButton;
         [SerializeField] private Text upgradeText;
@@ -57,6 +58,9 @@ namespace PakistanStreetRacing
         public void NextVehicle() { if (garage != null) garage.SelectNextVehicle(); }
         public void PreviousVehicle() { if (garage != null) garage.SelectPreviousVehicle(); }
         public void NextPaint() { if (garage != null) garage.SelectPaint(garage.SelectedPaintIndex + 1); }
+        public void NextWheelFinish() { if (garage != null) garage.SelectWheelFinish(garage.SelectedWheelFinishIndex + 1); }
+
+        public void BindWheelFinishText(Text label) { wheelFinishText = label; Refresh(); }
 
         public void BuySelected()
         {
@@ -88,6 +92,7 @@ namespace PakistanStreetRacing
             if (vehicleText != null)
                 vehicleText.text = data.displayName + " | " + data.className + " | " + (garage.SelectedVehicleIndex + 1) + "/" + GarageCatalog.VehicleCount + (owned ? " | OWNED" : " | LOCKED Rs " + data.unlockCost);
             if (paintText != null) paintText.text = "PAINT " + (garage.SelectedPaintIndex + 1) + "/20";
+            if (wheelFinishText != null) wheelFinishText.text = "RIMS " + GarageCatalog.WheelFinishNames[garage.SelectedWheelFinishIndex];
             if (cashText != null) cashText.text = "CASH Rs " + garage.Cash;
             if (buyButton != null)
             {
