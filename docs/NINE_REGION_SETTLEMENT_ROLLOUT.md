@@ -288,3 +288,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - If the wallet cannot cover the fine, the case remains outstanding and the station refuses release until the player can pay the full amount.
 - Station UI/status now receives the actual refusal reason instead of reporting a false successful release. The release path only clears the arrest and resets checkpoints after settlement succeeds.
 - Regression coverage checks both the pursuit fine gate and the station release guard.
+
+
+## Police station staffing visual pass
+
+- Each generated Punjab Police, Traffic Police and Elite/Commando station now receives visible reception, duty and constable/commando staff figures in its open-front interior.
+- Figures are static procedural placeholders using shared character-part generation; they are not rigged, animated, voiced or AI-driven officers.
