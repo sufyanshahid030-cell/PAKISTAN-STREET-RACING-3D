@@ -85,7 +85,7 @@ if weather_path.is_file():
 day_night_path = root / "Assets/Scripts/World/DayNightCycle.cs"
 if day_night_path.is_file():
     day_night = day_night_path.read_text(encoding="utf-8")
-    for token in ("CaptureOriginalLighting()", "originalAmbientLight", "originalSunRotation", "originalSunColor", "originalSunIntensity", "private void OnEnable()", "private void OnDisable()", "RenderSettings.ambientLight = originalAmbientLight"):
+    for token in ("CaptureOriginalLighting()", "originalAmbientLight", "originalSunRotation", "originalSunColor", "originalSunIntensity", "capturedSun", "private void OnEnable()", "private void OnDisable()", "RenderSettings.ambientLight = originalAmbientLight"):
         if token not in day_night:
             errors.append(f"day/night cycle does not restore/reapply scene lighting: {token}")
 if weather_path.is_file():
