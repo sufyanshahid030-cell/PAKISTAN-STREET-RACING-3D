@@ -18,9 +18,14 @@ namespace PakistanStreetRacing
             offersTyres = tyreService;
         }
 
-        public bool CanService => nearbyVehicle != null &&
-            nearbyVehicle.GetComponent<ArcadeVehicleController>() != null &&
-            nearbyVehicle.GetComponent<ArcadeVehicleController>().SpeedKph <= 1.5f;
+        public bool CanService => CanServiceVehicle(nearbyVehicle);
+
+        public bool CanServiceVehicle(VehicleConditionController target)
+        {
+            if (target == null || Vector3.Distance(transform.position, target.transform.position) > 28f) return false;
+            ArcadeVehicleController controller = target.GetComponent<ArcadeVehicleController>();
+            return controller != null && controller.SpeedKph <= 1.5f;
+        }
 
         private void Reset()
         {
@@ -40,20 +45,26 @@ namespace PakistanStreetRacing
             if (found != null && found == nearbyVehicle) nearbyVehicle = null;
         }
 
-        public bool TryRepair(PlayerProgression wallet)
+        public bool TryRepair(PlayerProgression wallet) => TryRepairVehicle(nearbyVehicle, wallet);
+
+        public bool TryRepairVehicle(VehicleConditionController target, PlayerProgression wallet)
         {
-            return CanService && nearbyVehicle.NeedsRepair && nearbyVehicle.TryRepair(wallet);
+            return CanServiceVehicle(target) && target.NeedsRepair && target.TryRepair(wallet);
         }
 
-        public bool TryReplaceTyres(PlayerProgression wallet)
+        public bool TryReplaceTyres(PlayerProgression wallet) => TryReplaceTyresVehicle(nearbyVehicle, wallet);
+
+        public bool TryReplaceTyresVehicle(VehicleConditionController target, PlayerProgression wallet)
         {
-            return CanService && offersTyres && nearbyVehicle.NeedsTyres && nearbyVehicle.TryReplaceTyres(wallet);
+            return CanServiceVehicle(target) && offersTyres && target.NeedsTyres && target.TryReplaceTyres(wallet);
         }
 
-        public bool TryFullService(PlayerProgression wallet)
+        public bool TryFullService(PlayerProgression wallet) => TryFullServiceVehicle(nearbyVehicle, wallet);
+
+        public bool TryFullServiceVehicle(VehicleConditionController target, PlayerProgression wallet)
         {
-            return CanService && (nearbyVehicle.NeedsRepair || nearbyVehicle.NeedsTyres) &&
-                nearbyVehicle.TryFullService(wallet);
+            return CanServiceVehicle(target) && (target.NeedsRepair || target.NeedsTyres) &&
+                target.TryFullService(wallet);
         }
     }
 }
