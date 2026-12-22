@@ -1127,3 +1127,27 @@ def test_police_custody_prevents_on_foot_escape_before_case_release():
     exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
     assert "if (policeCustodyLock) onFoot.SetCustodyLocked(true)" in exit_controller
     assert "if (onFoot != null) onFoot.SetCustodyLocked(locked)" in exit_controller
+
+
+def test_on_foot_player_can_browse_and_buy_roadside_shop_products():
+    vehicle_hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "public RoadsideShop NearbyShop => nearbyShop" in vehicle_hud
+    assert "gameObject.AddComponent<PlayerRoadsideInventory>()" in vehicle_hud
+    foot_hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert "RoadsideShop nearbyShop = null" in foot_hud
+    assert "shop = nearbyShop" in foot_hud
+    assert "shop.Products" in foot_hud
+    assert "inventory.Count(product.itemId)" in foot_hud
+    assert "shop.TryBuy(i, wallet, inventory)" in foot_hud
+    assert "BUY " in foot_hud
+
+
+def test_vehicle_to_onfoot_transition_preserves_nearby_shop_and_inventory():
+    exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    assert "vehicleServices.NearbyShop" in exit_controller
+    vehicle_hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "inventory = GetComponent<PlayerRoadsideInventory>()" in vehicle_hud
+    assert "gameObject.AddComponent<PlayerRoadsideInventory>()" in vehicle_hud
+    foot_hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert "GetComponent<PlayerRoadsideInventory>()" in foot_hud
+    assert "gameObject.AddComponent<PlayerRoadsideInventory>()" in foot_hud
