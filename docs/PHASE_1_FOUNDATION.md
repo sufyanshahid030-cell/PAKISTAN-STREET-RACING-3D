@@ -50,7 +50,7 @@ This editor-side validator is committed and covered by static source checks. It 
 2. Wait for package resolution and script compilation; fix all Console errors.
 3. Run PSR > Create Prototype Scene.
 4. Enter Play mode and verify the car, mobile controls, cameras and race HUD.
-5. Run PSR > Android > Configure Android Build and verify the Android settings in Player Settings. The APK build entry point now stops before building if the editor is not exactly Unity 6000.0.38f1 or if Android Build Support is unavailable; install the matching Android Build Support, SDK & NDK Tools and OpenJDK modules first.
+5. Run PSR > Android > Configure Android Build and verify the Android settings in Player Settings. The APK build entry point now stops before building if the editor is not exactly Unity 6000.0.38f1 or if Android Build Support is unavailable; after applying Android settings it independently verifies package ID, API 29 minimum, ARM64-only architecture, IL2CPP, landscape-left orientation and APK (not AAB) output, then verifies that the build scene list contains exactly one enabled Prototype scene; install the matching Android Build Support, SDK & NDK Tools and OpenJDK modules first.
 6. Do not create the release APK yet; signed APK generation, verification and physical-device installation are reserved for active Phase 7.
 
 ## Phase 1 exit criteria
