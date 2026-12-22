@@ -367,11 +367,6 @@ if errors:
 
 print(f"Source hygiene checks passed for {len(sources)} C# files.")
 print("Note: Unity Editor compilation and Android runtime tests are still required.")
-, clean):
-        errors.append(f"{path.relative_to(root)}: orphaned class-level code block after a method")
-    for match in re.finditer(r'\b(?:class|struct|enum)\s+(\w+)', clean):
-        name = match.group(1)
-        classes.setdefault(name, []).append(str(path.relative_to(root)))
 
 for name, paths in classes.items():
     if len(paths) > 1:
