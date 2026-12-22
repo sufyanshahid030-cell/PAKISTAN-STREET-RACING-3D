@@ -122,3 +122,17 @@ def test_fuel_pumps_have_display_nozzle_hose_and_shared_color_materials():
                   "ColorMaterials.TryGetValue", "renderer.sharedMaterial = material"):
         assert token in builder
     assert "Object.DestroyImmediate(collider)" in builder
+
+def test_police_checkpoint_has_detailed_booth_barrier_cones_and_warning_beacons():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    police = read("Assets/Scripts/World/TrafficPoliceCheckpoint.cs")
+    for token in ("Police Booth Front Glass", "Police Booth Roof",
+                  "Traffic Police Boom Barrier", "Police Checkpoint Traffic Cone",
+                  "Police Checkpoint Warning Beacon", "PSR Police Booth Glass",
+                  "PSR Police Warning Beacon", "_EMISSION",
+                  "TRAFFIC POLICE - DOCUMENT CHECK"):
+        assert token in builder
+    assert "BuildPoliceCheckpoint(city);" in builder
+    assert "vehicle.SetTrafficStop(true)" in police
+    assert "documents.AllClear" in police
+    assert "vehicle.SetTrafficStop(false)" in police
