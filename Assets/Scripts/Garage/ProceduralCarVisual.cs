@@ -75,7 +75,7 @@ namespace PakistanStreetRacing
             if (sedan || !hatch)
                 CreatePart("Rear Deck", PrimitiveType.Cube, new Vector3(0f, 0.31f, -length * 0.39f), new Vector3(width * 0.88f, 0.12f, length * 0.17f), bodyColor, true);
             CreatePart("Upper Cabin", PrimitiveType.Cube, new Vector3(0f, 0.48f, cabinZ), new Vector3(width * 0.78f, cabinHeight, length * cabinLength), bodyColor, true);
-            CreatePart("Front Windshield", PrimitiveType.Cube, new Vector3(0f, 0.72f, length * 0.16f), new Vector3(width * 0.70f, 0.035f, 0.48f), new Color(0.06f,0.13f,0.19f), false);
+            CreatePart("Front Windshield", PrimitiveType.Cube, new Vector3(0f, 0.72f, length * 0.16f), new Vector3(width * 0.70f, 0.035f, 0.48f), new Color(0.06f,0.13f,0.19f,0.58f), false);
             CreatePart("Rear Windshield", PrimitiveType.Cube, new Vector3(0f, 0.70f, -length * (hatch ? 0.30f : 0.36f)), new Vector3(width * 0.68f, 0.035f, 0.38f), new Color(0.06f,0.13f,0.19f), false);
             CreatePart("Roof Panel", PrimitiveType.Cube, new Vector3(0f, 0.48f + cabinHeight * 0.49f, cabinZ), new Vector3(width * 0.70f, 0.045f, length * cabinLength * 0.78f), bodyColor, true);
             CreatePart("Front Bumper", PrimitiveType.Cube, new Vector3(0f,-0.13f,length*0.49f), new Vector3(width*0.96f,0.18f,0.16f), new Color(0.11f,0.12f,0.14f), false);
@@ -84,7 +84,7 @@ namespace PakistanStreetRacing
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = side * width * 0.5f;
-                CreatePart("Side Glass", PrimitiveType.Cube, new Vector3(x*0.79f,0.68f,cabinZ), new Vector3(0.025f,0.27f,length*cabinLength*0.72f), new Color(0.05f,0.12f,0.18f), false);
+                CreatePart("Side Glass", PrimitiveType.Cube, new Vector3(x*0.79f,0.68f,cabinZ), new Vector3(0.025f,0.27f,length*cabinLength*0.72f), new Color(0.05f,0.12f,0.18f,0.58f), false);
                 CreatePart("Window Pillar Front", PrimitiveType.Cube, new Vector3(x*0.79f,0.69f,cabinZ + length*cabinLength*0.34f), new Vector3(0.055f,0.31f,0.07f), bodyColor, true);
                 CreatePart("Window Pillar Rear", PrimitiveType.Cube, new Vector3(x*0.79f,0.69f,cabinZ - length*cabinLength*0.34f), new Vector3(0.055f,0.31f,0.07f), bodyColor, true);
                 CreatePart("Door Handle", PrimitiveType.Cube, new Vector3(x*0.91f,0.38f,cabinZ - 0.02f), new Vector3(0.035f,0.045f,0.16f), new Color(0.68f,0.70f,0.72f), false);
@@ -145,7 +145,7 @@ namespace PakistanStreetRacing
             wheel.transform.localRotation = Quaternion.Euler(0f,0f,90f);
             wheel.transform.localScale = new Vector3(sporty?0.78f:0.70f,0.16f,sporty?0.78f:0.70f);
             Renderer renderer = wheel.GetComponent<Renderer>();
-            renderer.sharedMaterial = rubberMaterial;
+            if (rubberMaterial != null) renderer.sharedMaterial = rubberMaterial;
             SetRendererColor(renderer, new Color(0.025f,0.03f,0.04f));
             Collider collider = wheel.GetComponent<Collider>();
             if (collider != null) DestroyObject(collider);
@@ -177,12 +177,27 @@ namespace PakistanStreetRacing
             if (shader == null) return;
             bodyPaintMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Metallic Paint", 0.68f, 0.82f);
             glassMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Tinted Glass", 0.32f, 0.92f);
+            ConfigureTransparentGlass(glassMaterial);
             rubberMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Tyre Rubber", 0.02f, 0.16f);
             alloyMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Machined Alloy", 0.88f, 0.78f);
             headlampMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Headlamp Lens", 0.28f, 0.9f);
             tailLampMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Tail Lamp Lens", 0.18f, 0.82f);
             SetEmission(headlampMaterial, new Color(1f, 0.82f, 0.48f), 0.8f);
             SetEmission(tailLampMaterial, new Color(1f, 0.018f, 0.008f), 0.45f);
+        }
+
+        private static void ConfigureTransparentGlass(Material material)
+        {
+            if (material == null) return;
+            if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 1f);
+            if (material.HasProperty("_Blend")) material.SetFloat("_Blend", 0f);
+            if (material.HasProperty("_SrcBlend")) material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            if (material.HasProperty("_DstBlend")) material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", 0f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.DisableKeyword("_SURFACE_TYPE_OPAQUE");
         }
 
         private static Material CreateSurfaceMaterial(Shader shader, string materialName, float metallic, float smoothness)
@@ -227,7 +242,8 @@ namespace PakistanStreetRacing
             part.transform.localPosition = position;
             part.transform.localScale = scale;
             Renderer renderer = part.GetComponent<Renderer>();
-            renderer.sharedMaterial = ResolveSurfaceMaterial(label, paintable);
+            Material surface = ResolveSurfaceMaterial(label, paintable);
+            if (surface != null) renderer.sharedMaterial = surface;
             SetRendererColor(renderer, color);
             if (paintable) paintParts.Add(renderer);
             Collider collider = part.GetComponent<Collider>();
