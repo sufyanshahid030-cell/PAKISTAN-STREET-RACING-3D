@@ -314,3 +314,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - At a police station, the mobile roadside HUD now offers paid renewal for missing driving licence, vehicle registration, insurance and fitness documents.
 - The combined renewal fee is calculated from missing items only (up to Rs 7,200), charged through the player's wallet, then all four document flags are persisted.
 - This is a gameplay document-renewal abstraction, not a real legal process or government verification integration.
+
+
+## Nine-city sidewalk pedestrian pass
+
+- Every generated city now receives four sidewalk walking corridors (north, south, east and west) and eight lightweight pedestrian figures.
+- Pedestrians walk between authored sidewalk endpoints and use simple procedural arm/leg swing. Their body-part materials are shared through a cache to avoid one material allocation per primitive.
+- These are low-poly placeholder people on fixed sidewalk segments. They do not yet navigate arbitrary streets, cross traffic at zebra crossings, enter shops, or use full skeletal animation/voice.
