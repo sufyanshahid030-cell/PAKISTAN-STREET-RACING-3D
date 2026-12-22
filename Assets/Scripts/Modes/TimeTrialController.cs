@@ -4,7 +4,9 @@ namespace PakistanStreetRacing
 {
     public sealed class TimeTrialController : MonoBehaviour
     {
-        private const string BestTimeKey = "PSR_TimeTrial_BestSeconds";
+        private const string BestTimeKeyPrefix = "PSR_TimeTrial_BestSeconds_";
+        [SerializeField] private string trialId = "default";
+        private string bestTimeKey = BestTimeKeyPrefix + "default";
         [SerializeField] private RaceSessionManager race;
         [SerializeField] private PlayerProgression progression;
         [SerializeField] private float targetSeconds = 45f;
@@ -24,13 +26,27 @@ namespace PakistanStreetRacing
         public string Status => !completed ? active ? "BEAT " + targetSeconds.ToString("0.0") + " SECONDS" : "READY FOR TIME TRIAL" :
             passed ? "TARGET BEATEN!" : "TARGET MISSED";
 
+        private static string BuildBestTimeKey(string id)
+        {
+            string source = string.IsNullOrWhiteSpace(id) ? "default" : id.Trim().ToLowerInvariant();
+            System.Text.StringBuilder safe = new System.Text.StringBuilder(48);
+            for (int i = 0; i < source.Length && safe.Length < 48; i++)
+            {
+                char c = source[i];
+                if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_')
+                    safe.Append(c);
+            }
+            return BestTimeKeyPrefix + (safe.Length == 0 ? "default" : safe.ToString());
+        }
+
         public void Configure(RaceSessionManager session, PlayerProgression player, float target)
         {
             race = session;
             progression = player;
+            bestTimeKey = BuildBestTimeKey(trialId);
             targetSeconds = float.IsNaN(target) || float.IsInfinity(target)
                 ? 45f : Mathf.Clamp(target, 10f, 3600f);
-            bestTime = PlayerPrefs.GetFloat(BestTimeKey, 0f);
+            bestTime = PlayerPrefs.GetFloat(bestTimeKey, 0f);
             if (float.IsNaN(bestTime) || float.IsInfinity(bestTime) || bestTime < 0f) bestTime = 0f;
         }
 
@@ -59,7 +75,7 @@ namespace PakistanStreetRacing
             if (newBest)
             {
                 bestTime = resultTime;
-                PlayerPrefs.SetFloat(BestTimeKey, bestTime);
+                PlayerPrefs.SetFloat(bestTimeKey, bestTime);
                 PlayerPrefs.Save();
                 if (progression != null) progression.AwardRace(900, 45);
             }
