@@ -31,18 +31,32 @@ namespace PakistanStreetRacing
             if (career == null) return;
             if (eventLabel != null)
             {
-                if (career.IsCareerComplete) eventLabel.text = career.Status;
-                else if (career.Current == null) eventLabel.text = career.Status + "\nRECENT: " + career.HistorySummary;
-                else eventLabel.text = "CAREER " + career.Current.chapter + " | " +
-                    career.Current.title + " - " + career.Current.district + "\n" +
-                    "REWARD Rs " + career.Current.cashReward.ToString("N0") +
-                    " | REP " + career.Current.reputationReward + "\n" + career.Status +\n                    "\nRECENT: " + career.HistorySummary;
+                if (career.IsCareerComplete)
+                {
+                    eventLabel.text = career.Status + "\nRECENT: " + career.HistorySummary;
+                }
+                else if (career.Current == null)
+                {
+                    eventLabel.text = career.Status + "\nRECENT: " + career.HistorySummary;
+                }
+                else
+                {
+                    eventLabel.text = "CAREER " + career.Current.chapter + " | " +
+                        career.Current.title + " - " + career.Current.district + "\n" +
+                        "REWARD Rs " + career.Current.cashReward.ToString("N0") +
+                        " | REP " + career.Current.reputationReward + "\n" +
+                        career.Status + "\nRECENT: " + career.HistorySummary;
+                }
             }
+
             if (startButton != null)
             {
                 Text label = startButton.GetComponentInChildren<Text>();
-                if (label != null) label.text = career.IsCareerComplete ? "CAREER COMPLETE" :
-                    career.IsActive ? "EVENT ACTIVE" : "START CAREER EVENT";
+                if (label != null)
+                {
+                    label.text = career.IsCareerComplete ? "CAREER COMPLETE" :
+                        career.IsActive ? "EVENT ACTIVE" : "START CAREER EVENT";
+                }
                 startButton.interactable = career.CanStart;
             }
         }
