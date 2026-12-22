@@ -187,3 +187,11 @@ The city roadside builder now adds the same emergency-service baseline to every 
 - Both hospital types receive a marked ambulance emergency bay.
 
 The siren and flashing lights are procedural prototype effects. Unity runtime, audio output, mobile frame cost and real traffic navigation remain unverified.
+
+
+### Hospital admission and discharge safeguards
+
+- Ambulance arrival places the player vehicle inside the hospital's interaction area and records the patient at that hospital.
+- Hospital admission is saved with the medical profile, preventing an immediate repeated ambulance request while the patient is admitted.
+- Checkup, treatment and surgery mark the player as admitted. The player can use the hospital discharge interaction once no operation is running.
+- Hospital interaction buttons are locked during the timed operation, and the operating-theatre light follows the procedure state.
