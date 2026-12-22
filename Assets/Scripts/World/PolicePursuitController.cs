@@ -454,7 +454,11 @@ namespace PakistanStreetRacing
             {
                 PlayerVehicleExitController exitController =
                     target.GetComponent<PlayerVehicleExitController>();
-                if (exitController != null) exitController.ExitVehicle();
+                if (exitController != null)
+                {
+                    exitController.SetPoliceCustodyLock(true);
+                    exitController.ExitVehicle();
+                }
             }
 
             PoliceStationFacility facility = destination.GetComponentInParent<PoliceStationFacility>();
@@ -484,6 +488,8 @@ namespace PakistanStreetRacing
                 }
                 evasionFinePaid = true;
             }
+            PlayerVehicleExitController exitController = target.GetComponent<PlayerVehicleExitController>();
+            if (exitController != null) exitController.SetPoliceCustodyLock(false);
             target.SetTrafficStop(false);
             target = null;
             progression = null;
