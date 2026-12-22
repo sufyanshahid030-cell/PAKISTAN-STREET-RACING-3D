@@ -176,3 +176,14 @@ The city roadside builder now adds the same emergency-service baseline to every 
 - The ambulance controller is wired into the prototype player vehicle, and the city gameplay contract now requires ambulance dispatch, pickup, transport and hospital triage.
 
 **Verification limits:** source regression checks cover dispatch, pickup, transport, triage and generated interior props. The ambulance follows a direct prototype path, not a road-network route planner; it does not yet navigate traffic, avoid obstacles or use a real ambulance model. The procedural siren and primitive ambulance are placeholders. No doctors, paramedics, patient animations, stretcher transfer, operation animation, hospital room navigation or Unity/device runtime verification is complete. The generated hospitals are city greybox facilities, not verified real-world addresses.
+
+
+### Emergency system integration refinement
+
+- The roadside player HUD now ensures a medical profile and ambulance response controller are attached to the player vehicle, so the emergency feature is not limited to the prototype scene's explicit component list.
+- Ambulance roof beacons now alternate red and blue with point-light flashes while the generated siren plays.
+- Ambulance arrival moves the player's vehicle into the hospital service zone and registers the patient at reception, so the hospital HUD can continue checkup and treatment.
+- Surgery is now an eight-second timed procedure with a visible countdown/status. The operating-theatre spotlight switches on during the procedure and turns off at completion.
+- Both hospital types receive a marked ambulance emergency bay.
+
+The siren and flashing lights are procedural prototype effects. Unity runtime, audio output, mobile frame cost and real traffic navigation remain unverified.
