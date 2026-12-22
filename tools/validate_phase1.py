@@ -156,6 +156,14 @@ if mode_catalog.is_file():
 
 if scene_validator.is_file():
     source = scene_validator.read_text(encoding="utf-8")
+    canvas_declaration = source.find("Canvas[] canvases = Find<Canvas>(roots);")
+    canvas_use = source.find("mainMenu.transform != canvases[0].transform")
+    canvas_guard = source.find("if (canvases.Length != 1 || canvases[0].renderMode != RenderMode.ScreenSpaceOverlay)")
+    if canvas_declaration < 0 or canvas_use < 0 or canvas_declaration > canvas_use:
+        errors.append("Canvas collection must be declared before menu hierarchy validation uses it")
+    if canvas_guard < 0 or canvas_guard > canvas_use:
+        errors.append("Canvas collection must be validated as exactly one before indexing canvases[0]")
+
     for token in (
         'MenuItem("PSR/Validate Prototype Scene")',
         'EditorSceneManager.OpenScene',
@@ -218,6 +226,7 @@ if scene_validator.is_file():
         'Game modes screen is missing championship, parking, time-trial, police or return controls.',
         'All menu screens must be separate siblings under the same Canvas.',
         'mainMenu.transform != canvases[0].transform',
+        'Canvas[] canvases = Find<Canvas>(roots);',
         'menuRootTransform.parent != mainMenu.transform',
         'screen.transform.parent != mainMenu.transform',
         'uniqueMenuScreens.Add(screen)',
