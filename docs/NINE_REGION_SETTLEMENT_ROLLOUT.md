@@ -294,3 +294,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 
 - Each generated Punjab Police, Traffic Police and Elite/Commando station now receives visible reception, duty and constable/commando staff figures in its open-front interior.
 - Figures are static procedural placeholders using shared character-part generation; they are not rigged, animated, voiced or AI-driven officers.
+
+
+## Traffic police checkpoint boom-barrier interaction
+
+- The checkpoint boom barrier is now wired to the inspection controller and animates upward after clear documents or successful fine payment.
+- It remains closed while the vehicle is held for inspection or cannot pay the required fine. When a driver evades the checkpoint, the barrier opens so the pursuit can proceed.
+- The barrier uses a simple vertical movement animation and is still a greybox prop, not a full motorized barrier asset with sound or sensors.
