@@ -685,3 +685,12 @@ The weather controller now exposes a global road-grip multiplier: Rain applies a
 ## Pedestrian vehicle-awareness and ground alignment
 
 Pedestrian walkers now perform a non-allocating forward sphere cast for approaching drivable vehicles. When a moving car occupies the pedestrian's forward path, the pedestrian pauses movement and stops the limb swing until the path clears. Walkers also sample the ground below their feet and align their vertical position to the nearest valid surface hit. Detection distance, radius and ground-check distance are configurable. This is a basic local avoidance/wait behaviour, not a full sidewalk navigation mesh, traffic-light-aware crossing, crowd avoidance or collision reaction/medical simulation. Regression coverage is in `tests/test_pedestrian_vehicle_safety.py`.
+
+
+## All-direction pedestrian vehicle-yield detection
+
+Pedestrian safety detection now checks nearby vehicles in a local radius rather than casting only along the pedestrian's walking direction. A pedestrian yields when a drivable vehicle is close, moving above the configured low-speed threshold, and its velocity vector is closing toward the pedestrian. This catches vehicles approaching from road-parallel and cross-traffic directions. The query uses a reusable non-allocating overlap buffer. The earlier walk-pause and ground alignment behaviour remains. This is a proximity/closing-velocity safety heuristic, not a full pedestrian crossing controller or crowd navigation system. Regression coverage is in `tests/test_pedestrian_vehicle_safety.py`.
+
+## Traffic signal registry optimization
+
+Traffic signals now register and unregister with their enabled lifecycle. Emergency priority lamp refresh iterates this active registry rather than allocating a scene-wide `FindObjectsOfType` array on each request/release. Priority ownership and junction-group state remain enforced. The registry prunes destroyed Unity objects while refreshing. Regression coverage is in `tests/test_traffic_signal_registry.py`.
