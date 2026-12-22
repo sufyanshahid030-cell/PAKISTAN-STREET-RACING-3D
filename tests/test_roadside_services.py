@@ -212,7 +212,14 @@ def test_ambulance_dispatch_pickup_transport_and_hospital_triage():
     assert "patient.NeedsSurgery" in hospital
     assert "patient.PerformSurgery()" in hospital
     assert "patient.Treat()" in hospital
+    assert "OperationDurationSeconds = 8f" in hospital
+    assert "operationRemaining -= Time.deltaTime" in hospital
+    assert "ConfigureOperatingTheatreLight" in hospital
+    assert "operatingTheatreLight.enabled = operationInProgress" in hospital
     assert "AddComponent<AmbulanceResponseController>()" in prototype
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "AddComponent<PlayerMedicalProfile>()" in hud
+    assert "AddComponent<AmbulanceResponseController>()" in hud
 
 
 def test_hospitals_generate_visible_emergency_ward_and_operating_theatre():
@@ -233,3 +240,19 @@ def test_ambulance_and_hospital_systems_are_part_of_all_city_contract():
     assert "Hospital Emergency Triage and Treatment Rooms" in contract
     builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
     assert "BuildHospitals(city);" in builder
+
+
+def test_ambulance_arrival_moves_player_into_hospital_service_area():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    assert "hospitalArrival = destination.transform.position + new Vector3(0f, -2.2f, -5f)" in ambulance
+    assert "patientBody.position = hospitalArrival" in ambulance
+    assert "destination.ReceiveAmbulance(patient)" in ambulance
+
+
+def test_hospital_surgical_light_and_ambulance_bay_are_generated_per_hospital():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    assert "ConfigureOperatingTheatreLight(theatreLight)" in builder
+    assert "Operating Theatre Surgical Light" in builder
+    assert "Ambulance Emergency Bay Pad" in builder
+    assert "Ambulance Bay Left Marking" in builder
+    assert "Ambulance Bay Right Marking" in builder
