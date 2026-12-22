@@ -291,6 +291,12 @@ if vehicle_path.is_file():
     vehicle_source = vehicle_path.read_text(encoding="utf-8")
     if "planarVelocity.sqrMagnitude > speedLimit * speedLimit" not in vehicle_source:
         errors.append("vehicle controller does not enforce its configured planar speed limit")
+headlight_path = root / "Assets/Scripts/Vehicle/VehicleHeadlightController.cs"
+if headlight_path.is_file():
+    headlight_source = headlight_path.read_text(encoding="utf-8")
+    for token in ("manualOverride", "public void SetAutomatic()", "if (manualOverride || dayNightCycle == null)", "Apply(!isEnabled)"):
+        if token not in headlight_source:
+            errors.append(f"headlight manual/automatic control is missing: {token}")
 
 mobile_input_path = root / "Assets/Scripts/Vehicle/MobileVehicleInput.cs"
 hold_button_path = root / "Assets/Scripts/UI/HoldControlButton.cs"
