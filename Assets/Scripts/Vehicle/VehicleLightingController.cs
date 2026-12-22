@@ -198,7 +198,7 @@ namespace PakistanStreetRacing
             if (material.HasProperty("_EmissionColor"))
             {
                 material.EnableKeyword("_EMISSION");
-                material.SetColor("_EmissionColor", color * 0.15f);
+                material.SetColor("_EmissionColor", color * 1.8f);
             }
             sharedLensMaterials[color] = material;
             return material;
@@ -208,8 +208,6 @@ namespace PakistanStreetRacing
         {
             if (lamp == null || !lampLenses.TryGetValue(lamp, out Renderer renderer) || renderer == null) return;
             renderer.enabled = enabled;
-            if (renderer.sharedMaterial != null && renderer.sharedMaterial.HasProperty("_EmissionColor"))
-                renderer.sharedMaterial.SetColor("_EmissionColor", enabled ? lamp.color * 1.8f : lamp.color * 0.15f);
         }
 
         private void SetLensState(Light[] lamps, bool enabled)
