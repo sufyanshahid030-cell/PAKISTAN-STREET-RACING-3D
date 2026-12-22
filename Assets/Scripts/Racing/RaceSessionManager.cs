@@ -56,14 +56,47 @@ namespace PakistanStreetRacing
         public bool CareerRewardsEnabled => careerRewardsEnabled;
         public string Status { get; private set; } = "RACE IN PROGRESS";
 
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
+        private static bool IsFinite(Vector3 value)
+        {
+            return IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z);
+        }
+
+        private static bool IsFinite(Quaternion value)
+        {
+            return IsFinite(value.x) && IsFinite(value.y) &&
+                IsFinite(value.z) && IsFinite(value.w);
+        }
+
+        private void NormalizeSettings()
+        {
+            checkpointCount = Mathf.Clamp(checkpointCount, 1, 256);
+            totalLaps = Mathf.Clamp(totalLaps, 1, 100);
+            countdownSeconds = IsFinite(countdownSeconds)
+                ? Mathf.Clamp(countdownSeconds, 0f, 30f) : 3f;
+            if (!IsFinite(spawnPosition)) spawnPosition = Vector3.zero;
+            if (!IsFinite(spawnRotation) || spawnRotation.sqrMagnitude < 0.000001f)
+                spawnRotation = Quaternion.identity;
+            else
+                spawnRotation = spawnRotation.normalized;
+        }
+
         private void Awake()
         {
-            checkpointCount = Mathf.Max(1, checkpointCount);
-            totalLaps = Mathf.Max(1, totalLaps);
-            countdownSeconds = float.IsNaN(countdownSeconds) || float.IsInfinity(countdownSeconds)
-                ? 3f : Mathf.Clamp(countdownSeconds, 0f, 30f);
+            NormalizeSettings();
             if (player != null) progression = player.GetComponent<PlayerProgression>();
         }
+
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            NormalizeSettings();
+        }
+#endif
 
         private void Update()
         {
@@ -92,10 +125,9 @@ namespace PakistanStreetRacing
         {
             careerRewardsEnabled = true;
             ResultLabel = "FREE RACE";
-            checkpointCount = Mathf.Max(1, checkpoints);
-            totalLaps = Mathf.Max(1, laps);
-            countdownSeconds = float.IsNaN(countdownSeconds) || float.IsInfinity(countdownSeconds)
-                ? 3f : Mathf.Clamp(countdownSeconds, 0f, 30f);
+            checkpointCount = Mathf.Clamp(checkpoints, 1, 256);
+            totalLaps = Mathf.Clamp(laps, 1, 100);
+            NormalizeSettings();
             player = playerTransform;
             progression = player != null ? player.GetComponent<PlayerProgression>() : null;
             competitors.Clear();
