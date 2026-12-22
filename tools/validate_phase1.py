@@ -151,6 +151,11 @@ if mode_catalog.is_file():
     for token in ("GetAvailabilityLabel", "ONLINE SERVICE REQUIRED", "CAREER PROTOTYPE",
                   "STORY PROTOTYPE", "WORLD PROTOTYPE", "RACE PROTOTYPE",
                   "PROTOTYPE READY", "IN DEVELOPMENT"):
+    for token in ("GameModeInfo item = All[i];", "item == null", "string.IsNullOrWhiteSpace(item.title)",
+                  "item.requiresNetwork != networkMode", "if (!seen[i])"):
+        if token not in source:
+            errors.append(f"game mode catalog integrity check missing: {token}")
+
         if token not in source:
             errors.append(f"game mode availability contract missing: {token}")
 
