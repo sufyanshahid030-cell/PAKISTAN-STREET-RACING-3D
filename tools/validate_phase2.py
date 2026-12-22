@@ -55,6 +55,11 @@ checks = {
     "nitro": (
         "charge = Mathf.Max(0f", "charge = Mathf.Min(1f",
         "vehicle = GetComponent<ArcadeVehicleController>();", "if (vehicle != null && !vehicle.isActiveAndEnabled)",
+        "boostForce = SafeFinite(boostForce, 4200f, 1f, 50000f)",
+        "capacitySeconds = SafeFinite(capacitySeconds, 5f, 1f, 120f)",
+        "rechargePerSecond = SafeFinite(rechargePerSecond, 0.65f, 0.1f, 10f)",
+        "minimumSpeedKph = SafeFinite(minimumSpeedKph, 12f, 0f, 300f)",
+        "if (body == null)", "float.IsNaN(roadSpeedKph)",
         "body.AddForce(transform.forward * boostForce",
         "requested = active && isActiveAndEnabled",
         "(vehicle == null || vehicle.isActiveAndEnabled)",
