@@ -21,6 +21,7 @@ namespace PakistanStreetRacing
         public HospitalFacility NearbyHospital => nearbyHospital;
         public PoliceStationFacility NearbyPoliceStation => nearbyPoliceStation;
         public RoadsideShop NearbyShop => nearbyShop;
+        public VehicleWorkshopService NearbyWorkshop => nearbyWorkshop;
 
         private void Awake()
         {
