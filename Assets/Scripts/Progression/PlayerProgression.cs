@@ -32,6 +32,12 @@ namespace PakistanStreetRacing
             UnlockedChapter = Mathf.Clamp(UnlockedChapter, 1, 8);
             Wins = Mathf.Max(0, Wins);
             CompletedCareerEvents = Mathf.Clamp(CompletedCareerEvents, 0, CareerEventCount);
+            if (CareerEventCatalog.ValidateCatalog(out _))
+            {
+                CareerEventDefinition nextEvent = CareerEventCatalog.Get(CompletedCareerEvents);
+                int careerChapter = nextEvent != null ? nextEvent.chapter : 8;
+                UnlockedChapter = Mathf.Max(UnlockedChapter, careerChapter);
+            }
         }
 
         private static int AddNonNegative(int current, int amount)
@@ -69,7 +75,8 @@ namespace PakistanStreetRacing
             Reputation = AddNonNegative(Reputation, completed.reputationReward);
             Wins = AddNonNegative(Wins, 1);
             CompletedCareerEvents++;
-            UnlockChapter(completed.chapter);
+            CareerEventDefinition nextEvent = CareerEventCatalog.Get(CompletedCareerEvents);
+            UnlockChapter(nextEvent != null ? nextEvent.chapter : completed.chapter);
             Save();
         }
 
