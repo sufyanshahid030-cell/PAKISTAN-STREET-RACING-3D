@@ -2,46 +2,66 @@ using UnityEngine;
 
 namespace PakistanStreetRacing
 {
-    /// <summary>Offline multi-event championship standings and one-time series rewards.</summary>
+    /// <summary>Offline championship with resumable event results and idempotent series rewards.</summary>
     public sealed class ChampionshipSeriesController : MonoBehaviour
     {
         private static readonly int[] PositionPoints = { 25, 18, 15, 12, 10, 8, 6, 4, 2, 1 };
-        private const string BestSeriesKey = "PSR_Championship_BestPoints";
+        private const string SavePrefix = "PSR_Championship_";
         [SerializeField, Min(2)] private int eventsRequired = 5;
         [SerializeField] private int completionCashReward = 2500;
         [SerializeField] private int completionReputationReward = 100;
+        [SerializeField] private string seriesId = "national";
         [SerializeField] private PlayerProgression progression;
         private int[] eventPoints;
         private bool[] eventRecorded;
         private int currentEvent;
+        private int runNumber;
+        private bool completionRewardApplied;
 
         public int EventsRequired => eventsRequired;
         public int EventsCompleted { get; private set; }
         public int TotalPoints { get; private set; }
-        public int BestSeriesPoints => PlayerPrefs.GetInt(BestSeriesKey, 0);
+        public int BestSeriesPoints => PlayerPrefs.GetInt(Key("Best"), 0);
         public bool IsComplete => EventsCompleted >= eventsRequired;
         public int CurrentEvent => currentEvent;
+        public int RunNumber => runNumber;
+        public string SeriesId => seriesId;
+        public int CompletionRewardCash => completionCashReward;
+        public int CompletionRewardReputation => completionReputationReward;
         public string Status => IsComplete ? "CHAMPIONSHIP COMPLETE" :
             "EVENT " + (currentEvent + 1) + " / " + eventsRequired + "  •  " + TotalPoints + " PTS";
+
+        private static string SafeId(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return "national";
+            System.Text.StringBuilder safe = new System.Text.StringBuilder(40);
+            string source = value.Trim().ToLowerInvariant();
+            for (int i = 0; i < source.Length && safe.Length < 40; i++)
+            {
+                char c = source[i];
+                if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_') safe.Append(c);
+            }
+            return safe.Length == 0 ? "national" : safe.ToString();
+        }
+
+        private string Key(string suffix) => SavePrefix + SafeId(seriesId) + "_" + suffix;
 
         private void NormalizeSettings()
         {
             eventsRequired = Mathf.Clamp(eventsRequired, 2, 20);
             completionCashReward = Mathf.Max(0, completionCashReward);
             completionReputationReward = Mathf.Max(0, completionReputationReward);
+            seriesId = SafeId(seriesId);
         }
 
         private void Awake()
         {
             NormalizeSettings();
-            BeginSeries();
+            LoadOrBeginSeries();
         }
 
 #if UNITY_EDITOR
-        private void OnValidate()
-        {
-            NormalizeSettings();
-        }
+        private void OnValidate() { NormalizeSettings(); }
 #endif
 
         public void Configure(PlayerProgression player, int eventCount)
@@ -49,18 +69,75 @@ namespace PakistanStreetRacing
             progression = player;
             eventsRequired = Mathf.Clamp(eventCount, 2, 20);
             NormalizeSettings();
-            BeginSeries();
+            LoadOrBeginSeries();
+        }
+
+        public void Configure(PlayerProgression player, int eventCount, string id)
+        {
+            progression = player;
+            eventsRequired = Mathf.Clamp(eventCount, 2, 20);
+            seriesId = SafeId(id);
+            NormalizeSettings();
+            LoadOrBeginSeries();
+        }
+
+        private void LoadOrBeginSeries()
+        {
+            if (!PlayerPrefs.HasKey(Key("Run")) || PlayerPrefs.GetInt(Key("EventsRequired"), 0) != eventsRequired)
+            {
+                BeginSeries();
+                return;
+            }
+
+            runNumber = Mathf.Max(1, PlayerPrefs.GetInt(Key("Run"), 1));
+            EventsCompleted = Mathf.Clamp(PlayerPrefs.GetInt(Key("Completed"), 0), 0, eventsRequired);
+            eventPoints = new int[eventsRequired];
+            eventRecorded = new bool[eventsRequired];
+            TotalPoints = 0;
+            for (int i = 0; i < EventsCompleted; i++)
+            {
+                eventPoints[i] = Mathf.Clamp(PlayerPrefs.GetInt(Key("Points_" + i), 0), 0, PositionPoints[0]);
+                eventRecorded[i] = true;
+                TotalPoints += eventPoints[i];
+            }
+            currentEvent = EventsCompleted;
+            completionRewardApplied = PlayerPrefs.GetInt(Key("RewardApplied"), 0) == 1;
+            TryApplyCompletionReward();
         }
 
         public void BeginSeries()
         {
-            // Re-normalize before allocating arrays, including calls made outside the Inspector.
             NormalizeSettings();
+            runNumber = Mathf.Max(0, PlayerPrefs.GetInt(Key("Run"), 0)) + 1;
             eventPoints = new int[eventsRequired];
             eventRecorded = new bool[eventsRequired];
             EventsCompleted = 0;
             TotalPoints = 0;
             currentEvent = 0;
+            completionRewardApplied = false;
+            SaveSeries();
+        }
+
+        private void SaveSeries()
+        {
+            PlayerPrefs.SetInt(Key("Run"), runNumber);
+            PlayerPrefs.SetInt(Key("EventsRequired"), eventsRequired);
+            PlayerPrefs.SetInt(Key("Completed"), EventsCompleted);
+            PlayerPrefs.SetInt(Key("TotalPoints"), TotalPoints);
+            PlayerPrefs.SetInt(Key("RewardApplied"), completionRewardApplied ? 1 : 0);
+            if (eventPoints != null)
+                for (int i = 0; i < eventPoints.Length; i++)
+                    PlayerPrefs.SetInt(Key("Points_" + i), eventPoints[i]);
+            PlayerPrefs.Save();
+        }
+
+        private void TryApplyCompletionReward()
+        {
+            if (!IsComplete || completionRewardApplied || progression == null) return;
+            progression.TryAwardUniqueReward("championship:" + SafeId(seriesId) + ":" + runNumber,
+                completionCashReward, completionReputationReward);
+            completionRewardApplied = true;
+            SaveSeries();
         }
 
         public bool RecordEventResult(int finishingPosition, bool finishedRace)
@@ -75,17 +152,10 @@ namespace PakistanStreetRacing
             TotalPoints += points;
             EventsCompleted++;
             currentEvent = EventsCompleted;
-            if (IsComplete)
-            {
-                int previousBest = Mathf.Max(0, PlayerPrefs.GetInt(BestSeriesKey, 0));
-                if (TotalPoints > previousBest)
-                {
-                    PlayerPrefs.SetInt(BestSeriesKey, TotalPoints);
-                    PlayerPrefs.Save();
-                }
-                if (progression != null)
-                    progression.AwardRace(completionCashReward, completionReputationReward);
-            }
+            int previousBest = Mathf.Max(0, PlayerPrefs.GetInt(Key("Best"), 0));
+            if (TotalPoints > previousBest) PlayerPrefs.SetInt(Key("Best"), TotalPoints);
+            SaveSeries();
+            TryApplyCompletionReward();
             return true;
         }
 
