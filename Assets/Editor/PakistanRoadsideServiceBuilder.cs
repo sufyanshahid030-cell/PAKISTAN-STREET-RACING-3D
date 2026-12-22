@@ -15,6 +15,9 @@ public static class PakistanRoadsideServiceBuilder
     private static Material pumpDisplayMaterial;
     private static Material pumpTrimMaterial;
     private static Material pumpHoseMaterial;
+    private static Material policeGlassMaterial;
+    private static Material policeBarrierMaterial;
+    private static Material policeWarningMaterial;
     private static readonly Dictionary<int, Material> ColorMaterials = new Dictionary<int, Material>();
     private static readonly RoadsideShopCategory[] Categories =
     {
@@ -225,9 +228,56 @@ public static class PakistanRoadsideServiceBuilder
         booth.transform.position = position + new Vector3(city.roadWidth * 1.15f, 2f, 0f);
         booth.transform.localScale = new Vector3(5f, 4f, 5f);
         SetColor(booth, new Color(0.18f, 0.31f, 0.39f));
-        CreateLabel("Traffic Police Sign", position + Vector3.up * 6f, "DOCUMENT CHECK");
+        EnsurePoliceMaterials();
+        // Give the booth a visible front window and a proper roof rather than a single plain block.
+        CreateDetailCube(booth.transform, "Police Booth Front Glass", new Vector3(0f, 0.12f, -0.505f),
+            new Vector3(3.35f, 1.15f, 0.035f), policeGlassMaterial);
+        CreateDetailCube(booth.transform, "Police Booth Roof", new Vector3(0f, 0.53f, 0f),
+            new Vector3(5.8f, 0.28f, 5.8f), policeBarrierMaterial);
+        // Reflective striped barrier across the checkpoint approach.
+        GameObject barrier = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        barrier.name = "Traffic Police Boom Barrier";
+        barrier.transform.position = position + new Vector3(0f, 1.35f, -5.5f);
+        barrier.transform.localScale = new Vector3(city.roadWidth * 1.25f, 0.22f, 0.28f);
+        SetColor(barrier, new Color(0.92f, 0.82f, 0.12f));
+        for (int cone = -2; cone <= 2; cone++)
+        {
+            GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            marker.name = "Police Checkpoint Traffic Cone " + (cone + 3);
+            marker.transform.position = position + new Vector3(cone * city.roadWidth * 0.22f, 0.58f, 4.8f);
+            marker.transform.localScale = new Vector3(0.42f, 0.58f, 0.42f);
+            SetColor(marker, new Color(0.92f, 0.25f, 0.055f));
+        }
+        for (int side = -1; side <= 1; side += 2)
+        {
+            GameObject warning = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            warning.name = "Police Checkpoint Warning Beacon";
+            warning.transform.position = position + new Vector3(side * (city.roadWidth * 0.88f), 3.5f, -4.5f);
+            warning.transform.localScale = Vector3.one * 0.8f;
+            Renderer warningRenderer = warning.GetComponent<Renderer>();
+            if (warningRenderer != null && policeWarningMaterial != null) warningRenderer.sharedMaterial = policeWarningMaterial;
+        }
+        CreateLabel("Traffic Police Sign", position + Vector3.up * 6f, "TRAFFIC POLICE - DOCUMENT CHECK");
     }
 
+
+    private static void EnsurePoliceMaterials()
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        if (shader == null) return;
+        if (policeGlassMaterial == null) policeGlassMaterial = CreateSharedMaterial(shader, "PSR Police Booth Glass", new Color(0.08f, 0.2f, 0.24f), 0.45f, 0.78f);
+        if (policeBarrierMaterial == null) policeBarrierMaterial = CreateSharedMaterial(shader, "PSR Police Checkpoint Metal", new Color(0.12f, 0.18f, 0.22f), 0.62f, 0.65f);
+        if (policeWarningMaterial == null)
+        {
+            policeWarningMaterial = CreateSharedMaterial(shader, "PSR Police Warning Beacon", new Color(0.95f, 0.025f, 0.015f), 0.05f, 0.25f);
+            if (policeWarningMaterial.HasProperty("_EmissionColor"))
+            {
+                policeWarningMaterial.EnableKeyword("_EMISSION");
+                policeWarningMaterial.SetColor("_EmissionColor", new Color(1f, 0.015f, 0.005f) * 2.2f);
+            }
+        }
+    }
 
     private static void BuildTollPlaza(PakistanCityDefinition city)
     {
