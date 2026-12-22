@@ -1751,3 +1751,15 @@ def test_lighting_fault_repair_requires_cash_and_restores_all_circuits():
     assert "rearFuse = true" in faults
     assert "indicatorRelayHealth = 100f" in faults
     assert "failedBulbMask = 0" in faults
+
+
+def test_vehicle_lights_create_visible_emissive_lens_meshes_for_all_lamp_groups():
+    lighting = read("Assets/Scripts/Vehicle/VehicleLightingController.cs")
+    assert "CreateVisibleLens(lamp.transform, label, color, bounds.extents.x)" in lighting
+    assert "PrimitiveType.Sphere" in lighting
+    assert '"_VisibleLens"' in lighting
+    assert '"Universal Render Pipeline/Lit"' in lighting
+    assert '"_EmissionColor"' in lighting
+    assert "lampLenses" in lighting and "SetLensState(lamp, enabled)" in lighting
+    assert "renderer.enabled = enabled" in lighting
+    assert "Destroy(material)" in lighting
