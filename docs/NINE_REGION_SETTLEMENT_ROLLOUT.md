@@ -620,3 +620,10 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Added a third high-mounted centre brake lamp with its own visible lens, alongside the left/right brake lamps.
 - Brake lamp intensity now scales with the vehicle brake input instead of staying at one fixed brightness. All brake lamps remain tied to the rear-light fuse and battery.
 - This is a generated third-light anchor/point-light approximation; actual placement depends on matching authored model anchor names or the bounds fallback. Validate on each car prefab in Unity.
+
+
+### Rear fog lamp, weather visibility and HUD toggle correction
+- Added an independently controlled rear fog lamp, gated by battery and rear fuse, with its own visible lens.
+- Headlight reach and intensity now respond to Unity scene fog settings (linear, exponential and exponential-squared). Front fog lamps extend their effective range modestly as scene fog thickens.
+- Corrected a HUD control-flow defect found during review: the high-beam toggle call had become detached from its button condition, so GUI repaints could repeatedly toggle the beam. It now runs only when the HIGH/LOW BEAM button is pressed.
+- Weather response is driven by RenderSettings fog, not a fully simulated rain/wet-road visibility model. Scene weather presets must configure these fog values; verify all vehicle prefabs and screen layouts in Unity.
