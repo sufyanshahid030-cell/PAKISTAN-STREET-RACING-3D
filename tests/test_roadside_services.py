@@ -338,7 +338,7 @@ def test_ambulance_obeys_red_yellow_and_green_traffic_signals():
     assert "TrafficSignalState.Green" in signal
     assert "TrafficSignalState.Yellow" in signal
     assert "TrafficSignalState.Red" in signal
-    assert "public bool RequiresStop => state != TrafficSignalState.Green" in signal
+    assert "public bool RequiresStop => State != TrafficSignalState.Green" in signal
 
 def test_ambulance_requests_and_releases_emergency_signal_priority():
     ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
