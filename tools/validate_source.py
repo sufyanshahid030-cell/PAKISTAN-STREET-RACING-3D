@@ -569,7 +569,7 @@ if road_signage_path.is_file():
     road_signage = road_signage_path.read_text(encoding="utf-8")
     for token in ("TryBuildUpcomingSigns", "PakistanSettlementKind[] stopKinds",
                   "cumulativeRoadKm", "orderedStopNames.Length != stopKinds.Length",
-                  "cumulativeRoadKm[i] <= previous", "playerRouteKm > cumulativeRoadKm",
+                  "(i > 0 && km <= previous)", "playerRouteKm > cumulativeRoadKm",
                   "FormatBoardLine", "FormatRouteConfirmation", "Mathf.CeilToInt",
                   "distanceFromPlayerKm"):
         if token not in road_signage:
