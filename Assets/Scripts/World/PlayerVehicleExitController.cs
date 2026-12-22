@@ -14,7 +14,10 @@ namespace PakistanStreetRacing
         private GameObject human;
         private PlayerOnFootController onFoot;
         private bool walking;
+        private bool hospitalVehicleLock;
+        private PlayerMedicalProfile medical;
         public bool IsWalking => walking;
+        public bool IsHospitalVehicleLocked => hospitalVehicleLock;
         public Transform HumanTransform => human != null ? human.transform : null;
 
         private void Awake()
@@ -25,10 +28,26 @@ namespace PakistanStreetRacing
             if (carVisual == null) carVisual = GetComponent<ProceduralCarVisual>();
             if (garage == null) garage = GetComponent<GarageSelection>();
             if (mobileInput == null) mobileInput = GetComponent<MobileVehicleInput>();
+            if (medical == null) medical = GetComponent<PlayerMedicalProfile>();
         }
 
         private void Update()
         {
+            if (!walking && medical != null)
+            {
+                bool shouldLock = medical.IsHospitalized;
+                if (shouldLock != hospitalVehicleLock)
+                {
+                    hospitalVehicleLock = shouldLock;
+                    if (vehicle != null) vehicle.enabled = !shouldLock;
+                    if (mobileInput != null) mobileInput.enabled = !shouldLock;
+                    if (body != null && shouldLock)
+                    {
+                        body.velocity = Vector3.zero;
+                        body.angularVelocity = Vector3.zero;
+                    }
+                }
+            }
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (!walking && Input.GetKeyDown(KeyCode.E)) ExitVehicle();
 #endif
@@ -78,13 +97,15 @@ namespace PakistanStreetRacing
             if (!walking || human == null || Vector3.Distance(human.transform.position, transform.position) > 5f) return;
             PlayerMedicalProfile walkingMedical = human.GetComponent<PlayerMedicalProfile>();
             PlayerMedicalProfile vehicleMedical = GetComponent<PlayerMedicalProfile>();
+            if (walkingMedical != null && walkingMedical.IsHospitalized) return;
             if (walkingMedical != null) walkingMedical.CopyStateTo(vehicleMedical);
+            hospitalVehicleLock = vehicleMedical != null && vehicleMedical.IsHospitalized;
             Destroy(human); human = null; onFoot = null;
             if (body != null) body.isKinematic = false;
             if (vehicleCollider != null) vehicleCollider.enabled = true;
             SetVehicleVisible(true);
-            vehicle.enabled = true;
-            if (mobileInput != null) mobileInput.enabled = true;
+            vehicle.enabled = !hospitalVehicleLock;
+            if (mobileInput != null) mobileInput.enabled = !hospitalVehicleLock;
             walking = false;
             SetCameraTarget(transform);
         }
