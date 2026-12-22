@@ -25,7 +25,7 @@ checks = {
                "laneChangeDistance", "currentLaneOffset", "targetLaneOffset", "laneChangeCooldownTimer",
                "laneReturnSpeed", "Vector3 laneTarget", "laneShiftSteer", "avoidanceSteer", "minimumLaneClearance", "junctionPriority",
                "SetJunctionPermission", "SetJunctionPriority", "if (!junctionAllowed)",
-                "private void OnValidate() { NormalizeSettings(); }", "private void OnDisable()", "vehicle.ClearInputs();",
+                "private void OnValidate() { NormalizeSettings(); }", "private void OnEnable()", "private void OnDisable()", "vehicle.ClearInputs();",
                "private static float SafeFinite", "reachDistance = SafeFinite(reachDistance, 7f, 0.5f, 100f)",
                "cruiseThrottle = SafeFinite(cruiseThrottle, 0.72f, 0f, 1f)",
                "obstacleAvoidanceStrength = SafeFinite(obstacleAvoidanceStrength, 0.7f, 0f, 1f)",
