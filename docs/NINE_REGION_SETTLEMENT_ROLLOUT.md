@@ -497,3 +497,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Each selected garage vehicle now retains its own odometer and engine-oil condition locally. Distance accumulates from measured planar driving speed; oil condition gradually wears with distance and is saved in bounded intervals to avoid writing PlayerPrefs every frame.
 - Low oil condition reduces engine acceleration and top speed through a separate engine-condition multiplier. Workshop HUD displays engine-oil percentage and odometer, and exposes a paid oil-change action. Combined full service includes body repair, tyres and oil change in one quote.
 - Vehicle switching reloads that vehicle saved oil and odometer values. This is a gameplay maintenance model, not a real engine-temperature or mechanical simulation. Unity runtime and Android testing remain pending.
+
+
+### Engine temperature, overheating and radiator maintenance
+- Engine temperature now responds to throttle load, vehicle speed and idle cooling. Coolant condition affects cooling efficiency; coolant condition is persisted per selected vehicle and collision impacts can reduce it.
+- Above the configurable overheating threshold, engine condition degrades over time and the driving/workshop panel displays an overheating warning. Low oil also increases heat generation; oil and cooling condition both affect engine performance.
+- Workshops offer radiator/coolant service for Rs 1,400, and combined full service includes coolant restoration. This is an arcade maintenance simulation, not a detailed thermodynamic engine model. Visual steam/smoke, radiator leak particles, fan animation, temperature sensor hardware and Unity/Android runtime verification remain outstanding.
