@@ -257,3 +257,6 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - Replaced the single opaque station block with an open-front shell so the interior is visible in the generated city scene.
 - Each of the three station types in every city now gets reception counter, booking desk and monitor, holding-cell walls/bars, bench, roof and entrance sign.
 - Kept the existing arrest arrival trigger and station release interaction. This is still a static greybox interior: no animated officers, custody dialogue, evidence/booking progression or detailed building art yet. Scene generation and collision/interaction still need Unity runtime testing.
+
+
+- Ambulance mobile panel now displays both health and injury severity, supports explicit cancellation during dispatch/pickup/transport, and uses the common reset path to release the vehicle stop, emergency signal priority, siren clip, spawned ambulance and route state.
