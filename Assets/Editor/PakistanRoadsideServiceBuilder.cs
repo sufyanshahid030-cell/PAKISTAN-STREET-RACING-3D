@@ -302,6 +302,7 @@ public static class PakistanRoadsideServiceBuilder
             range.size = new Vector3(22f, 5f, 18f);
             GameObject arrival = new GameObject(city.displayName + " Police Arrest Arrival " + (i + 1));
             arrival.transform.position = position + new Vector3(0f, 0.8f, -6f);
+            arrival.transform.SetParent(station.transform, true);
             PoliceStationFacility facility = station.AddComponent<PoliceStationFacility>();
             facility.Configure(city.displayName + " " + labels[i], types[i], arrival.transform);
             CreateLabel("Police Station Sign", position + Vector3.up * 5f, labels[i]);
