@@ -99,3 +99,15 @@ def test_toll_plaza_is_generated_for_every_city_and_requires_stop():
     assert "vehicle.SpeedKph > stopSpeedKph" in toll
     assert "progression.TrySpendCash(tollFee)" in toll
     assert "Toll paid Rs " in toll
+
+def test_city_shopfronts_have_windows_shutters_awning_and_safe_trigger():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    for token in ("BuildShopFront(shop.transform", "Shop Sign Fascia", "Shop Display Window",
+                  "Shop Roller Shutter", "Shop Awning", "Shop Entrance Door",
+                  "PSR Shop Display Glass", "PSR Shop Shutter Metal",
+                  "GameObjectUtility.SetStaticEditorFlags",
+                  "Collider visualCollider = shop.GetComponent<Collider>()",
+                  "visualCollider != null) Object.DestroyImmediate(visualCollider)",
+                  "shopRange.isTrigger = true"):
+        assert token in builder
+    assert "private static void BuildShopFront" in builder
