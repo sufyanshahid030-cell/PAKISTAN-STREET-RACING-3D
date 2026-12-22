@@ -65,6 +65,10 @@ for key, tokens in checks.items():
 
 if "junction" in sources and sources["junction"].count("claimTimer = priorityClaimWindow;") < 2:
     errors.append("junction release must allow a fresh priority-claim window before promoting the next vehicle")
+if "junction" in sources:
+    junction = sources["junction"]
+    if "claimTimer = priorityClaimWindow;" not in junction or "claimTimer = 0f;\n                PromoteNext();" in junction:
+        errors.append("junction exit must wait for the priority-claim window before promoting the next vehicle")
 
 if "driver" in sources:
     if sources["driver"].count("private float GetObstacleDistance") != 1:
