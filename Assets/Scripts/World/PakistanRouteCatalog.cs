@@ -1,0 +1,165 @@
+using System;
+
+namespace PakistanStreetRacing
+{
+    public enum PakistanSettlementKind
+    {
+        City,
+        Town,
+        VillageBelt,
+        Junction,
+        ScenicStop
+    }
+
+    [Serializable]
+    public struct PakistanRouteStop
+    {
+        public string name;
+        public PakistanSettlementKind kind;
+        public string roadNote;
+
+        public PakistanRouteStop(string value, PakistanSettlementKind type, string note)
+        {
+            name = value;
+            kind = type;
+            roadNote = note;
+        }
+    }
+
+    [Serializable]
+    public sealed class PakistanTravelRoute
+    {
+        public string id;
+        public string fromCityId;
+        public string toCityId;
+        public string roadName;
+        public float approximateLengthKm;
+        public PakistanRouteStop[] stops;
+
+        public PakistanTravelRoute(string key, string from, string to, string road, float km,
+            PakistanRouteStop[] routeStops)
+        {
+            id = key;
+            fromCityId = from;
+            toCityId = to;
+            roadName = road;
+            approximateLengthKm = km;
+            stops = routeStops ?? Array.Empty<PakistanRouteStop>();
+        }
+    }
+
+    /// <summary>
+    /// Connected overland travel graph. Stops are ordered from origin to destination.
+    /// Distances are planning estimates, not turn-by-turn navigation data. Add surveyed
+    /// village coordinates before using this catalog for GPS-accurate road geometry.
+    /// </summary>
+    public static class PakistanRouteCatalog
+    {
+        public const string StartingCityId = "sahiwal";
+
+        private static readonly PakistanTravelRoute[] Routes =
+        {
+            new PakistanTravelRoute("sahiwal-lahore", "sahiwal", "lahore", "N-5 / Grand Trunk Road corridor", 190f,
+                new[] {
+                    new PakistanRouteStop("Sahiwal", PakistanSettlementKind.City, "Main world / starting hub"),
+                    new PakistanRouteStop("Harappa approach", PakistanSettlementKind.VillageBelt, "Rural road and heritage-side scenery"),
+                    new PakistanRouteStop("Okara", PakistanSettlementKind.City, "City approach and bypass"),
+                    new PakistanRouteStop("Renala Khurd", PakistanSettlementKind.Town, "Town centre and roadside markets"),
+                    new PakistanRouteStop("Pattoki", PakistanSettlementKind.Town, "GT Road town strip"),
+                    new PakistanRouteStop("Phool Nagar (Bhai Pheru)", PakistanSettlementKind.Town, "Industrial and market frontage"),
+                    new PakistanRouteStop("Manga Mandi", PakistanSettlementKind.Town, "Lahore outer approach"),
+                    new PakistanRouteStop("Lahore", PakistanSettlementKind.City, "Walled City / central districts")
+                }),
+            new PakistanTravelRoute("sahiwal-faisalabad", "sahiwal", "faisalabad", "Samundri Road corridor", 120f,
+                new[] {
+                    new PakistanRouteStop("Sahiwal", PakistanSettlementKind.City, "Main world / starting hub"),
+                    new PakistanRouteStop("Rural link villages", PakistanSettlementKind.VillageBelt, "Farm tracks, tube wells and village bazaars"),
+                    new PakistanRouteStop("Samundri", PakistanSettlementKind.Town, "Main Bazaar and Tehsil Chowk"),
+                    new PakistanRouteStop("Kanjwani-side junctions", PakistanSettlementKind.Junction, "Roadside settlements and junction traffic"),
+                    new PakistanRouteStop("Faisalabad", PakistanSettlementKind.City, "Ghanta Ghar and eight bazaars")
+                }),
+            new PakistanTravelRoute("sahiwal-multan", "sahiwal", "multan", "N-5 southbound corridor", 180f,
+                new[] {
+                    new PakistanRouteStop("Sahiwal", PakistanSettlementKind.City, "Main world / starting hub"),
+                    new PakistanRouteStop("Chichawatni", PakistanSettlementKind.Town, "GT Road town and railway crossing"),
+                    new PakistanRouteStop("Mian Channu", PakistanSettlementKind.Town, "Market strip and bypass"),
+                    new PakistanRouteStop("Khanewal", PakistanSettlementKind.City, "Railway junction and city roads"),
+                    new PakistanRouteStop("Multan", PakistanSettlementKind.City, "Walled City and shrine district")
+                }),
+            new PakistanTravelRoute("lahore-islamabad", "lahore", "islamabad", "M-2 Motorway / GT Road regional links", 375f,
+                new[] {
+                    new PakistanRouteStop("Lahore", PakistanSettlementKind.City, "Outer ring-road interchange"),
+                    new PakistanRouteStop("Sheikhupura", PakistanSettlementKind.City, "Industrial and historic town approaches"),
+                    new PakistanRouteStop("Gujranwala", PakistanSettlementKind.City, "GT Road commercial strip"),
+                    new PakistanRouteStop("Gujrat", PakistanSettlementKind.City, "City bypass and Chenab-side region"),
+                    new PakistanRouteStop("Jhelum", PakistanSettlementKind.City, "River bridge approach"),
+                    new PakistanRouteStop("Dina", PakistanSettlementKind.Town, "GT Road town"),
+                    new PakistanRouteStop("Gujar Khan", PakistanSettlementKind.Town, "Potohar plateau town"),
+                    new PakistanRouteStop("Rawalpindi", PakistanSettlementKind.City, "Saddar and twin-city approach"),
+                    new PakistanRouteStop("Islamabad", PakistanSettlementKind.City, "Sector avenues and Margalla foothills")
+                }),
+            new PakistanTravelRoute("multan-karachi", "multan", "karachi", "N-5 national highway corridor", 880f,
+                new[] {
+                    new PakistanRouteStop("Multan", PakistanSettlementKind.City, "South Punjab hub"),
+                    new PakistanRouteStop("Bahawalpur", PakistanSettlementKind.City, "Palace district and desert-edge roads"),
+                    new PakistanRouteStop("Rahim Yar Khan", PakistanSettlementKind.City, "Highway city and canal-side outskirts"),
+                    new PakistanRouteStop("Sukkur", PakistanSettlementKind.City, "Indus bridge and riverfront"),
+                    new PakistanRouteStop("Khairpur", PakistanSettlementKind.City, "Town and date-palm belt"),
+                    new PakistanRouteStop("Nawabshah (Shaheed Benazirabad)", PakistanSettlementKind.City, "Sindh highway city"),
+                    new PakistanRouteStop("Hyderabad", PakistanSettlementKind.City, "Urban highway approaches"),
+                    new PakistanRouteStop("Thatta-side junctions", PakistanSettlementKind.Town, "Delta-side regional connection"),
+                    new PakistanRouteStop("Karachi", PakistanSettlementKind.City, "Port and coastal megacity")
+                }),
+            new PakistanTravelRoute("islamabad-murree", "islamabad", "murree", "Murree Expressway / N-75", 65f,
+                new[] {
+                    new PakistanRouteStop("Islamabad", PakistanSettlementKind.City, "Expressway departure"),
+                    new PakistanRouteStop("Bahria / Expressway settlements", PakistanSettlementKind.VillageBelt, "Suburban and roadside development"),
+                    new PakistanRouteStop("Lower Topa", PakistanSettlementKind.Town, "Mountain climb and forest roads"),
+                    new PakistanRouteStop("Murree", PakistanSettlementKind.City, "Mall Road and hill-station districts")
+                }),
+            new PakistanTravelRoute("islamabad-peshawar", "islamabad", "peshawar", "M-1 Motorway / N-5 corridor", 185f,
+                new[] {
+                    new PakistanRouteStop("Islamabad / Rawalpindi", PakistanSettlementKind.City, "Twin-city motorway approach"),
+                    new PakistanRouteStop("Burhan interchange", PakistanSettlementKind.Junction, "Motorway interchange"),
+                    new PakistanRouteStop("Attock", PakistanSettlementKind.City, "Indus-side historic approach"),
+                    new PakistanRouteStop("Nowshera", PakistanSettlementKind.City, "Kabul River valley approach"),
+                    new PakistanRouteStop("Peshawar", PakistanSettlementKind.City, "Qissa Khwani and old-city districts")
+                }),
+            new PakistanTravelRoute("faisalabad-multan", "faisalabad", "multan", "M-4 motorway corridor", 240f,
+                new[] {
+                    new PakistanRouteStop("Faisalabad", PakistanSettlementKind.City, "Industrial city departure"),
+                    new PakistanRouteStop("Gojra", PakistanSettlementKind.City, "Motorway-side city"),
+                    new PakistanRouteStop("Toba Tek Singh", PakistanSettlementKind.City, "District town"),
+                    new PakistanRouteStop("Shorkot", PakistanSettlementKind.Town, "Rural and cantonment-side links"),
+                    new PakistanRouteStop("Abdul Hakeem", PakistanSettlementKind.Town, "Motorway interchange town"),
+                    new PakistanRouteStop("Khanewal", PakistanSettlementKind.City, "Regional road junction"),
+                    new PakistanRouteStop("Multan", PakistanSettlementKind.City, "Southern Punjab hub")
+                })
+        };
+
+        public static PakistanTravelRoute[] All
+        {
+            get { return (PakistanTravelRoute[])Routes.Clone(); }
+        }
+
+        public static PakistanTravelRoute Get(string routeId)
+        {
+            if (string.IsNullOrWhiteSpace(routeId)) return null;
+            for (int i = 0; i < Routes.Length; i++)
+                if (string.Equals(Routes[i].id, routeId, StringComparison.OrdinalIgnoreCase))
+                    return Routes[i];
+            return null;
+        }
+
+        public static PakistanTravelRoute[] FromCity(string cityId)
+        {
+            if (string.IsNullOrWhiteSpace(cityId)) return Array.Empty<PakistanTravelRoute>();
+            var matches = new System.Collections.Generic.List<PakistanTravelRoute>();
+            for (int i = 0; i < Routes.Length; i++)
+                if (string.Equals(Routes[i].fromCityId, cityId, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(Routes[i].toCityId, cityId, StringComparison.OrdinalIgnoreCase))
+                    matches.Add(Routes[i]);
+            return matches.ToArray();
+        }
+    }
+}
