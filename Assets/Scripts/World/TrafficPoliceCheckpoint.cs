@@ -82,7 +82,7 @@ namespace PakistanStreetRacing
         private void OnTriggerExit(Collider other)
         {
             ArcadeVehicleController found = other.GetComponentInParent<ArcadeVehicleController>();
-            if (found == null || found != vehicle) return;
+            if (found == null || found != vehicle || !released) return;
             vehicle.SetBrake(0f);
             vehicle = null;
             documents = null;
