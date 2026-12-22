@@ -28,6 +28,10 @@ class VehicleSuspensionTests(unittest.TestCase):
         self.assertIn("ApplyAntiRoll(0, 1)", self.suspension)
         self.assertIn("ApplyAntiRoll(2, 3)", self.suspension)
 
+    def test_anti_roll_pushes_compressed_side_up_and_opposite_side_down(self):
+        self.assertIn("body.AddForceAtPosition(axis * force, leftPoint, ForceMode.Force)", self.suspension)
+        self.assertIn("body.AddForceAtPosition(-axis * force, rightPoint, ForceMode.Force)", self.suspension)
+
     def test_suspension_controller_is_attached_to_all_drivable_cars(self):
         self.assertIn("GetComponent<VehicleSuspensionController>()", self.vehicle)
         self.assertIn("gameObject.AddComponent<VehicleSuspensionController>()", self.vehicle)
