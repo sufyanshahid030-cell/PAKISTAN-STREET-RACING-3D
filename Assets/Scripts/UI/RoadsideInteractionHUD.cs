@@ -135,6 +135,16 @@ namespace PakistanStreetRacing
                     feedback = nearbyWorkshop.TryFullService(progression) ? "Full service complete" : "Full service failed";
                 GUI.enabled = true;
             }
+            if (VehicleServiceLedger.Count > 0)
+            {
+                VehicleServiceReceipt latestService = VehicleServiceLedger.Latest;
+                GUILayout.Label("VEHICLE SERVICE HISTORY: " + VehicleServiceLedger.Count +
+                    " receipts | Total Rs " + VehicleServiceLedger.TotalSpent);
+                if (latestService != null)
+                    GUILayout.Label("#" + latestService.receiptNumber + " " + latestService.serviceType +
+                        " | " + latestService.vehicleId + " | Rs " + latestService.amount +
+                        " | " + latestService.servicedAt);
+            }
             if (nearbyHospital != null)
             {
                 GUILayout.Label(nearbyHospital.HospitalName + " | " + nearbyHospital.Type);
