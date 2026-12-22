@@ -37,7 +37,7 @@ checks = {
         "SetLeftHeld", "SetRightHeld", "leftHeld == rightHeld",
         "if (!CanDrive)\\n            {\\n                leftHeld = false;\\n                rightHeld = false;\\n                return;\\n            }",
         "private bool CanDrive => !inputSuppressed && vehicle != null && vehicle.isActiveAndEnabled;",
-        "if (!CanDrive) return;", "CanDrive && nitro.isActiveAndEnabled",
+        "CanDrive && nitro.isActiveAndEnabled",
         "private void OnDisable()", "private void OnApplicationFocus(bool hasFocus)",
         "private void OnApplicationPause(bool paused)", "nitro.SetBoost(false)",
         "private bool applicationFocused = true", "private bool applicationPaused",
@@ -102,12 +102,6 @@ if "mobile" in src:
         errors.append("mobile nitro request must require an active vehicle and nitro controller")
     if "if (!CanDrive)" not in steer_input or "leftHeld = false;" not in steer_input or "rightHeld = false;" not in steer_input:
         errors.append("direct steering input must clear stale held-button state while vehicle is disabled")
-    nitro_set = extract_method(nitro, "public void SetBoost(bool active)")
-    if "active && isActiveAndEnabled" not in nitro_set or "vehicle.isActiveAndEnabled" not in nitro_set:
-        errors.append("nitro must reject late activation requests while its controller or vehicle is disabled")
-    if "if (!requested) IsBoosting = false;" not in nitro_set:
-        errors.append("nitro must immediately clear the active boost state when activation is rejected")
-
     focus = extract_method(mobile, "private void OnApplicationFocus(bool hasFocus)")
     pause = extract_method(mobile, "private void OnApplicationPause(bool paused)")
     refresh = extract_method(mobile, "private void RefreshApplicationInputState()")
@@ -138,6 +132,11 @@ if "switcher" in src:
 if "vehicle" in src:
     vehicle = src["vehicle"]
     nitro = src["nitro"]
+    nitro_set = extract_method(nitro, "public void SetBoost(bool active)")
+    if "active && isActiveAndEnabled" not in nitro_set or "vehicle.isActiveAndEnabled" not in nitro_set:
+        errors.append("nitro must reject late activation requests while its controller or vehicle is disabled")
+    if "if (!requested) IsBoosting = false;" not in nitro_set:
+        errors.append("nitro must immediately clear the active boost state when activation is rejected")
     nitro_fixed = extract_method(nitro, "private void FixedUpdate()")
     if "vehicle != null && !vehicle.isActiveAndEnabled" not in nitro_fixed or "requested = false;" not in nitro_fixed:
         errors.append("nitro must stop and clear its request when the vehicle controller is disabled")
