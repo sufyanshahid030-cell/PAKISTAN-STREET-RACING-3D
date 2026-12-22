@@ -280,8 +280,8 @@ if mobile_path.is_file():
 speed_camera_path = root / "Assets/Scripts/Camera/SpeedCameraEffects.cs"
 if speed_camera_path.is_file():
     speed_camera = speed_camera_path.read_text(encoding="utf-8")
-    if "Vector3.ProjectOnPlane(vehicleBody.velocity, Vector3.up).magnitude * 3.6f" not in speed_camera:
-        errors.append("speed camera FOV effect includes vertical airborne velocity")
+    if "Vector3.ProjectOnPlane(vehicleBody.velocity, Vector3.up)" not in speed_camera or "planarVelocity.magnitude * 3.6f" not in speed_camera:
+        errors.append("speed camera FOV effect must derive speed from planar vehicle velocity")
 
 # Guard the Phase 2 handling stability additions against accidental removal.
 vehicle_path = root / "Assets/Scripts/Vehicle/ArcadeVehicleController.cs"
