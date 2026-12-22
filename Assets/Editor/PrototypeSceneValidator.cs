@@ -155,6 +155,51 @@ public static class PrototypeSceneValidator
             if (race.PlayerTransform == null || race.CompetitorCount != 3)
                 throw new InvalidOperationException("Race session must bind exactly one player and two AI competitors.");
 
+            // Validate the critical player-to-HUD/camera/world references, not only
+            // the presence of components. A generated scene with null references
+            // can compile successfully but still be unplayable.
+            ArcadeVehicleController playerVehicle = race.PlayerTransform.GetComponent<ArcadeVehicleController>();
+            MobileVehicleInput playerInput = race.PlayerTransform.GetComponent<MobileVehicleInput>();
+            NitroBoostController playerNitro = race.PlayerTransform.GetComponent<NitroBoostController>();
+            if (playerVehicle == null || playerInput == null || playerNitro == null)
+                throw new InvalidOperationException("Player root must contain driving, mobile input and nitro components.");
+            VehicleHUD vehicleHud = Require<VehicleHUD>(roots, "vehicle HUD");
+            RequireReference(vehicleHud, "vehicle", playerVehicle, "vehicle HUD player controller");
+            RequireAssignedReference(vehicleHud, "speedText", "vehicle speed label");
+            RaceHUD raceHud = Require<RaceHUD>(roots, "race HUD");
+            RequireReference(raceHud, "race", race, "race HUD session");
+            RequireAssignedReference(raceHud, "timerText", "race timer label");
+            RequireAssignedReference(raceHud, "statusText", "race status label");
+            RaceResultsHUD resultsHud = Require<RaceResultsHUD>(roots, "race results HUD");
+            RequireReference(resultsHud, "race", race, "race results session");
+            RequireReference(resultsHud, "progression", progression, "race results progression");
+            RequireAssignedReference(resultsHud, "panel", "race results panel");
+            RequireAssignedReference(resultsHud, "resultText", "race results label");
+            RequireAssignedReference(resultsHud, "raceAgainButton", "race again button");
+            RacePauseMenu pauseMenu = Require<RacePauseMenu>(roots, "pause/restart menu");
+            RequireReference(pauseMenu, "race", race, "pause menu race session");
+            RequireAssignedReference(pauseMenu, "panel", "pause panel");
+            RequireAssignedReference(pauseMenu, "pauseButton", "pause button");
+            RequireAssignedReference(pauseMenu, "resumeButton", "resume button");
+            RequireAssignedReference(pauseMenu, "restartButton", "restart button");
+
+            VehicleCameraFollow chaseFollow = switcher.ChaseCamera.GetComponent<VehicleCameraFollow>();
+            if (chaseFollow == null)
+                throw new InvalidOperationException("Chase camera is missing its follow controller.");
+            RequireReference(chaseFollow, "target", race.PlayerTransform, "chase camera player target");
+            VehicleHeadlightController headlightController = Require<VehicleHeadlightController>(roots, "automatic headlights");
+            RequireAssignedReference(headlightController, "dayNightCycle", "headlight day/night reference");
+            SerializedObject headlightSerialized = new SerializedObject(headlightController);
+            SerializedProperty headlightArray = headlightSerialized.FindProperty("headlights");
+            if (headlightArray == null || headlightArray.arraySize != 2 ||
+                headlightArray.GetArrayElementAtIndex(0).objectReferenceValue == null ||
+                headlightArray.GetArrayElementAtIndex(1).objectReferenceValue == null)
+                throw new InvalidOperationException("Both vehicle headlights must be assigned.");
+
+            WeatherController weather = Require<WeatherController>(roots, "weather controller");
+            RequireReference(weather, "player", race.PlayerTransform, "weather player target");
+            RequireAssignedReference(weather, "rainParticles", "weather rain particle system");
+
             PoliceChaseController policeChase = Require<PoliceChaseController>(roots, "police chase controller");
             SerializedObject policeSerialized = new SerializedObject(policeChase);
             SerializedProperty policeArray = policeSerialized.FindProperty("policeVehicles");
