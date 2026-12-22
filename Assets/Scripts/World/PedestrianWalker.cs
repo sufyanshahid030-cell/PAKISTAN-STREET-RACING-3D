@@ -108,7 +108,12 @@ namespace PakistanStreetRacing
                     found = true;
                 }
             }
-            if (found)\n            {\n                Vector3 groundedPosition = transform.position;\n                groundedPosition.y = selected.point.y;\n                transform.position = groundedPosition;\n            }
+            if (found)
+            {
+                Vector3 groundedPosition = transform.position;
+                groundedPosition.y = selected.point.y;
+                transform.position = groundedPosition;
+            }
         }
 
         private void AnimateWalkCycle(bool walking)
