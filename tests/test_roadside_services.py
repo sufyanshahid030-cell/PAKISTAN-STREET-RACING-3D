@@ -1,4 +1,5 @@
 from pathlib import Path
+import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -285,3 +286,78 @@ def test_police_pursuit_cruiser_has_siren_red_blue_lights_and_real_vehicle_parts
                   "UpdateEmergencyLights()", "Police Cruiser Tyre",
                   "POLICE Roof Bar", "siren.Play()"):
         assert token in pursuit
+
+
+class RoadsideServiceRegressionTests(unittest.TestCase):
+    def test_source_01_fuel_tank_consumes_fuel_and_cuts_engine_when_empty(self):
+        test_fuel_tank_consumes_fuel_and_cuts_engine_when_empty()
+
+    def test_source_02_petrol_station_requires_stopped_vehicle_and_charges_player(self):
+        test_petrol_station_requires_stopped_vehicle_and_charges_player()
+
+    def test_source_03_shops_have_stock_price_and_persistent_inventory(self):
+        test_shops_have_stock_price_and_persistent_inventory()
+
+    def test_source_04_police_checkpoint_checks_all_documents_and_holds_vehicle(self):
+        test_police_checkpoint_checks_all_documents_and_holds_vehicle()
+
+    def test_source_05_all_city_contract_includes_roadside_services(self):
+        test_all_city_contract_includes_roadside_services()
+
+    def test_source_06_mobile_hud_and_city_generator_wire_roadside_services(self):
+        test_mobile_hud_and_city_generator_wire_roadside_services()
+
+    def test_source_07_city_services_are_generated_once_and_placed_off_the_main_junction(self):
+        test_city_services_are_generated_once_and_placed_off_the_main_junction()
+
+    def test_source_08_petrol_station_supports_partial_and_full_refuelling(self):
+        test_petrol_station_supports_partial_and_full_refuelling()
+
+    def test_source_09_unlimited_money_survives_spending_and_profile_saves(self):
+        test_unlimited_money_survives_spending_and_profile_saves()
+
+    def test_source_10_toll_plaza_is_generated_for_every_city_and_requires_stop(self):
+        test_toll_plaza_is_generated_for_every_city_and_requires_stop()
+
+    def test_source_11_city_shopfronts_have_windows_shutters_awning_and_safe_trigger(self):
+        test_city_shopfronts_have_windows_shutters_awning_and_safe_trigger()
+
+    def test_source_12_fuel_pumps_have_display_nozzle_hose_and_shared_color_materials(self):
+        test_fuel_pumps_have_display_nozzle_hose_and_shared_color_materials()
+
+    def test_source_13_police_checkpoint_has_detailed_booth_barrier_cones_and_warning_beacons(self):
+        test_police_checkpoint_has_detailed_booth_barrier_cones_and_warning_beacons()
+
+    def test_source_14_speeding_through_checkpoint_triggers_police_pursuit_and_station_arrest(self):
+        test_speeding_through_checkpoint_triggers_police_pursuit_and_station_arrest()
+
+    def test_source_15_every_city_generates_three_police_station_types_and_two_hospitals(self):
+        test_every_city_generates_three_police_station_types_and_two_hospitals()
+
+    def test_source_16_hospital_checkup_treatment_surgery_and_crash_injury_system(self):
+        test_hospital_checkup_treatment_surgery_and_crash_injury_system()
+
+    def test_source_17_city_gameplay_contract_includes_police_and_hospital_features(self):
+        test_city_gameplay_contract_includes_police_and_hospital_features()
+
+    def test_source_18_ambulance_dispatch_pickup_transport_and_hospital_triage(self):
+        test_ambulance_dispatch_pickup_transport_and_hospital_triage()
+
+    def test_source_19_hospitals_generate_visible_emergency_ward_and_operating_theatre(self):
+        test_hospitals_generate_visible_emergency_ward_and_operating_theatre()
+
+    def test_source_20_ambulance_and_hospital_systems_are_part_of_all_city_contract(self):
+        test_ambulance_and_hospital_systems_are_part_of_all_city_contract()
+
+    def test_source_21_ambulance_arrival_moves_player_into_hospital_service_area(self):
+        test_ambulance_arrival_moves_player_into_hospital_service_area()
+
+    def test_source_22_hospital_surgical_light_and_ambulance_bay_are_generated_per_hospital(self):
+        test_hospital_surgical_light_and_ambulance_bay_are_generated_per_hospital()
+
+    def test_source_23_admission_prevents_ambulance_loop_and_requires_discharge(self):
+        test_admission_prevents_ambulance_loop_and_requires_discharge()
+
+    def test_source_24_police_pursuit_cruiser_has_siren_red_blue_lights_and_real_vehicle_parts(self):
+        test_police_pursuit_cruiser_has_siren_red_blue_lights_and_real_vehicle_parts()
+
