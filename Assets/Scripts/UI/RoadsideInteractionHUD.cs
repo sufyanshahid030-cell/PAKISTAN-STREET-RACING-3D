@@ -15,6 +15,8 @@ namespace PakistanStreetRacing
         private PlayerRoadsideInventory inventory;
         private VehicleDocumentProfile documents;
         private string feedback = "";
+        public HospitalFacility NearbyHospital => nearbyHospital;
+        public PoliceStationFacility NearbyPoliceStation => nearbyPoliceStation;
 
         private void Awake()
         {
