@@ -9,6 +9,7 @@ namespace PakistanStreetRacing
         private readonly List<Renderer> paintParts = new List<Renderer>();
         private readonly List<Renderer> wheelFinishParts = new List<Renderer>();
         private readonly List<Renderer> spoilerPaintParts = new List<Renderer>();
+        private readonly List<Renderer> bodyKitPaintParts = new List<Renderer>();
         private readonly List<Renderer> glassParts = new List<Renderer>();
         private Transform underglowRoot;
         private readonly List<Renderer> underglowRenderers = new List<Renderer>();
@@ -67,6 +68,8 @@ namespace PakistanStreetRacing
         public void SetBodyKitStyle(int style)
         {
             if (visualRoot == null) return;
+            for (int i = 0; i < bodyKitPaintParts.Count; i++) paintParts.Remove(bodyKitPaintParts[i]);
+            bodyKitPaintParts.Clear();
             if (bodyKitRoot != null) DestroyObject(bodyKitRoot.gameObject);
             bodyKitRoot = new GameObject("Body Kit Style " + style).transform;
             bodyKitRoot.SetParent(visualRoot, false);
@@ -260,6 +263,8 @@ namespace PakistanStreetRacing
             bodyColor = paint;
             for (int i = 0; i < paintParts.Count; i++)
                 if (paintParts[i] != null) SetRendererColor(paintParts[i], paint);
+            for (int i = 0; i < bodyKitPaintParts.Count; i++)
+                if (bodyKitPaintParts[i] != null) SetRendererColor(bodyKitPaintParts[i], paint);
         }
 
         private void Build(VehicleDefinition definition)
