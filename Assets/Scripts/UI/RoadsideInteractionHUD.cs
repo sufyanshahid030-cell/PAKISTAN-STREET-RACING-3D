@@ -17,11 +17,13 @@ namespace PakistanStreetRacing
         private string feedback = "";
         public HospitalFacility NearbyHospital => nearbyHospital;
         public PoliceStationFacility NearbyPoliceStation => nearbyPoliceStation;
+        public RoadsideShop NearbyShop => nearbyShop;
 
         private void Awake()
         {
             progression = GetComponent<PlayerProgression>();
             inventory = GetComponent<PlayerRoadsideInventory>();
+            if (inventory == null) inventory = gameObject.AddComponent<PlayerRoadsideInventory>();
             documents = GetComponent<VehicleDocumentProfile>();
             if (documents == null) documents = gameObject.AddComponent<VehicleDocumentProfile>();
             if (GetComponent<PlayerMedicalProfile>() == null) gameObject.AddComponent<PlayerMedicalProfile>();
