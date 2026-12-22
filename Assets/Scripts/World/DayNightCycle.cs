@@ -128,7 +128,10 @@ namespace PakistanStreetRacing
         public void Configure(Light directionalLight, float dayDuration)
         {
             sun = directionalLight;
-            if (!capturedLighting) CaptureOriginalLighting();
+            // Awake may run before a runtime-built scene assigns its sun.
+            // Always capture after assignment; CaptureOriginalLighting is
+            // idempotent and only captures the sun once.
+            CaptureOriginalLighting();
             fullDayDurationSeconds = Mathf.Max(60f, SafeFinite(dayDuration, 900f));
             ApplyLighting();
         }
