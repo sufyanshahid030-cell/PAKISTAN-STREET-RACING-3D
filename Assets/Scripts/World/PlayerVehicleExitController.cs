@@ -93,7 +93,8 @@ namespace PakistanStreetRacing
             RoadsideInteractionHUD vehicleServices = GetComponent<RoadsideInteractionHUD>();
             serviceHud.Configure(GetComponent<PlayerProgression>(), humanMedical,
                 vehicleServices != null ? vehicleServices.NearbyHospital : null,
-                vehicleServices != null ? vehicleServices.NearbyPoliceStation : null);
+                vehicleServices != null ? vehicleServices.NearbyPoliceStation : null,
+                vehicleServices != null ? vehicleServices.NearbyShop : null);
             SetVehicleVisible(false);
             vehicle.enabled = false;
             if (mobileInput != null) mobileInput.enabled = false;
