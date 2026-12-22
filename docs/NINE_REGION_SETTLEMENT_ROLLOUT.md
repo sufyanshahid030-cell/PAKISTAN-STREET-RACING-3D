@@ -301,3 +301,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - The checkpoint boom barrier is now wired to the inspection controller and animates upward after clear documents or successful fine payment.
 - It remains closed while the vehicle is held for inspection or cannot pay the required fine. When a driver evades the checkpoint, the barrier opens so the pursuit can proceed.
 - The barrier uses a simple vertical movement animation and is still a greybox prop, not a full motorized barrier asset with sound or sensors.
+
+
+## Roadside traffic-police staffing pass
+
+- Each generated city checkpoint now places a visible Traffic Police Constable and Traffic Police Inspector beside the document-check area.
+- These are static greybox figures; walking, hand signals, document handover and arrest animations remain future character-animation work.
