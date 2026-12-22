@@ -102,14 +102,17 @@ namespace PakistanStreetRacing
             }
             if (nearbyHospital != null)
             {
-                GUILayout.Label(nearbyHospital.HospitalName + " | " + nearbyHospital.Status);
+                GUILayout.Label(nearbyHospital.HospitalName + " | " + nearbyHospital.Type);
+                GUILayout.Label(nearbyHospital.Status);
+                GUILayout.Label("Treatment Rs " + nearbyHospital.TreatmentFee + " | Surgery Rs " + nearbyHospital.SurgeryFee);
+                if (nearbyHospital.LastBill > 0) GUILayout.Label("Last hospital bill: Rs " + nearbyHospital.LastBill);
                 if (!nearbyHospital.IsOperating)
                 {
                     if (GUILayout.Button("DOCTOR CHECKUP", GUILayout.Height(32f)))
                         feedback = nearbyHospital.Checkup() ? "Checkup complete - treatment advised" : "No injury detected";
-                    if (GUILayout.Button("EMERGENCY TREATMENT", GUILayout.Height(32f)))
+                    if (GUILayout.Button("EMERGENCY TREATMENT - Rs " + nearbyHospital.TreatmentFee, GUILayout.Height(32f)))
                         feedback = nearbyHospital.Treat() ? "Treatment complete" : "Treatment not required";
-                    if (GUILayout.Button("SURGERY / OPERATION", GUILayout.Height(32f)))
+                    if (GUILayout.Button("SURGERY / OPERATION - Rs " + nearbyHospital.SurgeryFee, GUILayout.Height(32f)))
                         feedback = nearbyHospital.Surgery() ? "Operation started - wait for completion" : "Surgery not required";
                     if (GUILayout.Button("DISCHARGE FROM HOSPITAL", GUILayout.Height(32f)))
                         feedback = nearbyHospital.DischargePatient() ? "Patient discharged" : "Discharge unavailable";
