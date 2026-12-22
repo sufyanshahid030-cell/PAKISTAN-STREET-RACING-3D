@@ -39,3 +39,11 @@ def test_prototype_wires_walkable_character_and_city_contract():
     assert "AddComponent<PlayerVehicleExitController>()" in prototype
     assert "Three Car Showrooms Per City" in contract
     assert "Walkable Human Character and Vehicle Enter/Exit" in contract
+
+def test_walkable_character_has_procedural_walk_cycle_and_mobile_pad():
+    on_foot = read("Assets/Scripts/World/PlayerOnFootController.cs")
+    exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    for token in ("CacheRig()", "AnimateCharacter(", "walkPhase", "SetSwing(leftArm", "SetSwing(leftLeg", "GUI.RepeatButton", "mobileMove"):
+        assert token in on_foot
+    for token in ('"Left Arm"', '"Right Arm"', '"Left Leg"', '"Right Leg"'):
+        assert token in exit_controller
