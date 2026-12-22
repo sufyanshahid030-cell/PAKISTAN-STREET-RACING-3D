@@ -106,3 +106,5 @@
 A phase is complete only after its code exists, relevant checks pass, and device/Unity validation is recorded. Documentation or placeholder assets alone do not count as a finished feature.
 
 - [x] Source: traffic AI obstacle and side-clearance casts explicitly ignore trigger volumes; saturated NonAlloc hit buffers fall back to complete casts so dense traffic does not silently miss obstacles.
+
+- [x] Source: police pursuit caches the player's Rigidbody at configuration, validates chase targets before starting and during physics updates, and deactivates pooled police vehicles if the target disappears or the controller is disabled; chase tuning is normalized in the Inspector.
