@@ -19,6 +19,11 @@ def read(rel):
 
 version = read("ProjectSettings/ProjectVersion.txt")
 require("6000.0.38f1" in version, "Pinned Unity Editor version is 6000.0.38f1")
+project_settings = ROOT / "ProjectSettings/ProjectSettings.asset"
+if project_settings.is_file():
+    passed.append("Unity ProjectSettings.asset exists")
+else:
+    blocked.append("ProjectSettings/ProjectSettings.asset is not tracked; open the project in Unity 6000.0.38f1 and save project settings before release build")
 try:
     manifest = json.loads(read("Packages/manifest.json"))
     deps = manifest.get("dependencies", {})
