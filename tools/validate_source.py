@@ -555,7 +555,7 @@ if route_catalog_path.is_file():
     route_catalog = route_catalog_path.read_text(encoding="utf-8")
     for token in ("StartingCityId = \"sahiwal\"", "sahiwal-lahore", "sahiwal-faisalabad", "sahiwal-multan",
                   "lahore-islamabad", "multan-karachi", "islamabad-murree", "islamabad-peshawar",
-                  "faisalabad-multan", "PakistanSettlementKind.VillageBelt", "Qutab Shahana Bridge",
+                  "faisalabad-multan", "sahiwal-samundri", "samundri-faisalabad", "PakistanSettlementKind.VillageBelt", "Qutab Shahana Bridge",
                   "Chak 452 GB", "Samundri", "Yousafwala", "Habibabad", "Kacha Khuh"):
         if token not in route_catalog:
             errors.append(f"connected Pakistan route graph is missing: {token}")
