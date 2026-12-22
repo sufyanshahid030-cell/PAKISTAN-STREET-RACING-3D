@@ -189,7 +189,8 @@ public static class PrototypeSceneBuilder
         car.AddComponent<VehicleUpgradeSystem>();
         GarageSelection garage = car.AddComponent<GarageSelection>();
         garage.Configure(vehicle, carVisual.GetPaintRenderers());
-        car.AddComponent<PlayerVehicleExitController>();
+        PlayerVehicleExitController playerExit = car.AddComponent<PlayerVehicleExitController>();
+        TourModeController tourMode = car.AddComponent<TourModeController>();
         Text garageVehicleText = CreateText(canvasObject.transform, "Garage Vehicle", "Mehr Compact", new Vector2(0f, 1f), new Vector2(250f, -55f), new Vector2(460f, 45f), 19, TextAnchor.MiddleLeft);
         Text garagePaintText = CreateText(canvasObject.transform, "Garage Paint", "PAINT 1/20", new Vector2(0f, 1f), new Vector2(250f, -100f), new Vector2(240f, 40f), 16, TextAnchor.MiddleLeft);
         Text garageCashText = CreateText(canvasObject.transform, "Garage Cash", "CASH Rs 15000", new Vector2(0f, 1f), new Vector2(250f, -135f), new Vector2(260f, 35f), 16, TextAnchor.MiddleLeft);
