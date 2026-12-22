@@ -13,7 +13,7 @@ namespace PakistanStreetRacing
         private Transform rightArm;
         private Transform leftLeg;
         private Transform rightLeg;
-        private float animationPhase;
+        private float animationPhase;\n        [SerializeField, Min(0f)] private float vehicleClearHoldSeconds = 0.65f;\n        private float vehicleClearTimer;
         [SerializeField, Min(0.1f)] private float obstacleDetectionDistance = 2.4f;
         
         [SerializeField, Min(0f)] private float groundCheckDistance = 1.8f;
@@ -100,7 +100,7 @@ namespace PakistanStreetRacing
             bool found = false;
             for (int i = 0; i < count; i++)
             {
-                if (groundHits[i].collider == null || groundHits[i].collider.transform.IsChildOf(transform)) continue;
+                if (groundHits[i].collider == null || groundHits[i].collider.transform.IsChildOf(transform) ||\n                    groundHits[i].collider.GetComponentInParent<ArcadeVehicleController>() != null) continue;
                 if (groundHits[i].distance < nearest)
                 {
                     nearest = groundHits[i].distance;
