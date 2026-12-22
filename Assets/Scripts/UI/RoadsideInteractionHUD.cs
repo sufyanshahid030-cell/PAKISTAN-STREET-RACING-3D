@@ -19,6 +19,8 @@ namespace PakistanStreetRacing
         {
             progression = GetComponent<PlayerProgression>();
             inventory = GetComponent<PlayerRoadsideInventory>();
+            if (GetComponent<PlayerMedicalProfile>() == null) gameObject.AddComponent<PlayerMedicalProfile>();
+            if (GetComponent<AmbulanceResponseController>() == null) gameObject.AddComponent<AmbulanceResponseController>();
         }
 
         private void OnTriggerEnter(Collider other)
