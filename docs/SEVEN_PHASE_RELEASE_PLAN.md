@@ -19,7 +19,8 @@ This is the active delivery plan for the remaining work. The earlier ten technic
 ## Phase 3 — Pakistan Open World
 - Turn the nine-district greybox into a connected, drivable Pakistan-inspired world.
 - Add authored roads, terrain, landmarks, signage, props, routes, navigation and district transitions.
-- Add streaming/LOD and memory/performance safeguards.
+- Harden district streaming against invalid runtime values and unsafe chunk references; preserve load/unload hysteresis.
+- Add authored LOD groups, memory budgets and streaming telemetry.
 - Exit gate: continuous world traversal, route completion and streaming tests pass.
 
 ## Phase 4 — All Offline Modes, Career and Story
