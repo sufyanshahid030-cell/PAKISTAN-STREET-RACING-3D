@@ -1587,3 +1587,34 @@ def test_driving_hud_displays_fuel_level_and_battery_charge():
     assert '"FUEL " + fuel.ToString("0")' in hud
     assert '" | BATTERY " + engine.BatteryChargePercent.ToString("0")' in hud
     assert "fuelTank.Fuel01" in hud
+
+
+def test_vehicle_battery_persists_per_selected_garage_vehicle():
+    engine = read("Assets/Scripts/Vehicle/VehicleEngineController.cs")
+    assert 'BatterySavePrefix = "PSR_VehicleBattery_"' in engine
+    assert "garage.SelectedVehicle.id" in engine
+    assert "PlayerPrefs.GetFloat(BatterySavePrefix + vehicleId" in engine
+    assert "PlayerPrefs.SetFloat(BatterySavePrefix + vehicleId" in engine
+    assert "OnApplicationPause(bool paused)" in engine
+
+
+def test_workshop_supports_paid_jump_start_and_battery_replacement():
+    engine = read("Assets/Scripts/Vehicle/VehicleEngineController.cs")
+    workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
+    hud = read("Assets/Scripts/UI/RoadsideInteractionHUD.cs")
+    assert "public bool TryJumpStart(PlayerProgression wallet)" in engine
+    assert "public bool TryReplaceBattery(PlayerProgression wallet)" in engine
+    assert "batteryChargePercent = 25f" in engine
+    assert "batteryChargePercent = 100f" in engine
+    assert "engine.TryJumpStart(wallet)" in workshop
+    assert "engine.TryReplaceBattery(wallet)" in workshop
+    assert "JUMP START BATTERY - Rs " in hud
+    assert "REPLACE BATTERY - Rs " in hud
+
+
+def test_jump_start_and_battery_replacement_require_stopped_vehicle_and_payment():
+    engine = read("Assets/Scripts/Vehicle/VehicleEngineController.cs")
+    assert "vehicle.SpeedKph > 1.5f" in engine
+    assert "wallet.TrySpendCash(JumpStartPrice)" in engine
+    assert "wallet.TrySpendCash(BatteryReplacementPrice)" in engine
+    assert "batteryChargePercent >= minimumStartChargePercent" in engine
