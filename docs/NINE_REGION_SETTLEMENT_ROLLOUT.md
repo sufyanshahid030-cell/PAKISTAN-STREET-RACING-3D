@@ -561,3 +561,9 @@ The pursuit vehicle now has a blue-and-white police cruiser body, cabin, roof ba
 - High-impact collisions can damage alternator and wiring condition. Alternator condition scales charging output; wiring faults increase parked battery drain. Severe alternator failure stops charging, so battery charge can continue falling while driving.
 - Workshop HUD exposes alternator/wiring condition and fault warnings. A stopped vehicle can pay Rs 1,800 for electrical repair, restoring both systems.
 - These are simplified gameplay fault models; no detailed circuit simulation, individual fuse/relay components, real-time voltmeter animation or authored electrical workshop props yet. Unity compilation, collision calibration, persistence across actual garage swaps and Android UI testing remain unverified.
+
+
+### Vehicle lighting, indicators and horn pass
+- Every ArcadeVehicleController automatically attaches VehicleLightingController. It creates paired front spot headlights, rear tail/brake lamps and front/rear left/right indicator lamps using vehicle bounds.
+- Mobile HUD controls toggle headlights, hazards, left/right turn indicators and horn. Brake lamps follow brake input; indicators flash on a timed cycle. Horn is a generated spatial audio tone (placeholder, not a recorded Pakistani vehicle horn).
+- Generated lamp placement is a generic bounds-based fallback. Per-model authored lamp anchors, lens meshes/emissive materials, high/low beam switching, indicator auto-cancel, reverse lamps, bulb/fuse failure and recorded horn variations remain future work. Unity compilation, visual alignment, audio mixing and Android touch-layout verification remain pending.
