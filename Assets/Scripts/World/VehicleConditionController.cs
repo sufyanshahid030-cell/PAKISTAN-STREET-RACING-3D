@@ -10,6 +10,7 @@ namespace PakistanStreetRacing
         private const string OilPrefix = "PSR_VehicleOil_";
         private const string OdometerPrefix = "PSR_VehicleOdometer_";
         private const string CoolantPrefix = "PSR_VehicleCoolant_";
+        private const string TemperaturePrefix = "PSR_VehicleTemperature_";
         [SerializeField, Range(0f, 100f)] private float bodyHealth = 100f;
         [SerializeField, Range(0f, 100f)] private float tyreHealth = 100f;
         [SerializeField, Range(0f, 100f)] private float oilHealth = 100f;
@@ -65,6 +66,7 @@ namespace PakistanStreetRacing
             oilHealth = Mathf.Clamp(PlayerPrefs.GetFloat(OilPrefix + vehicleId, 100f), 0f, 100f);
             odometerKm = Mathf.Max(0f, PlayerPrefs.GetFloat(OdometerPrefix + vehicleId, 0f));
             coolantHealth = Mathf.Clamp(PlayerPrefs.GetFloat(CoolantPrefix + vehicleId, 100f), 0f, 100f);
+            engineTemperatureC = Mathf.Clamp(PlayerPrefs.GetFloat(TemperaturePrefix + vehicleId, 25f), 20f, 130f);
             ApplyHandling();
         }
 
@@ -84,15 +86,17 @@ namespace PakistanStreetRacing
                 !string.IsNullOrWhiteSpace(garage.SelectedVehicle.id) &&
                 garage.SelectedVehicle.id != vehicleId)
             {
+                Save();
                 vehicleId = garage.SelectedVehicle.id;
                 bodyHealth = Mathf.Clamp(PlayerPrefs.GetFloat(HealthPrefix + vehicleId, 100f), 0f, 100f);
                 tyreHealth = Mathf.Clamp(PlayerPrefs.GetFloat(TyrePrefix + vehicleId, 100f), 0f, 100f);
                 oilHealth = Mathf.Clamp(PlayerPrefs.GetFloat(OilPrefix + vehicleId, 100f), 0f, 100f);
                 odometerKm = Mathf.Max(0f, PlayerPrefs.GetFloat(OdometerPrefix + vehicleId, 0f));
                 coolantHealth = Mathf.Clamp(PlayerPrefs.GetFloat(CoolantPrefix + vehicleId, 100f), 0f, 100f);
-                engineTemperatureC = 25f;
+                engineTemperatureC = Mathf.Clamp(PlayerPrefs.GetFloat(TemperaturePrefix + vehicleId, 25f), 20f, 130f);
                 overheatDamageAccumulator = 0f;
                 unsavedDistanceKm = 0f;
+                ApplyHandling();
             }
             ApplyHandling();
         }
@@ -246,6 +250,7 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetFloat(OilPrefix + vehicleId, oilHealth);
             PlayerPrefs.SetFloat(OdometerPrefix + vehicleId, odometerKm);
             PlayerPrefs.SetFloat(CoolantPrefix + vehicleId, coolantHealth);
+            PlayerPrefs.SetFloat(TemperaturePrefix + vehicleId, engineTemperatureC);
             PlayerPrefs.Save();
         }
     }
