@@ -86,7 +86,7 @@ if visual_path.is_file():
     for token in ("PSR Vehicle Metallic Paint", "PSR Vehicle Tinted Glass",
                   "PSR Vehicle Tyre Rubber", "PSR Vehicle Machined Alloy",
                   "PSR Vehicle Headlamp Lens", "PSR Vehicle Tail Lamp Lens",
-                  "SetEmission(headlampMaterial", "SetEmission(tailLampMaterial)",
+                  "SetEmission(headlampMaterial", "SetEmission(tailLampMaterial,",
                   "ResolveSurfaceMaterial(label, paintable)"):
         if token not in source:
             errors.append(f"procedural vehicle PBR material missing: {token}")
