@@ -9,9 +9,15 @@ namespace PakistanStreetRacing
     {
         [SerializeField] private HospitalType hospitalType;
         private PlayerMedicalProfile patient;
+        private bool operationInProgress;
+        private float operationRemaining;
+        private string procedureStatus = "";
+        private const float OperationDurationSeconds = 8f;
         public string HospitalName { get; private set; } = "Pakistan Hospital";
         public HospitalType Type => hospitalType;
-        public string Status => patient == null ? "Park and enter hospital area" : patient.Condition;
+        public string Status => patient == null ? "Park and enter hospital area" :
+            operationInProgress ? "Operation in progress - " + Mathf.CeilToInt(operationRemaining) + "s remaining" :
+            !string.IsNullOrEmpty(procedureStatus) ? procedureStatus : patient.Condition;
 
         public void Configure(string displayName, HospitalType type)
         {
@@ -31,16 +37,47 @@ namespace PakistanStreetRacing
             if (found != null && found == patient) patient = null;
         }
 
-        public bool Checkup() => patient != null && patient.Checkup();
-        public bool Treat() => patient != null && patient.Treat();
-        public bool Surgery() => patient != null && patient.PerformSurgery();
+        public bool Checkup()
+        {
+            if (patient == null) return false;
+            procedureStatus = patient.Condition;
+            return patient.Checkup();
+        }
+
+        public bool Treat()
+        {
+            if (patient == null) return false;
+            bool treated = patient.Treat();
+            procedureStatus = treated ? "Emergency treatment completed" : "No treatment required";
+            return treated;
+        }
+
+        public bool Surgery()
+        {
+            if (patient == null || !patient.NeedsSurgery || operationInProgress) return false;
+            operationInProgress = true;
+            operationRemaining = OperationDurationSeconds;
+            procedureStatus = "Operation started - please wait";
+            return true;
+        }
 
         public bool ReceiveAmbulance(PlayerMedicalProfile arrivingPatient)
         {
             if (arrivingPatient == null) return false;
             patient = arrivingPatient;
-            if (patient.NeedsSurgery) return patient.PerformSurgery();
-            return patient.Treat();
+            procedureStatus = "Ambulance patient admitted - emergency triage";
+            if (patient.NeedsSurgery) return Surgery();
+            return Treat();
+        }
+
+        private void Update()
+        {
+            if (!operationInProgress || patient == null) return;
+            operationRemaining -= Time.deltaTime;
+            if (operationRemaining > 0f) return;
+            operationInProgress = false;
+            bool completed = patient.PerformSurgery();
+            procedureStatus = completed ? "Operation completed - recovery started" : "Operation ended - doctor review required";
         }
     }
 }
