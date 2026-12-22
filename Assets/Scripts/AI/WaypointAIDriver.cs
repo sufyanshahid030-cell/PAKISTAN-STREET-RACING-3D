@@ -195,8 +195,8 @@ namespace PakistanStreetRacing
                 // Slow down behind traffic instead of permanently stopping at any detected collider.
                 float speedMetersPerSecond = Mathf.Max(0f, vehicle.SpeedKph) / 3.6f;
                 float safeObstacleDistance = Mathf.Max(obstacleSlowDistance,
-                    speedMetersPerSecond * obstacleReactionSeconds * GetRaceAwarenessMultiplier() +
-                    obstacleStoppingMargin);
+                    (speedMetersPerSecond * obstacleReactionSeconds + obstacleStoppingMargin) *
+                    GetRaceAwarenessMultiplier());
                 float slowFactor = 1f - Mathf.Clamp01(obstacleDistance / safeObstacleDistance);
                 float laneShiftSteer = laneChangeDistance > 0.01f
                     ? Mathf.Clamp(currentLaneOffset / laneChangeDistance, -1f, 1f) * 0.32f : 0f;
@@ -304,8 +304,8 @@ namespace PakistanStreetRacing
             Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
             float speedMetersPerSecond = Mathf.Max(0f, vehicle != null ? vehicle.SpeedKph : 0f) / 3.6f;
             float forwardDetectionDistance = Mathf.Min(200f, Mathf.Max(obstacleDetectionDistance,
-                speedMetersPerSecond * obstacleReactionSeconds * GetRaceAwarenessMultiplier() +
-                obstacleStoppingMargin));
+                (speedMetersPerSecond * obstacleReactionSeconds + obstacleStoppingMargin) *
+                GetRaceAwarenessMultiplier()));
             int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward,
                 obstacleHits, forwardDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             RaycastHit[] hits = obstacleHits;
