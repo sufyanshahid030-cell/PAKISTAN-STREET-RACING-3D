@@ -58,13 +58,18 @@ namespace PakistanStreetRacing
                 if (distance < best) { best = distance; destination = hospitals[i]; }
             }
             if (destination == null) { status = "No hospital service found in this city"; return false; }
-            if (!BuildRoadPath(transform.position, destination.transform.position))
+            if (!BuildRoadPath(destination.transform.position, transform.position))
             {
                 destination = null;
                 status = "Ambulance route unavailable - road waypoints must be authored";
                 return false;
             }
             SpawnAmbulance();
+            if (ambulance == null)
+            {
+                ResetDispatch("Ambulance vehicle could not be created");
+                return false;
+            }
             state = ResponseState.Responding;
             status = "Ambulance dispatched - follow the siren";
             return true;
@@ -418,8 +423,33 @@ namespace PakistanStreetRacing
             GUILayout.EndArea();
         }
 
+        private void ResetDispatch(string reason)
+        {
+            if (vehicle != null) vehicle.SetTrafficStop(false);
+            if (prioritySignal != null)
+            {
+                prioritySignal.ReleaseEmergencyPriority(this);
+                prioritySignal = null;
+            }
+            waitingAtSignal = false;
+            pathConfigured = false;
+            pathIndex = 0;
+            activeRoadPath.Clear();
+            if (siren != null) siren.Stop();
+            if (ambulance != null) Destroy(ambulance.gameObject);
+            ambulance = null;
+            destination = null;
+            state = ResponseState.Idle;
+            status = reason;
+        }
+
         private void CompleteHospitalTransfer()
         {
+            if (destination == null || patient == null)
+            {
+                ResetDispatch("Hospital transfer cancelled - patient or hospital unavailable");
+                return;
+            }
             bool treated = destination.ReceiveAmbulance(patient);
             Rigidbody patientBody = GetComponent<Rigidbody>();
             Vector3 hospitalArrival = destination.transform.position + new Vector3(0f, -2.2f, -5f);
@@ -440,6 +470,9 @@ namespace PakistanStreetRacing
             if (ambulance != null) Destroy(ambulance.gameObject);
             ambulance = null;
             destination = null;
+            pathConfigured = false;
+            pathIndex = 0;
+            activeRoadPath.Clear();
         }
 
         private void OnDestroy()
