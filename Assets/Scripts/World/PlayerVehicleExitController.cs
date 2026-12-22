@@ -73,6 +73,9 @@ namespace PakistanStreetRacing
         public void EnterVehicle()
         {
             if (!walking || human == null || Vector3.Distance(human.transform.position, transform.position) > 5f) return;
+            PlayerMedicalProfile walkingMedical = human.GetComponent<PlayerMedicalProfile>();
+            PlayerMedicalProfile vehicleMedical = GetComponent<PlayerMedicalProfile>();
+            if (walkingMedical != null) walkingMedical.CopyStateTo(vehicleMedical);
             Destroy(human); human = null; onFoot = null;
             if (body != null) body.isKinematic = false;
             if (vehicleCollider != null) vehicleCollider.enabled = true;
