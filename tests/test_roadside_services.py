@@ -276,3 +276,12 @@ def test_admission_prevents_ambulance_loop_and_requires_discharge():
     assert "public bool DischargePatient()" in hospital
     assert "patient.SetHospitalized(false)" in hospital
     assert "DISCHARGE FROM HOSPITAL" in hud
+
+
+def test_police_pursuit_cruiser_has_siren_red_blue_lights_and_real_vehicle_parts():
+    pursuit = read("Assets/Scripts/World/PolicePursuitController.cs")
+    for token in ("CreatePoliceSirenClip()", "Punjab Police Siren",
+                  "Police Red Beacon", "Police Blue Beacon",
+                  "UpdateEmergencyLights()", "Police Cruiser Tyre",
+                  "POLICE Roof Bar", "siren.Play()"):
+        assert token in pursuit
