@@ -191,7 +191,7 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("bool reversing = moving && Vector3.Dot(car.forward, delta.normalized)", self.customer_queue)
         self.assertIn("bool hazard = customerState[index] == 2", self.customer_queue)
         self.assertIn("UpdateFitterPositions()", self.customer_queue)
-        self.assertIn("FittingBayX[Mathf.Clamp(fittingBayIndex[firstJob], 0, 1)]", self.customer_queue)
+        self.assertIn("float firstX = FittingBayX[firstBay]", self.customer_queue)
         self.assertIn("firstFitter", self.customer_queue)
         self.assertIn("fitters[firstFitter].transform.localPosition", self.customer_queue)
         self.assertIn("new Vector3(8.0f, fitterRestPositions[1].y, 9.1f)", self.customer_queue)
