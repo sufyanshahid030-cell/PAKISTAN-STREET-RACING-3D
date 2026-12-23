@@ -213,11 +213,18 @@ namespace PakistanStreetRacing
             return packageIndex >= 0 && packageIndex < stock.Length && stock[packageIndex] > 0;
         }
 
+        public bool TryReservePackage(int packageIndex)
+        {
+            if (!CanFulfilPackage(packageIndex)) return false;
+            stock[packageIndex]--;
+            SaveAll();
+            return true;
+        }
+
         public bool RecordCustomerSale(int packageIndex, int saleAmount, int starRating)
         {
             if (!CanFulfilPackage(packageIndex) || saleAmount <= 0) return false;
             int cost = Wholesale[packageIndex];
-            stock[packageIndex]--;
             sold[packageIndex]++;
             businessCash = Mathf.Min(2000000000, businessCash + saleAmount);
             grossRevenue = Mathf.Min(2000000000, grossRevenue + saleAmount);
