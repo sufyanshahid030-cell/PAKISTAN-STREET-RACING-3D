@@ -27,6 +27,7 @@ namespace PakistanStreetRacing
 
         private static readonly Dictionary<int, Material> DecorationMaterials = new Dictionary<int, Material>();
         private PlayerProgression progression;
+        private readonly HashSet<int> nearbyActorColliderIds = new HashSet<int>();
         private Transform nearbyVehicleRoot;
         private string nearbyVehicleId = "player";
         private Transform fittingVehicleRoot;
@@ -78,6 +79,7 @@ namespace PakistanStreetRacing
             if (other.GetComponentInParent<PlayerVehicleExitController>() == null &&
                 other.GetComponentInParent<PlayerOnFootController>() == null &&
                 other.GetComponentInParent<ArcadeVehicleController>() == null) return;
+            nearbyActorColliderIds.Add(other.GetInstanceID());
             Transform vehicleRoot = null;
             ArcadeVehicleController vehicle = other.GetComponentInParent<ArcadeVehicleController>();
             if (vehicle != null) vehicleRoot = vehicle.transform;
@@ -105,8 +107,13 @@ namespace PakistanStreetRacing
                 other.GetComponentInParent<PlayerOnFootController>() != null ||
                 other.GetComponentInParent<ArcadeVehicleController>() != null)
             {
-                playerNearby = false;
-                nearbyVehicleRoot = null;
+                nearbyActorColliderIds.Remove(other.GetInstanceID());
+                if (nearbyActorColliderIds.Count == 0)
+                {
+                    playerNearby = false;
+                    nearbyVehicleRoot = null;
+                    progression = null;
+                }
             }
         }
 
