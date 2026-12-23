@@ -459,14 +459,10 @@ namespace PakistanStreetRacing
             float maxDistance = obstacleDetectionDistance * 0.55f;
             int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, direction,
                 sideHits, maxDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            // A saturated side buffer cannot establish a safe merge corridor.
+            // Return zero clearance so lane-change logic refuses the manoeuvre.
+            if (hitCount >= sideHits.Length) return 0f;
             RaycastHit[] hits = sideHits;
-            if (hitCount >= sideHits.Length)
-            {
-                hits = Physics.SphereCastAll(origin, obstacleDetectionRadius, direction,
-                    maxDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                hitCount = hits.Length;
-            }
-
             float nearest = maxDistance;
             for (int i = 0; i < hitCount; i++)
             {
