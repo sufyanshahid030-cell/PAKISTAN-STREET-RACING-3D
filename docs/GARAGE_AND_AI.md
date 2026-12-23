@@ -266,3 +266,11 @@
 - Refuelling still requires the vehicle to be stopped and uses the existing wallet spend transaction before fuel is added.
 - Multi-collider vehicle bodies remain detected until the final collider exits the station trigger.
 - The UI and trigger behavior are source-validated only; verify mobile touch layout, trigger geometry and wallet component placement in Unity Play Mode and on Android.
+
+
+## Garage vehicle resale
+- Garage supports selling a purchased vehicle for 50% of its catalogue unlock price.
+- Sale clears ownership and credits cash through one PlayerProgression save transaction; the garage switches to another owned vehicle first.
+- Free starter vehicles cannot be sold and the final owned vehicle cannot be sold.
+- Cosmetic presets and upgrades remain keyed to the vehicle ID if repurchased; upgrade resale value is excluded.
+- Verify UI layout and runtime transactions in Unity Play Mode.
