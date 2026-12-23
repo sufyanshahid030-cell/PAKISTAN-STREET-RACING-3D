@@ -26,7 +26,7 @@ namespace PakistanStreetRacing
             if (race == null || player == null || positionText == null) return;
             int position = race.GetRacePosition(player);
             positionText.text = position > 0 ? "POSITION  " + position + " / " + race.CompetitorCount : "POSITION  --";
-            if (position > 0 && lastKnownPosition > 0 && position != lastKnownPosition)
+            if (!race.HasStarted && !race.IsFinished) { lastKnownPosition = position; messageUntil = 0f; if (overtakeText != null) overtakeText.text = string.Empty; return; }
             {
                 if (overtakeText != null)
                 {
