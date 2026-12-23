@@ -29,8 +29,9 @@ public static class PakistanCityTrafficNetworkBuilder
             Transform[] forwardRoute = BuildLoop(root.transform, city, x, z, x0, x1, z0, z1, LaneOffset);
             Transform[] reverseRoute = BuildLoop(root.transform, city, x, z, x0, x1, z0, z1, -LaneOffset);
             Transform[] reverseOrder = new Transform[reverseRoute.Length];
-            for (int i = 0; i < reverseRoute.Length; i++)
-                reverseOrder[i] = reverseRoute[reverseRoute.Length - 1 - i];
+            reverseOrder[0] = reverseRoute[0];
+            for (int i = 1; i < reverseRoute.Length; i++)
+                reverseOrder[i] = reverseRoute[reverseRoute.Length - i];
             CreateSpawner(root.transform, city, prefab, forwardRoute, "Forward", x, z);
             CreateSpawner(root.transform, city, prefab, reverseOrder, "Reverse", x, z);
             loops += 2;
