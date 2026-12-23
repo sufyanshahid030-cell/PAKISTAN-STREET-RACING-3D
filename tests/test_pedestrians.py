@@ -25,7 +25,7 @@ class PedestrianGenerationTests(unittest.TestCase):
         self.assertIn('CreatePedestrian(parent, label + " Pedestrian A"', builder)
         self.assertIn('CreatePedestrian(parent, label + " Pedestrian B"', builder)
         self.assertIn("MaterialCache.TryGetValue(key, out cached)", builder)
-        self.assertIn("RoadOffsets.Length = { -0.23f, -0.115f, 0f, 0.115f, 0.23f }", builder)
+        self.assertIn("private static readonly float[] RoadOffsets = { -0.23f, -0.115f, 0f, 0.115f, 0.23f }", builder)
         self.assertIn("MaterialCache[key] = material", builder)
 
     def test_pedestrian_walks_between_sidewalk_waypoints_and_animates_limbs(self):
