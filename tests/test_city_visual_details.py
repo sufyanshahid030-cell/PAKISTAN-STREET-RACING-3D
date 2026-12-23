@@ -181,6 +181,20 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("PSR_MakkahAuto_CustomerRevenue", self.customer_queue)
         self.assertIn("customerState[index] == 6", self.customer_queue)
 
+
+    def test_makkah_auto_customer_cars_have_signal_lamps_and_fitters_move_to_bay(self):
+        for lamp in ["Front Left Headlamp", "Front Right Headlamp", "Rear Left Tail Lamp",
+                     "Rear Right Tail Lamp", "Left Front Indicator", "Right Front Indicator",
+                     "Left Rear Indicator", "Right Rear Indicator", "Left Reverse Lamp", "Right Reverse Lamp"]:
+            self.assertIn('"' + lamp + '"', self.customer_queue)
+        self.assertIn("UpdateCustomerCarLights(car, delta, index)", self.customer_queue)
+        self.assertIn("bool reversing = moving && Vector3.Dot(car.forward, delta.normalized)", self.customer_queue)
+        self.assertIn("bool hazard = customerState[index] == 2", self.customer_queue)
+        self.assertIn("UpdateFitterPositions()", self.customer_queue)
+        self.assertIn("new Vector3(4.0f, fitterRestPositions[0].y, 9.1f)", self.customer_queue)
+        self.assertIn("new Vector3(8.0f, fitterRestPositions[1].y, 9.1f)", self.customer_queue)
+        self.assertIn("RestoreFitterPositions()", self.customer_queue)
+
     def test_all_city_scenes_run_the_visual_detail_pass(self):
         self.assertIn("PakistanCityVisualDetailBuilder.BuildCity(city);", self.city_builder)
 
