@@ -1,17 +1,27 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 namespace PakistanStreetRacing
 {
-    /// <summary>Counter worker carries a tray between the serving counter and outdoor tables.</summary>
+    /// <summary>Waiter delivers accepted player orders to the correct dhaba table.</summary>
     public sealed class RegionalDhabaWorkerAnimation : MonoBehaviour
     {
+        private struct DeliveryOrder
+        {
+            public RegionalDhabaTableService table;
+            public int tableIndex;
+            public bool meal;
+        }
+
         private Vector3 counterPosition;
         private Vector3[] tables;
         private Transform servingArm;
         private Transform tray;
         private bool configured;
+        private bool processing;
         private float phase;
+        private readonly Queue<DeliveryOrder> orders = new Queue<DeliveryOrder>();
 
         public void Configure(Vector3 counter, Vector3[] servicePoints)
         {
@@ -20,28 +30,37 @@ namespace PakistanStreetRacing
             configured = tables != null && tables.Length > 0;
         }
 
+        public bool EnqueueOrder(RegionalDhabaTableService table, int tableIndex, bool meal)
+        {
+            if (!configured || table == null || tableIndex < 0 || tableIndex >= tables.Length) return false;
+            orders.Enqueue(new DeliveryOrder { table = table, tableIndex = tableIndex, meal = meal });
+            if (!processing) StartCoroutine(ProcessOrders());
+            return true;
+        }
+
         private void Awake()
         {
             phase = Random.Range(0f, 6.28f);
             servingArm = transform.Find("Serving Arm");
             tray = transform.Find("Serving Tray");
+            if (tray != null) tray.gameObject.SetActive(false);
         }
 
-        private IEnumerator Start()
+        private IEnumerator ProcessOrders()
         {
-            if (!configured) yield break;
-            while (true)
+            processing = true;
+            while (orders.Count > 0)
             {
-                for (int i = 0; i < tables.Length; i++)
-                {
-                    if (tray != null) tray.gameObject.SetActive(true);
-                    yield return WalkTo(tables[i]);
-                    yield return ServeAtTable();
-                    yield return WalkTo(counterPosition);
-                    if (tray != null) tray.gameObject.SetActive(false);
-                    yield return new WaitForSeconds(1.5f);
-                }
+                DeliveryOrder order = orders.Dequeue();
+                if (order.table == null) continue;
+                if (tray != null) tray.gameObject.SetActive(true);
+                yield return WalkTo(tables[order.tableIndex]);
+                yield return ServeAtTable(order.meal);
+                order.table.CompleteDelivery(order.meal);
+                yield return WalkTo(counterPosition);
+                if (tray != null) tray.gameObject.SetActive(false);
             }
+            processing = false;
         }
 
         private IEnumerator WalkTo(Vector3 destination)
@@ -59,11 +78,12 @@ namespace PakistanStreetRacing
             transform.position = destination;
         }
 
-        private IEnumerator ServeAtTable()
+        private IEnumerator ServeAtTable(bool meal)
         {
             Vector3 look = counterPosition - transform.position;
             look.y = 0f;
             if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(-look);
+            if (tray != null) tray.localScale = meal ? new Vector3(0.82f, 0.08f, 0.58f) : new Vector3(0.58f, 0.06f, 0.42f);
             float elapsed = 0f;
             while (elapsed < 2.8f)
             {
@@ -71,6 +91,17 @@ namespace PakistanStreetRacing
                 if (servingArm != null)
                     servingArm.localRotation = Quaternion.Euler(Mathf.Lerp(0f, -65f, Mathf.PingPong(elapsed * 1.5f, 1f)), 0f, 0f);
                 yield return null;
+            }
+        }
+
+        private void OnDisable()
+        {
+            StopAllCoroutines();
+            processing = false;
+            while (orders.Count > 0)
+            {
+                DeliveryOrder order = orders.Dequeue();
+                if (order.table != null) order.table.CancelWaiterDelivery();
             }
         }
     }
