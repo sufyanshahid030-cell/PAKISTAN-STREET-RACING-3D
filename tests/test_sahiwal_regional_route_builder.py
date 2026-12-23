@@ -50,6 +50,17 @@ class PakistanRegionalRouteBuilderTests(unittest.TestCase):
         self.assertIn("Bus Shelter Roof", self.source)
         self.assertIn("Outdoor Bench", self.source)
 
+    def test_service_areas_include_functional_petrol_and_dhaba_interactions(self):
+        self.assertIn("AddComponent<PetrolStation>()", self.source)
+        self.assertIn("fuelZone.isTrigger = true", self.source)
+        self.assertIn("Fuel Dispenser", self.source)
+        self.assertIn("dhabaZone.AddComponent<RoadsideDhaba>()", self.source)
+        self.assertIn("dhabaService.Configure", self.source)
+
+    def test_village_gateways_follow_corridor_orientation(self):
+        self.assertIn("BuildVillageEntryGateway(stop.name, centre, side, axis, route, index)", self.source)
+        self.assertIn("Quaternion.LookRotation(-roadAxis, Vector3.up)", self.source)
+
     def test_road_signs_face_approaching_traffic(self):
         self.assertIn("Quaternion.LookRotation(-roadAxis, Vector3.up)", self.source)
         self.assertIn("label.transform.rotation = facing", self.source)
