@@ -238,7 +238,6 @@ namespace PakistanStreetRacing
             Renderer renderer = part.GetComponent<Renderer>();
             if (interiorMaterial != null) renderer.sharedMaterial = interiorMaterial;
             SetRendererColor(renderer, color);
-            if (seatPart) interiorSeatParts.Add(renderer);
             if (trimPart) interiorTrimParts.Add(renderer);
             Collider collider = part.GetComponent<Collider>();
             if (collider != null) DestroyObject(collider);
