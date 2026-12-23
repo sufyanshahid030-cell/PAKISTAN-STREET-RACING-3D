@@ -349,6 +349,17 @@ public static class PakistanRegionalRouteBuilder
         text.anchor = TextAnchor.MiddleCenter;
         text.alignment = TextAlignment.Center;
         text.color = new Color(0.16f, 0.13f, 0.09f);
+
+        // Sidewalk pedestrians circulate within the settlement frontage, away from traffic lanes.
+        for (int pedestrian = 0; pedestrian < 3; pedestrian++)
+        {
+            Vector3 lane = plot + side * ((pedestrian - 1) * 3.2f) - axis * 4f;
+            GameObject walker = new GameObject(route + " " + stop.name + " Sidewalk Pedestrian " + pedestrian);
+            walker.transform.position = lane;
+            RegionalPedestrianWalker agent = walker.AddComponent<RegionalPedestrianWalker>();
+            Color[] clothing = { new Color(0.22f, 0.34f, 0.55f), new Color(0.48f, 0.29f, 0.18f), new Color(0.28f, 0.42f, 0.31f) };
+            agent.Configure(lane - axis * 5f, lane + axis * 5f, 0.65f + pedestrian * 0.12f, clothing[pedestrian]);
+        }
     }
 
 
@@ -392,6 +403,17 @@ public static class PakistanRegionalRouteBuilder
         passengerTrigger.size = new Vector3(13f, 3f, 10f);
         BusPassengerStop passengerStop = passengerZone.AddComponent<BusPassengerStop>();
         passengerStop.Configure(stop.name + " Bus Stop", 4, 8);
+
+        // Small customer/staff footfall loops between the dhaba counter and shelter walkway.
+        for (int pedestrian = 0; pedestrian < 2; pedestrian++)
+        {
+            Vector3 lane = forecourt + side * (7f + pedestrian * 2.4f) - roadAxis * 1.5f;
+            GameObject walker = new GameObject(prefix + "Service Customer Pedestrian " + pedestrian);
+            walker.transform.position = lane;
+            RegionalPedestrianWalker agent = walker.AddComponent<RegionalPedestrianWalker>();
+            agent.Configure(lane - roadAxis * 3.5f, lane + roadAxis * 3.5f, 0.7f + pedestrian * 0.15f,
+                pedestrian == 0 ? new Color(0.52f, 0.28f, 0.18f) : new Color(0.18f, 0.35f, 0.48f));
+        }
 
         // Functional refuelling trigger with visual pump hardware.
         GameObject fuelRoot = new GameObject(prefix + "Functional Petrol Station");
