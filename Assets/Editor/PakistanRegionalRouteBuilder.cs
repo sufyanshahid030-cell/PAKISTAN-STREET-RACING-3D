@@ -245,13 +245,14 @@ public static class PakistanRegionalRouteBuilder
         }
 
         // Runtime food counter: trigger is separate from the solid building shell.
-        RoadsideDhaba dhabaService = dhaba.AddComponent<RoadsideDhaba>();
         GameObject dhabaZone = new GameObject(prefix + "Dhaba Customer Trigger");
         dhabaZone.transform.position = dhaba.transform.position + roadAxis * 5.2f + Vector3.up * 1.1f;
         dhabaZone.transform.SetParent(dhaba.transform, true);
         BoxCollider dhabaTrigger = dhabaZone.AddComponent<BoxCollider>();
         dhabaTrigger.isTrigger = true;
         dhabaTrigger.size = new Vector3(12f, 3f, 5f);
+        RoadsideDhaba dhabaService = dhabaZone.AddComponent<RoadsideDhaba>();
+        dhabaService.Configure(stop.name + " Highway Dhaba", 120, 350);
 
         GameObject sign = new GameObject(prefix + "Sign");
         sign.transform.position = bus + Vector3.up * 4.2f - roadAxis * 2.8f;
