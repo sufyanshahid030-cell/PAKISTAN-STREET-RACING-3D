@@ -19,6 +19,7 @@ namespace PakistanStreetRacing
         private bool active;
         private bool returning;
         private bool waitingForWinch;
+        private bool waitingForUnload;
         private Vector3 bayPosition;
         private Quaternion bayRotation;
         private Transform target;
@@ -80,6 +81,11 @@ namespace PakistanStreetRacing
             if (waitingForWinch)
             {
                 if (winch != null && winch.IsBusy) return;
+                if (winch == null || !winch.HasSecuredVehicle)
+                {
+                    Abort("Tow loading failed - vehicle not secured");
+                    return;
+                }
                 waitingForWinch = false;
                 returning = true;
                 route.Clear();
@@ -93,12 +99,22 @@ namespace PakistanStreetRacing
                 }
                 routeIndex = 1;
             }
+            if (waitingForUnload)
+            {
+                if (winch != null && winch.IsBusy) return;
+                if (winch != null && winch.HasSecuredVehicle) return;
+                waitingForUnload = false;
+                active = false;
+                returning = false;
+                status = "Vehicle delivered and unloaded at recovery bay";
+                return;
+            }
             if (routeIndex >= route.Count)
             {
                 if (!returning)
                 {
                     status = "Tow truck arrived - winch loading vehicle";
-                    if (winch == null || !winch.BeginLoadingSequence(target))
+                    if (winch == null || !winch.BeginLoadingForTransport(target))
                     {
                         Abort("Tow truck arrived but winch could not start");
                         return;
@@ -112,8 +128,14 @@ namespace PakistanStreetRacing
                     active = false;
                     returning = false;
                     transform.SetPositionAndRotation(bayPosition, bayRotation);
-                    status = "Tow truck returned to recovery bay";
-                            return;
+                    status = "Tow truck arrived - unloading vehicle";
+                    if (winch == null || !winch.UnloadSecuredVehicle())
+                    {
+                        Abort("Tow truck reached bay but vehicle could not unload");
+                        return;
+                    }
+                    waitingForUnload = true;
+                    return;
                 }
             }
             MoveAlongRoute();
@@ -213,6 +235,7 @@ namespace PakistanStreetRacing
             active = false;
             returning = false;
             waitingForWinch = false;
+            waitingForUnload = false;
             route.Clear();
             ReleasePriority();
             status = reason;
