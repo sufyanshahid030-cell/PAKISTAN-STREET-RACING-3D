@@ -184,6 +184,7 @@ public static class PakistanPlayerHomeBuilder
             renderer.sharedMaterial=material;
         }
         // Keep primitive colliders: walls, stairs and furniture must physically block/ support the player.
+        return part;
     }
 }
 #endif
