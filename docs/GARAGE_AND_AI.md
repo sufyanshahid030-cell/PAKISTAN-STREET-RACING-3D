@@ -185,3 +185,12 @@
 ## On-foot electrical and lighting workshop services
 - Parked vehicles can now receive battery replacement, jump-start, alternator/wiring repair, and lighting/fuse repair while the player is on foot.
 - The on-foot panel displays battery, alternator and wiring condition plus lighting fault status. Each action uses the parked vehicle as its explicit target and writes a service receipt only after success.
+
+
+## Vehicle breakdown and roadside towing
+- Player vehicles receive a roadside recovery controller automatically alongside the driving and condition systems.
+- Breakdown detection reports empty fuel, stalled engine, critically low battery, punctured tyre, critical body damage and severe overheating.
+- When the player is on foot near the stopped vehicle, the service HUD exposes a paid tow-truck request (default Rs 2,500).
+- Recovery is deliberately locked until a scene author assigns a safe recovery-point Transform with `ConfigureRecoveryPoint` or the serialized field. The system does not invent a destination or teleport to an arbitrary location.
+- A successful request charges once, clears vehicle inputs and rigidbody velocity, then moves the vehicle to the configured anchor. It does not silently repair the underlying fault; the player must refuel or service the vehicle before driving again.
+- Important integration gate: generated city scenes do not yet author and assign recovery anchors automatically. Until each scene has a validated safe anchor, the HUD reports that no safe tow destination is configured and the request remains disabled. Unity Play Mode and Android testing are still required.
