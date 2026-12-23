@@ -11,9 +11,21 @@ namespace PakistanStreetRacing
             new Color(0.12f, 0.28f, 0.62f), new Color(0.68f, 0.16f, 0.10f), new Color(0.16f, 0.18f, 0.20f)
         };
         private Transform queueRoot;
+        private readonly int[] customerState = new int[3];
+        private readonly int[] customerPackage = { 0, 2, 4 };
+        private readonly int[] customerQuote = { 10300, 21500, 13800 };
+        private readonly float[] serviceRemaining = new float[3];
+        private Vector2 serviceScroll;
+        private int reputation;
+        private static readonly string[] PackageNames =
+        {
+            "LED / HID Light Set", "Seat Covers + Floor Mats", "Android HD Panel",
+            "Ambient Cabin Lighting", "Spoiler + Exterior Trim", "Full Interior + Exterior"
+        };
 
         private void Start()
         {
+            reputation = PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerReputation", 0);
             if (queueRoot != null) return;
             GameObject root = new GameObject("Makkah Auto Customer Queue - Railway Road");
             queueRoot = root.transform;
@@ -27,6 +39,99 @@ namespace PakistanStreetRacing
                 CreateCustomerCar(i, x, -3.4f);
                 CreateQueueMarker(i, x, -1.0f);
             }
+        }
+
+        private void Update()
+        {
+            for (int i = 0; i < customerState.Length; i++)
+            {
+                if (customerState[i] != 2) continue;
+                serviceRemaining[i] -= Time.deltaTime;
+                if (serviceRemaining[i] <= 0f)
+                {
+                    serviceRemaining[i] = 0f;
+                    customerState[i] = 3;
+                }
+            }
+        }
+
+        private void OnGUI()
+        {
+            Transform player = FindPlayer();
+            if (player == null || queueRoot == null) return;
+            int nearest = -1;
+            float best = 5.0f;
+            for (int i = 0; i < Names.Length; i++)
+            {
+                float d = Vector3.Distance(player.position, queueRoot.TransformPoint(new Vector3(-11f + i * 11f, 0.95f, 0f)));
+                if (d < best) { best = d; nearest = i; }
+            }
+            if (nearest < 0) return;
+            GUILayout.BeginArea(new Rect(18f, Screen.height * 0.25f, Mathf.Min(390f, Screen.width - 36f), Screen.height * 0.55f), GUI.skin.box);
+            serviceScroll = GUILayout.BeginScrollView(serviceScroll);
+            GUILayout.Label("MAKKAH AUTO - CUSTOMER DESK");
+            GUILayout.Label(Names[nearest].Replace("Customer - ", "") + " | " + StateLabel(customerState[nearest]));
+            GUILayout.Label("Package: " + PackageNames[customerPackage[nearest]]);
+            GUILayout.Label("Customer offer: Rs " + customerQuote[nearest]);
+            GUILayout.Label("Shop reputation: " + reputation + " stars");
+            if (customerState[nearest] == 0)
+            {
+                GUILayout.Label("Customer apni gaari ki decoration karwana chahta hai.");
+                if (GUILayout.Button("ORDER DISCUSS / QUOTE ACCEPT")) customerState[nearest] = 1;
+            }
+            else if (customerState[nearest] == 1)
+            {
+                if (GUILayout.Button("NEGOTIATE RATE (-Rs 500)"))
+                    customerQuote[nearest] = Mathf.Max(5000, customerQuote[nearest] - 500);
+                if (GUILayout.Button("ACCEPT ORDER & START FITTING"))
+                {
+                    customerState[nearest] = 2;
+                    serviceRemaining[nearest] = 18f + customerPackage[nearest] * 2f;
+                }
+            }
+            else if (customerState[nearest] == 2)
+            {
+                GUILayout.Label("Hamza aur Ahmar fitting kar rahe hain...");
+                GUILayout.Label("Remaining: " + Mathf.CeilToInt(serviceRemaining[nearest]) + " sec");
+            }
+            else if (customerState[nearest] == 3)
+            {
+                GUILayout.Label("Customer ki gaari ready hai. Delivery confirm karein.");
+                if (GUILayout.Button("DELIVER CAR & RECEIVE REVIEW"))
+                {
+                    customerState[nearest] = 4;
+                    reputation = Mathf.Min(100, reputation + 1);
+                    PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerReputation", reputation);
+                    PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerJobs", PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerJobs", 0) + 1);
+                    PlayerPrefs.Save();
+                }
+            }
+            else GUILayout.Label("Customer delivery receive kar ke chala gaya. Agla customer select karein.");
+            GUILayout.Label("Completed customer jobs: " + PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerJobs", 0));
+            GUILayout.EndScrollView();
+            GUILayout.EndArea();
+        }
+
+        private static string StateLabel(int state)
+        {
+            switch (state)
+            {
+                case 0: return "WAITING";
+                case 1: return "NEGOTIATING";
+                case 2: return "FITTING";
+                case 3: return "READY FOR DELIVERY";
+                default: return "DELIVERED";
+            }
+        }
+
+        private static Transform FindPlayer()
+        {
+            PlayerOnFootController foot = FindObjectOfType<PlayerOnFootController>();
+            if (foot != null) return foot.transform;
+            PlayerVehicleExitController exit = FindObjectOfType<PlayerVehicleExitController>();
+            if (exit != null) return exit.transform;
+            ArcadeVehicleController vehicle = FindObjectOfType<ArcadeVehicleController>();
+            return vehicle != null ? vehicle.transform : null;
         }
 
         private void CreateCustomer(int index, float x)
