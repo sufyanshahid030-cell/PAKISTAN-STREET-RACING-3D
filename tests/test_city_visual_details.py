@@ -70,6 +70,15 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("Green Signal Lamp", self.source)
         self.assertIn("phaseOffset", self.source)
 
+
+    def test_all_city_scenes_generate_district_wayfinding_signs(self):
+        self.assertIn("BuildDistrictWayfindingSigns(city, roadHalf);", self.source)
+        self.assertIn("city.districts[i % city.districts.Length]", self.source)
+        self.assertIn("District Wayfinding Sign - ", self.source)
+        self.assertIn("District Sign Text", self.source)
+        self.assertIn("TextAnchor.MiddleCenter", self.source)
+        self.assertIn("PSR Wayfinding Sign Board", self.source)
+
     def test_all_city_scenes_run_the_visual_detail_pass(self):
         self.assertIn("PakistanCityVisualDetailBuilder.BuildCity(city);", self.city_builder)
 
