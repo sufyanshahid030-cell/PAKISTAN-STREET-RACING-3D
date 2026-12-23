@@ -243,3 +243,7 @@ A phase is complete only after its code exists, relevant checks pass, and device
 - [x] Source: per-vehicle exhaust-tip and body-kit customization profiles with save/load and garage controls.
 - [x] Source: animated emissive neon underglow using shared materials and property blocks; no per-strip realtime lights.
 - [ ] Unity preview, fitment, shader and Android performance verification for exhaust/body-kit/neon cosmetics.
+
+- [x] Source: procedural dashboard, steering, gear lever, front/rear seats, headrests and cabin ambient-light strips.
+- [x] Source: five saved interior themes and five saved cabin-light profiles per vehicle; restore on vehicle selection.
+- [ ] Unity visual validation of cabin geometry, transparency, material appearance and Android performance.
