@@ -264,8 +264,6 @@ public static class PakistanCityVisualDetailBuilder
         text.characterSize = 0.075f;
         text.color = new Color(0.96f, 0.91f, 0.72f);
         text.fontStyle = FontStyle.Bold;
-        MeshRenderer renderer = textObject.GetComponent<MeshRenderer>();
-        if (renderer != null) renderer.sharedMaterial = MakeMaterial("PSR Wayfinding Sign Lettering", Color.white, 0f);
         GameObjectUtility.SetStaticEditorFlags(root, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
     }
 
