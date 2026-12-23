@@ -403,7 +403,7 @@ namespace PakistanStreetRacing
                 MakkahAutoNpcBehaviour candidate = candidates[i];
                 if (candidate == null) continue;
                 MakkahAutoNpcIdentity identity = candidate.GetComponent<MakkahAutoNpcIdentity>();
-                if (identity == null || (identity.role != "son" && identity.role != "owner" && identity.role != "worker")) continue;
+                if (identity == null || !identity.isOnDuty || (identity.role != "son" && identity.role != "owner" && identity.role != "worker")) continue;
                 bool alreadyTalking = false;
                 for (int other = 0; other < customerMechanics.Length; other++)
                     if (other != customerIndex && customerMechanics[other] == candidate) { alreadyTalking = true; break; }
