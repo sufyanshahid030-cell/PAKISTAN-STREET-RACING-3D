@@ -2548,7 +2548,7 @@ def test_sahiwal_makkah_auto_flagship_has_negotiation_staff_and_fitting_flow():
     service_builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
     assert 'if (city.id == "sahiwal") PakistanMakkahAutoDecorationBuilder.BuildSahiwal();' in service_builder
     assert "MAKKAH AUTO - Railway Road Flagship Decoration Centre" in builder
-    for role in ["Owner - Dari wala uncle", "Owner ka jawan beta", "Shop worker - thora heavy", "Hamza - slim fitter", "Ahmar - average fitter"]:
+    for role in ["Owner - Mirza Maqsood (Dari wale uncle)", "Owner ka beta - Mahad", "Shop worker - age 25 - thora heavy", "Hamza - slim fitter - normal beard", "Ahmar - average fitter - dense rocky metal beard"]:
         assert role in builder
     assert "RATE FIX KARO" in runtime
     assert "RATE ACCEPT KARO AUR FITTING START" in runtime
@@ -2611,8 +2611,10 @@ def test_makkah_auto_fitters_animate_only_during_paid_fitting():
 
 def test_makkah_auto_allows_rate_negotiation_with_owner_or_son():
     shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
-    assert "OWNER (DARI WALE UNCLE) SE RATE KARO" in shop
-    assert "OWNER KE BETE SE RATE KARO" in shop
+    assert "MIRZA MAQSOOD SE RATE KARO" in shop
+    assert "MAHAD SE RATE KARO" in shop
+    assert 'ApplyNegotiation("Mirza Maqsood")' in shop
+    assert 'ApplyNegotiation("Mahad")' in shop
     assert "MAZID NEGOTIATION" in shop
     assert "negotiationStep < 3" in shop
 
@@ -2682,3 +2684,17 @@ def test_makkah_auto_uses_user_confirmed_owner_and_son_names():
     assert "MAHAD SE RATE KARO" in shop
     assert 'ApplyNegotiation("Mirza Maqsood")' in shop
     assert 'ApplyNegotiation("Mahad")' in shop
+
+
+def test_makkah_auto_npc_ages_and_distinct_beard_styles_are_authored():
+    builder = read("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+    assert '"Owner - Mirza Maqsood (Dari wale uncle)", 50, "owner-dari"' in builder
+    assert '"Owner ka beta - Mahad", 22, "none"' in builder
+    assert '"Shop worker - age 25 - thora heavy", 25, "none"' in builder
+    assert '"Hamza - slim fitter - normal beard", 25, "normal"' in builder
+    assert '"Ahmar - average fitter - dense rocky metal beard", 25, "rocky-metal"' in builder
+    assert "Mirza Maqsood - mature full Dari" in builder
+    assert "Hamza - normal natural Dari" in builder
+    assert "Ahmar - dense rocky metal Dari" in builder
+    assert "Rocky beard texture left" in builder
+    assert 'label + " - Age " + age' in builder
