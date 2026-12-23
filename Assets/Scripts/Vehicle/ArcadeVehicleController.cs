@@ -88,26 +88,33 @@ namespace PakistanStreetRacing
             if (transmission == null) transmission = gameObject.AddComponent<VehicleTransmissionController>();
             engine = GetComponent<VehicleEngineController>();
             if (engine == null) engine = gameObject.AddComponent<VehicleEngineController>();
-            if (GetComponent<VehicleLightingController>() == null)
-                gameObject.AddComponent<VehicleLightingController>();
-            if (GetComponent<VehicleWiperController>() == null)
-                gameObject.AddComponent<VehicleWiperController>();
-            if (GetComponent<VehicleMirrorController>() == null)
-                gameObject.AddComponent<VehicleMirrorController>();
-            vehicleAudio = GetComponent<VehicleEngineAudio>();
-            if (vehicleAudio == null) vehicleAudio = gameObject.AddComponent<VehicleEngineAudio>();
-            if (GetComponent<VehicleConditionController>() == null)
-                gameObject.AddComponent<VehicleConditionController>();
-            if (GetComponent<VehicleRoadsideRecovery>() == null)
-                gameObject.AddComponent<VehicleRoadsideRecovery>();
-            if (GetComponent<VehicleSuspensionController>() == null)
-                gameObject.AddComponent<VehicleSuspensionController>();
+            bool ambientTraffic = GetComponent<TrafficVehicleProfile>() != null;
+            if (!ambientTraffic)
+            {
+                if (GetComponent<VehicleLightingController>() == null)
+                    gameObject.AddComponent<VehicleLightingController>();
+                if (GetComponent<VehicleWiperController>() == null)
+                    gameObject.AddComponent<VehicleWiperController>();
+                if (GetComponent<VehicleMirrorController>() == null)
+                    gameObject.AddComponent<VehicleMirrorController>();
+                vehicleAudio = GetComponent<VehicleEngineAudio>();
+                if (vehicleAudio == null) vehicleAudio = gameObject.AddComponent<VehicleEngineAudio>();
+                if (GetComponent<VehicleConditionController>() == null)
+                    gameObject.AddComponent<VehicleConditionController>();
+                if (GetComponent<VehicleRoadsideRecovery>() == null)
+                    gameObject.AddComponent<VehicleRoadsideRecovery>();
+                if (GetComponent<VehicleSuspensionController>() == null)
+                    gameObject.AddComponent<VehicleSuspensionController>();
+            }
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             if (centerOfMass != null) body.centerOfMass = transform.InverseTransformPoint(centerOfMass.position);
         }
         private void Start()
         {
+            // Ambient traffic is not a player-owned vehicle and must not share the
+            // player's persistent odometer/maintenance profile.
+            if (GetComponent<TrafficVehicleProfile>() != null) return;
             GarageSelection garage = GetComponent<GarageSelection>();
             if (garage != null)
             {
