@@ -184,6 +184,16 @@ namespace PakistanStreetRacing
                     GUILayout.Label(purchase.shopName);
                 }
             }
+            if (medical != null && inventory != null)
+            {
+                GUILayout.Label("MEDICAL | " + medical.Condition + " | HEALTH " + medical.Health +
+                    "% | INJURY " + medical.InjurySeverity + "%");
+                GUI.enabled = !medical.IsHospitalized && inventory.Count("first_aid_kit") > 0 &&
+                    (medical.Health < 100 || medical.InjurySeverity > 0);
+                if (GUILayout.Button("USE FIRST AID KIT (" + inventory.Count("first_aid_kit") + ")", GUILayout.Height(34f)))
+                    feedback = medical.TryUseFirstAidKit(inventory) ? "First aid applied" : "First aid unavailable";
+                GUI.enabled = true;
+            }
             if (needs != null)
             {
                 GUILayout.Label("PLAYER NEEDS | HUNGER " + Mathf.RoundToInt(needs.Hunger) +
