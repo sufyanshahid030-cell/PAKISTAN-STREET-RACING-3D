@@ -192,6 +192,13 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(key, PlayerPrefs.GetInt(key, 0) + 1);
             ShopPurchaseLedger.Record("Makkah Auto - Railway Road", "makkah_decoration_" + selectedJob,
                 jobs[selectedJob].title, agreedTotal);
+            if (pendingBusinessSale)
+            {
+                MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
+                if (business != null) business.RecordCustomerSale(selectedJob, agreedTotal, business.CustomerReviewForPackage(selectedJob));
+            }
+            pendingBusinessSale = false;
+            PlayerPrefs.DeleteKey(PendingBusinessSaleKey);
             PlayerPrefs.DeleteKey(PendingJobKey);
             PlayerPrefs.DeleteKey(PendingVehicleKey);
             PlayerPrefs.DeleteKey(PendingFinishKey);
