@@ -303,13 +303,15 @@ namespace PakistanStreetRacing
                 else customerState[index] = 1;
             }
             if (customerState[index] >= 2 && customerState[index] != 5 && customerState[index] != 6) ApplyCustomerDecoration(index);
-            if (customerState[index] == 5 || customerState[index] == 6)
+            if (customerState[index] == 5 || customerState[index] == 6 || customerState[index] == 2 || customerState[index] == 3)
             {
                 Transform movingCar = queueRoot != null ? queueRoot.Find(Cars[index]) : null;
                 if (movingCar != null)
-                    movingCar.localPosition = customerState[index] == 6
-                        ? new Vector3(6f, 0.52f, 23.4f)
-                        : new Vector3(CustomerSpawnX[index], 0.52f, -3.4f);
+                {
+                    if (customerState[index] == 6) movingCar.localPosition = new Vector3(6f, 0.52f, 23.4f);
+                    else if (customerState[index] == 5) movingCar.localPosition = new Vector3(CustomerSpawnX[index], 0.52f, -3.4f);
+                    else movingCar.localPosition = new Vector3(FittingBayX[Mathf.Clamp(fittingBayIndex[index], 0, 1)], 0.52f, 23.4f);
+                }
             }
             if (customerLabels[index] != null)
                 customerLabels[index].text = Names[index].Replace("Customer - ", "") + "\n" + StateLabel(customerState[index]);
