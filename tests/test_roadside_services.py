@@ -2647,3 +2647,19 @@ def test_makkah_auto_trigger_tracks_all_actor_colliders_before_closing_shop_ui()
     assert "nearbyActorColliderIds.Remove(other.GetInstanceID());" in shop
     assert "if (nearbyActorColliderIds.Count == 0)" in shop
     assert "progression = null;" in shop
+
+
+def test_makkah_auto_requires_car_inside_marked_fitting_bay_before_payment():
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert "private bool IsVehicleInFittingBay()" in shop
+    assert "transform.InverseTransformPoint(nearbyVehicleRoot.position)" in shop
+    assert "localPosition.x >= -0.5f && localPosition.x <= 12.5f" in shop
+    assert "localPosition.z >= 6f && localPosition.z <= 14f" in shop
+    assert 'else if (!IsVehicleInFittingBay()) status = "Car ko fitting bay ke yellow floor marks ke andar park karein.";\n                    else if (progression == null)' in shop
+
+
+def test_makkah_auto_customer_panel_is_scrollable_and_responsive_to_landscape_height():
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert "Mathf.Min(470f, Screen.height * 0.82f)" in shop
+    assert "GUILayout.BeginScrollView(uiScrollPosition)" in shop
+    assert "GUILayout.EndScrollView();" in shop
