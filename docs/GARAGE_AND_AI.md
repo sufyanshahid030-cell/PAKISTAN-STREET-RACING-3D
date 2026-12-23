@@ -148,3 +148,10 @@
 - Invalid values and implausible position jumps (scene teleports/respawns) are ignored instead of inflating mileage.
 - Cockpit gauge display shows total kilometres and current trip kilometres.
 - Mileage persistence across app restarts is not yet implemented; Unity and Android behaviour still need runtime verification.
+
+
+## Persistent odometer and trip computer
+- Total odometer and trip distance are now stored separately for each selected garage vehicle using stable catalog vehicle IDs, rather than a shared player-wide counter.
+- Distance profiles load when the garage vehicle changes and save in 0.25 km batches, on application pause, and on quit; trip reset immediately saves the cleared trip value.
+- A compact in-drive trip computer displays ODO and TRIP values and exposes a RESET TRIP touch button without requiring the player to visit a workshop.
+- Persistence uses local PlayerPrefs on the device; cloud sync and cross-device transfer are not included. Verify save timing, HUD safe-area placement and touch targets in Unity/Android.
