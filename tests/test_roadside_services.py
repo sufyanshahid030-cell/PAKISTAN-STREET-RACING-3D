@@ -3009,3 +3009,15 @@ def test_player_home_lifestyle_uses_explicit_gate_reference_for_visitor_approval
     assert "mainGate.GetComponent<PakistanPlayerHomeGate>()" in builder
     assert "PakistanPlayerHomeGate gate)" in lifestyle
     assert "gateController.SetOpen(true)" in lifestyle
+
+
+def test_player_home_visitor_spawns_named_greybox_car_and_uses_explicit_gate_reference():
+    lifestyle = read("Assets/Scripts/World/PakistanPlayerHomeLifestyle.cs")
+    assert "SpawnVisitorAtGate()" in lifestyle
+    assert 'new GameObject("Home Visitor - Ahmed")' in lifestyle
+    assert 'visitorVehicle.name = "Visitor Sedan"' in lifestyle
+    assert 'name.text = "AHMED - VISITOR"' in lifestyle
+    assert "gateController.SetOpen(true)" in lifestyle
+    assert "gateController.SetOpen(false)" in lifestyle
+    assert "GetComponentInChildren<PakistanPlayerHomeGate>" not in lifestyle
+    assert "ClearVisitor()" in lifestyle
