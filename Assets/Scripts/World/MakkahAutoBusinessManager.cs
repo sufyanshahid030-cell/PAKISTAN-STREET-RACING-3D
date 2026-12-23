@@ -288,6 +288,24 @@ namespace PakistanStreetRacing
             return true;
         }
 
+        public bool RecordWorkshopServiceSale(int saleAmount)
+        {
+            if (saleAmount <= 0) return false;
+            businessCash = Mathf.Min(2000000000, businessCash + saleAmount);
+            grossRevenue = Mathf.Min(2000000000, grossRevenue + saleAmount);
+            expenses = Mathf.Min(2000000000, expenses + Mathf.Max(150, saleAmount / 4));
+            jobs++;
+            reviews++;
+            ratingTotal += 4;
+            dailyJobs++;
+            dailyRevenue = Mathf.Min(2000000000, dailyRevenue + saleAmount);
+            int salaryPayment = Mathf.Min(businessCash, payrollPayable);
+            businessCash -= salaryPayment;
+            payrollPayable -= salaryPayment;
+            SaveAll();
+            return true;
+        }
+
         private void Restock(int index, int quantity)
         {
             if (index < 0 || index >= stock.Length || quantity < 1) return;
