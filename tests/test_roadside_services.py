@@ -2791,3 +2791,12 @@ def test_makkah_auto_generates_visible_customer_queue_and_customer_cars():
                   "Customer Queue Parking Bay", "WAITING", "CreateCustomerCar"):
         assert token in queue
     assert "AddComponent<PakistanStreetRacing.MakkahAutoCustomerQueue>()" in builder
+
+
+def test_makkah_auto_customer_order_negotiation_fitting_delivery_and_reviews():
+    queue = read("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+    for token in ("customerState", "NEGOTIATE RATE", "ACCEPT ORDER & START FITTING",
+                  "DELIVER CAR & RECEIVE REVIEW", "READY FOR DELIVERY",
+                  "PSR_MakkahAuto_CustomerReputation", "PSR_MakkahAuto_CustomerJobs",
+                  "serviceRemaining", "FindPlayer"):
+        assert token in queue
