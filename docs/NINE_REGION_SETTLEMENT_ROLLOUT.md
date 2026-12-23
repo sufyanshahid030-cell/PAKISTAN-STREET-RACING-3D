@@ -1039,3 +1039,11 @@ The timed visitor event now creates a visible greybox guest named Ahmed, a blue 
 ### Mansion furniture activity visual feedback
 
 The lounge TV and gaming monitor now receive short blue/green screen-glow pulses when used. The treadmill gets a subtle rocking motion during the workout activity, and the master mattress gives a slight rest/breathing pulse. These effects are time-limited and attached to the generated furniture objects; they are visual feedback only, not real media playback, a playable PC game, treadmill belt simulation or a character sleep animation. Verify light cost, material appearance and trigger positioning in Unity on the target Android device.
+
+
+### Player mansion kitchen and bathroom interaction batch
+- Added persistent proximity controls for the mansion fridge, cooker, microwave, kitchen sink, bathroom sink and shower.
+- Each control displays its current ON/OFF state and saves changes locally with PlayerPrefs. Water controls toggle a visible blue flow effect; appliance controls toggle their status light/effect.
+- Added cooker, microwave, kitchen sink, bathroom tap and shower-head greybox props.
+- Fixed a furniture interaction scope bug: activity visual effects now run only after the matching USE button is pressed, not on every GUI frame.
+- These are interactive greybox appliance/water effects, not simulated cooking, food inventory, realistic plumbing or character bathing animations. Unity Play Mode and Android device behavior remain unverified.
