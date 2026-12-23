@@ -11,11 +11,15 @@ namespace PakistanStreetRacing
         private bool roomMenuOpen;
         private string message = "Welcome home.";
         private PakistanPlayerHomeGate gateController;
+        private PakistanPlayerHomeGarage homeGarage;
+        private PakistanHomeSecuritySystem securitySystem;
 
         private void Awake()
         {
             gateOpen = PlayerPrefs.GetInt("PSR_PlayerHome_GateOpen", 0) == 1;
             gateController = GetComponentInChildren<PakistanPlayerHomeGate>();
+            homeGarage = GetComponentInChildren<PakistanPlayerHomeGarage>();
+            securitySystem = GetComponentInChildren<PakistanHomeSecuritySystem>();
             if (gateController != null) gateController.SetOpen(gateOpen, true);
         }
 
@@ -27,6 +31,7 @@ namespace PakistanStreetRacing
                 other.GetComponentInParent<PlayerOnFootController>() == null &&
                 other.GetComponentInParent<ArcadeVehicleController>() == null) return;
             playerNearby = true;
+            if (homeGarage != null) homeGarage.SetPlayerNearby(true);
         }
 
         private void OnTriggerExit(Collider other)
@@ -35,6 +40,7 @@ namespace PakistanStreetRacing
                 other.GetComponentInParent<PlayerOnFootController>() != null ||
                 other.GetComponentInParent<ArcadeVehicleController>() != null)
                 playerNearby = false;
+                if (homeGarage != null) homeGarage.SetPlayerNearby(false);
         }
 
         private void OnGUI()
@@ -43,7 +49,7 @@ namespace PakistanStreetRacing
             float width = Mathf.Min(390f, Screen.width - 32f);
             float x = (Screen.width - width) * 0.5f;
             float y = Screen.height * 0.16f;
-            GUI.Box(new Rect(x,y,width,245f),"YOUR LUXURY HOME - SAHIWAL");
+            GUI.Box(new Rect(x,y,width,300f),"YOUR LUXURY HOME - SAHIWAL");
             GUI.Label(new Rect(x+16f,y+34f,width-32f,24f),"Grand estate | Private garage | Garden | Swimming pool");
             GUI.Label(new Rect(x+16f,y+60f,width-32f,24f),"Home visits: "+Visits+" | Gate: "+(gateOpen?"OPEN":"CLOSED"));
             GUI.Label(new Rect(x+16f,y+88f,width-32f,36f),message);
