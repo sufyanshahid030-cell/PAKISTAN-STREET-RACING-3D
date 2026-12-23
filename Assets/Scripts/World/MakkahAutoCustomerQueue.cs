@@ -197,7 +197,7 @@ namespace PakistanStreetRacing
             else if (customerState[nearest] == 8)
             {
                 int line = Mathf.Clamp(Mathf.FloorToInt((5.5f - customerTalkRemaining[nearest]) / 1.1f), 0, ConversationLines.Length - 1);
-                GUILayout.Label("LIVE SHOP CONVERSATION");
+                GUILayout.Label("LIVE SHOP CONVERSATION - " + (line + 1) + "/" + ConversationLines.Length);
                 GUILayout.Label(ConversationLines[line], GUI.skin.box);
                 GUILayout.Label("Mechanic aur customer package, rate aur fitting time discuss kar rahe hain.");
             }
