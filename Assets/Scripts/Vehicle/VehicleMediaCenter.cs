@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.Video;
@@ -19,6 +20,8 @@ namespace PakistanStreetRacing
         [SerializeField] private int maximumTextureSize = 1280;
         private RenderTexture videoTexture;
         private string audioPath = string.Empty;
+        private readonly List<string> audioPlaylist = new List<string>();
+        private int audioIndex;
         private string videoPath = string.Empty;
         private string status = "MEDIA CENTER READY";
         private bool audioLoading;
@@ -46,6 +49,11 @@ namespace PakistanStreetRacing
             videoPlayer.skipOnDrop = true;
             videoPlayer.waitForFirstFrame = true;
             audioPath = PlayerPrefs.GetString(AudioPrefsKey, string.Empty);
+            string savedPlaylist = PlayerPrefs.GetString(AudioPrefsKey + "_LIST", string.Empty);
+            if (!string.IsNullOrEmpty(savedPlaylist))
+                audioPlaylist.AddRange(savedPlaylist.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries));
+            if (audioPlaylist.Count == 0 && !string.IsNullOrEmpty(audioPath)) audioPlaylist.Add(audioPath);
+            audioIndex = Mathf.Clamp(PlayerPrefs.GetInt(AudioPrefsKey + "_INDEX", 0), 0, Mathf.Max(0, audioPlaylist.Count - 1));
             videoPath = PlayerPrefs.GetString(VideoPrefsKey, string.Empty);
             propertyBlock = new MaterialPropertyBlock();
             CreateScreenTexture();
@@ -111,17 +119,22 @@ namespace PakistanStreetRacing
             string[] parts = result.Split(new[] { '|' }, 2);
             if (parts.Length != 2 || !File.Exists(parts[1])) { status = "UNABLE TO READ SELECTED FILE"; return; }
             string kind = parts[0];
-            string path = parts[1];
+            string[] selectedPaths = parts[1].Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
             if (kind == "audio")
             {
+                audioPlaylist.Clear();
+                for (int i = 0; i < selectedPaths.Length; i++)
+                    if (File.Exists(selectedPaths[i])) audioPlaylist.Add(selectedPaths[i]);
+                if (audioPlaylist.Count == 0) { status = "NO READABLE SONGS SELECTED"; return; }
                 if (videoPlayer != null) videoPlayer.Stop();
-                audioPath = path;
-                PlayerPrefs.SetString(AudioPrefsKey, audioPath);
-                PlayerPrefs.Save();
-                StartCoroutine(LoadAndPlayAudio(audioPath));
+                audioIndex = 0;
+                SaveAudioPlaylist();
+                PlayAudioAt(audioIndex);
             }
             else if (kind == "video")
             {
+                string path = selectedPaths.Length > 0 ? selectedPaths[0] : string.Empty;
+                if (string.IsNullOrEmpty(path) || !File.Exists(path)) { status = "VIDEO FILE UNAVAILABLE"; return; }
                 if (audioSource != null) audioSource.Stop();
                 videoPath = path;
                 PlayerPrefs.SetString(VideoPrefsKey, videoPath);
@@ -129,6 +142,26 @@ namespace PakistanStreetRacing
                 PrepareVideo(videoPath);
             }
         }
+
+        private void SaveAudioPlaylist()
+        {
+            audioPath = audioPlaylist[audioIndex];
+            PlayerPrefs.SetString(AudioPrefsKey, audioPath);
+            PlayerPrefs.SetString(AudioPrefsKey + "_LIST", string.Join("\n", audioPlaylist));
+            PlayerPrefs.SetInt(AudioPrefsKey + "_INDEX", audioIndex);
+            PlayerPrefs.Save();
+        }
+
+        private void PlayAudioAt(int index)
+        {
+            if (audioPlaylist.Count == 0) { status = "ADD SONGS FROM PHONE STORAGE"; return; }
+            audioIndex = (index % audioPlaylist.Count + audioPlaylist.Count) % audioPlaylist.Count;
+            SaveAudioPlaylist();
+            StartCoroutine(LoadAndPlayAudio(audioPlaylist[audioIndex]));
+        }
+
+        public void NextSong() { if (audioPlaylist.Count > 0) PlayAudioAt(audioIndex + 1); }
+        public void PreviousSong() { if (audioPlaylist.Count > 0) PlayAudioAt(audioIndex - 1); }
 
         private IEnumerator LoadAndPlayAudio(string path)
         {
@@ -187,7 +220,7 @@ namespace PakistanStreetRacing
             if (audioSource == null) return;
             if (audioSource.isPlaying) audioSource.Pause();
             else if (audioSource.clip != null) audioSource.UnPause();
-            else if (!string.IsNullOrEmpty(audioPath)) StartCoroutine(LoadAndPlayAudio(audioPath));
+            else if (audioPlaylist.Count > 0) PlayAudioAt(audioIndex);
         }
 
         public void StopAudio() { if (audioSource != null) audioSource.Stop(); }
@@ -206,23 +239,20 @@ namespace PakistanStreetRacing
             if (!enabled || !gameObject.activeInHierarchy || !IsPlayerVehicle()) return;
             float width = Mathf.Min(520f, Screen.width - 24f);
             float x = (Screen.width - width) * 0.5f;
-            float y = Screen.height - 178f;
-            GUI.Box(new Rect(x, y, width, 166f), "CAR HD LED / MEDIA CENTER");
+            float y = Screen.height - 218f;
+            GUI.Box(new Rect(x, y, width, 206f), "CAR HD LED / MEDIA CENTER");
             GUI.Label(new Rect(x + 12f, y + 25f, width - 24f, 24f), status);
-            float gap = 6f;
             float buttonWidth = (width - 36f) / 3f;
-            if (GUI.Button(new Rect(x + 10f, y + 55f, buttonWidth, 34f), "ADD SONG"))
-                PickAudio();
-            if (GUI.Button(new Rect(x + 18f + buttonWidth, y + 55f, buttonWidth, 34f), IsAudioPlaying ? "PAUSE SONG" : "PLAY SONG"))
-                ToggleAudio();
-            if (GUI.Button(new Rect(x + 26f + buttonWidth * 2f, y + 55f, buttonWidth, 34f), "STOP AUDIO"))
-                StopAudio();
-            if (GUI.Button(new Rect(x + 10f, y + 98f, buttonWidth, 34f), "ADD VIDEO"))
-                PickVideo();
-            if (GUI.Button(new Rect(x + 18f + buttonWidth, y + 98f, buttonWidth, 34f), screenOn ? "LED SCREEN OFF" : "LED SCREEN ON"))
-                ToggleVideo();
-            if (GUI.Button(new Rect(x + 26f + buttonWidth * 2f, y + 98f, buttonWidth, 34f), "STOP VIDEO"))
-                StopVideo();
+            GUI.Label(new Rect(x + 12f, y + 47f, width - 24f, 20f),
+                audioPlaylist.Count == 0 ? "PLAYLIST EMPTY" : "SONG " + (audioIndex + 1) + " / " + audioPlaylist.Count);
+            if (GUI.Button(new Rect(x + 10f, y + 70f, buttonWidth, 34f), "ADD SONGS")) PickAudio();
+            if (GUI.Button(new Rect(x + 18f + buttonWidth, y + 70f, buttonWidth, 34f), IsAudioPlaying ? "PAUSE SONG" : "PLAY SONG")) ToggleAudio();
+            if (GUI.Button(new Rect(x + 26f + buttonWidth * 2f, y + 70f, buttonWidth, 34f), "STOP AUDIO")) StopAudio();
+            if (GUI.Button(new Rect(x + 10f, y + 112f, buttonWidth, 34f), "PREVIOUS")) PreviousSong();
+            if (GUI.Button(new Rect(x + 18f + buttonWidth, y + 112f, buttonWidth, 34f), "NEXT SONG")) NextSong();
+            if (GUI.Button(new Rect(x + 26f + buttonWidth * 2f, y + 112f, buttonWidth, 34f), "ADD VIDEO")) PickVideo();
+            if (GUI.Button(new Rect(x + 10f, y + 154f, buttonWidth, 34f), screenOn ? "LED SCREEN OFF" : "LED SCREEN ON")) ToggleVideo();
+            if (GUI.Button(new Rect(x + 18f + buttonWidth, y + 154f, buttonWidth, 34f), "STOP VIDEO")) StopVideo();
         }
 
         private bool IsPlayerVehicle()
