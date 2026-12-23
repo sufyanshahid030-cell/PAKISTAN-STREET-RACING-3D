@@ -34,6 +34,32 @@ public static class PakistanRoadsideServiceBuilder
         BuildPoliceCheckpoint(city);
         BuildHospitals(city);
         BuildTollPlaza(city);
+        BuildVehicleRecoveryPoints(city);
+    }
+
+
+    private static void BuildVehicleRecoveryPoints(PakistanCityDefinition city)
+    {
+        // Three marked recovery bays are placed beside the primary north-south arterial.
+        // They are authored shoulder pads, not arbitrary roadside coordinates.
+        float sideOffset = city.roadWidth * 2.35f;
+        float[] roadPositions = { -city.worldSize * 0.31f, 0f, city.worldSize * 0.31f };
+        for (int i = 0; i < roadPositions.Length; i++)
+        {
+            Vector3 position = new Vector3(sideOffset, 0f, roadPositions[i]);
+            GameObject bay = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            bay.name = city.displayName + " - Roadside Recovery Bay " + (i + 1);
+            bay.transform.position = position + Vector3.down * 0.43f;
+            bay.transform.localScale = new Vector3(12f, 0.16f, 18f);
+            SetColor(bay, new Color(0.30f, 0.34f, 0.32f));
+            GameObject marker = new GameObject("SAFE TOW DESTINATION - " + city.id + "-" + (i + 1));
+            marker.transform.SetParent(bay.transform, false);
+            marker.transform.localPosition = new Vector3(0f, 0.65f, 0f);
+            marker.transform.localRotation = Quaternion.identity;
+            VehicleRecoveryPoint point = marker.AddComponent<VehicleRecoveryPoint>();
+            point.Configure(city.id + "-recovery-" + (i + 1), true);
+            CreateLabel("ROADSIDE RECOVERY", position + new Vector3(0f, 2.2f, -9f), "TOW / RECOVERY");
+        }
     }
 
     private static void BuildShops(PakistanCityDefinition city)
