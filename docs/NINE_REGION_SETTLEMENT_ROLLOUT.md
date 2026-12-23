@@ -930,3 +930,9 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 - The additional shop worker is 25 years old and retains the slightly heavier body build.
 - Hamza is a slim fitter with a normal, natural-looking Dari; Ahmar is an average-build fitter with a much denser, rugged dark "rocky-metal" beard style. Ahmar is 25 years old and Hamza is 28 years old. Their ages are included in generated NPC object labels for debugging/content checks.
 - Character ages are included in generated NPC object labels for debugging/content checks. Beard geometry is currently procedural low-poly greybox styling, not realistic hair grooming or a photorealistic character asset. Regenerate the Sahiwal scene and inspect the models in Unity before release.
+
+
+### Makkah Auto NPC-specific customer conversations
+- Added separate interaction buttons and role-specific dialogue for all five shop NPCs: Mirza Maqsood explains the quote/receipt process, Mahad guides upgrade choices, the shop worker explains parts, Hamza covers wiring/light alignment, and Ahmar explains trim/panel/exterior finishing.
+- Dialogue is surfaced in the existing customer status panel and does not grant discounts, stock, warranty claims or gameplay rewards by itself. Package prices and stock remain prototype game data.
+- Source regression tests verify each role, response and interaction button. Unity UI layout, NPC proximity targeting and device interaction still require Play Mode validation.
