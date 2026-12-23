@@ -14,6 +14,9 @@ namespace PakistanStreetRacing
         public string HistorySummary => CareerEventHistory.LatestSummary + "\nPASSED " + CareerEventHistory.PassedCount + " | FAILED " + CareerEventHistory.FailedCount;
 
         public float CurrentRivalDifficulty => Current == null ? 1f : Current.aiDifficultyMultiplier;
+        public int CurrentEntryFee => Current == null ? 0 : Current.entryFee;
+        public int CurrentNetCashReward => Current == null ? 0 : Current.netCashReward;
+        public int FailedEntryLoss => Current == null ? 0 : Current.entryFee;
         public float CurrentBestTime => Current == null || progression == null ? 0f : CareerEventHistory.BestCompletedTime(progression.CompletedCareerEvents);
         public int CurrentAttempts => progression == null ? 0 : CareerEventHistory.AttemptsForEvent(progression.CompletedCareerEvents);
         public string ProgressSummary => progression == null ? "CAREER PROGRESS UNAVAILABLE" :
@@ -23,6 +26,7 @@ namespace PakistanStreetRacing
         public bool IsActive => eventActive;
         public bool CanStart => HasValidCatalog && Current != null && race != null &&
             progression != null && !eventActive && !IsCareerComplete &&
+            (PlayerProgression.UnlimitedMoneyEnabled || progression.Cash >= Current.entryFee) &&
             !race.IsRunning && race.CareerRewardsEnabled;
         private bool HasValidCatalog => CareerEventCatalog.ValidateCatalog(out _);
         public bool IsCareerComplete => !HasValidCatalog || progression == null ||
@@ -46,6 +50,7 @@ namespace PakistanStreetRacing
         public bool StartNextEvent()
         {
             if (!HasValidCatalog || Current == null || race == null || progression == null || eventActive || IsCareerComplete || race.IsRunning || !race.CareerRewardsEnabled) return false;
+            if (!progression.TrySpendCash(Current.entryFee)) return false;
             eventActive = true;
             resultApplied = false;
             activeEventIndex = progression.CompletedCareerEvents;
@@ -67,7 +72,7 @@ namespace PakistanStreetRacing
                 activeEventIndex = -1;
                 race.SetCareerRewardsEnabled(true);
                 race.SetAIDifficulty(1f);
-                race.SetResultLabel("CAREER FAILED - FINISH FIRST");
+                race.SetResultLabel("CAREER FAILED - ENTRY FEE LOST Rs " + CurrentEntryFee.ToString("N0"));
                 return;
             }
             CareerEventDefinition completed = Current;
