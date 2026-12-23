@@ -356,3 +356,10 @@
 - Each storefront has a colored shell, fascia sign with TextMesh lettering, glass display panels, roller shutter, entrance step, canopy, sidewalk and tactile-style paving details.
 - A continuous footpath and kerb visually connect the shopfront row.
 - These are generic fictional businesses and are not claims about the real Railway Road tenant list. The procedural strip's position, scale, collision and driving clearance must be checked in Unity.
+
+
+## Railway Road street-life details
+- The Sahiwal commercial strip now has four decorative street lamps, two public benches, three litter bins, and three small vendor carts (chai/snacks, cold drinks and fruit).
+- Three static display/customer-car placeholders add parked street activity. They are visual-only props, not drivable or owned vehicles.
+- Vendor carts are positioned behind the shop row; the lamps, benches and bins are distributed along the outer walkway edge. All parts use the builder's collider-free visual-part helper.
+- These additions are procedural greybox assets. Verify actual spacing, road clearance, lighting at night, TextMesh readability and mobile performance in Unity before release.
