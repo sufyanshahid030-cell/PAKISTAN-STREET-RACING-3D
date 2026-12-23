@@ -244,3 +244,10 @@
 
 - The Android document picker now supports selecting multiple audio files in one operation. The in-car audio panel keeps a local playlist, remembers the selected track, and provides previous/next controls; video selection remains single-file to avoid large multi-video copies and excess memory use.
 - Playlist entries are copied into app-private storage and persisted as paths. The game does not recursively scan the phone's music/video folders.
+
+
+## In-car playlist reliability
+- Multi-selected audio tracks are saved as an ordered playlist; natural track completion advances to the next song, while a single-track playlist stops at the end.
+- Pause and explicit stop are tracked separately so a paused or manually stopped track is not mistaken for a completed track and auto-advanced.
+- The cockpit media panel can remove the current playlist entry; clearing/removing the final entry deletes saved playlist preferences.
+- Playback decoding, track-end timing, picker lifecycle and UI layout still require Unity Android device testing across supported file formats.
