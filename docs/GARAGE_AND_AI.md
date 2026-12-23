@@ -197,3 +197,6 @@
 
 - The shared city builder now creates three marked roadside recovery bays per generated city (27 across nine generated city scenes). Each bay is represented by a `VehicleRecoveryPoint` marker and the vehicle selects the nearest active marker marked safe for vehicle placement.
 - This removes the manual per-vehicle anchor assignment requirement for newly generated city scenes. Existing saved scenes must be regenerated with the Unity editor builder to receive the new bays. Bay placement is procedural and still requires visual/collision review in Unity before release.
+
+- Each generated recovery bay now includes a procedural roadside-assistance truck display: cab, windscreen, chassis, flatbed, rear wheel-lift beam, winch mast/arm, cable, hook, wheels and alternating amber warning beacons. Beacon updates use a shared `MaterialPropertyBlock` rather than creating runtime materials.
+- The truck is currently a parked visual at each recovery bay. It does not yet drive to the disabled player vehicle, physically attach a winch, or tow the vehicle along roads; the existing paid recovery action still moves the disabled vehicle to the nearest safe authored bay. Do not present this as a fully animated tow-truck service.
