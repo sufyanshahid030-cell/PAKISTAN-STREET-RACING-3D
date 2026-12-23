@@ -11,6 +11,7 @@ namespace PakistanStreetRacing
         [SerializeField] private ProceduralCarVisual carVisual;
         [SerializeField] private GarageSelection garage;
         [SerializeField] private MobileVehicleInput mobileInput;
+        [SerializeField] private VehicleAccessPanelController accessPanels;
         private GameObject human;
         private PlayerOnFootController onFoot;
         private bool walking;
@@ -37,6 +38,8 @@ namespace PakistanStreetRacing
             if (garage == null) garage = GetComponent<GarageSelection>();
             if (mobileInput == null) mobileInput = GetComponent<MobileVehicleInput>();
             if (medical == null) medical = GetComponent<PlayerMedicalProfile>();
+            if (accessPanels == null) accessPanels = GetComponent<VehicleAccessPanelController>();
+            if (accessPanels == null) accessPanels = gameObject.AddComponent<VehicleAccessPanelController>();
         }
 
         private void Update()
@@ -78,6 +81,11 @@ namespace PakistanStreetRacing
             if (Physics.Raycast(spawn + Vector3.up * 2f, Vector3.down, out groundHit, 5f,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 spawn.y = groundHit.point.y + 0.08f;
+            if (accessPanels != null)
+            {
+                if (side == transform.right * -1.8f) accessPanels.OpenLeftDoor();
+                else accessPanels.OpenRightDoor();
+            }
             human = new GameObject("Player Human Character");
             human.transform.position = spawn;
             human.transform.rotation = transform.rotation;
@@ -118,6 +126,7 @@ namespace PakistanStreetRacing
             if (body != null) body.isKinematic = false;
             if (vehicleCollider != null) vehicleCollider.enabled = true;
             SetVehicleVisible(true);
+            if (accessPanels != null) accessPanels.CloseAllDoors();
             vehicle.enabled = !hospitalVehicleLock;
             if (mobileInput != null) mobileInput.enabled = !hospitalVehicleLock;
             walking = false;
