@@ -51,6 +51,7 @@ namespace PakistanStreetRacing
             if (sessionActive && Time.time >= sessionEndsAt)
             {
                 sessionActive = false;
+                sessionEndsAt = 0f;
                 PlayerPrefs.SetInt(SessionsKey,PlayerPrefs.GetInt(SessionsKey,0)+1);
                 PlayerPrefs.Save();
             }
