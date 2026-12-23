@@ -10,6 +10,7 @@ class CityVisualDetailTests(unittest.TestCase):
         cls.source = (ROOT / "Assets/Editor/PakistanCityVisualDetailBuilder.cs").read_text(encoding="utf-8")
         cls.city_builder = (ROOT / "Assets/Editor/PakistanCityWorldBuilder.cs").read_text(encoding="utf-8")
         cls.makkah_builder = (ROOT / "Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs").read_text(encoding="utf-8")
+        cls.workshop_service = (ROOT / "Assets/Scripts/World/MakkahAutoWorkshopService.cs").read_text(encoding="utf-8")
 
     def test_facade_detail_uses_four_sides_and_shared_materials(self):
         self.assertIn("Rear Facade Window", self.source)
@@ -120,6 +121,19 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("Railway Road parked blue hatchback", self.makkah_builder)
         self.assertIn("Railway Road parked white compact", self.makkah_builder)
         self.assertIn("static visual", self.makkah_builder)
+
+
+    def test_makkah_auto_workshop_service_is_integrated_and_charges_wallet(self):
+        self.assertIn("BuildWorkshopServiceDesk(root.transform);", self.makkah_builder)
+        self.assertIn("Makkah Auto Workshop Service Interaction Zone", self.makkah_builder)
+        self.assertIn("AddComponent<PakistanStreetRacing.MakkahAutoWorkshopService>()", self.makkah_builder)
+        for label in ("Exterior wash", "Premium detailing", "Tyre inspection"):
+            self.assertIn(label, self.workshop_service)
+        self.assertIn("progression.TrySpendCash(ServicePrices[index])", self.workshop_service)
+        self.assertIn("DateTime.UtcNow.AddSeconds(remaining).Ticks", self.workshop_service)
+        self.assertIn("CompletedKey", self.workshop_service)
+        self.assertIn("actorColliderIds", self.workshop_service)
+        self.assertIn("tyre inspection is a check, not a tyre replacement", self.workshop_service)
 
     def test_all_city_scenes_run_the_visual_detail_pass(self):
         self.assertIn("PakistanCityVisualDetailBuilder.BuildCity(city);", self.city_builder)
