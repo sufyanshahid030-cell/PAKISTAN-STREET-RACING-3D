@@ -16,7 +16,7 @@ namespace PakistanStreetRacing
         private bool working;
         private float phase;
         private MakkahAutoNpcIdentity identity;
-        public bool IsOnDuty { get { return identity == null || identity.isOnDuty; } }
+        public bool IsOnDuty { get { return identity == null || (identity.isOnDuty && (identity.assignedDuty == "LED / electrical fitter" || identity.assignedDuty == "Interior & exterior fitter")); } }
 
         private void Awake()
         {
