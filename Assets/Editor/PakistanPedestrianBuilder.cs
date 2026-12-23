@@ -46,6 +46,9 @@ public static class PakistanPedestrianBuilder
                 new Vector3(extent, -0.22f, road - sidewalkOffset),
                 new Vector3(-extent, -0.22f, road - sidewalkOffset), (i + 3) % Clothing.Length);
         }
+        Debug.Log(city.displayName + " pedestrian network: " +
+            (RoadOffsets.Length * 4 * 2) + " walkers across " +
+            (RoadOffsets.Length * 4) + " district sidewalk routes.", rootObject);
     }
 
     private static void BuildSidewalkRoute(Transform parent, string label, Vector3 start, Vector3 end, int style)
