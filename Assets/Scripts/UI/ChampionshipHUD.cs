@@ -11,6 +11,7 @@ namespace PakistanStreetRacing
         [SerializeField] private Text statusText;
         [SerializeField] private Button startButton;
         private bool awaitingResult;
+        private bool entryFeePaid;
 
         public void Configure(ChampionshipSeriesController series, RaceSessionManager session,
             Text label, Button button)
@@ -30,6 +31,7 @@ namespace PakistanStreetRacing
                 return;
             if (!championship.CanAffordEntry || !championship.TryPayEventEntryFee()) return;
             if (championship.IsComplete) championship.BeginSeries();
+            entryFeePaid = true;
             awaitingResult = true;
             race.SetCareerRewardsEnabled(false);
             race.ResetRace();
@@ -43,6 +45,7 @@ namespace PakistanStreetRacing
                 int position = race.GetRacePosition(race.PlayerTransform);
                 championship.RecordEventResult(position, true, race.ElapsedSeconds);
                 awaitingResult = false;
+                entryFeePaid = false;
                 race.SetCareerRewardsEnabled(true);
             }
             Refresh();
@@ -70,6 +73,9 @@ namespace PakistanStreetRacing
         {
             if (awaitingResult && race != null)
             {
+                if (entryFeePaid && !race.HasStarted && !race.IsFinished && championship != null)
+                    championship.RefundEventEntryFee();
+                entryFeePaid = false;
                 race.SetCareerRewardsEnabled(true);
                 race.SetResultLabel("FREE RACE");
             }
