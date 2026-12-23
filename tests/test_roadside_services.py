@@ -2816,7 +2816,7 @@ def test_sahiwal_has_large_persistent_player_owned_luxury_home():
     builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
     runtime = read("Assets/Scripts/World/PakistanPlayerHome.cs")
     city_builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
-    for token in ("Grand House Main Structure", "Private Garage" , "Swimming Pool",
+    for token in ("Grand House Main Structure", "Garage Bay" , "Swimming Pool",
                   "Grand Driveway", "Boundary Wall Front", "Estate Main Gate",
                   "Player Home Interaction Zone", "BuildSahiwal"):
         assert token in builder
