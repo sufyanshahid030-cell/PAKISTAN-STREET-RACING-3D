@@ -125,7 +125,6 @@ namespace PakistanStreetRacing
             bool shouldWork = false;
             for (int i = 0; i < customerState.Length; i++)
                 if (customerState[i] == 2) { shouldWork = true; break; }
-            if (fittersWorking == shouldWork) return;
             fittersWorking = shouldWork;
             if (fitters == null || fitters.Length == 0)
                 fitters = FindObjectsOfType<MakkahAutoFitterAnimation>();
@@ -151,6 +150,7 @@ namespace PakistanStreetRacing
             GUILayout.Label("MAKKAH AUTO - CUSTOMER DESK");
             GUILayout.Label(Names[nearest].Replace("Customer - ", "") + " | " + StateLabel(customerState[nearest]));
             GUILayout.Label("Package: " + PackageNames[customerPackage[nearest]]);
+            GUILayout.Label("Workshop bays: " + (GetComponent<MakkahAutoBusinessManager>() != null ? GetComponent<MakkahAutoBusinessManager>().ActiveFitterCount : 2) + " fitter(s) available");
             GUILayout.Label("Customer offer: Rs " + customerQuote[nearest]);
             GUILayout.Label("Shop reputation: " + reputation + " reviews");
             GUILayout.Label("Customer service revenue: Rs " + shopRevenue);
@@ -197,7 +197,8 @@ namespace PakistanStreetRacing
             }
             else if (customerState[nearest] == 2)
             {
-                GUILayout.Label("Hamza aur Ahmar fitting kar rahe hain...");
+                GUILayout.Label("Fitting Bay " + (fittingBayIndex[nearest] + 1) + " | " + (fittingBayIndex[nearest] == 0 ? "Left" : "Right"));
+                GUILayout.Label("Assigned fitters: " + (GetComponent<MakkahAutoBusinessManager>() != null ? GetComponent<MakkahAutoBusinessManager>().ActiveFitterCount : 2));
                 GUILayout.Label("Remaining: " + Mathf.CeilToInt(serviceRemaining[nearest]) + " sec");
             }
             else if (customerState[nearest] == 3)
@@ -585,7 +586,15 @@ namespace PakistanStreetRacing
                 if (firstJob < 0) firstJob = i;
                 else if (secondJob < 0) secondJob = i;
             }
-            if (firstJob < 0)
+            int firstFitter = -1;
+            int secondFitter = -1;
+            for (int i = 0; i < fitters.Length; i++)
+            {
+                if (fitters[i] == null || !fitters[i].IsOnDuty) continue;
+                if (firstFitter < 0) firstFitter = i;
+                else if (secondFitter < 0) secondFitter = i;
+            }
+            if (firstJob < 0 || firstFitter < 0)
             {
                 RestoreFitterPositions();
                 return;
@@ -593,15 +602,15 @@ namespace PakistanStreetRacing
 
             int firstBay = Mathf.Clamp(fittingBayIndex[firstJob], 0, 1);
             float firstX = FittingBayX[firstBay];
-            fitters[0].transform.localPosition = new Vector3(firstX - 1.7f, fitterRestPositions[0].y, 21.4f);
-            if (secondJob >= 0)
+            fitters[firstFitter].transform.localPosition = new Vector3(firstX - 1.7f, fitterRestPositions[firstFitter].y, 21.4f);
+            if (secondJob >= 0 && secondFitter >= 0)
             {
                 int secondBay = Mathf.Clamp(fittingBayIndex[secondJob], 0, 1);
-                fitters[1].transform.localPosition = new Vector3(FittingBayX[secondBay] - 1.7f, fitterRestPositions[1].y, 21.4f);
+                fitters[secondFitter].transform.localPosition = new Vector3(FittingBayX[secondBay] - 1.7f, fitterRestPositions[secondFitter].y, 21.4f);
             }
-            else
+            else if (secondFitter >= 0)
             {
-                fitters[1].transform.localPosition = new Vector3(firstX + 1.7f, fitterRestPositions[1].y, 21.4f);
+                fitters[secondFitter].transform.localPosition = new Vector3(firstX + 1.7f, fitterRestPositions[secondFitter].y, 21.4f);
             }
             fittersAtVehicle = true;
         }
