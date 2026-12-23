@@ -48,6 +48,7 @@ public static class PakistanRegionalRouteBuilder
                 Shoulder, false);
         }
 
+        BuildCorridorInfrastructure(axis, side, start, end, width, label);
         for (int i = 1; i < route.stops.Length; i++)
         {
             PakistanRouteStop stop = route.stops[i];
@@ -64,9 +65,104 @@ public static class PakistanRegionalRouteBuilder
         marker.transform.position = axis * (end + 8f);
     }
 
+
+    private static void BuildCorridorInfrastructure(Vector3 axis, Vector3 side, float start, float end, float roadWidth, string route)
+    {
+        // Painted lane separators and edge lines are lightweight, collider-free meshes.
+        int dashCount = Mathf.Clamp(Mathf.RoundToInt((end - start) / 13f), 4, 28);
+        for (int i = 0; i < dashCount; i++)
+        {
+            float distance = Mathf.Lerp(start + 5f, end - 5f, i / (float)Mathf.Max(1, dashCount - 1));
+            Vector3 centre = axis * distance;
+            CreateCube(route + " Centre Lane Dash " + i, centre + Vector3.up * 0.018f,
+                axis == Vector3.right ? new Vector3(4.2f, 0.025f, 0.16f) : new Vector3(0.16f, 0.025f, 4.2f),
+                new Color(0.88f, 0.82f, 0.56f), false);
+            for (int edge = -1; edge <= 1; edge += 2)
+                CreateCube(route + " Edge Line " + i + " " + edge,
+                    centre + side * (edge * (roadWidth * 0.43f)) + Vector3.up * 0.02f,
+                    axis == Vector3.right ? new Vector3(4.5f, 0.025f, 0.13f) : new Vector3(0.13f, 0.025f, 4.5f),
+                    new Color(0.86f, 0.84f, 0.76f), false);
+        }
+
+        // Regular roadside lighting and trees add scale without costly point lights.
+        int furnishingCount = Mathf.Clamp(Mathf.RoundToInt((end - start) / 38f), 2, 12);
+        for (int i = 0; i <= furnishingCount; i++)
+        {
+            float distance = Mathf.Lerp(start + 8f, end - 8f, i / (float)Mathf.Max(1, furnishingCount));
+            Vector3 centre = axis * distance;
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                Vector3 pole = centre + side * (sign * (roadWidth * 0.82f));
+                CreateCube(route + " Streetlight Pole " + i + " " + sign,
+                    pole + Vector3.up * 3.1f, new Vector3(0.16f, 6.2f, 0.16f),
+                    new Color(0.20f, 0.22f, 0.23f), false);
+                CreateCube(route + " Streetlight Arm " + i + " " + sign,
+                    pole + side * (sign * 0.75f) + Vector3.up * 6.05f,
+                    new Vector3(0.16f, 0.16f, 1.7f), new Color(0.20f, 0.22f, 0.23f), false);
+                CreateCube(route + " Streetlight Head " + i + " " + sign,
+                    pole + side * (sign * 1.45f) + Vector3.up * 5.9f,
+                    new Vector3(0.65f, 0.18f, 0.42f), new Color(0.82f, 0.75f, 0.48f), false);
+
+                if (i % 2 == 0)
+                {
+                    Vector3 tree = centre + side * (sign * 13f);
+                    CreateCube(route + " Roadside Tree Trunk " + i + " " + sign,
+                        tree + Vector3.up * 1.4f, new Vector3(0.45f, 2.8f, 0.45f),
+                        new Color(0.30f, 0.20f, 0.12f), false);
+                    CreateCube(route + " Roadside Tree Canopy " + i + " " + sign,
+                        tree + Vector3.up * 3.4f, new Vector3(3.2f, 3.0f, 3.2f),
+                        new Color(0.19f, 0.34f, 0.18f), false);
+                }
+            }
+        }
+
+        // Small junction/turn-in pads at corridor ends; they are visual road geometry.
+        BuildRoadJunction(route + " Sahiwal Exit Junction", axis * start, axis, side, roadWidth);
+        BuildRoadJunction(route + " Outer Corridor Junction", axis * end, axis, side, roadWidth);
+    }
+
+    private static void BuildRoadJunction(string name, Vector3 centre, Vector3 axis, Vector3 side, float roadWidth)
+    {
+        CreateCube(name + " Junction Apron", centre + Vector3.down * 0.39f,
+            new Vector3(roadWidth * 2.1f, 0.16f, roadWidth * 2.1f),
+            new Color(0.12f, 0.13f, 0.14f), true);
+        for (int i = -1; i <= 1; i++)
+        {
+            Vector3 mark = centre + side * (i * 2.6f) + axis * (roadWidth * 0.72f) + Vector3.up * 0.02f;
+            CreateCube(name + " Give Way Marking " + i, mark,
+                axis == Vector3.right ? new Vector3(0.22f, 0.025f, 1.3f) : new Vector3(1.3f, 0.025f, 0.22f),
+                new Color(0.91f, 0.88f, 0.78f), false);
+        }
+        CreateCube(name + " Direction Island", centre + axis * (roadWidth * 0.95f) + Vector3.up * 0.18f,
+            new Vector3(roadWidth * 0.35f, 0.35f, 1.8f), new Color(0.72f, 0.68f, 0.54f), false);
+    }
+
+    private static void BuildVillageEntryGateway(string villageName, Vector3 centre, Vector3 side, string route, int index)
+    {
+        Vector3 gate = centre + side * 25f;
+        CreateCube(route + " " + villageName + " Entry Gate Left", gate + new Vector3(-4.8f, 2.2f, 0f),
+            new Vector3(0.55f, 4.4f, 0.55f), new Color(0.72f, 0.68f, 0.56f), true);
+        CreateCube(route + " " + villageName + " Entry Gate Right", gate + new Vector3(4.8f, 2.2f, 0f),
+            new Vector3(0.55f, 4.4f, 0.55f), new Color(0.72f, 0.68f, 0.56f), true);
+        CreateCube(route + " " + villageName + " Entry Gate Header", gate + Vector3.up * 4.35f,
+            new Vector3(10.2f, 0.65f, 0.7f), new Color(0.08f, 0.22f, 0.16f), false);
+        GameObject textObject = new GameObject(route + " " + villageName + " Village Entry Sign");
+        textObject.transform.position = gate + Vector3.up * 4.4f - Vector3.forward * 0.38f;
+        textObject.transform.rotation = Quaternion.identity;
+        TextMesh text = textObject.AddComponent<TextMesh>();
+        text.text = villageName;
+        text.fontSize = 48;
+        text.characterSize = 0.065f;
+        text.anchor = TextAnchor.MiddleCenter;
+        text.alignment = TextAlignment.Center;
+        text.color = new Color(0.96f, 0.92f, 0.77f);
+    }
+
     private static void BuildRoadsideSettlement(PakistanRouteStop stop, Vector3 centre, Vector3 side, string route, int index)
     {
         Vector3 plot = centre + side * 17f;
+        if (stop.kind == PakistanSettlementKind.VillageBelt)
+            BuildVillageEntryGateway(stop.name, centre, side, route, index);
         int count = stop.kind == PakistanSettlementKind.VillageBelt ? 3 : 5;
         for (int i = 0; i < count; i++)
         {
