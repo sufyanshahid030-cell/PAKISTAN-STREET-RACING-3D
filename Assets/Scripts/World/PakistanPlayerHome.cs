@@ -65,7 +65,7 @@ namespace PakistanStreetRacing
                 return;
             }
 
-            GUI.Box(new Rect(x,y,width,316f),"YOUR LUXURY HOME - SAHIWAL");
+            GUI.Box(new Rect(x,y,width,336f),"YOUR LUXURY HOME - SAHIWAL");
             GUI.Label(new Rect(x+16f,y+32f,width-32f,24f),"Grand estate | Private garage | Garden | Swimming pool");
             GUI.Label(new Rect(x+16f,y+58f,width-32f,24f),"Home visits: "+Visits+" | Gate: "+(gateOpen?"OPEN":"CLOSED"));
             GUI.Label(new Rect(x+16f,y+84f,width-32f,24f),message);
