@@ -79,6 +79,8 @@ class CareerEventHistoryTests(unittest.TestCase):
         self.assertIn("CanAffordEntry", controller)
         self.assertIn("TryPayEventEntryFee()", hud)
         self.assertIn("progression.TrySpendCash(eventEntryFee)", controller)
+        self.assertIn("RefundEventEntryFee()", controller)
+        self.assertIn("championship.RefundEventEntryFee()", hud)
         self.assertIn("ENTRY Rs ", hud)
 
 
