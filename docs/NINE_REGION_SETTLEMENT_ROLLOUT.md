@@ -809,3 +809,6 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - The junction controller tracks multi-collider overlap counts and releases permissions when a vehicle exits, is disabled, or the junction component is disabled. Existing signal stop-line checks remain a separate first stop condition, so red/yellow compliance is retained before the conflict zone.
 - Generated sidewalk pedestrians use a simple proximity and closing-velocity check to pause when a moving vehicle approaches, then resume walking after a short clear interval. Their visual limbs are collider-free and a single capsule is used for detection.
 - This is a procedural greybox traffic simulation foundation, not a complete traffic law model: no lane-specific turn rules, pedestrian signal phases, authored yield signs, measured city intersections or full navigation mesh are included. Validate collider placement, vehicle flow and pedestrian safety in Unity Play Mode.
+
+
+- Pedestrian walker speed, vehicle-clear hold time, obstacle radius and ground-probe distance now normalize NaN/infinite/out-of-range runtime or Inspector values. Route start progress is clamped and each configure call clears any stale vehicle-yield timer.
