@@ -111,6 +111,37 @@ namespace PakistanStreetRacing
                 GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) && parkedVehicleCondition.NeedsCoolingService;
                 if (GUILayout.Button("SERVICE RADIATOR / COOLANT - Rs " + parkedVehicleCondition.CoolingSystemQuote(), GUILayout.Height(34f)))
                     feedback = workshop.TryServiceCoolingSystemVehicle(parkedVehicleCondition, wallet) ? "Parked vehicle cooling system serviced" : "Cooling service failed";
+                VehicleEngineController parkedEngine = parkedVehicleCondition.GetComponent<VehicleEngineController>();
+                VehicleLightingFaultProfile parkedLighting = parkedVehicleCondition.GetComponent<VehicleLightingFaultProfile>();
+                if (parkedEngine != null)
+                {
+                    GUILayout.Label("BATTERY " + Mathf.RoundToInt(parkedEngine.BatteryChargePercent) +
+                        "% | ALTERNATOR " + Mathf.RoundToInt(parkedEngine.AlternatorHealth) +
+                        "% | WIRING " + Mathf.RoundToInt(parkedEngine.WiringHealth) + "%");
+                    GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) &&
+                        parkedEngine.BatteryChargePercent < 99.5f;
+                    if (GUILayout.Button("REPLACE BATTERY - Rs " + VehicleEngineController.BatteryReplacementPrice, GUILayout.Height(34f)))
+                        feedback = workshop.TryReplaceBatteryVehicle(parkedVehicleCondition, wallet) ?
+                            "Parked vehicle battery replaced" : "Battery replacement failed - stop engine and check cash";
+                    GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) &&
+                        parkedEngine.BatteryChargePercent < 8f && parkedEngine.State != VehicleEngineState.Running;
+                    if (GUILayout.Button("JUMP START - Rs " + VehicleEngineController.JumpStartPrice, GUILayout.Height(34f)))
+                        feedback = workshop.TryJumpStartBatteryVehicle(parkedVehicleCondition, wallet) ?
+                            "Parked vehicle jump-started" : "Jump start failed - check engine, fuel and cash";
+                    GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) && parkedEngine.HasElectricalFault;
+                    if (GUILayout.Button("REPAIR ALTERNATOR / WIRING - Rs " + VehicleEngineController.ElectricalRepairPrice, GUILayout.Height(34f)))
+                        feedback = workshop.TryRepairElectricalSystemVehicle(parkedVehicleCondition, wallet) ?
+                            "Alternator and wiring repaired" : "Electrical repair failed - check cash";
+                }
+                if (parkedLighting != null)
+                {
+                    GUILayout.Label("LIGHTS / FUSES: " + (parkedLighting.HasFault ? "FAULT DETECTED" : "OK"));
+                    GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) && parkedLighting.HasFault;
+                    if (GUILayout.Button("REPAIR LIGHTS / FUSES - Rs " + VehicleLightingFaultProfile.RepairPrice, GUILayout.Height(34f)))
+                        feedback = workshop.TryRepairLightingFaultsVehicle(parkedVehicleCondition, wallet) ?
+                            "Lights and fuses repaired" : "Lighting repair failed - check cash";
+                }
+                GUI.enabled = true;
                 int fullQuote = parkedVehicleCondition.RepairQuote() + parkedVehicleCondition.TyreQuote() +
                     parkedVehicleCondition.OilChangeQuote() + parkedVehicleCondition.CoolingSystemQuote();
                 GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) &&
