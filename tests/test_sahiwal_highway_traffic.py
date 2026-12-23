@@ -32,6 +32,19 @@ class PakistanRegionalHighwayTrafficTests(unittest.TestCase):
         self.assertIn("template.SetActive(false)", self.source)
         self.assertIn("VehiclesPerDirection = 2", self.source)
 
+    def test_regional_corridors_generate_ai_traffic_signal_stop_lines(self):
+        regional = (ROOT / "Assets/Editor/PakistanRegionalRouteBuilder.cs").read_text(encoding="utf-8")
+        self.assertIn("BuildHighwaySignalStops(axis, side, route.stops", regional)
+        self.assertIn("AddComponent<TrafficSignalController>()", regional)
+        self.assertIn("signal.Configure(16f, 3f, 16f", regional)
+        self.assertIn('"outbound"', regional)
+        self.assertIn('"inbound"', regional)
+
+    def test_regional_signal_phases_are_shared_by_opposing_approaches(self):
+        regional = (ROOT / "Assets/Editor/PakistanRegionalRouteBuilder.cs").read_text(encoding="utf-8")
+        self.assertIn('string group = route.Replace(" ", "-") + "-signal-" + i;', regional)
+        self.assertIn("direction * 3.2f", regional)
+
     def test_route_positions_are_explicitly_illustrative(self):
         self.assertIn("not surveyed road coordinates", self.source)
         docs = (ROOT / "docs/SAHIWAL_REGIONAL_ROADS.md").read_text(encoding="utf-8")
