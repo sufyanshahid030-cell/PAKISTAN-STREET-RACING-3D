@@ -56,6 +56,7 @@ required = [
     "Assets/Scripts/World/DayNightCycle.cs",
     "Assets/Scripts/World/PakistanCityCatalog.cs",
     "Assets/Scripts/World/PakistanCityExperienceContract.cs",
+    "Assets/Scripts/World/PakistanRouteCatalog.cs",
     "Assets/Scripts/World/CitySceneIdentity.cs",
     "Assets/Scripts/World/PakistanSettlementDatabase.cs",
     "tools/build_settlement_database.py",
