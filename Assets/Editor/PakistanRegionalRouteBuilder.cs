@@ -126,7 +126,7 @@ public static class PakistanRegionalRouteBuilder
         GameObject sign = new GameObject(prefix + "Sign");
         sign.transform.position = bus + Vector3.up * 4.2f - roadAxis * 2.8f;
         TextMesh text = sign.AddComponent<TextMesh>();
-        text.text = stop.name + "\\nDHABA  •  BUS STOP";
+        text.text = stop.name + "\nDHABA  •  BUS STOP";
         text.fontSize = 42;
         text.characterSize = 0.075f;
         text.anchor = TextAnchor.MiddleCenter;
