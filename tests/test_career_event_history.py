@@ -80,5 +80,6 @@ if __name__ == "__main__":
         hud = (ROOT / "Assets/Scripts/UI/ChampionshipHUD.cs").read_text(encoding="utf-8")
         self.assertIn("eventEntryFee = 300", controller)
         self.assertIn("CanAffordEntry", controller)
-        self.assertIn("TrySpendCash(championship.EventEntryFee)", hud)
+        self.assertIn("TryPayEventEntryFee()", hud)
+        self.assertIn("progression.TrySpendCash(eventEntryFee)", controller)
         self.assertIn("ENTRY Rs ", hud)
