@@ -414,3 +414,9 @@
 - Customer queue characters now include simple face details (eyes and mouth) plus separate arm geometry. During the mechanic conversation beat, the customer performs alternating hand gestures and small head nods; the original arm/head pose is restored when the conversation ends.
 - The nearest eligible shop NPC (Mahad, Mirza Maqsood or the age-25 shop worker) is selected through the NPC identity role and is asked to face the customer using the existing attention-focus behavior. The focus is cleared after the conversation.
 - This remains lightweight procedural greybox animation: no voice lines, lip-sync, facial blendshapes, dialogue choices or rigged skeletal animation. NPC selection is proximity-based and requires visual validation in Unity.
+
+
+## Makkah Auto mechanic conversation gestures
+- The selected shop NPC now raises and moves both arms with a gentle conversational gesture while attending to a customer. When not interacting, the arms return to a subtle idle movement.
+- Fitter arm animation is explicitly kept separate so customer conversation gestures do not override Hamza/Ahmar's tool-work animation.
+- This is procedural transform motion on the existing greybox NPC models; it does not add dialogue audio, skeletal retargeting or collision-aware gestures.
