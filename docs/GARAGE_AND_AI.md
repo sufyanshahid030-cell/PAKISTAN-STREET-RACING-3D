@@ -349,3 +349,10 @@
 - Added an exterior forecourt, customer entrance canopy, framed glass entrance, four marked customer parking bays, wheel stops, roadside pylon sign, curb and two exterior lamp poles.
 - Forecourt and painted parking details are aligned to the city ground/road elevation in the procedural layout.
 - The shop's exact in-game placement remains a fictionalized design coordinate, not a surveyed real-world parcel. Unity scene generation and collision/vehicle-clearance checks remain required.
+
+
+## Railway Road commercial shopfront strip
+- Makkah Auto's Sahiwal builder now creates five neighboring fictional commercial storefronts: tyre house, car audio/LED centre, auto spare parts, car accessories, and wash/detailing.
+- Each storefront has a colored shell, fascia sign with TextMesh lettering, glass display panels, roller shutter, entrance step, canopy, sidewalk and tactile-style paving details.
+- A continuous footpath and kerb visually connect the shopfront row.
+- These are generic fictional businesses and are not claims about the real Railway Road tenant list. The procedural strip's position, scale, collision and driving clearance must be checked in Unity.
