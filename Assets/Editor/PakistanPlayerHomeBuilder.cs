@@ -229,14 +229,25 @@ public static class PakistanPlayerHomeBuilder
 
     private static void BuildFurnitureZones(Transform root, Vector3 plot, PakistanPlayerHomeLifestyle lifestyle)
     {
-        CreateFurnitureZone(root, plot, "Lounge TV", "Watch TV", plot + new Vector3(-10f, 1.2f, 17f), lifestyle);
-        CreateFurnitureZone(root, plot, "Gaming Desk", "Gaming session", plot + new Vector3(7f, 15.5f, -2f), lifestyle);
-        CreateFurnitureZone(root, plot, "Gym Equipment", "Gym workout", plot + new Vector3(15f, 15.2f, 11f), lifestyle);
-        CreateFurnitureZone(root, plot, "Master Bed", "Rest on bed", plot + new Vector3(-12f, 15.2f, -3.5f), lifestyle);
+        CreateActivityVisual(root, "Lounge Television", PakistanHomeActivityVisual.ActivityKind.Television);
+        CreateActivityVisual(root, "Gaming Monitor", PakistanHomeActivityVisual.ActivityKind.Gaming);
+        CreateActivityVisual(root, "Gym Treadmill", PakistanHomeActivityVisual.ActivityKind.Gym);
+        CreateActivityVisual(root, "Master Bedroom Mattress", PakistanHomeActivityVisual.ActivityKind.Rest);
+        CreateFurnitureZone(root, plot, "Lounge TV", "Watch TV", plot + new Vector3(-10f, 1.2f, 17f), lifestyle, "Lounge Television");
+        CreateFurnitureZone(root, plot, "Gaming Desk", "Gaming session", plot + new Vector3(7f, 15.5f, -2f), lifestyle, "Gaming Monitor");
+        CreateFurnitureZone(root, plot, "Gym Equipment", "Gym workout", plot + new Vector3(15f, 15.2f, 11f), lifestyle, "Gym Treadmill");
+        CreateFurnitureZone(root, plot, "Master Bed", "Rest on bed", plot + new Vector3(-12f, 15.2f, -3.5f), lifestyle, "Master Bedroom Mattress");
+    }
+
+    private static void CreateActivityVisual(Transform root, string objectName, PakistanHomeActivityVisual.ActivityKind kind)
+    {
+        Transform target = root.Find(objectName);
+        if (target != null) target.gameObject.AddComponent<PakistanHomeActivityVisual>().Configure(kind);
+        else Debug.LogWarning("Home activity visual target not found: " + objectName);
     }
 
     private static void CreateFurnitureZone(Transform root, Vector3 plot, string label,
-        string activity, Vector3 position, PakistanPlayerHomeLifestyle lifestyle)
+        string activity, Vector3 position, PakistanPlayerHomeLifestyle lifestyle, string visualName)
     {
         GameObject zone = new GameObject(label + " Interaction Zone");
         zone.transform.SetParent(root, false);
@@ -244,7 +255,8 @@ public static class PakistanPlayerHomeBuilder
         BoxCollider trigger = zone.AddComponent<BoxCollider>();
         trigger.isTrigger = true;
         trigger.size = new Vector3(4.5f, 3.5f, 4.5f);
-        zone.AddComponent<PakistanHomeFurnitureInteraction>().Configure(label, activity, lifestyle);
+        Transform visual = root.Find(visualName);
+        zone.AddComponent<PakistanHomeFurnitureInteraction>().Configure(label, activity, lifestyle, visual);
     }
 
     private static void BuildHouseWalls(Transform root, Vector3 plot, float floorY, string level)
