@@ -13,6 +13,12 @@ namespace PakistanStreetRacing
 
         public string HistorySummary => CareerEventHistory.LatestSummary + "\nPASSED " + CareerEventHistory.PassedCount + " | FAILED " + CareerEventHistory.FailedCount;
 
+        public float CurrentBestTime => Current == null || progression == null ? 0f : CareerEventHistory.BestCompletedTime(progression.CompletedCareerEvents);
+        public int CurrentAttempts => progression == null ? 0 : CareerEventHistory.AttemptsForEvent(progression.CompletedCareerEvents);
+        public string ProgressSummary => progression == null ? "CAREER PROGRESS UNAVAILABLE" :
+            "EVENT " + Mathf.Min(progression.CompletedCareerEvents + 1, CareerEventCatalog.Events.Length) + "/" + CareerEventCatalog.Events.Length +
+            " | PASSED " + progression.CompletedCareerEvents + " | REMAINING " + Mathf.Max(0, CareerEventCatalog.Events.Length - progression.CompletedCareerEvents);
+
         public bool IsActive => eventActive;
         public bool CanStart => HasValidCatalog && Current != null && race != null &&
             progression != null && !eventActive && !IsCareerComplete &&
