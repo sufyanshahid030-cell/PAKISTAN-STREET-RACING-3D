@@ -33,7 +33,7 @@ namespace PakistanStreetRacing
 
         public bool IsWorldPlaceable
         {
-            get { return HasCoordinates && IsWithinPakistanBounds && coordinateVerified && administrativelyVerified; }
+            get { return HasCoordinates && IsWithinPakistanBounds && coordinateVerified && administrativelyVerified && !string.IsNullOrWhiteSpace(source); }
         }
     }
 
@@ -57,10 +57,15 @@ namespace PakistanStreetRacing
             if (data == null || data.schemaVersion != 1 || data.settlements == null)
                 return Array.Empty<PakistanSettlementRecord>();
             var valid = new List<PakistanSettlementRecord>(data.settlements.Length);
+            var seenIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < data.settlements.Length; i++)
             {
                 PakistanSettlementRecord item = data.settlements[i];
                 if (item == null || string.IsNullOrWhiteSpace(item.id) || string.IsNullOrWhiteSpace(item.name))
+                    continue;
+                // A duplicated ID makes save/streaming references ambiguous. Keep the
+                // first source record only; the offline audit reports the duplicate.
+                if (!seenIds.Add(item.id.Trim()))
                     continue;
                 valid.Add(item);
             }
