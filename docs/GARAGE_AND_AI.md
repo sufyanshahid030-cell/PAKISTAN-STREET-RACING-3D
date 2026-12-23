@@ -408,3 +408,9 @@
 - The customer desk interaction range follows the customer's live position, so the player can approach the customer at the counter rather than an obsolete spawn marker.
 - Simple procedural leg swing is used while walking. The interaction phases are persisted as transient states and safely reset to the waiting point after reload; the conversation timer and exact NPC route are not resumed mid-step.
 - This is a scripted local interaction with a short timed conversation beat; it is not yet a voiced dialogue system, branching dialogue, lip-sync, or navigation-mesh pathfinding. Unity scene collision and visual alignment still require Play Mode testing.
+
+
+## Makkah Auto customer conversation animation
+- Customer queue characters now include simple face details (eyes and mouth) plus separate arm geometry. During the mechanic conversation beat, the customer performs alternating hand gestures and small head nods; the original arm/head pose is restored when the conversation ends.
+- The nearest eligible shop NPC (Mahad, Mirza Maqsood or the age-25 shop worker) is selected through the NPC identity role and is asked to face the customer using the existing attention-focus behavior. The focus is cleared after the conversation.
+- This remains lightweight procedural greybox animation: no voice lines, lip-sync, facial blendshapes, dialogue choices or rigged skeletal animation. NPC selection is proximity-based and requires visual validation in Unity.
