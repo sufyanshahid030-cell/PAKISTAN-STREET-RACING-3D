@@ -55,6 +55,13 @@ public static class PakistanMakkahAutoDecorationBuilder
         AddPart(root, "Parts storage shelf", new Vector3(-7.0f, 1.6f, 8.5f), new Vector3(3.5f, 0.12f, 1.2f), steel);
         AddPart(root, "Parts storage upper shelf", new Vector3(-7.0f, 2.5f, 8.5f), new Vector3(3.5f, 0.12f, 1.2f), steel);
         AddPart(root, "Workshop safety floor marking", new Vector3(6.0f, 0.015f, 14.2f), new Vector3(12.0f, 0.025f, 0.12f), safety);
+        AddPart(root, "Fitting bay left yellow boundary", new Vector3(-0.35f, 0.025f, 10f), new Vector3(0.12f, 0.035f, 8f), safety);
+        AddPart(root, "Fitting bay right yellow boundary", new Vector3(12.35f, 0.025f, 10f), new Vector3(0.12f, 0.035f, 8f), safety);
+        AddPart(root, "Fitting bay entrance line", new Vector3(6f, 0.025f, 6.05f), new Vector3(12.7f, 0.035f, 0.12f), safety);
+        AddPart(root, "Fitting bay rear line", new Vector3(6f, 0.025f, 13.95f), new Vector3(12.7f, 0.035f, 0.12f), safety);
+        AddPart(root, "Left wheel stop", new Vector3(2.6f, 0.16f, 13.1f), new Vector3(1.1f, 0.3f, 0.22f), rubber);
+        AddPart(root, "Right wheel stop", new Vector3(9.4f, 0.16f, 13.1f), new Vector3(1.1f, 0.3f, 0.22f), rubber);
+        AddPart(root, "PARK CAR HERE bay sign", new Vector3(6f, 2.9f, 5.9f), new Vector3(4.8f, 0.55f, 0.12f), safety);
     }
 
     private static void CreatePerson(Transform parent, string label, Vector3 position, bool beard, float scale, Color shirt, bool cap)
