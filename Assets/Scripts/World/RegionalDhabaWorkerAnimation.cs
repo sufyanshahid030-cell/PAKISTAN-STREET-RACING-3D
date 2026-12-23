@@ -18,6 +18,8 @@ namespace PakistanStreetRacing
         private Vector3[] tables;
         private Transform servingArm;
         private Transform tray;
+        private Transform chaiVisual;
+        private Transform mealVisual;
         private bool configured;
         private bool processing;
         private float phase;
@@ -43,7 +45,12 @@ namespace PakistanStreetRacing
             phase = Random.Range(0f, 6.28f);
             servingArm = transform.Find("Serving Arm");
             tray = transform.Find("Serving Tray");
-            if (tray != null) tray.gameObject.SetActive(false);
+            if (tray != null)
+            {
+                chaiVisual = tray.Find("Tray Chai Glass");
+                mealVisual = tray.Find("Tray Meal Plate");
+                tray.gameObject.SetActive(false);
+            }
         }
 
         private IEnumerator ProcessOrders()
@@ -83,7 +90,8 @@ namespace PakistanStreetRacing
             Vector3 look = counterPosition - transform.position;
             look.y = 0f;
             if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(-look);
-            if (tray != null) tray.localScale = meal ? new Vector3(0.82f, 0.08f, 0.58f) : new Vector3(0.58f, 0.06f, 0.42f);
+            if (chaiVisual != null) chaiVisual.gameObject.SetActive(!meal);
+            if (mealVisual != null) mealVisual.gameObject.SetActive(meal);
             float elapsed = 0f;
             while (elapsed < 2.8f)
             {
