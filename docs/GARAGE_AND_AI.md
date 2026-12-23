@@ -303,3 +303,9 @@
 - The prototype boulevard now has a non-colliding three-lamp start gantry (red/amber/green) and a black-and-white chequered finish arch; countdown presentation controls the lamp sequence.
 
 - Player vehicle engine audio now adds a controlled procedural rev pulse during the starting countdown and returns to normal load response at GO or when the presentation component is destroyed.
+
+
+## Career and championship entry economy
+- Each career event charges a displayed entry fee calculated as 10% of its listed prize, clamped to Rs 100–2,500. Winning still awards the full catalog prize and reputation; the HUD also shows the net cash difference after entry fee. A failed career attempt keeps the entry fee as the race cost.
+- Championship events charge a default Rs 300 entry fee before the race starts. The series completion reward remains a separate idempotent claim. Entry fees are local profile-wallet transactions; unlimited-money test mode keeps the displayed wallet at its configured unlimited value.
+- These are gameplay economy values, not real-money purchases. Validate wallet edge cases and HUD layout in Unity before release.
