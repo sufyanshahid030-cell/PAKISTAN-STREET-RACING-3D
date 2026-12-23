@@ -62,14 +62,14 @@ public static class PakistanCityTrafficNetworkBuilder
         // This prevents neighbouring loop spawners from competing for the same spawn point.
         Vector3[] positions =
         {
-            new Vector3(xMid + laneOffset, 0.72f, z0 + laneOffset),
-            new Vector3(x1 + laneOffset, 0.72f, z0 + laneOffset),
-            new Vector3(x1 + laneOffset, 0.72f, zMid + laneOffset),
-            new Vector3(x1 + laneOffset, 0.72f, z1 + laneOffset),
-            new Vector3(xMid + laneOffset, 0.72f, z1 + laneOffset),
-            new Vector3(x0 + laneOffset, 0.72f, z1 + laneOffset),
-            new Vector3(x0 + laneOffset, 0.72f, zMid + laneOffset),
-            new Vector3(x0 + laneOffset, 0.72f, z0 + laneOffset)
+            new Vector3(xMid + laneOffset, 0.05f, z0 + laneOffset),
+            new Vector3(x1 + laneOffset, 0.05f, z0 + laneOffset),
+            new Vector3(x1 + laneOffset, 0.05f, zMid + laneOffset),
+            new Vector3(x1 + laneOffset, 0.05f, z1 + laneOffset),
+            new Vector3(xMid + laneOffset, 0.05f, z1 + laneOffset),
+            new Vector3(x0 + laneOffset, 0.05f, z1 + laneOffset),
+            new Vector3(x0 + laneOffset, 0.05f, zMid + laneOffset),
+            new Vector3(x0 + laneOffset, 0.05f, z0 + laneOffset)
         };
         Transform[] route = new Transform[positions.Length];
         for (int i = 0; i < positions.Length; i++)
