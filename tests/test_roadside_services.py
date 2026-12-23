@@ -2865,3 +2865,12 @@ def test_player_home_main_gate_animates_and_restores_saved_state():
     assert "gateController.SetOpen(gateOpen)" in home
     assert "Vector3.MoveTowards" in gate
     assert "slideDistance" in gate
+
+
+def test_player_estate_driveway_has_opening_and_gate_collider_releases():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    gate = read("Assets/Scripts/World/PakistanPlayerHomeGate.cs")
+    assert "Boundary Wall Front Left" in builder
+    assert "Boundary Wall Front Right" in builder
+    assert "gateCollider.enabled = !open" in gate
+    assert "slideDistance" in gate
