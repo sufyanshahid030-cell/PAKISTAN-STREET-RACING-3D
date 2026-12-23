@@ -73,10 +73,12 @@ public static class PrototypeSceneBuilder
         GameObject raceObject = new GameObject("Race Session");
         RaceSessionManager race = raceObject.AddComponent<RaceSessionManager>();
         race.Configure(3, car.transform, 1);
-        raceObject.AddComponent<RaceStartFinishPresentation>().Configure(race, car.transform);
+        raceObject.AddComponent<RaceStartFinishPresentation>().Configure(race, car.transform, startLights);
         CreateRaceGate("Checkpoint 1", 0, new Vector3(0f, 1.5f, 8f), race);
         CreateRaceGate("Checkpoint 2", 1, new Vector3(0f, 1.5f, 27f), race);
         CreateRaceGate("Finish Line", 2, new Vector3(0f, 1.5f, 45f), race);
+        Light[] startLights = CreateRaceStartGantry();
+        CreateRaceFinishArch();
 
         race.RegisterCompetitor(CreateAIOpponent("AI Rival 1", new Vector3(-5f, 0.65f, -8f), new Color(0.72f, 0.12f, 0.08f), -5f));
         race.RegisterCompetitor(CreateAIOpponent("AI Rival 2", new Vector3(5f, 0.65f, -8f), new Color(0.82f, 0.62f, 0.08f), 5f));
@@ -664,6 +666,65 @@ public static class PrototypeSceneBuilder
         return lamp;
     }
 
+    private static Light[] CreateRaceStartGantry()
+    {
+        GameObject root = new GameObject("Race Start Gantry");
+        root.transform.position = new Vector3(0f, 0f, -1f);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            GameObject post = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            post.name = "Start Gantry Support";
+            post.transform.SetParent(root.transform, false);
+            post.transform.localPosition = new Vector3(side * 9f, 2.8f, 0f);
+            post.transform.localScale = new Vector3(0.55f, 5.6f, 0.55f);
+            SetColor(post, new Color(0.035f, 0.055f, 0.08f));
+            Collider c = post.GetComponent<Collider>(); if (c != null) Object.DestroyImmediate(c);
+        }
+        GameObject beam = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        beam.name = "Start Gantry Beam"; beam.transform.SetParent(root.transform, false);
+        beam.transform.localPosition = new Vector3(0f, 5.35f, 0f); beam.transform.localScale = new Vector3(18.5f, 0.65f, 0.8f);
+        SetColor(beam, new Color(0.025f, 0.04f, 0.06f));
+        Collider beamCollider = beam.GetComponent<Collider>(); if (beamCollider != null) Object.DestroyImmediate(beamCollider);
+        Light[] lights = new Light[3];
+        Color[] colors = { Color.red, new Color(1f, 0.62f, 0.05f), new Color(0.1f, 1f, 0.3f) };
+        for (int i = 0; i < 3; i++)
+        {
+            GameObject lamp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            lamp.name = i == 0 ? "Start Light Red" : i == 1 ? "Start Light Amber" : "Start Light Green";
+            lamp.transform.SetParent(root.transform, false);
+            lamp.transform.localPosition = new Vector3((i - 1) * 1.25f, 4.25f, -0.52f);
+            lamp.transform.localScale = Vector3.one * 0.72f;
+            SetColor(lamp, colors[i]);
+            Collider lampCollider = lamp.GetComponent<Collider>(); if (lampCollider != null) Object.DestroyImmediate(lampCollider);
+            Light light = lamp.AddComponent<Light>(); light.type = LightType.Point; light.color = colors[i];
+            light.range = 7f; light.intensity = 2.2f; light.enabled = false; lights[i] = light;
+        }
+        return lights;
+    }
+
+    private static void CreateRaceFinishArch()
+    {
+        GameObject root = new GameObject("Chequered Finish Arch");
+        root.transform.position = new Vector3(0f, 0f, 45f);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            GameObject post = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            post.name = "Finish Arch Support"; post.transform.SetParent(root.transform, false);
+            post.transform.localPosition = new Vector3(side * 9f, 2.6f, 0f);
+            post.transform.localScale = new Vector3(0.5f, 5.2f, 0.5f);
+            SetColor(post, new Color(0.04f, 0.05f, 0.07f));
+            Collider c = post.GetComponent<Collider>(); if (c != null) Object.DestroyImmediate(c);
+        }
+        for (int i = 0; i < 24; i++)
+        {
+            GameObject tile = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            tile.name = "Finish Check Tile " + i; tile.transform.SetParent(root.transform, false);
+            tile.transform.localPosition = new Vector3(-8.625f + i * 0.75f, 5.15f, 0f);
+            tile.transform.localScale = new Vector3(0.76f, 0.72f, 0.72f);
+            SetColor(tile, i % 2 == 0 ? Color.white : new Color(0.025f, 0.03f, 0.04f));
+            Collider c = tile.GetComponent<Collider>(); if (c != null) Object.DestroyImmediate(c);
+        }
+    }
     private static void CreateRaceGate(string label, int index, Vector3 position, RaceSessionManager race)
     {
         GameObject gate = new GameObject(label);
