@@ -32,6 +32,7 @@ namespace PakistanStreetRacing
             if (championship.IsComplete) championship.BeginSeries();
             awaitingResult = true;
             race.SetCareerRewardsEnabled(false);
+            race.SetAIDifficulty(championship.CurrentDifficultyMultiplier);
             race.ResetRace();
             race.SetResultLabel("CHAMPIONSHIP EVENT " + (championship.CurrentEvent + 1));
         }
@@ -44,6 +45,7 @@ namespace PakistanStreetRacing
                 championship.RecordEventResult(position, true, race.ElapsedSeconds);
                 awaitingResult = false;
                 race.SetCareerRewardsEnabled(true);
+                race.SetAIDifficulty(1f);
             }
             Refresh();
         }
@@ -53,7 +55,7 @@ namespace PakistanStreetRacing
             if (championship == null) return;
             if (statusText != null)
                 statusText.text = "CHAMPIONSHIP | " + championship.Status +
-                    " | ENTRY Rs " + championship.EventEntryFee.ToString("N0") + " | BEST " + championship.BestSeriesPoints + " PTS | " + championship.StandingsSummary;
+                    " | ENTRY Rs " + championship.EventEntryFee.ToString("N0") + " | RIVALS x" + championship.CurrentDifficultyMultiplier.ToString("0.00") + " | BEST " + championship.BestSeriesPoints + " PTS | " + championship.StandingsSummary;
             if (startButton != null)
             {
                 Text label = startButton.GetComponentInChildren<Text>();
@@ -71,6 +73,7 @@ namespace PakistanStreetRacing
             if (awaitingResult && race != null)
             {
                 race.SetCareerRewardsEnabled(true);
+                race.SetAIDifficulty(1f);
                 race.SetResultLabel("FREE RACE");
             }
             awaitingResult = false;
