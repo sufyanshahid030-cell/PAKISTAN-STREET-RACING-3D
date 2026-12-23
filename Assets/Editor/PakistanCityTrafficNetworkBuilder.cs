@@ -23,13 +23,12 @@ public static class PakistanCityTrafficNetworkBuilder
             float x1 = Offsets[x + 1] * city.worldSize;
             float z0 = Offsets[z] * city.worldSize;
             float z1 = Offsets[z + 1] * city.worldSize;
-            Transform[] route = BuildLoop(root.transform, city, x, z, x0, x1, z0, z1);
-            GameObject spawnerObject = new GameObject(city.displayName + " Traffic Loop " + x + "-" + z);
-            spawnerObject.transform.SetParent(root.transform, false);
-            spawnerObject.transform.position = route[0].position;
-            TrafficSpawner spawner = spawnerObject.AddComponent<TrafficSpawner>();
-            spawner.Configure(prefab, route, VehiclesPerLoop, true);
-            loops++;
+            Transform[] forwardRoute = BuildLoop(root.transform, city, x, z, x0, x1, z0, z1, LaneOffset);
+            Transform[] reverseRoute = BuildLoop(root.transform, city, x, z, x0, x1, z0, z1, -LaneOffset);
+            Transform[] reverseOrder = { reverseRoute[0], reverseRoute[3], reverseRoute[2], reverseRoute[1] };
+            CreateSpawner(root.transform, city, prefab, forwardRoute, "Forward", x, z);
+            CreateSpawner(root.transform, city, prefab, reverseOrder, "Reverse", x, z);
+            loops += 2;
         }
         prefab.SetActive(false);
         Debug.Log(city.displayName + " AI traffic: " + loops + " district loops, " +
@@ -37,16 +36,26 @@ public static class PakistanCityTrafficNetworkBuilder
         EditorUtility.SetDirty(root);
     }
 
+    private static void CreateSpawner(Transform parent, PakistanCityDefinition city, GameObject prefab,
+        Transform[] route, string direction, int x, int z)
+    {
+        GameObject spawnerObject = new GameObject(city.displayName + " Traffic " + direction + " Loop " + x + "-" + z);
+        spawnerObject.transform.SetParent(parent, false);
+        spawnerObject.transform.position = route[0].position;
+        TrafficSpawner spawner = spawnerObject.AddComponent<TrafficSpawner>();
+        spawner.Configure(prefab, route, VehiclesPerLoop, true);
+    }
+
     private static Transform[] BuildLoop(Transform parent, PakistanCityDefinition city, int x, int z,
-        float x0, float x1, float z0, float z1)
+        float x0, float x1, float z0, float z1, float laneOffset)
     {
         // Each rectangle follows the centre lines of adjacent north-south and east-west slabs.
         Vector3[] positions =
         {
-            new Vector3(x0 + LaneOffset, 0.72f, z0 + LaneOffset),
-            new Vector3(x1 + LaneOffset, 0.72f, z0 + LaneOffset),
-            new Vector3(x1 + LaneOffset, 0.72f, z1 + LaneOffset),
-            new Vector3(x0 + LaneOffset, 0.72f, z1 + LaneOffset)
+            new Vector3(x0 + laneOffset, 0.72f, z0 + laneOffset),
+            new Vector3(x1 + laneOffset, 0.72f, z0 + laneOffset),
+            new Vector3(x1 + laneOffset, 0.72f, z1 + laneOffset),
+            new Vector3(x0 + laneOffset, 0.72f, z1 + laneOffset)
         };
         Transform[] route = new Transform[positions.Length];
         for (int i = 0; i < positions.Length; i++)
