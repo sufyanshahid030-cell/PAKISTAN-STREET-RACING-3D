@@ -13,7 +13,10 @@ public static class PakistanCityTrafficNetworkBuilder
     public static void BuildCity(PakistanCityDefinition city)
     {
         if (city == null) return;
-        GameObject root = new GameObject(city.displayName + " AI Traffic Network");
+        string rootName = city.displayName + " AI Traffic Network";
+        GameObject previous = GameObject.Find(rootName);
+        if (previous != null) Object.DestroyImmediate(previous);
+        GameObject root = new GameObject(rootName);
         GameObject prefab = BuildTrafficVehicleTemplate(root.transform, city);
         int loops = 0;
         for (int x = 0; x < Offsets.Length - 1; x++)
