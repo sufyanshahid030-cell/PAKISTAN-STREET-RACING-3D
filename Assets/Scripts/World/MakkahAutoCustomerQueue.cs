@@ -104,7 +104,7 @@ namespace PakistanStreetRacing
                     {
                         customerTalkRemaining[i] = 0f;
                         customerState[i] = 9;
-                        if (customerMechanics[i] != null) customerMechanics[i].SetInteractionFocus(null);
+                        if (customerMechanics[i] != null) customerMechanics[i].SetCustomerConversationFocus(null);
                         customerMechanics[i] = null;
                         customerMechanicNames[i] = "Shop Team";
                         ResetCustomerConversationPose(i);
@@ -422,7 +422,7 @@ namespace PakistanStreetRacing
                 }
             }
             if (customerMechanics[customerIndex] != null)
-                customerMechanics[customerIndex].SetInteractionFocus(customer);
+                customerMechanics[customerIndex].SetCustomerConversationFocus(customer);
         }
 
         private string BuildConversationLine(int customerIndex, int line)
