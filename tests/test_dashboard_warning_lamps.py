@@ -23,7 +23,7 @@ class DashboardWarningLampTests(unittest.TestCase):
             self.assertIn(token, self.source)
 
     def test_inactive_lamps_are_dim_and_active_lamps_red(self):
-        start = self.source.index("private static void SetWarningLamp")
+        start = self.source.index("private void SetWarningLamp")
         end = self.source.index("private static string BuildGaugeBar", start)
         method = self.source[start:end]
         self.assertIn("active ? new Color(1f, 0.12f, 0.035f)", method)
