@@ -2663,3 +2663,11 @@ def test_makkah_auto_customer_panel_is_scrollable_and_responsive_to_landscape_he
     assert "Mathf.Min(470f, Screen.height * 0.82f)" in shop
     assert "GUILayout.BeginScrollView(uiScrollPosition)" in shop
     assert "GUILayout.EndScrollView();" in shop
+
+
+def test_makkah_auto_fitting_bay_has_visible_parking_boundaries_and_wheel_stops():
+    builder = read("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+    for prop in ("Fitting bay left yellow boundary", "Fitting bay right yellow boundary",
+                 "Fitting bay entrance line", "Fitting bay rear line",
+                 "Left wheel stop", "Right wheel stop", "PARK CAR HERE bay sign"):
+        assert prop in builder
