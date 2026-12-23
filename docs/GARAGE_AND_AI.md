@@ -474,3 +474,6 @@
 - Player and NPC workshop jobs now block one another while a fitting is active, preventing both flows from using the same marked workshop floor at once.
 - Customer car bay assignments and in-progress/ready vehicle positions are restored after reload. Customer discussions are assigned only to staff currently on duty.
 - These remain procedural greybox vehicles, NPCs, and animations. Full NavMesh pathfinding, photorealistic staff/vehicle assets, voice dialogue, and Unity runtime verification remain outstanding.
+
+
+- Fitter capacity is restricted to Hamza and Ahmar; assigning a sales or stock employee a fitter label cannot create a phantom mechanic. If staffing is reduced during concurrent jobs, the second job pauses until another qualified fitter returns. A completed vehicle keeps its bay reserved until the customer collects it.
