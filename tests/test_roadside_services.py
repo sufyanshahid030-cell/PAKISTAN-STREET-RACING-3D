@@ -3021,3 +3021,16 @@ def test_player_home_visitor_spawns_named_greybox_car_and_uses_explicit_gate_ref
     assert "gateController.SetOpen(false)" in lifestyle
     assert "GetComponentInChildren<PakistanPlayerHomeGate>" not in lifestyle
     assert "ClearVisitor()" in lifestyle
+
+
+def test_player_home_furniture_activities_trigger_distinct_visual_feedback():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    interaction = read("Assets/Scripts/World/PakistanHomeFurnitureInteraction.cs")
+    visual = read("Assets/Scripts/World/PakistanHomeActivityVisual.cs")
+    for target in ("Lounge Television", "Gaming Monitor", "Gym Treadmill", "Master Bedroom Mattress"):
+        assert target in builder
+    assert "CreateActivityVisual" in builder
+    assert "activityVisual.Play()" in interaction
+    assert "LightType.Point" in visual
+    assert "ActivityKind.Gym" in visual and "ActivityKind.Rest" in visual
+    assert "activeUntil = Time.time" in visual
