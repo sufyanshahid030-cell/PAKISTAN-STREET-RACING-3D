@@ -63,9 +63,9 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn("eatingSeconds", self.customer)
 
     def test_worker_carries_tray_between_counter_and_tables(self):
-        self.assertIn("WalkTo(tables[i])", self.worker)
+        self.assertIn("WalkTo(tables[order.tableIndex])", self.worker)
         self.assertIn("WalkTo(counterPosition)", self.worker)
-        self.assertIn("ServeAtTable()", self.worker)
+        self.assertIn("ServeAtTable(order.meal)", self.worker)
         self.assertIn("Serving Tray", self.builder)
         self.assertIn('servingTray.name = "Serving Tray"', self.builder)
         self.assertIn("RegionalDhabaWorkerAnimation", self.builder)
