@@ -26,6 +26,11 @@ namespace PakistanStreetRacing
             driver = GetComponent<WaypointAIDriver>();
         }
 
+        public void ConfigureDoor(Transform door)
+        {
+            passengerDoor = door;
+        }
+
         public bool TryServiceStop(BusPassengerStop stop)
         {
             if (stop == null || servicingStop || !isActiveAndEnabled) return false;
