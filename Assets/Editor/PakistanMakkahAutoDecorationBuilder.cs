@@ -39,6 +39,7 @@ public static class PakistanMakkahAutoDecorationBuilder
         person.transform.SetParent(parent, false);
         person.transform.localPosition = position;
         person.transform.localScale = Vector3.one * scale;
+        if (label.Contains("fitter")) person.AddComponent<PakistanStreetRacing.MakkahAutoFitterAnimation>();
         AddPart(person.transform, "Body", new Vector3(0f, 1.0f, 0f), new Vector3(0.58f, 1.0f, 0.32f), shirt);
         AddPart(person.transform, "Head", new Vector3(0f, 1.85f, 0f), new Vector3(0.42f, 0.48f, 0.40f), new Color(0.62f, 0.42f, 0.30f));
         AddPart(person.transform, beard ? "Full beard" : "Hair", new Vector3(0f, 1.68f, -0.12f), new Vector3(0.36f, 0.25f, 0.25f), new Color(0.08f, 0.06f, 0.045f));
