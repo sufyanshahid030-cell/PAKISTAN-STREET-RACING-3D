@@ -839,3 +839,10 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 
 - Crossing walkers now fail closed: if the matching signal controller cannot be resolved, they remain stopped rather than entering an uncontrolled crossing. Ordinary sidewalk walkers are not signal-gated.
 - Emergency-priority activation blocks pedestrian entry for the entire junction group, even if the particular vehicle approach signal used by the walker would otherwise report red.
+
+
+### Pedestrian crossing reservation and vehicle red hold
+- A crossing walker acquires a junction-wide pedestrian reservation only when its matched vehicle approach is red and no emergency priority is active.
+- While any walker owns a reservation, every vehicle approach in that junction group reports red. This prevents the timed vehicle phase turning green while a pedestrian is still traversing the road.
+- The walker releases its reservation after reaching the opposite sidewalk endpoint and also releases it when disabled. Multiple walkers are tracked independently; normal signal phases resume only after the last reservation clears.
+- Emergency priority cannot override an active pedestrian reservation; it must wait for the crossing to clear. This is a source-level interlock and still needs Unity Play Mode timing, multi-walker, and emergency dispatch testing.
