@@ -34,6 +34,10 @@ namespace PakistanStreetRacing
         private bool odometerInitialized;
         private float odometerKm;
         private float tripDistanceKm;
+        private string odometerVehicleId = "";
+        private const string OdometerKeyPrefix = "PSR_Vehicle_OdometerKm_";
+        private const string TripMeterKeyPrefix = "PSR_Vehicle_TripKm_";
+        private float lastSavedOdometerKm;
         private float bodyConditionMultiplier = 1f;
         private float tyreConditionMultiplier = 1f;
         private float engineConditionMultiplier = 1f;
@@ -47,7 +51,11 @@ namespace PakistanStreetRacing
         public float MaxSpeedKph => SafeRange(maxSpeedKph, 220f, 80f, 500f);
         public float OdometerKm => odometerKm;
         public float TripDistanceKm => tripDistanceKm;
-        public void ResetTripMeter() => tripDistanceKm = 0f;
+        public void ResetTripMeter()
+        {
+            tripDistanceKm = 0f;
+            SaveDistanceProfile();
+        }
         private static float SafeRange(float value, float fallback, float minimum, float maximum)
         {
             return float.IsNaN(value) || float.IsInfinity(value)
@@ -96,6 +104,56 @@ namespace PakistanStreetRacing
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             if (centerOfMass != null) body.centerOfMass = transform.InverseTransformPoint(centerOfMass.position);
         }
+        private void Start()
+        {
+            GarageSelection garage = GetComponent<GarageSelection>();
+            if (garage != null)
+            {
+                garage.SelectionChanged += OnGarageVehicleChanged;
+                LoadDistanceProfile(garage.SelectedVehicle.id);
+            }
+            else LoadDistanceProfile("default-player-vehicle");
+        }
+
+        private void OnDestroy()
+        {
+            GarageSelection garage = GetComponent<GarageSelection>();
+            if (garage != null) garage.SelectionChanged -= OnGarageVehicleChanged;
+            SaveDistanceProfile();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveDistanceProfile();
+        }
+
+        private void OnApplicationQuit() => SaveDistanceProfile();
+
+        private void OnGarageVehicleChanged(VehicleDefinition vehicle, int paintIndex)
+        {
+            if (vehicle != null) LoadDistanceProfile(vehicle.id);
+        }
+
+        private void LoadDistanceProfile(string vehicleId)
+        {
+            if (string.IsNullOrEmpty(vehicleId)) vehicleId = "default-player-vehicle";
+            if (odometerVehicleId == vehicleId) return;
+            SaveDistanceProfile();
+            odometerVehicleId = vehicleId;
+            odometerKm = Mathf.Max(0f, PlayerPrefs.GetFloat(OdometerKeyPrefix + vehicleId, 0f));
+            tripDistanceKm = Mathf.Max(0f, PlayerPrefs.GetFloat(TripMeterKeyPrefix + vehicleId, 0f));
+            lastSavedOdometerKm = odometerKm;
+        }
+
+        private void SaveDistanceProfile()
+        {
+            if (string.IsNullOrEmpty(odometerVehicleId)) return;
+            PlayerPrefs.SetFloat(OdometerKeyPrefix + odometerVehicleId, Mathf.Max(0f, odometerKm));
+            PlayerPrefs.SetFloat(TripMeterKeyPrefix + odometerVehicleId, Mathf.Max(0f, tripDistanceKm));
+            PlayerPrefs.Save();
+            lastSavedOdometerKm = odometerKm;
+        }
+
         private void OnDisable()
         {
             // Never carry held throttle/steering into a later re-enable.
@@ -131,6 +189,8 @@ namespace PakistanStreetRacing
             float kilometres = distance / 1000f;
             odometerKm += kilometres;
             tripDistanceKm += kilometres;
+            // Persist in coarse distance batches; pause/quit also flush the latest values.
+            if (odometerKm - lastSavedOdometerKm >= 0.25f) SaveDistanceProfile();
         }
 
         private void FixedUpdate()
