@@ -2153,3 +2153,22 @@ def test_tow_winch_restores_vehicle_state_when_component_is_disabled():
     assert "activeBody.isKinematic = previousKinematic;" in winch
     assert "activeController.enabled = previousControllerEnabled;" in winch
     assert "busy = false;" in winch
+
+
+def test_tow_dispatch_route_planner_uses_connected_road_graph_and_fails_closed():
+    planner = read("Assets/Scripts/World/TowTruckRoadRoutePlanner.cs")
+    assert "public static class TowTruckRoadRoutePlanner" in planner
+    assert "AmbulanceRoadLink[] links" in planner
+    assert "MaximumRoadLinks = 4096" in planner
+    assert "MaximumEndpointSnapDistance = 45f" in planner
+    assert "if (links == null || links.Length == 0 || links.Length > MaximumRoadLinks) return false;" in planner
+    assert "float.IsInfinity(distances[target])" in planner
+    assert "output.Clear();" in planner
+    assert "routeLength += Vector3.Distance" in planner
+
+
+def test_tow_dispatch_planner_never_substitutes_straight_line_for_missing_road_route():
+    planner = read("Assets/Scripts/World/TowTruckRoadRoutePlanner.cs")
+    assert "Vector3.Distance(start, end)" not in planner
+    assert "if (float.IsInfinity(distances[target])) return false;" in planner
+    assert "MaximumEndpointSnapDistance" in planner
