@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PakistanStreetRacing
@@ -13,6 +14,7 @@ namespace PakistanStreetRacing
         private PakistanPlayerHomeGate gateController;
         private PakistanPlayerHomeGarage homeGarage;
         private PakistanHomeSecuritySystem securitySystem;
+        private readonly HashSet<int> playerColliderIds = new HashSet<int>();
 
         private void Awake()
         {
@@ -31,8 +33,9 @@ namespace PakistanStreetRacing
             if (other.GetComponentInParent<PlayerVehicleExitController>() == null &&
                 other.GetComponentInParent<PlayerOnFootController>() == null &&
                 other.GetComponentInParent<ArcadeVehicleController>() == null) return;
-            playerNearby = true;
-            if (homeGarage != null) homeGarage.SetPlayerNearby(true);
+            playerColliderIds.Add(other.GetInstanceID());
+            playerNearby = playerColliderIds.Count > 0;
+            if (homeGarage != null) homeGarage.SetPlayerNearby(playerNearby);
         }
 
         private void OnTriggerExit(Collider other)
@@ -40,9 +43,10 @@ namespace PakistanStreetRacing
             if (other.GetComponentInParent<PlayerVehicleExitController>() == null &&
                 other.GetComponentInParent<PlayerOnFootController>() == null &&
                 other.GetComponentInParent<ArcadeVehicleController>() == null) return;
-            playerNearby = false;
-            roomMenuOpen = false;
-            if (homeGarage != null) homeGarage.SetPlayerNearby(false);
+            playerColliderIds.Remove(other.GetInstanceID());
+            playerNearby = playerColliderIds.Count > 0;
+            if (!playerNearby) roomMenuOpen = false;
+            if (homeGarage != null) homeGarage.SetPlayerNearby(playerNearby);
         }
 
         private void OnGUI()
