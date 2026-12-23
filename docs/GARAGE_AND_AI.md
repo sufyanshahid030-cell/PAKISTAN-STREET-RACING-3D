@@ -444,3 +444,12 @@
 - A completed customer delivery consumes one package unit, records sale revenue less wholesale cost into the separate business cash ledger, records a small operating cost and adds a customer review.
 - Three shop upgrade levels can be purchased from business cash. The upgrade level is currently a tracked progression/stat only; it does not yet expand physical showroom geometry or add staff slots.
 - Business finances are separate from the player's racing wallet. The ledger and inventory persist locally with PlayerPrefs; no cloud multiplayer or real-money transactions are involved.
+
+
+## Makkah Auto employees, payroll and physical upgrades
+- Added persisted duty assignments and daily wage records for Mahad, the shop worker, Hamza and Ahmar. Assignments are copied onto their NPC identity components for use by the shop interaction/animation layer.
+- Daily payroll is processed on UTC date changes, with elapsed offline days capped at 30 per launch. If the business cannot cover wages, the unpaid amount is tracked as payroll payable and paid down from later customer receipts.
+- Customer review stars are now calculated from the shop's upgrade level and remaining package stock instead of always awarding five stars.
+- Shop upgrades now add visible world geometry: level 1 adds a premium LED fascia and accessory rack; level 2 adds a second fitting-bay canopy and floor marking; level 3 adds a customer lounge and LED sign.
+- Financial reporting separates cash balance, gross sales revenue, cumulative expenses and net profit. Business finances remain a local game ledger and do not affect the player's racing wallet.
+- Staff duty selection currently updates persisted assignment metadata; unique task-specific NPC navigation/animations and physical staff attendance remain future work.
