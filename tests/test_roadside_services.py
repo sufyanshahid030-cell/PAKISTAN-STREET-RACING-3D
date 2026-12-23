@@ -2109,3 +2109,28 @@ def test_tow_truck_visual_uses_bounded_runtime_material_updates():
     assert "SetPropertyBlock(block)" in beacon
     assert "flashInterval" in beacon
     assert "Time.time < nextToggle" in beacon
+
+
+def test_tow_truck_has_configured_deck_anchor_hook_and_vehicle_loading_sequence():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    recovery = read("Assets/Scripts/World/VehicleRoadsideRecovery.cs")
+    winch = read("Assets/Scripts/World/TowTruckWinchController.cs")
+    assert "TowTruckWinchController winch = truck.AddComponent<TowTruckWinchController>();" in builder
+    assert "winch.Configure(hook, deck.transform);" in builder
+    assert "Tow Truck Vehicle Loading Anchor" in builder
+    assert "winch.BeginLoadingSequence(transform);" in recovery
+    for token in ("AnimateHook(", "MoveVehicle(", "deckAnchor.position",
+                  "isKinematic = true", "controller.enabled = false",
+                  "controller.enabled = wasControllerEnabled",
+                  "unloadPosition", "busy = false"):
+        assert token in winch
+
+
+def test_tow_winch_restores_vehicle_physics_and_controller_after_sequence():
+    winch = read("Assets/Scripts/World/TowTruckWinchController.cs")
+    assert "bool wasKinematic = targetBody != null && targetBody.isKinematic;" in winch
+    assert "bool wasControllerEnabled = controller != null && controller.enabled;" in winch
+    assert "targetBody.isKinematic = wasKinematic;" in winch
+    assert "controller.enabled = wasControllerEnabled;" in winch
+    assert "targetBody.velocity = Vector3.zero;" in winch
+    assert "targetBody.angularVelocity = Vector3.zero;" in winch
