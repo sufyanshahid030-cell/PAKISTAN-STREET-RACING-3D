@@ -2353,3 +2353,26 @@ def test_route_progress_rejects_non_finite_waypoint_coordinates():
     assert "!IsFinite(waypoints[i].position.x)" in tracker
     assert "!IsFinite(waypoints[i].position.y)" in tracker
     assert "!IsFinite(waypoints[i].position.z)" in tracker
+
+
+def test_all_city_scenes_generate_ai_traffic_loops_on_the_district_road_grid():
+    builder = read("Assets/Editor/PakistanCityTrafficNetworkBuilder.cs")
+    city_builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
+    assert "PakistanCityTrafficNetworkBuilder.BuildCity(city);" in city_builder
+    assert "for (int x = 0; x < Offsets.Length - 1; x++)" in builder
+    assert "for (int z = 0; z < Offsets.Length - 1; z++)" in builder
+    assert "BuildLoop(root.transform, city, x, z, x0, x1, z0, z1)" in builder
+    assert "spawner.Configure(prefab, route, VehiclesPerLoop, true);" in builder
+    assert "private const int VehiclesPerLoop = 1;" in builder
+    assert "prefab.SetActive(false);" in builder
+
+
+def test_procedural_traffic_vehicle_has_physics_ai_and_visual_body_without_child_colliders():
+    builder = read("Assets/Editor/PakistanCityTrafficNetworkBuilder.cs")
+    assert "car.AddComponent<ArcadeVehicleController>();" in builder
+    assert "car.AddComponent<WaypointAIDriver>();" in builder
+    assert "car.AddComponent<Rigidbody>();" in builder
+    assert 'BuildPart(car.transform, "Traffic Body"' in builder
+    assert 'BuildPart(car.transform, "Traffic Cabin"' in builder
+    assert "Object.DestroyImmediate(collider);" in builder
+    assert "spawner.Configure(prefab, route, VehiclesPerLoop, true);" in builder
