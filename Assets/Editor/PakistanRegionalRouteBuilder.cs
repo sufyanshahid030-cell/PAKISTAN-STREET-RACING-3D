@@ -50,6 +50,7 @@ public static class PakistanRegionalRouteBuilder
 
         BuildCorridorInfrastructure(axis, side, start, end, width, label);
         BuildRoadSafetyInfrastructure(axis, side, start, end, width, label);
+        BuildHighwaySignalStops(axis, side, route.stops, start, end, width, label);
         for (int i = 1; i < route.stops.Length; i++)
         {
             PakistanRouteStop stop = route.stops[i];
@@ -184,6 +185,35 @@ public static class PakistanRegionalRouteBuilder
         text.anchor = TextAnchor.MiddleCenter;
         text.alignment = TextAlignment.Center;
         text.color = new Color(0.10f, 0.16f, 0.12f);
+    }
+
+    private static void BuildHighwaySignalStops(Vector3 axis, Vector3 side, PakistanRouteStop[] stops,
+        float start, float end, float roadWidth, string route)
+    {
+        if (stops == null || stops.Length < 3) return;
+        // Signalized settlement/service approaches: opposing traffic shares one phase.
+        for (int i = 1; i < stops.Length - 1; i++)
+        {
+            PakistanRouteStop stop = stops[i];
+            if (i % 2 != 0 && stop.kind != PakistanSettlementKind.Town) continue;
+            float distance = Mathf.Lerp(start, end, i / (float)(stops.Length - 1));
+            Vector3 centre = axis * distance;
+            string group = route.Replace(" ", "-") + "-signal-" + i;
+            for (int direction = -1; direction <= 1; direction += 2)
+            {
+                Vector3 linePosition = centre + axis * (direction * 3.2f) + Vector3.up * 0.68f;
+                GameObject stopLine = new GameObject(route + " " + stop.name + " " + (direction > 0 ? "Outbound" : "Inbound") + " Signal Stop Line");
+                stopLine.transform.position = linePosition;
+                BoxCollider collider = stopLine.AddComponent<BoxCollider>();
+                collider.size = axis == Vector3.right
+                    ? new Vector3(0.38f, 1.35f, roadWidth * 0.9f)
+                    : new Vector3(roadWidth * 0.9f, 1.35f, 0.38f);
+                TrafficSignalController signal = stopLine.AddComponent<TrafficSignalController>();
+                signal.SetJunctionGroup(group);
+                signal.SetApproachId(direction > 0 ? "outbound" : "inbound");
+                signal.Configure(16f, 3f, 16f, null, null, null, 0f);
+            }
+        }
     }
 
     private static void BuildRoadJunction(string name, Vector3 centre, Vector3 axis, Vector3 side, float roadWidth)
