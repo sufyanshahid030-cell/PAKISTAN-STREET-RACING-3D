@@ -16,6 +16,8 @@ namespace PakistanStreetRacing
         private readonly int[] customerQuote = { 10300, 21500, 13800 };
         private readonly float[] serviceRemaining = new float[3];
         private readonly int[] vehicleRouteStep = new int[3];
+        private readonly int[] fittingBayIndex = { -1, -1, -1 };
+        private static readonly float[] FittingBayX = { 2.5f, 9.5f };
         private readonly float[] customerTalkRemaining = new float[3];
         private readonly Transform[] customerBodies = new Transform[3];
         private readonly Transform[,] customerLegs = new Transform[3, 2];
@@ -171,12 +173,22 @@ namespace PakistanStreetRacing
                 if (GUILayout.Button("ACCEPT ORDER & START FITTING"))
                 {
                     MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
-                    if (business != null && !business.TryReservePackage(customerPackage[nearest]))
+                    int activeJobs = 0;
+                    for (int job = 0; job < customerState.Length; job++)
+                        if (job != nearest && (customerState[job] == 2 || customerState[job] == 5)) activeJobs++;
+                    int fitterCapacity = business != null ? business.ActiveFitterCount : 2;
+                    int freeBay = FindFreeFittingBay(nearest);
+                    if (fitterCapacity <= activeJobs || freeBay < 0)
+                    {
+                        GUILayout.Label("Workshop busy hai. Fitter ya fitting bay free hone ka intezar karein.");
+                    }
+                    else if (business != null && !business.TryReservePackage(customerPackage[nearest]))
                     {
                         GUILayout.Label("Selected package stock khatam hai. Business office se restock karein.");
                     }
                     else
                     {
+                        fittingBayIndex[nearest] = freeBay;
                         customerState[nearest] = 5;
                         vehicleRouteStep[nearest] = 0;
                         SaveCustomer(nearest);
@@ -261,6 +273,7 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(key + "State", customerState[index]);
             PlayerPrefs.SetInt(key + "Package", customerPackage[index]);
             PlayerPrefs.SetInt(key + "Quote", customerQuote[index]);
+            PlayerPrefs.SetInt(key + "Bay", Mathf.Clamp(fittingBayIndex[index], 0, 1));
             long finish = customerState[index] == 2 ? DateTime.UtcNow.AddSeconds(Mathf.Max(0f, serviceRemaining[index])).Ticks : 0L;
             PlayerPrefs.SetString(key + "FinishUtc", finish.ToString());
             if (customerLabels[index] != null)
@@ -272,6 +285,7 @@ namespace PakistanStreetRacing
         {
             string key = SavePrefix + index + "_";
             customerState[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "State", 0), 0, 9);
+            fittingBayIndex[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "Bay", 0), 0, 1);
             if (customerState[index] >= 7 && customerState[index] <= 9) customerState[index] = 0;
             vehicleRouteStep[index] = 0;
             customerPackage[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "Package", customerPackage[index]), 0, PackageNames.Length - 1);
@@ -423,6 +437,24 @@ namespace PakistanStreetRacing
             if (customerHeads[index] != null) customerHeads[index].localRotation = customerHeadRest[index];
         }
 
+        private int FindFreeFittingBay(int customerIndex)
+        {
+            int capacity = 2;
+            MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
+            if (business != null) capacity = Mathf.Clamp(business.ActiveFitterCount, 0, 2);
+            if (capacity <= 0) return -1;
+            bool[] occupied = new bool[2];
+            for (int i = 0; i < customerState.Length; i++)
+            {
+                if (i == customerIndex || (customerState[i] != 2 && customerState[i] != 5)) continue;
+                int bay = Mathf.Clamp(fittingBayIndex[i], 0, 1);
+                occupied[bay] = true;
+            }
+            for (int bay = 0; bay < capacity; bay++)
+                if (!occupied[bay]) return bay;
+            return -1;
+        }
+
         private void UpdateCustomerVehicleRoute(int index)
         {
             if (queueRoot == null) return;
@@ -433,8 +465,8 @@ namespace PakistanStreetRacing
             if (customerState[index] == 5)
             {
                 if (vehicleRouteStep[index] == 0) target = new Vector3(CustomerSpawnX[index], 0.52f, 3.5f);
-                else if (vehicleRouteStep[index] == 1) target = new Vector3(6f, 0.52f, 3.5f);
-                else target = new Vector3(6f, 0.52f, 23.4f);
+                else if (vehicleRouteStep[index] == 1) target = new Vector3(FittingBayX[Mathf.Clamp(fittingBayIndex[index], 0, 1)], 0.52f, 3.5f);
+                else target = new Vector3(FittingBayX[Mathf.Clamp(fittingBayIndex[index], 0, 1)], 0.52f, 23.4f);
             }
             else
             {
@@ -537,9 +569,6 @@ namespace PakistanStreetRacing
 
         private void UpdateFitterPositions()
         {
-            bool fitting = false;
-            for (int i = 0; i < customerState.Length; i++)
-                if (customerState[i] == 2) { fitting = true; break; }
             if (fitters == null || fitters.Length < 2) fitters = FindObjectsOfType<MakkahAutoFitterAnimation>();
             if (fitters == null || fitters.Length < 2) return;
             if (!fitterPositionsCached)
@@ -547,13 +576,34 @@ namespace PakistanStreetRacing
                 for (int i = 0; i < 2; i++) fitterRestPositions[i] = fitters[i].transform.localPosition;
                 fitterPositionsCached = true;
             }
-            if (fitting && !fittersAtVehicle)
+
+            int firstJob = -1;
+            int secondJob = -1;
+            for (int i = 0; i < customerState.Length; i++)
             {
-                fitters[0].transform.localPosition = new Vector3(4.0f, fitterRestPositions[0].y, 9.1f);
-                fitters[1].transform.localPosition = new Vector3(8.0f, fitterRestPositions[1].y, 9.1f);
-                fittersAtVehicle = true;
+                if (customerState[i] != 2) continue;
+                if (firstJob < 0) firstJob = i;
+                else if (secondJob < 0) secondJob = i;
             }
-            else if (!fitting) RestoreFitterPositions();
+            if (firstJob < 0)
+            {
+                RestoreFitterPositions();
+                return;
+            }
+
+            int firstBay = Mathf.Clamp(fittingBayIndex[firstJob], 0, 1);
+            float firstX = FittingBayX[firstBay];
+            fitters[0].transform.localPosition = new Vector3(firstX - 1.7f, fitterRestPositions[0].y, 21.4f);
+            if (secondJob >= 0)
+            {
+                int secondBay = Mathf.Clamp(fittingBayIndex[secondJob], 0, 1);
+                fitters[1].transform.localPosition = new Vector3(FittingBayX[secondBay] - 1.7f, fitterRestPositions[1].y, 21.4f);
+            }
+            else
+            {
+                fitters[1].transform.localPosition = new Vector3(firstX + 1.7f, fitterRestPositions[1].y, 21.4f);
+            }
+            fittersAtVehicle = true;
         }
 
         private void RestoreFitterPositions()
