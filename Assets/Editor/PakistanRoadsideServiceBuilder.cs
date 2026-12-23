@@ -58,8 +58,72 @@ public static class PakistanRoadsideServiceBuilder
             marker.transform.localRotation = Quaternion.identity;
             VehicleRecoveryPoint point = marker.AddComponent<VehicleRecoveryPoint>();
             point.Configure(city.id + "-recovery-" + (i + 1), true);
+            BuildTowTruckDisplay(city, marker.transform, i + 1);
             CreateLabel("ROADSIDE RECOVERY", position + new Vector3(0f, 2.2f, -9f), "TOW / RECOVERY");
         }
+    }
+
+
+    private static void BuildTowTruckDisplay(PakistanCityDefinition city, Transform anchor, int bayNumber)
+    {
+        GameObject truck = new GameObject(city.displayName + " Tow Truck " + bayNumber);
+        truck.transform.SetParent(anchor, false);
+        truck.transform.localPosition = new Vector3(0f, 0f, 5.2f);
+        truck.transform.localRotation = Quaternion.identity;
+
+        CreateTowPart(truck.transform, "Tow Truck Chassis", new Vector3(0f, 1.0f, 0f), new Vector3(3.1f, 0.55f, 7.0f), new Color(0.10f, 0.13f, 0.16f));
+        CreateTowPart(truck.transform, "Tow Truck Cab", new Vector3(0f, 2.0f, -2.0f), new Vector3(2.85f, 1.85f, 2.55f), new Color(0.78f, 0.16f, 0.08f));
+        CreateTowPart(truck.transform, "Tow Truck Windscreen", new Vector3(0f, 2.42f, -3.30f), new Vector3(2.25f, 0.95f, 0.08f), new Color(0.10f, 0.24f, 0.29f));
+        CreateTowPart(truck.transform, "Tow Truck Rear Window", new Vector3(0f, 2.42f, -0.68f), new Vector3(2.2f, 0.85f, 0.07f), new Color(0.10f, 0.24f, 0.29f));
+        CreateTowPart(truck.transform, "Tow Truck Flatbed", new Vector3(0f, 1.55f, 2.15f), new Vector3(2.9f, 0.28f, 3.8f), new Color(0.23f, 0.26f, 0.28f));
+        CreateTowPart(truck.transform, "Tow Truck Wheel Lift Beam", new Vector3(0f, 1.05f, 4.25f), new Vector3(2.4f, 0.22f, 0.35f), new Color(0.58f, 0.60f, 0.61f));
+        CreateTowPart(truck.transform, "Tow Truck Winch Mast", new Vector3(0f, 2.35f, 3.85f), new Vector3(0.25f, 1.8f, 0.25f), new Color(0.12f, 0.14f, 0.16f));
+        CreateTowPart(truck.transform, "Tow Truck Winch Arm", new Vector3(0f, 3.15f, 4.15f), new Vector3(0.22f, 0.22f, 1.3f), new Color(0.12f, 0.14f, 0.16f));
+        CreateTowPart(truck.transform, "Tow Truck Cable", new Vector3(0f, 2.0f, 4.85f), new Vector3(0.045f, 1.9f, 0.045f), new Color(0.04f, 0.04f, 0.04f));
+        CreateTowPart(truck.transform, "Tow Truck Hook", new Vector3(0f, 1.0f, 4.85f), new Vector3(0.28f, 0.12f, 0.35f), new Color(0.65f, 0.66f, 0.67f));
+
+        for (int side = -1; side <= 1; side += 2)
+        {
+            for (int axle = -1; axle <= 1; axle += 2)
+            {
+                GameObject wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                wheel.name = "Tow Truck Tyre";
+                wheel.transform.SetParent(truck.transform, false);
+                wheel.transform.localPosition = new Vector3(side * 1.52f, 0.72f, axle == -1 ? -2.0f : 2.25f);
+                wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                wheel.transform.localScale = new Vector3(0.82f, 0.22f, 0.82f);
+                SetColor(wheel, new Color(0.025f, 0.025f, 0.028f));
+            }
+        }
+
+        GameObject lightBar = new GameObject("Tow Truck Amber Warning Bar");
+        lightBar.transform.SetParent(truck.transform, false);
+        lightBar.transform.localPosition = new Vector3(0f, 3.02f, -2.0f);
+        GameObject left = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        left.name = "Tow Truck Amber Beacon Left";
+        left.transform.SetParent(lightBar.transform, false);
+        left.transform.localPosition = new Vector3(-0.82f, 0f, 0f);
+        left.transform.localScale = Vector3.one * 0.35f;
+        GameObject right = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        right.name = "Tow Truck Amber Beacon Right";
+        right.transform.SetParent(lightBar.transform, false);
+        right.transform.localPosition = new Vector3(0.82f, 0f, 0f);
+        right.transform.localScale = Vector3.one * 0.35f;
+        TowTruckBeaconController beacon = truck.AddComponent<TowTruckBeaconController>();
+        beacon.Configure(left.GetComponent<Renderer>(), right.GetComponent<Renderer>());
+        CreateLabel("Tow Truck Identification", truck.transform.position + Vector3.up * 3.8f, "ROAD ASSISTANCE");
+    }
+
+    private static void CreateTowPart(Transform parent, string name, Vector3 localPosition, Vector3 localScale, Color color)
+    {
+        GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        part.name = name;
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = localPosition;
+        part.transform.localScale = localScale;
+        SetColor(part, color);
+        Collider collider = part.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
     }
 
     private static void BuildShops(PakistanCityDefinition city)
