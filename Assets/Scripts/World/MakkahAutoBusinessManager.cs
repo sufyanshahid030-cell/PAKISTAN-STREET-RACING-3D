@@ -70,9 +70,9 @@ namespace PakistanStreetRacing
             ResetDailyIfNeeded();
             payrollPayable = Mathf.Max(0, PlayerPrefs.GetInt(PayrollPayableKey, 0));
             payrollDay = PlayerPrefs.GetString(PayrollDayKey, "");
-            ProcessPayroll();
             dailyJobs = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "DailyJobs", 0));
             dailyRevenue = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "DailyRevenue", 0));
+            ProcessPayroll();
             for (int i = 0; i < staffNames.Length; i++) staffRoles[i] = PlayerPrefs.GetString(Prefix + "Duty" + i, staffRoles[i]);
         }
 
@@ -88,7 +88,7 @@ namespace PakistanStreetRacing
             PlayerPrefs.Save();
         }
 
-        private void Start() { ApplyUpgradeVisuals(); }
+        private void Start() { ApplyUpgradeVisuals(); ApplyStaffAssignments(); }
 
         private void OnTriggerEnter(Collider other)
         {
@@ -145,6 +145,21 @@ namespace PakistanStreetRacing
             staffRoles[index] = dutyChoices[Mathf.Clamp(duty, 0, dutyChoices.Length - 1)];
             PlayerPrefs.SetString(Prefix + "Duty" + index, staffRoles[index]);
             PlayerPrefs.Save();
+            ApplyStaffAssignments();
+        }
+
+        private void ApplyStaffAssignments()
+        {
+            MakkahAutoNpcIdentity[] identities = GetComponentsInChildren<MakkahAutoNpcIdentity>(true);
+            for (int i = 0; i < identities.Length; i++)
+            {
+                MakkahAutoNpcIdentity identity = identities[i];
+                if (identity == null) continue;
+                int staffIndex = Array.IndexOf(staffNames, identity.displayName);
+                if (staffIndex < 0) continue;
+                identity.assignedDuty = staffRoles[staffIndex];
+                identity.dailyWage = staffWages[staffIndex];
+            }
         }
 
         private void ApplyUpgradeVisuals()
