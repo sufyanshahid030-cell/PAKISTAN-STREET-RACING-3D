@@ -49,7 +49,12 @@ namespace PakistanStreetRacing
             }
         }
 
-        private void Start()\n        {\n            if (completeOnStart) CompleteService();\n        }\n\n        private void OnTriggerEnter(Collider other)
+        private void Start()
+        {
+            if (completeOnStart) CompleteService();
+        }
+
+        private void OnTriggerEnter(Collider other)
         {
             Transform found = FindActor(other);
             if (found == null) return;
@@ -62,7 +67,8 @@ namespace PakistanStreetRacing
             progression = other.GetComponentInParent<PlayerProgression>();
             if (progression == null && other.attachedRigidbody != null)
                 progression = other.attachedRigidbody.GetComponent<PlayerProgression>();
-            nearby = true;\n            if (active) BeginVehicleEffects();
+            nearby = true;
+            if (active) BeginVehicleEffects();
         }
 
         private void OnTriggerExit(Collider other)
@@ -167,6 +173,8 @@ namespace PakistanStreetRacing
             remaining = 0f;
             completed = Mathf.Min(2000000000, completed + 1);
             PlayerPrefs.SetInt(CompletedKey, completed);
+            MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
+            if (business != null) business.RecordWorkshopServiceSale(ServicePrices[Mathf.Clamp(selectedService, 0, ServicePrices.Length - 1)]);
             ClearPending();
             status = ServiceNames[Mathf.Clamp(selectedService, 0, ServiceNames.Length - 1)] + " complete. Workshop receipt ready.";
         }
