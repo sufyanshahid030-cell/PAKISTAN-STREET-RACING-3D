@@ -76,6 +76,8 @@ class PedestrianGenerationTests(unittest.TestCase):
         world = read("Assets/Editor/PakistanCityWorldBuilder.cs")
         self.assertIn("SetCrossingSignal(TrafficSignalController signal)", walker)
         self.assertIn("crossingSignal.State != TrafficSignalState.Red", walker)
+        self.assertIn("crossingSignalRequired && (crossingSignal == null", walker)
+        self.assertIn("crossingSignalRequired = true", walker)
         self.assertIn("TrafficSignalController.HasEmergencyPriorityInGroup(crossingSignal.JunctionGroupId)", walker)
         self.assertIn("HasEmergencyPriorityInGroup(string groupId)", signal)
         self.assertIn("FindApproach(group, approach)", builder)
