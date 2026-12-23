@@ -2379,3 +2379,12 @@ def test_procedural_traffic_vehicle_has_physics_ai_and_visual_body_without_child
     assert 'BuildPart(car.transform, "Traffic Cabin"' in builder
     assert "Object.DestroyImmediate(collider);" in builder
     assert "spawner.Configure(prefab, route, VehiclesPerLoop, true);" in builder
+
+
+def test_city_traffic_loop_spawns_mid_block_and_reverses_all_waypoints_safely():
+    builder = read("Assets/Editor/PakistanCityTrafficNetworkBuilder.cs")
+    assert "float xMid = (x0 + x1) * 0.5f;" in builder
+    assert "float zMid = (z0 + z1) * 0.5f;" in builder
+    assert "new Vector3(xMid + laneOffset, 0.72f, z0 + laneOffset)" in builder
+    assert "Transform[] reverseOrder = new Transform[reverseRoute.Length];" in builder
+    assert "reverseRoute[reverseRoute.Length - 1 - i]" in builder
