@@ -157,6 +157,7 @@ namespace PakistanStreetRacing
             staffOnDuty[index] = !staffOnDuty[index];
             PlayerPrefs.SetInt(Prefix + "OnDuty" + index, staffOnDuty[index] ? 1 : 0);
             PlayerPrefs.Save();
+            ApplyStaffAssignments();
         }
 
         private void ApplyStaffAssignments()
@@ -170,6 +171,7 @@ namespace PakistanStreetRacing
                 if (staffIndex < 0) continue;
                 identity.assignedDuty = staffRoles[staffIndex];
                 identity.dailyWage = staffWages[staffIndex];
+                identity.isOnDuty = staffOnDuty[staffIndex];
                 MakkahAutoNpcBehaviour behaviour = identity.GetComponent<MakkahAutoNpcBehaviour>();
                 if (behaviour != null) behaviour.RefreshDuty();
             }
