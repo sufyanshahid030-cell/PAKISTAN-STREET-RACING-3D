@@ -119,7 +119,18 @@ namespace PakistanStreetRacing
             TrafficSignalController signal;
             float obstacleDistance;
             float obstacleSteering;
-            ScanForward(out signal, out obstacleDistance, out obstacleSteering);
+            bool pedestrianAhead;
+            ScanForward(out signal, out obstacleDistance, out obstacleSteering, out pedestrianAhead);
+            if (pedestrianAhead)
+            {
+                stuckTimer = 0f;
+                reverseRecoveryTimer = 0f;
+                lastPosition = transform.position;
+                vehicle.SetSteering(0f);
+                vehicle.SetThrottle(0f);
+                vehicle.SetBrake(1f);
+                return;
+            }
             if (signal != null && signal.RequiresStop)
             {
                 stuckTimer = 0f;
@@ -299,7 +310,8 @@ namespace PakistanStreetRacing
             return false;
         }
 
-        private void ScanForward(out TrafficSignalController nearestSignal, out float obstacleDistance, out float avoidanceSteer)
+        private void ScanForward(out TrafficSignalController nearestSignal, out float obstacleDistance,
+            out float avoidanceSteer, out bool pedestrianAhead)
         {
             Vector3 origin = transform.position + Vector3.up * 0.55f + transform.forward * 1.1f;
             float speedMetersPerSecond = Mathf.Max(0f, vehicle != null ? vehicle.SpeedKph : 0f) / 3.6f;
@@ -318,6 +330,7 @@ namespace PakistanStreetRacing
             }
 
             nearestSignal = null;
+            pedestrianAhead = false;
             float nearestSignalDistance = float.PositiveInfinity;
             RaycastHit nearestObstacle = new RaycastHit();
             obstacleDistance = float.PositiveInfinity;
@@ -335,6 +348,15 @@ namespace PakistanStreetRacing
                         nearestSignal = signal;
                         nearestSignalDistance = hits[i].distance;
                     }
+                    continue;
+                }
+
+                // A pedestrian in the projected vehicle path is a hard-stop
+                // hazard, never an obstacle to overtake or steer around.
+                if (hitCollider.GetComponentInParent<PedestrianWalker>() != null)
+                {
+                    pedestrianAhead = true;
+                    obstacleDistance = Mathf.Min(obstacleDistance, hits[i].distance);
                     continue;
                 }
 
