@@ -200,8 +200,17 @@ namespace PakistanStreetRacing
                 PlayerPrefs.SetInt(BestSeriesKey, Mathf.Max(PlayerPrefs.GetInt(BestSeriesKey, 0), TotalPoints));
             }
             SaveSeries();
+            AwardEventPodiumReward(finishingPosition, finishedRace);
             TryApplyCompletionReward();
             return true;
+        }
+
+        private void AwardEventPodiumReward(int finishingPosition, bool finishedRace)
+        {
+            if (!finishedRace || progression == null || finishingPosition < 1 || finishingPosition > 3) return;
+            int cash = finishingPosition == 1 ? 500 : finishingPosition == 2 ? 300 : 150;
+            int reputation = finishingPosition == 1 ? 20 : finishingPosition == 2 ? 12 : 6;
+            progression.TryAwardUniqueReward("championship:" + SafeId(seriesId) + ":" + runNumber + ":event:" + currentEvent, cash, reputation);
         }
 
         public int GetEventPosition(int eventIndex) => eventPositions == null || eventIndex < 0 || eventIndex >= eventPositions.Length ? 0 : eventPositions[eventIndex];
