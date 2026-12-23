@@ -22,6 +22,7 @@ namespace PakistanStreetRacing
         private AudioClip starterClip;
         private VehicleEngineState previousEngineState;
         private int previousGear = 1;
+        private bool raceLaunchRev;
 
         private void Awake()
         {
@@ -38,6 +39,8 @@ namespace PakistanStreetRacing
             fanSource = CreateSource("Cooling_Fan_Audio", fanClip, fanVolume);
             if (engineSource != null) engineSource.pitch = engineMinPitch;
         }
+
+        public void SetRaceLaunchRev(bool active) { raceLaunchRev = active; }
 
         private void Update()
         {
@@ -56,12 +59,14 @@ namespace PakistanStreetRacing
                 previousGear = transmission.CurrentGear;
             }
             float throttleLoad = vehicle.EngineLoad01;
-            float engineLoad = Mathf.Max(0.08f, Mathf.Lerp(0.12f, 1f, speedLoad * 0.78f + throttleLoad * 0.42f));
+            float launchPulse = raceLaunchRev ? 0.52f + 0.16f * Mathf.Sin(Time.unscaledTime * 17f) : 0f;
+            float engineLoad = Mathf.Max(0.08f, Mathf.Lerp(0.12f, 1f, speedLoad * 0.78f + Mathf.Max(throttleLoad, launchPulse) * 0.42f));
             float temperature = condition != null ? condition.EngineTemperatureC : 25f;
             float overheating = condition != null && condition.IsOverheating
                 ? Mathf.InverseLerp(108f, 130f, temperature) : 0f;
             float oilWear = condition != null ? 1f - condition.OilHealth / 100f : 0f;
             float rpmLoad = transmission != null ? transmission.EngineRpm / Mathf.Max(1f, transmission.RedlineRpm) : engineLoad;
+            if (raceLaunchRev) rpmLoad = Mathf.Max(rpmLoad, launchPulse);
             engineSource.pitch = Mathf.Lerp(engineMinPitch, engineMaxPitch,
                 Mathf.Clamp01(rpmLoad * 0.82f + engineLoad * 0.12f + overheating * 0.04f + oilWear * 0.02f));
             engineSource.volume = (engineRunning ? engineVolume : 0f) * Mathf.Lerp(0.58f, 1f, engineLoad) *
