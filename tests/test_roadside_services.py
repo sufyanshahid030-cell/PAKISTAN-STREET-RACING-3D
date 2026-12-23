@@ -2540,3 +2540,17 @@ def test_waypoint_ai_driver_has_single_disable_handler_with_pool_state_cleanup()
     assert "stuckTimer = 0f;" in driver
     assert "reverseRecoveryTimer = 0f;" in driver
     assert "if (vehicle != null) vehicle.ClearInputs();" in driver
+
+
+def test_sahiwal_makkah_auto_flagship_has_negotiation_staff_and_fitting_flow():
+    builder = read("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+    runtime = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    service_builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    assert 'if (city.id == "sahiwal") PakistanMakkahAutoDecorationBuilder.BuildSahiwal();' in service_builder
+    assert "MAKKAH AUTO - Railway Road Flagship Decoration Centre" in builder
+    for role in ["Owner - Dari wala uncle", "Owner ka jawan beta", "Shop worker - thora heavy", "Hamza - slim fitter", "Ahmar - average fitter"]:
+        assert role in builder
+    assert "RATE FIX KARO" in runtime
+    assert "RATE ACCEPT KARO AUR FITTING START" in runtime
+    assert "TrySpendCash(agreedTotal)" in runtime
+    assert "fittingEndsAt = Time.time + 12f" in runtime
