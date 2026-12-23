@@ -16,6 +16,10 @@ namespace PakistanStreetRacing
         private readonly int[] customerQuote = { 10300, 21500, 13800 };
         private readonly float[] serviceRemaining = new float[3];
         private readonly int[] vehicleRouteStep = new int[3];
+        private readonly float[] customerTalkRemaining = new float[3];
+        private readonly Transform[] customerBodies = new Transform[3];
+        private readonly Transform[,] customerLegs = new Transform[3, 2];
+        private const float CustomerWalkSpeed = 1.65f;
         private const float VehicleDriveSpeed = 4.2f;
         private static readonly float[] CustomerSpawnX = { -11f, 0f, 11f };
         private Vector2 serviceScroll;
@@ -60,6 +64,22 @@ namespace PakistanStreetRacing
         {
             for (int i = 0; i < customerState.Length; i++)
             {
+                if (customerState[i] == 7 || customerState[i] == 9)
+                {
+                    UpdateCustomerCounterInteraction(i);
+                    continue;
+                }
+                if (customerState[i] == 8)
+                {
+                    customerTalkRemaining[i] -= Time.deltaTime;
+                    if (customerTalkRemaining[i] <= 0f)
+                    {
+                        customerTalkRemaining[i] = 0f;
+                        customerState[i] = 9;
+                        SaveCustomer(i);
+                    }
+                    continue;
+                }
                 if (customerState[i] == 5 || customerState[i] == 6)
                 {
                     UpdateCustomerVehicleRoute(i);
@@ -117,7 +137,7 @@ namespace PakistanStreetRacing
                 GUILayout.Label("Customer apni gaari ki decoration karwana chahta hai.");
                 if (GUILayout.Button("ORDER DISCUSS / QUOTE ACCEPT"))
                 {
-                    customerState[nearest] = 1;
+                    customerState[nearest] = 7;
                     SaveCustomer(nearest);
                 }
             }
@@ -149,6 +169,18 @@ namespace PakistanStreetRacing
                     vehicleRouteStep[nearest] = 0;
                     SaveCustomer(nearest);
                 }
+            }
+            else if (customerState[nearest] == 7)
+            {
+                GUILayout.Label("Customer counter par aa kar mechanic se baat kar raha hai...");
+            }
+            else if (customerState[nearest] == 8)
+            {
+                GUILayout.Label("Mechanic customer ko package aur fitting time samjha raha hai...");
+            }
+            else if (customerState[nearest] == 9)
+            {
+                GUILayout.Label("Customer apni gaari ke paas wapas ja raha hai...");
             }
             else if (customerState[nearest] == 5)
             {
@@ -208,7 +240,8 @@ namespace PakistanStreetRacing
         private void RestoreCustomer(int index)
         {
             string key = SavePrefix + index + "_";
-            customerState[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "State", 0), 0, 6);
+            customerState[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "State", 0), 0, 9);
+            if (customerState[index] >= 7 && customerState[index] <= 9) customerState[index] = 0;
             vehicleRouteStep[index] = 0;
             customerPackage[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "Package", customerPackage[index]), 0, PackageNames.Length - 1);
             customerQuote[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "Quote", customerQuote[index]), 5000, 1000000);
@@ -235,6 +268,42 @@ namespace PakistanStreetRacing
             if (customerLabels[index] != null)
                 customerLabels[index].text = Names[index].Replace("Customer - ", "") + "\n" + StateLabel(customerState[index]);
             SaveCustomer(index);
+        }
+
+        private void UpdateCustomerCounterInteraction(int index)
+        {
+            Transform customer = customerBodies[index];
+            if (customer == null || queueRoot == null) return;
+            Vector3 target = customerState[index] == 7
+                ? new Vector3(11.2f, 0.95f, 7.2f)
+                : new Vector3(CustomerSpawnX[index], 0.95f, 0f);
+            Vector3 delta = target - customer.localPosition;
+            if (delta.sqrMagnitude > 0.035f)
+            {
+                Vector3 direction = delta.normalized;
+                customer.localRotation = Quaternion.Slerp(customer.localRotation,
+                    Quaternion.LookRotation(direction, Vector3.up), Time.deltaTime * 7f);
+                customer.localPosition = Vector3.MoveTowards(customer.localPosition, target,
+                    CustomerWalkSpeed * Time.deltaTime);
+                float swing = Mathf.Sin(Time.time * 8f) * 24f;
+                for (int leg = 0; leg < 2; leg++)
+                    if (customerLegs[index, leg] != null)
+                        customerLegs[index, leg].localRotation = Quaternion.Euler(leg == 0 ? swing : -swing, 0f, 0f);
+                return;
+            }
+            for (int leg = 0; leg < 2; leg++)
+                if (customerLegs[index, leg] != null) customerLegs[index, leg].localRotation = Quaternion.identity;
+            if (customerState[index] == 7)
+            {
+                customerState[index] = 8;
+                customerTalkRemaining[index] = 4.5f;
+                SaveCustomer(index);
+            }
+            else if (customerState[index] == 9)
+            {
+                customerState[index] = 1;
+                SaveCustomer(index);
+            }
         }
 
         private void UpdateCustomerVehicleRoute(int index)
@@ -414,6 +483,9 @@ namespace PakistanStreetRacing
                 case 4: return "DELIVERED";
                 case 5: return "DRIVING INTO WORKSHOP";
                 case 6: return "EXITING TO RAILWAY ROAD";
+                case 7: return "WALKING TO COUNTER";
+                case 8: return "TALKING TO MECHANIC";
+                case 9: return "RETURNING TO CAR";
                 default: return "UNKNOWN";
             }
         }
@@ -434,6 +506,7 @@ namespace PakistanStreetRacing
             person.name = Names[index] + " - Waiting";
             person.transform.SetParent(queueRoot, false);
             person.transform.localPosition = new Vector3(x, 0.95f, 0f);
+            customerBodies[index] = person.transform;
             person.transform.localScale = new Vector3(0.62f, 0.95f, 0.62f);
             Collider collider = person.GetComponent<Collider>();
             if (collider != null) Destroy(collider);
@@ -463,6 +536,19 @@ namespace PakistanStreetRacing
             text.color = Color.white;
             text.fontStyle = FontStyle.Bold;
             customerLabels[index] = text;
+            for (int leg = 0; leg < 2; leg++)
+            {
+                GameObject limb = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                limb.name = "Customer Walking Leg " + leg;
+                limb.transform.SetParent(person.transform, false);
+                limb.transform.localPosition = new Vector3(leg == 0 ? -0.18f : 0.18f, -0.42f, 0f);
+                limb.transform.localScale = new Vector3(0.16f, 0.52f, 0.18f);
+                Collider limbCollider = limb.GetComponent<Collider>();
+                if (limbCollider != null) Destroy(limbCollider);
+                Renderer limbRenderer = limb.GetComponent<Renderer>();
+                if (limbRenderer != null) limbRenderer.material.color = new Color(0.10f, 0.12f, 0.15f);
+                customerLegs[index, leg] = limb.transform;
+            }
             label.AddComponent<MakkahAutoNpcNameplate>();
         }
 
