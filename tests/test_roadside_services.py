@@ -3066,3 +3066,8 @@ def test_player_home_pool_has_actual_swim_and_dive_movement():
     assert "diving ? -0.42f : 0.08f" in player
     assert 'diving ? "UNDERWATER - DIVE MODE" : "SWIMMING - SURFACE MODE"' in player
     assert 'diving ? "SURFACE" : "DIVE"' in player
+
+    assert "MaxDiveOxygen = 20f" in player
+    assert "diveOxygen-Time.deltaTime" in player
+    assert "diveOxygen+Time.deltaTime*1.8f" in player
+    assert "OXYGEN " in player
