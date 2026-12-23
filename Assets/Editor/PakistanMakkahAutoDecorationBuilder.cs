@@ -23,6 +23,7 @@ public static class PakistanMakkahAutoDecorationBuilder
         zone.isTrigger = true;
         zone.size = new Vector3(38f, 5f, 26f);
         root.AddComponent<PakistanStreetRacing.MakkahAutoDecorationShop>();
+        root.AddComponent<PakistanStreetRacing.MakkahAutoCustomerQueue>();
 
         // Fictionalized, non-photorealistic shop NPCs based on the user's requested roles.
         CreatePerson(root.transform, "Owner - Mirza Maqsood (Dari wale uncle)", 50, "owner-dari", new Vector3(-5f, 0f, 0f), 1.0f, new Color(0.22f, 0.25f, 0.28f), true);
