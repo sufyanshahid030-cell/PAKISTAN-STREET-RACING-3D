@@ -179,6 +179,29 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertIn("amount < 0", self.progression)
         self.assertIn("Mathf.Max(0, PlayerPrefs.GetInt(upgradeKey, 0))", self.progression)
 
+    def test_vehicle_sale_refunds_cash_and_removes_ownership_in_one_save(self):
+        method = self.progression.split("public bool TrySellOwnedVehicle", 1)[1].split("public bool TryPurchaseUpgrade", 1)[0]
+        self.assertIn("PlayerPrefs.SetInt(ownershipKey, 0)", method)
+        self.assertIn("AddNonNegative(Cash, resaleAmount)", method)
+        self.assertIn("Save();", method)
+
+    def test_garage_sale_keeps_last_car_and_free_starter_safe(self):
+        self.assertIn("OwnedVehicleCount <= 1", self.selection)
+        self.assertIn("SelectedVehicleResaleValue", self.selection)
+        self.assertIn("data.unlockCost <= 0", self.selection)
+        self.assertIn("TrySellOwnedVehicle(resale, OwnedPrefix + data.id)", self.selection)
+
+    def test_garage_sale_switches_to_another_owned_car_before_finishing(self):
+        method = self.selection.split("public bool SellSelectedVehicle()", 1)[1].split("public bool BuySelectedVehicle()", 1)[0]
+        self.assertIn("selectedVehicleIndex = replacement", method)
+        self.assertIn("ApplySelection();", method)
+
+    def test_sell_button_is_connected_and_reflects_sale_eligibility(self):
+        scene = (ROOT / "Assets/Editor/PrototypeSceneBuilder.cs").read_text(encoding="utf-8")
+        hud = (ROOT / "Assets/Scripts/Garage/GarageHUD.cs").read_text(encoding="utf-8")
+        self.assertIn("garageHud.BindSellButton(sellCarButton.GetComponent<Button>())", scene)
+        self.assertIn("sellButton.interactable = resale > 0 && garage.OwnedVehicleCount > 1", hud)
+
 
 if __name__ == "__main__":
     unittest.main()
