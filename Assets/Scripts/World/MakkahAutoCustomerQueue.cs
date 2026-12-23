@@ -23,8 +23,8 @@ namespace PakistanStreetRacing
         private readonly Quaternion[,] customerArmRest = new Quaternion[3, 2];
         private readonly Transform[] customerHeads = new Transform[3];
         private readonly Quaternion[] customerHeadRest = new Quaternion[3];
-        private MakkahAutoNpcBehaviour activeMechanic;
-        private Transform activeMechanicTransform;
+        private readonly MakkahAutoNpcBehaviour[] customerMechanics = new MakkahAutoNpcBehaviour[3];
+        private readonly string[] customerMechanicNames = { "Shop Team", "Shop Team", "Shop Team" };
         private float conversationPhase;
         private const float CustomerWalkSpeed = 1.65f;
         private const float VehicleDriveSpeed = 4.2f;
@@ -46,11 +46,11 @@ namespace PakistanStreetRacing
         };
         private static readonly string[] ConversationLines =
         {
-            "ALI: Assalam-o-Alaikum! Gaari ki LED upgrade karwani hai.",
-            "MAHAD: Wa-Alaikum-Salaam! Ji, options aur fitting dono available hain.",
-            "ALI: Achha, mere budget ke mutabiq package aur rate bata dein.",
-            "MAHAD: Bilkul! Pehle package select karte hain, phir final quote banate hain.",
-            "ALI: Theek hai, quote dekh kar order confirm karta hoon."
+            "Assalam-o-Alaikum! Gaari ki decoration karwani hai.",
+            "Wa-Alaikum-Salaam! Ji, options aur fitting dono available hain.",
+            "Mere budget ke mutabiq package aur rate bata dein.",
+            "Bilkul! Package aur fitting time samjha deta hoon.",
+            "Theek hai, quote dekh kar order confirm karta hoon."
         };
 
         private void Start()
@@ -92,9 +92,9 @@ namespace PakistanStreetRacing
                     {
                         customerTalkRemaining[i] = 0f;
                         customerState[i] = 9;
-                        if (activeMechanic != null) activeMechanic.SetInteractionFocus(null);
-                        activeMechanic = null;
-                        activeMechanicTransform = null;
+                        if (customerMechanics[i] != null) customerMechanics[i].SetInteractionFocus(null);
+                        customerMechanics[i] = null;
+                        customerMechanicNames[i] = "Shop Team";
                         ResetCustomerConversationPose(i);
                         SaveCustomer(i);
                     }
@@ -198,7 +198,7 @@ namespace PakistanStreetRacing
             {
                 int line = Mathf.Clamp(Mathf.FloorToInt((5.5f - customerTalkRemaining[nearest]) / 1.1f), 0, ConversationLines.Length - 1);
                 GUILayout.Label("LIVE SHOP CONVERSATION - " + (line + 1) + "/" + ConversationLines.Length);
-                GUILayout.Label(ConversationLines[line], GUI.skin.box);
+                GUILayout.Label(BuildConversationLine(nearest, line), GUI.skin.box);
                 GUILayout.Label("Mechanic aur customer package, rate aur fitting time discuss kar rahe hain.");
             }
             else if (customerState[nearest] == 9)
@@ -320,7 +320,7 @@ namespace PakistanStreetRacing
             {
                 customerState[index] = 8;
                 customerTalkRemaining[index] = 5.5f;
-                FindMechanicForConversation(customer);
+                FindMechanicForConversation(index, customer);
                 SaveCustomer(index);
             }
             else if (customerState[index] == 9)
@@ -356,26 +356,40 @@ namespace PakistanStreetRacing
             }
         }
 
-        private void FindMechanicForConversation(Transform customer)
+        private void FindMechanicForConversation(int customerIndex, Transform customer)
         {
             MakkahAutoNpcBehaviour[] candidates = FindObjectsOfType<MakkahAutoNpcBehaviour>();
             float nearest = float.MaxValue;
-            activeMechanic = null;
-            activeMechanicTransform = null;
+            customerMechanics[customerIndex] = null;
+            customerMechanicNames[customerIndex] = "Shop Team";
             for (int i = 0; i < candidates.Length; i++)
             {
-                if (candidates[i] == null || candidates[i].GetComponent<MakkahAutoNpcIdentity>() == null) continue;
-                string role = candidates[i].GetComponent<MakkahAutoNpcIdentity>().role;
-                if (role != "son" && role != "owner" && role != "worker") continue;
-                float distance = Vector3.Distance(candidates[i].transform.position, customer.position);
+                MakkahAutoNpcBehaviour candidate = candidates[i];
+                if (candidate == null) continue;
+                MakkahAutoNpcIdentity identity = candidate.GetComponent<MakkahAutoNpcIdentity>();
+                if (identity == null || (identity.role != "son" && identity.role != "owner" && identity.role != "worker")) continue;
+                bool alreadyTalking = false;
+                for (int other = 0; other < customerMechanics.Length; other++)
+                    if (other != customerIndex && customerMechanics[other] == candidate) { alreadyTalking = true; break; }
+                if (alreadyTalking) continue;
+                float distance = Vector3.Distance(candidate.transform.position, customer.position);
                 if (distance < nearest)
                 {
                     nearest = distance;
-                    activeMechanic = candidates[i];
-                    activeMechanicTransform = candidates[i].transform;
+                    customerMechanics[customerIndex] = candidate;
+                    customerMechanicNames[customerIndex] = string.IsNullOrWhiteSpace(identity.displayName) ? "Shop Team" : identity.displayName;
                 }
             }
-            if (activeMechanic != null) activeMechanic.SetInteractionFocus(customer);
+            if (customerMechanics[customerIndex] != null)
+                customerMechanics[customerIndex].SetInteractionFocus(customer);
+        }
+
+        private string BuildConversationLine(int customerIndex, int line)
+        {
+            string customerName = Names[Mathf.Clamp(customerIndex, 0, Names.Length - 1)].Replace("Customer - ", "");
+            string mechanicName = customerMechanicNames[customerIndex];
+            string speaker = line == 1 || line == 3 ? mechanicName : customerName;
+            return speaker + ": " + ConversationLines[Mathf.Clamp(line, 0, ConversationLines.Length - 1)];
         }
 
         private void UpdateCustomerConversationAnimation(int index)
