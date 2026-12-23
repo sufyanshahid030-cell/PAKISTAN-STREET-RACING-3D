@@ -19,6 +19,13 @@ namespace PakistanStreetRacing
         private readonly float[] customerTalkRemaining = new float[3];
         private readonly Transform[] customerBodies = new Transform[3];
         private readonly Transform[,] customerLegs = new Transform[3, 2];
+        private readonly Transform[,] customerArms = new Transform[3, 2];
+        private readonly Quaternion[,] customerArmRest = new Quaternion[3, 2];
+        private readonly Transform[] customerHeads = new Transform[3];
+        private readonly Quaternion[] customerHeadRest = new Quaternion[3];
+        private MakkahAutoNpcBehaviour activeMechanic;
+        private Transform activeMechanicTransform;
+        private float conversationPhase;
         private const float CustomerWalkSpeed = 1.65f;
         private const float VehicleDriveSpeed = 4.2f;
         private static readonly float[] CustomerSpawnX = { -11f, 0f, 11f };
@@ -71,11 +78,16 @@ namespace PakistanStreetRacing
                 }
                 if (customerState[i] == 8)
                 {
+                    UpdateCustomerConversationAnimation(i);
                     customerTalkRemaining[i] -= Time.deltaTime;
                     if (customerTalkRemaining[i] <= 0f)
                     {
                         customerTalkRemaining[i] = 0f;
                         customerState[i] = 9;
+                        if (activeMechanic != null) activeMechanic.SetInteractionFocus(null);
+                        activeMechanic = null;
+                        activeMechanicTransform = null;
+                        ResetCustomerConversationPose(i);
                         SaveCustomer(i);
                     }
                     continue;
@@ -296,7 +308,8 @@ namespace PakistanStreetRacing
             if (customerState[index] == 7)
             {
                 customerState[index] = 8;
-                customerTalkRemaining[index] = 4.5f;
+                customerTalkRemaining[index] = 5.5f;
+                FindMechanicForConversation(customer);
                 SaveCustomer(index);
             }
             else if (customerState[index] == 9)
@@ -304,6 +317,77 @@ namespace PakistanStreetRacing
                 customerState[index] = 1;
                 SaveCustomer(index);
             }
+        }
+
+        private void CreateCustomerFace(Transform head)
+        {
+            GameObject leftEye = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            leftEye.name = "Customer Eye Left";
+            leftEye.transform.SetParent(head, false);
+            leftEye.transform.localPosition = new Vector3(-0.16f, 0.04f, 0.27f);
+            leftEye.transform.localScale = new Vector3(0.075f, 0.055f, 0.035f);
+            GameObject rightEye = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            rightEye.name = "Customer Eye Right";
+            rightEye.transform.SetParent(head, false);
+            rightEye.transform.localPosition = new Vector3(0.16f, 0.04f, 0.27f);
+            rightEye.transform.localScale = new Vector3(0.075f, 0.055f, 0.035f);
+            GameObject mouth = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            mouth.name = "Customer Mouth";
+            mouth.transform.SetParent(head, false);
+            mouth.transform.localPosition = new Vector3(0f, -0.15f, 0.285f);
+            mouth.transform.localScale = new Vector3(0.16f, 0.025f, 0.025f);
+            foreach (Transform feature in new Transform[] { leftEye.transform, rightEye.transform, mouth.transform })
+            {
+                Collider featureCollider = feature.GetComponent<Collider>();
+                if (featureCollider != null) Destroy(featureCollider);
+                Renderer featureRenderer = feature.GetComponent<Renderer>();
+                if (featureRenderer != null) featureRenderer.material.color = new Color(0.08f, 0.07f, 0.06f);
+            }
+        }
+
+        private void FindMechanicForConversation(Transform customer)
+        {
+            MakkahAutoNpcBehaviour[] candidates = FindObjectsOfType<MakkahAutoNpcBehaviour>();
+            float nearest = float.MaxValue;
+            activeMechanic = null;
+            activeMechanicTransform = null;
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (candidates[i] == null || candidates[i].GetComponent<MakkahAutoNpcIdentity>() == null) continue;
+                string role = candidates[i].GetComponent<MakkahAutoNpcIdentity>().Role;
+                if (role != "son" && role != "owner" && role != "worker") continue;
+                float distance = Vector3.Distance(candidates[i].transform.position, customer.position);
+                if (distance < nearest)
+                {
+                    nearest = distance;
+                    activeMechanic = candidates[i];
+                    activeMechanicTransform = candidates[i].transform;
+                }
+            }
+            if (activeMechanic != null) activeMechanic.SetInteractionFocus(customer);
+        }
+
+        private void UpdateCustomerConversationAnimation(int index)
+        {
+            conversationPhase += Time.deltaTime * 5f;
+            float gesture = Mathf.Sin(conversationPhase) * 22f;
+            for (int arm = 0; arm < 2; arm++)
+                if (customerArms[index, arm] != null)
+                    customerArms[index, arm].localRotation = customerArmRest[index, arm] *
+                        Quaternion.Euler(arm == 0 ? -gesture : gesture, 0f, arm == 0 ? -18f : 18f);
+            if (customerHeads[index] != null)
+            {
+                float nod = Mathf.Sin(conversationPhase * 0.7f) * 5f;
+                customerHeads[index].localRotation = customerHeadRest[index] * Quaternion.Euler(nod, 0f, 0f);
+            }
+        }
+
+        private void ResetCustomerConversationPose(int index)
+        {
+            for (int arm = 0; arm < 2; arm++)
+                if (customerArms[index, arm] != null)
+                    customerArms[index, arm].localRotation = customerArmRest[index, arm];
+            if (customerHeads[index] != null) customerHeads[index].localRotation = customerHeadRest[index];
         }
 
         private void UpdateCustomerVehicleRoute(int index)
@@ -516,6 +600,7 @@ namespace PakistanStreetRacing
 
             GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             head.name = "Customer Head";
+            customerHeads[index] = head.transform;
             head.transform.SetParent(person.transform, false);
             head.transform.localPosition = new Vector3(0f, 0.78f, 0f);
             head.transform.localScale = new Vector3(0.62f, 0.62f, 0.62f);
@@ -523,6 +608,7 @@ namespace PakistanStreetRacing
             if (headCollider != null) Destroy(headCollider);
             Renderer face = head.GetComponent<Renderer>();
             if (face != null) face.material.color = new Color(0.62f, 0.43f, 0.31f);
+            CreateCustomerFace(head.transform);
 
             GameObject label = new GameObject("Customer Queue Nameplate");
             label.transform.SetParent(person.transform, false);
@@ -549,6 +635,22 @@ namespace PakistanStreetRacing
                 if (limbRenderer != null) limbRenderer.material.color = new Color(0.10f, 0.12f, 0.15f);
                 customerLegs[index, leg] = limb.transform;
             }
+            for (int arm = 0; arm < 2; arm++)
+            {
+                GameObject limb = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                limb.name = "Customer Conversation Arm " + arm;
+                limb.transform.SetParent(person.transform, false);
+                limb.transform.localPosition = new Vector3(arm == 0 ? -0.34f : 0.34f, 0.18f, 0.04f);
+                limb.transform.localRotation = Quaternion.Euler(0f, 0f, arm == 0 ? -10f : 10f);
+                limb.transform.localScale = new Vector3(0.16f, 0.42f, 0.16f);
+                Collider armCollider = limb.GetComponent<Collider>();
+                if (armCollider != null) Destroy(armCollider);
+                Renderer armRenderer = limb.GetComponent<Renderer>();
+                if (armRenderer != null) armRenderer.material.color = body != null ? body.material.color : Color.gray;
+                customerArms[index, arm] = limb.transform;
+                customerArmRest[index, arm] = limb.transform.localRotation;
+            }
+            if (customerHeads[index] != null) customerHeadRest[index] = customerHeads[index].localRotation;
             label.AddComponent<MakkahAutoNpcNameplate>();
         }
 
