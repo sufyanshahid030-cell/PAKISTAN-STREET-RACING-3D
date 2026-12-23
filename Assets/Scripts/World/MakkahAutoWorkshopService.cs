@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace PakistanStreetRacing
 {
@@ -21,11 +22,13 @@ namespace PakistanStreetRacing
         private int completed;
         private string status = "Workshop service desk: qeemat dekh kar service select karein.";
         private Vector2 scroll;
+        private readonly HashSet<int> actorColliderIds = new HashSet<int>();
 
         private void Awake()
         {
             completed = Mathf.Max(0, PlayerPrefs.GetInt(CompletedKey, 0));
             active = PlayerPrefs.GetInt(ActiveKey, 0) == 1;
+            selectedService = Mathf.Clamp(PlayerPrefs.GetInt("PSR_MakkahWorkshop_Selected", 0), 0, ServiceNames.Length - 1);
             if (active)
             {
                 long ticks;
@@ -49,6 +52,7 @@ namespace PakistanStreetRacing
             Transform found = FindActor(other);
             if (found == null) return;
             actor = found;
+            actorColliderIds.Add(other.GetInstanceID());
             progression = other.GetComponentInParent<PlayerProgression>();
             if (progression == null && other.attachedRigidbody != null)
                 progression = other.attachedRigidbody.GetComponent<PlayerProgression>();
@@ -61,9 +65,13 @@ namespace PakistanStreetRacing
             if (found == null || actor == null) return;
             if (found == actor || found.IsChildOf(actor) || actor.IsChildOf(found))
             {
-                nearby = false;
-                actor = null;
-                progression = null;
+                actorColliderIds.Remove(other.GetInstanceID());
+                if (actorColliderIds.Count == 0)
+                {
+                    nearby = false;
+                    actor = null;
+                    progression = null;
+                }
             }
         }
 
