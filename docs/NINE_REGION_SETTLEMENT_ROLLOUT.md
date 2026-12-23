@@ -796,3 +796,6 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 
 
 - Each generated walker now has one simple non-trigger capsule collider (the visual body parts remain collider-free). Forward AI traffic spherecasts can therefore treat pedestrians as obstacles and slow/avoid them instead of passing through their visual meshes.
+
+
+- Traffic spawners, traffic signals, pedestrian routes and zebra-crossing meshes now replace their previous generated root before rebuilding. Re-running the city scene builder therefore does not stack duplicate versions of these systems.
