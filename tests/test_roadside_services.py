@@ -2555,6 +2555,10 @@ def test_sahiwal_makkah_auto_flagship_has_negotiation_staff_and_fitting_flow():
     assert "TrySpendCash(agreedTotal)" in runtime
     assert "DateTime.UtcNow.AddSeconds(12).Ticks" in runtime
     assert "PendingFinishKey" in runtime
+    assert "AddNpcNameplate(person.transform, label, age)" in builder
+    assert "NPC Nameplate - " in builder
+    assert "MakkahAutoNpcNameplate" in builder
+    assert "text.text = displayName" in builder
 
 
 def test_makkah_auto_fitting_installs_and_persists_decoration_on_the_player_car():
