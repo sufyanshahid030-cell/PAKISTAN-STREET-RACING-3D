@@ -168,7 +168,7 @@ namespace PakistanStreetRacing
                         Vector3.Distance(transform.position, playerVehicleRoot.position) <= 8f;
                     if (GUILayout.Button("CALL TOW TRUCK - Rs " + recovery.RecoveryFee, GUILayout.Height(38f)))
                         feedback = recovery.TryRequestRecovery(wallet) ?
-                            "Recovery completed - vehicle moved to the configured safe recovery point" :
+                            "Recovery team arrived - winch loading and unloading vehicle at safe bay" :
                             recovery.RecoveryStatus;
                     GUI.enabled = true;
                 }
