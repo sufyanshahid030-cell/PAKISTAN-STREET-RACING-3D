@@ -385,6 +385,59 @@ public static class PakistanRegionalRouteBuilder
                 new Vector3(0.12f, 0.55f, 0.12f), new Color(0.16f, 0.16f, 0.15f), false);
         }
 
+        // Three outdoor dhaba dining tables with stools and seated customers.
+        for (int table = 0; table < 3; table++)
+        {
+            Vector3 dining = forecourt - side * 4.8f + roadAxis * ((table - 1) * 3.5f);
+            CreateCube(prefix + "Dining Table " + table, dining + Vector3.up * 0.92f,
+                new Vector3(2.0f, 0.14f, 1.35f), new Color(0.36f, 0.23f, 0.14f), false);
+            for (int seat = -1; seat <= 1; seat += 2)
+            {
+                Vector3 chair = dining + side * (seat * 1.25f);
+                CreateCube(prefix + "Dining Stool " + table + " " + seat, chair + Vector3.up * 0.42f,
+                    new Vector3(0.65f, 0.12f, 0.65f), new Color(0.24f, 0.19f, 0.14f), false);
+                GameObject customer = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                customer.name = prefix + "Seated Dhaba Customer " + table + " " + seat;
+                customer.transform.position = chair + Vector3.up * 0.95f - side * (seat * 0.08f);
+                customer.transform.localScale = new Vector3(0.48f, 0.72f, 0.43f);
+                customer.transform.rotation = Quaternion.LookRotation(-side * seat, Vector3.up);
+                Collider customerCollider = customer.GetComponent<Collider>();
+                if (customerCollider != null) Object.DestroyImmediate(customerCollider);
+                Renderer customerRenderer = customer.GetComponent<Renderer>();
+                if (customerRenderer != null)
+                {
+                    Shader customerShader = Shader.Find("Universal Render Pipeline/Lit");
+                    if (customerShader == null) customerShader = Shader.Find("Standard");
+                    if (customerShader != null) customerRenderer.sharedMaterial = new Material(customerShader)
+                        { color = (table + seat) % 2 == 0 ? new Color(0.23f, 0.34f, 0.48f) : new Color(0.48f, 0.27f, 0.17f) };
+                }
+                GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                head.name = "Head";
+                head.transform.SetParent(customer.transform, false);
+                head.transform.localPosition = new Vector3(0f, 0.83f, 0f);
+                head.transform.localScale = new Vector3(0.48f, 0.48f, 0.46f);
+                Collider headCollider = head.GetComponent<Collider>();
+                if (headCollider != null) Object.DestroyImmediate(headCollider);
+                GameObject arm = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                arm.name = "Eating Arm";
+                arm.transform.SetParent(customer.transform, false);
+                arm.transform.localPosition = new Vector3(0.36f, 0.12f, 0.08f);
+                arm.transform.localScale = new Vector3(0.15f, 0.37f, 0.15f);
+                Collider armCollider = arm.GetComponent<Collider>();
+                if (armCollider != null) Object.DestroyImmediate(armCollider);
+                customer.AddComponent<RegionalDhabaCustomerAnimation>();
+            }
+        }
+
+        // Counter staff is a distinct animated greybox from the customer seating.
+        GameObject dhabaWorker = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        dhabaWorker.name = prefix + "Dhaba Counter Worker";
+        dhabaWorker.transform.position = forecourt + side * 5f - roadAxis * 3.2f + Vector3.up * 2.05f;
+        dhabaWorker.transform.localScale = new Vector3(0.48f, 0.9f, 0.48f);
+        Collider workerCollider = dhabaWorker.GetComponent<Collider>();
+        if (workerCollider != null) Object.DestroyImmediate(workerCollider);
+        dhabaWorker.AddComponent<RegionalVendorIdleAnimation>();
+
         // A simple covered bus stop and waiting pad, kept separate from the road.
         Vector3 bus = forecourt + side * 11f;
         CreateCube(prefix + "Bus Stop Waiting Pad", bus + Vector3.down * 0.35f,
