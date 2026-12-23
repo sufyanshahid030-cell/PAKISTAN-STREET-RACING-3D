@@ -436,3 +436,11 @@
 ## Makkah Auto mechanic nameplate status
 - Shop NPC nameplates now append a short "WITH CUSTOMER" status while that NPC is assigned to a customer conversation, then restore the original name-and-age label when the conversation ends.
 - The status reads the NPC's live interaction-focus state and updates only when the displayed text changes.
+
+
+## Makkah Auto business management office
+- Added a persistent business office panel for the Railway Road flagship shop. It tracks package inventory, sold quantities, completed jobs, daily completed jobs/sales, wholesale and operating expenses, business cash position, customer review count and average rating.
+- The six decoration packages each have a starter stock balance and wholesale cost. Customer orders are blocked when the selected package is out of stock. Restocking one unit spends business cash and updates inventory.
+- A completed customer delivery consumes one package unit, records sale revenue less wholesale cost into the separate business cash ledger, records a small operating cost and adds a customer review.
+- Three shop upgrade levels can be purchased from business cash. The upgrade level is currently a tracked progression/stat only; it does not yet expand physical showroom geometry or add staff slots.
+- Business finances are separate from the player's racing wallet. The ledger and inventory persist locally with PlayerPrefs; no cloud multiplayer or real-money transactions are involved.
