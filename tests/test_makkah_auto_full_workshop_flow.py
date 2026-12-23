@@ -86,3 +86,18 @@ def test_customer_exit_lane_clears_before_workshop_bay_can_be_rebooked():
     queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
     assert "customerState[i] == 6 && vehicleRouteStep[i] < 1" in queue
     assert "customerState[i] != 5 && !(customerState[i] == 6 && vehicleRouteStep[i] < 1)" in queue
+
+
+def test_paid_workshop_services_credit_business_ledger_on_completion():
+    service = source("Assets/Scripts/World/MakkahAutoWorkshopService.cs")
+    manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+    assert "business.RecordWorkshopServiceSale(ServicePrices" in service
+    assert "public bool RecordWorkshopServiceSale(int saleAmount)" in manager
+    assert "grossRevenue = Mathf.Min(2000000000, grossRevenue + saleAmount)" in manager
+    assert "expenses = Mathf.Min(2000000000, expenses + Mathf.Max(150, saleAmount / 4))" in manager
+
+
+def test_expired_paid_service_completes_after_business_manager_awake():
+    service = source("Assets/Scripts/World/MakkahAutoWorkshopService.cs")
+    assert "if (remaining <= 0f) completeOnStart = true" in service
+    assert "if (completeOnStart) CompleteService()" in service
