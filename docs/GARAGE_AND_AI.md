@@ -312,3 +312,5 @@
 
 - Championship race results now grant a separate idempotent podium bonus per event: Rs 500/300/150 and 20/12/6 reputation for first/second/third. The unique claim ID includes championship series, run number and event index to prevent duplicate payout after reload/retry.
 
+
+- Championship rivals now scale from 0.92x to 1.16x across the five-event series. The active multiplier is shown on the HUD and restored to 1.0x when the event ends or the HUD is disabled.
