@@ -465,3 +465,12 @@
 
 - Fitting duration now responds to employee shifts and shop upgrades. Two on-duty fitters use normal service time; one fitter increases time by 30%; no active fitters increases it by 80%. Shop upgrade levels reduce service time by 8%, 18%, and 28% respectively. This is applied to new customer fitting jobs; already-running jobs retain their saved timer.
 - Saved staff duty/shift settings are loaded before payroll is calculated, so the previous shift selection is honoured after a game restart.
+
+
+## Makkah Auto workshop operations batch
+- The Railway Road workshop now has two visibly marked fitting bays. NPC customer orders reserve an available bay and are limited by the number of on-shift fitter roles; an occupied bay cannot be booked twice.
+- Hamza and Ahmar are moved to the customer car's assigned bay. When two jobs are fitting, the two on-duty fitters are split across the two bays; off-shift fitters remain at their staff positions and do not animate tools.
+- Player decoration purchases now use the same business stock ledger as NPC orders. Stock is reserved before the wallet is charged and released if payment fails. Completed player jobs are added to the Makkah Auto sales ledger and retain their purchase receipt.
+- Player and NPC workshop jobs now block one another while a fitting is active, preventing both flows from using the same marked workshop floor at once.
+- Customer car bay assignments and in-progress/ready vehicle positions are restored after reload. Customer discussions are assigned only to staff currently on duty.
+- These remain procedural greybox vehicles, NPCs, and animations. Full NavMesh pathfinding, photorealistic staff/vehicle assets, voice dialogue, and Unity runtime verification remain outstanding.
