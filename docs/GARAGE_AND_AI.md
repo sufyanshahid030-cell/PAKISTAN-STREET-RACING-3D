@@ -88,3 +88,10 @@
 - The existing on-foot transition opens the selected side door before switching to the walkable character, then closes all doors when the player re-enters the vehicle.
 - Generated panel colliders are removed to avoid adding unintended collision blockers to the driving body. The controller is auto-added to the player vehicle if no component is assigned.
 - These are generic prototype panel meshes aligned to the shared procedural-car envelope; they are not yet fitted to each individual vehicle silhouette, and no hand/door-handle rig animation is claimed. Verify panel alignment, window transparency, entry clearance and mobile performance in Unity/Android.
+
+ 
+## Windshield wipers and rain response
+- Every vehicle now auto-adds a lightweight windshield-wiper controller alongside its existing lighting system.
+- Two procedural front wiper arms sweep continuously while enabled; manual ON/OFF and AUTO mode controls are available in the vehicle HUD.
+- AUTO mode follows the shared weather preset and activates during rain, then stops in clear or dense-fog presets.
+- Wiper blades are collider-free. This is a generic two-blade front-windscreen prototype; rear wipers, model-specific blade geometry, washer-fluid spray and audio are not implemented yet. Verify blade placement against each vehicle windshield and mobile HUD layout in Unity/Android.
