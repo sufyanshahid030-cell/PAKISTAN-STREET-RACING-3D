@@ -447,6 +447,38 @@ public static class PakistanRegionalRouteBuilder
         RoadsideDhaba dhabaService = dhabaZone.AddComponent<RoadsideDhaba>();
         dhabaService.Configure(stop.name + " Highway Dhaba", 120, 350);
 
+        // Roadside kiosk with a staffed counter and a separate interaction trigger.
+        Vector3 kioskPosition = forecourt + side * 1.5f + roadAxis * 7.5f;
+        CreateCube(prefix + "Kiosk Counter", kioskPosition + Vector3.up * 0.72f,
+            new Vector3(3.8f, 1.35f, 1.25f), new Color(0.34f, 0.22f, 0.13f), true);
+        CreateCube(prefix + "Kiosk Roof", kioskPosition + Vector3.up * 2.35f,
+            new Vector3(4.4f, 0.18f, 2.5f), new Color(0.12f, 0.28f, 0.22f), false);
+        for (int post = -1; post <= 1; post += 2)
+            CreateCube(prefix + "Kiosk Support " + post, kioskPosition + new Vector3(post * 2f, 1.15f, 0f),
+                new Vector3(0.12f, 2.3f, 0.12f), new Color(0.28f, 0.29f, 0.27f), false);
+        CreateCube(prefix + "Kiosk Cold Drinks Display", kioskPosition + new Vector3(1.15f, 1.35f, -0.35f),
+            new Vector3(0.75f, 1.1f, 0.65f), new Color(0.22f, 0.48f, 0.58f), false);
+        GameObject vendor = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        vendor.name = prefix + "Kiosk Shopkeeper Greybox";
+        vendor.transform.position = kioskPosition + new Vector3(0f, 1.05f, 0.8f);
+        vendor.transform.localScale = new Vector3(0.48f, 0.95f, 0.48f);
+        Collider vendorCollider = vendor.GetComponent<Collider>();
+        if (vendorCollider != null) Object.DestroyImmediate(vendorCollider);
+        Renderer vendorRenderer = vendor.GetComponent<Renderer>();
+        if (vendorRenderer != null)
+        {
+            Shader vendorShader = Shader.Find("Universal Render Pipeline/Lit");
+            if (vendorShader == null) vendorShader = Shader.Find("Standard");
+            if (vendorShader != null) vendorRenderer.sharedMaterial = new Material(vendorShader) { color = new Color(0.45f, 0.28f, 0.18f) };
+        }
+        GameObject vendorZone = new GameObject(prefix + "Kiosk Purchase Trigger");
+        vendorZone.transform.position = kioskPosition + new Vector3(0f, 1f, 2.3f);
+        BoxCollider vendorTrigger = vendorZone.AddComponent<BoxCollider>();
+        vendorTrigger.isTrigger = true;
+        vendorTrigger.size = new Vector3(5.5f, 3f, 4f);
+        RegionalRoadsideVendor vendorService = vendorZone.AddComponent<RegionalRoadsideVendor>();
+        vendorService.Configure(stop.name + " Roadside Kiosk");
+
         GameObject sign = new GameObject(prefix + "Sign");
         sign.transform.position = bus + Vector3.up * 4.2f - roadAxis * 2.8f;
         TextMesh text = sign.AddComponent<TextMesh>();
