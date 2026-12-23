@@ -157,6 +157,15 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("leftArm.localRotation", self.fitter_animation)
         self.assertIn("rightArm.localRotation", self.fitter_animation)
 
+
+    def test_makkah_auto_customer_queue_can_take_repeat_orders(self):
+        self.assertIn("NEXT CUSTOMER ORDER", self.customer_queue)
+        self.assertIn("StartNextCustomerOrder(nearest)", self.customer_queue)
+        self.assertIn("customerState[index] != 4", self.customer_queue)
+        self.assertIn("(customerPackage[index] + 1) % PackageNames.Length", self.customer_queue)
+        self.assertIn("Destroy(oldPackage.gameObject)", self.customer_queue)
+        self.assertIn("customerQuote[index] = 7500 + customerPackage[index] * 2400 + index * 1300", self.customer_queue)
+
     def test_all_city_scenes_run_the_visual_detail_pass(self):
         self.assertIn("PakistanCityVisualDetailBuilder.BuildCity(city);", self.city_builder)
 
