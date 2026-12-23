@@ -993,3 +993,10 @@ The Sahiwal mansion greybox now includes a 14-step grand staircase with side bal
 
 
 The main estate gate is now a runtime-controlled sliding panel. Its saved open/closed state is restored when the home scene loads, and the panel moves smoothly to its target position when the player uses the home interaction UI. The gate is still a single greybox panel rather than a detailed two-leaf gate with motor/audio/obstruction sensing.
+
+
+### Player estate car collection and perimeter security
+
+The Sahiwal player estate now has four private display parking pads. PakistanPlayerHomeGarage reads the existing 90-car GarageCatalog and GarageSelection ownership flags, creates up to four procedural static vehicle display models for owned vehicles, reports the owned-car count, and lets the player cycle the selected garage vehicle through owned entries. The display can be refreshed after ownership changes. This uses the existing local garage ownership save keys; it does not create a separate duplicate ownership database or spawn four drivable cars.
+
+The estate also has four slowly sweeping CCTV housings, an internal perimeter detection trigger, and a persistent arm/disarm control. When armed, non-player colliders entering the secured compound latch an alarm state and flash the red beacon until the player disarms the system. The armed state is stored locally. This is a first-pass local gameplay alarm, not a networked surveillance recording service, guard AI, audio siren, or theft/police dispatch simulation. The detection trigger and four display vehicles require Unity Play Mode validation for trigger filtering, player collision, layout clearance, and Android rendering cost.
