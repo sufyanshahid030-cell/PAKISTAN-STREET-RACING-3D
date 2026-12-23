@@ -655,10 +655,15 @@ namespace PakistanStreetRacing
                 CreatePart("Window Pillar Rear", PrimitiveType.Cube, new Vector3(x*0.79f,0.69f,cabinZ - length*cabinLength*0.34f), new Vector3(0.055f,0.31f,0.07f), bodyColor, true);
                 CreatePart("Door Handle", PrimitiveType.Cube, new Vector3(x*0.91f,0.38f,cabinZ - 0.02f), new Vector3(0.035f,0.045f,0.16f), new Color(0.68f,0.70f,0.72f), false);
                 CreatePart("Side Skirt", PrimitiveType.Cube, new Vector3(x*0.91f,-0.17f,0f), new Vector3(0.10f,0.12f,length*0.55f), new Color(0.09f,0.10f,0.12f), false);
-                CreatePart("Side Mirror", PrimitiveType.Cube, new Vector3(side*width*0.48f,0.51f,length*0.13f), new Vector3(0.12f,0.09f,0.18f), new Color(0.08f,0.09f,0.10f), false);
+                CreatePart("Side Mirror Mount", PrimitiveType.Cube, new Vector3(side*width*0.47f,0.48f,length*0.13f), new Vector3(0.07f,0.07f,0.12f), new Color(0.055f,0.06f,0.07f), false);
+                CreatePart("Side Mirror", PrimitiveType.Cube, new Vector3(side*width*0.51f,0.53f,length*0.13f), new Vector3(0.13f,0.10f,0.19f), new Color(0.08f,0.09f,0.10f), false);
+                CreatePart("Mirror Indicator", PrimitiveType.Cube, new Vector3(side*width*0.515f,0.535f,length*0.205f), new Vector3(0.025f,0.035f,0.055f), new Color(1f,0.62f,0.12f), false);
+                CreatePart("Front Fender Side Indicator", PrimitiveType.Cube, new Vector3(side*width*0.505f,0.12f,length*0.25f), new Vector3(0.025f,0.07f,0.13f), new Color(1f,0.58f,0.08f), false);
                 CreatePart("Headlamp", PrimitiveType.Cube, new Vector3(side*width*0.34f,0.03f,length*0.49f), new Vector3(sport?0.40f:0.30f,0.13f,0.04f), new Color(0.92f,0.9f,0.72f), false);
+                CreatePart("Headlamp Inner LED", PrimitiveType.Cube, new Vector3(side*width*0.34f,0.045f,length*0.496f), new Vector3(sport?0.30f:0.22f,0.025f,0.012f), new Color(0.72f,0.9f,1f), false);
                 CreatePart("Fog Lamp", PrimitiveType.Sphere, new Vector3(side*width*0.36f,-0.10f,length*0.495f), new Vector3(0.12f,0.10f,0.055f), new Color(0.95f,0.83f,0.48f), false);
                 CreatePart("Tail Lamp", PrimitiveType.Cube, new Vector3(side*width*0.35f,0.03f,-length*0.49f), new Vector3(0.28f,0.14f,0.04f), new Color(0.72f,0.035f,0.025f), false);
+                CreatePart("Rear Reflector", PrimitiveType.Cube, new Vector3(side*width*0.36f,-0.105f,-length*0.50f), new Vector3(0.16f,0.035f,0.025f), new Color(0.92f,0.12f,0.045f), false);
                 CreateWheel(new Vector3(side*width*0.51f,-0.20f,length*0.32f), sport);
                 CreateWheel(new Vector3(side*width*0.51f,-0.20f,-length*0.32f), sport);
             }
@@ -736,7 +741,16 @@ namespace PakistanStreetRacing
             SetRendererColor(renderer, new Color(0.025f,0.03f,0.04f));
             Collider collider = wheel.GetComponent<Collider>();
             if (collider != null) DestroyObject(collider);
-            wheelFinishParts.Add(CreatePart("Wheel Hub", PrimitiveType.Cylinder, position + new Vector3(Mathf.Sign(position.x)*0.09f,0f,0f), new Vector3(0.30f,0.17f,0.30f), new Color(0.48f,0.5f,0.53f), false));
+            float outward = Mathf.Sign(position.x);
+            CreatePart("Ventilated Brake Disc", PrimitiveType.Cylinder,
+                position + new Vector3(outward * 0.087f, 0f, 0f),
+                new Vector3(0.53f, 0.035f, 0.53f), new Color(0.24f, 0.27f, 0.30f), false);
+            CreatePart("Sport Brake Caliper", PrimitiveType.Cube,
+                position + new Vector3(outward * 0.11f, -0.13f, 0.035f),
+                new Vector3(0.07f, 0.12f, 0.20f), sporty ? new Color(0.78f, 0.10f, 0.055f) : new Color(0.42f, 0.44f, 0.46f), false);
+            wheelFinishParts.Add(CreatePart("Wheel Hub", PrimitiveType.Cylinder,
+                position + new Vector3(outward * 0.115f,0f,0f),
+                new Vector3(0.30f,0.17f,0.30f), new Color(0.48f,0.5f,0.53f), false));
         }
 
         private static void DestroyObject(UnityEngine.Object target)
