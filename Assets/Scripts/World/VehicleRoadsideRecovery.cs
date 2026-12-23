@@ -74,7 +74,8 @@ namespace PakistanStreetRacing
             float bestDistance = float.PositiveInfinity;
             for (int i = 0; i < points.Length; i++)
             {
-                if (points[i] == null || !points[i].isActiveAndEnabled) continue;
+                if (points[i] == null || !points[i].isActiveAndEnabled ||
+                    !points[i].IsSafeForVehiclePlacement) continue;
                 float distance = (points[i].transform.position - transform.position).sqrMagnitude;
                 if (distance < bestDistance)
                 {
