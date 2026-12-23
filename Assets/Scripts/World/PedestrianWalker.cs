@@ -20,6 +20,11 @@ namespace PakistanStreetRacing
         private bool crossingSignalRequired;
         private bool crossingReservationActive;
         [SerializeField, Min(0.1f)] private float obstacleDetectionDistance = 2.4f;
+        [SerializeField, Min(0.05f)] private float vehicleScanInterval = 0.16f;
+        [SerializeField, Min(0.05f)] private float groundAlignInterval = 0.28f;
+        private float vehicleScanTimer;
+        private float groundAlignTimer;
+        private bool vehicleApproachingCached;
         
         [SerializeField, Min(0f)] private float groundCheckDistance = 1.8f;
         private readonly Collider[] nearbyVehicles = new Collider[16];
@@ -39,6 +44,8 @@ namespace PakistanStreetRacing
             vehicleClearHoldSeconds = SafeRange(vehicleClearHoldSeconds, 0.65f, 0f, 5f);
             obstacleDetectionDistance = SafeRange(obstacleDetectionDistance, 2.4f, 0.1f, 15f);
             groundCheckDistance = SafeRange(groundCheckDistance, 1.8f, 0.2f, 5f);
+            vehicleScanInterval = SafeRange(vehicleScanInterval, 0.16f, 0.05f, 0.5f);
+            groundAlignInterval = SafeRange(groundAlignInterval, 0.28f, 0.05f, 1f);
         }
 
         public void SetCrossingSignal(TrafficSignalController signal)
@@ -68,6 +75,9 @@ namespace PakistanStreetRacing
             walkSpeed = SafeRange(speed, 1.25f, 0.4f, 2.2f);
             startAlongRoute = SafeRange(startAlongRoute, 0.5f, 0f, 1f);
             vehicleClearTimer = 0f;
+            vehicleScanTimer = Random.Range(0f, vehicleScanInterval);
+            groundAlignTimer = Random.Range(0f, groundAlignInterval);
+            vehicleApproachingCached = false;
             direction = travelDirection >= 0 ? 1 : -1;
             leftArm = armLeft;
             rightArm = armRight;
@@ -106,7 +116,13 @@ namespace PakistanStreetRacing
                 }
                 crossingReservationActive = true;
             }
-            if (IsVehicleApproaching()) vehicleClearTimer = vehicleClearHoldSeconds;
+            vehicleScanTimer -= Time.deltaTime;
+            if (vehicleScanTimer <= 0f)
+            {
+                vehicleApproachingCached = IsVehicleApproaching();
+                vehicleScanTimer = vehicleScanInterval;
+            }
+            if (vehicleApproachingCached) vehicleClearTimer = vehicleClearHoldSeconds;
             else vehicleClearTimer = Mathf.Max(0f, vehicleClearTimer - Time.deltaTime);
             if (vehicleClearTimer > 0f)
             {
@@ -114,7 +130,12 @@ namespace PakistanStreetRacing
                 return;
             }
             transform.position = Vector3.MoveTowards(transform.position, destination, walkSpeed * Time.deltaTime);
-            AlignToGround();
+            groundAlignTimer -= Time.deltaTime;
+            if (groundAlignTimer <= 0f)
+            {
+                AlignToGround();
+                groundAlignTimer = groundAlignInterval;
+            }
             Quaternion facing = Quaternion.LookRotation(directionVector, Vector3.up);
             transform.rotation = Quaternion.Slerp(transform.rotation, facing, Time.deltaTime * 7f);
 
