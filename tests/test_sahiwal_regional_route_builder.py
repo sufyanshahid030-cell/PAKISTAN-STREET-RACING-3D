@@ -31,6 +31,18 @@ class PakistanRegionalRouteBuilderTests(unittest.TestCase):
         self.assertIn("BuildDestinationSign(stop, centre - axis * 5f, side, label, i)", self.source)
         self.assertIn("Settlement Label - ", self.source)
 
+    def test_route_corridors_have_junctions_markings_lights_and_trees(self):
+        self.assertIn("BuildCorridorInfrastructure(axis, side, start, end, width, label)", self.source)
+        self.assertIn("Centre Lane Dash", self.source)
+        self.assertIn("Streetlight Pole", self.source)
+        self.assertIn("Roadside Tree Canopy", self.source)
+        self.assertIn("BuildRoadJunction", self.source)
+
+    def test_village_belts_have_entry_gateways(self):
+        self.assertIn("BuildVillageEntryGateway(stop.name, centre, side, route, index)", self.source)
+        self.assertIn("Village Entry Sign", self.source)
+        self.assertIn("Entry Gate Header", self.source)
+
     def test_route_stops_receive_dhaba_and_bus_stop_service_areas(self):
         self.assertIn("BuildRoadsideServiceStop(stop, centre, side, axis, label, i)", self.source)
         self.assertIn("DHABA Building", self.source)
