@@ -39,7 +39,8 @@ public static class PakistanPlayerHomeBuilder
         BuildPart(root.transform,"Fountain Water",plot+new Vector3(0f,0.05f,-42f),new Vector3(8f,0.12f,8f),new Color(0.10f,0.48f,0.65f),PrimitiveType.Cylinder);
         BuildPart(root.transform,"Swimming Pool",plot+new Vector3(30f,-0.35f,15f),new Vector3(15f,0.45f,27f),new Color(0.05f,0.39f,0.58f));
         BuildPart(root.transform,"Pool Deck",plot+new Vector3(30f,-0.52f,15f),new Vector3(20f,0.22f,32f),new Color(0.68f,0.65f,0.57f));
-        BuildPart(root.transform,"Boundary Wall Front",plot+new Vector3(0f,2f,-46f),new Vector3(104f,4f,1.4f),new Color(0.72f,0.69f,0.60f));
+        BuildPart(root.transform,"Boundary Wall Front Left",plot+new Vector3(-30.5f,2f,-46f),new Vector3(43f,4f,1.4f),new Color(0.72f,0.69f,0.60f));
+        BuildPart(root.transform,"Boundary Wall Front Right",plot+new Vector3(30.5f,2f,-46f),new Vector3(43f,4f,1.4f),new Color(0.72f,0.69f,0.60f));
         BuildPart(root.transform,"Boundary Wall Rear",plot+new Vector3(0f,2f,46f),new Vector3(104f,4f,1.4f),new Color(0.72f,0.69f,0.60f));
         for(int side=-1;side<=1;side+=2)
             BuildPart(root.transform,"Boundary Side Wall "+side,plot+new Vector3(side*51f,2f,0f),new Vector3(1.4f,4f,92f),new Color(0.72f,0.69f,0.60f));
