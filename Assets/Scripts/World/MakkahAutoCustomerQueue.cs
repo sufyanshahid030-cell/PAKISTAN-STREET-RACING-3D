@@ -60,7 +60,7 @@ namespace PakistanStreetRacing
             get
             {
                 int count = 0;
-                for (int i = 0; i < customerState.Length; i++) if (customerState[i] == 2 || customerState[i] == 5) count++;
+                for (int i = 0; i < customerState.Length; i++) if (customerState[i] == 2 || customerState[i] == 3 || customerState[i] == 5) count++;
                 return count;
             }
         }
@@ -465,7 +465,7 @@ namespace PakistanStreetRacing
             bool[] occupied = new bool[2];
             for (int i = 0; i < customerState.Length; i++)
             {
-                if (i == customerIndex || (customerState[i] != 2 && customerState[i] != 5)) continue;
+                if (i == customerIndex || (customerState[i] != 2 && customerState[i] != 3 && customerState[i] != 5)) continue;
                 int bay = Mathf.Clamp(fittingBayIndex[i], 0, 1);
                 occupied[bay] = true;
             }
