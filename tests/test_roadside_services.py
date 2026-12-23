@@ -2919,6 +2919,8 @@ def test_player_home_has_two_floor_elevator_with_player_carry_and_saved_floor():
     assert "PSR_PlayerHome_LiftFloor" in lift
     assert "CallFloor(int floor)" in lift
     assert "player.SetParent(cabin,true)" in lift
+    assert "originalParents.TryGetValue" in lift
+    assert "playerColliderIds.Count > 0" in lift
     assert "GROUND FLOOR" in lift and "UPPER FLOOR" in lift
 
 
@@ -2933,6 +2935,7 @@ def test_player_home_pool_session_and_water_animation():
     assert "START 30-SECOND POOL SESSION" in pool
     assert "PSR_PlayerHome_PoolSessions" in pool
     assert "Mathf.Sin(Time.time*1.7f)" in pool
+    assert "playerColliderIds.Count > 0" in pool
 
 
 def test_player_home_garage_shutters_open_and_save_state():
