@@ -2223,3 +2223,37 @@ def test_tow_car_remains_kinematic_and_player_controller_disabled_while_secured(
     assert "secured = true;" in winch
     assert "RestoreVehicleState();" in winch
     assert "private void OnDisable()" in winch
+
+
+def test_tow_dispatch_exposes_live_progress_and_completion_or_failure_state():
+    dispatch = read("Assets/Scripts/World/TowTruckRoadDispatchController.cs")
+    recovery = read("Assets/Scripts/World/VehicleRoadsideRecovery.cs")
+    hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert "public float Progress01" in dispatch
+    assert "public bool IsComplete => completed;" in dispatch
+    assert "public bool HasFailed => failed;" in dispatch
+    assert "completed = true;" in dispatch
+    assert "failed = true;" in dispatch
+    assert "RecoveryProgress01" in recovery
+    assert "IsRecoveryInProgress" in recovery
+    assert "RECOVERY PROGRESS " in hud
+    assert "TOW STATUS: " in hud
+
+
+def test_tow_dispatch_retries_missing_return_route_without_dropping_secured_vehicle():
+    dispatch = read("Assets/Scripts/World/TowTruckRoadDispatchController.cs")
+    assert "waitingForReturnRoute" in dispatch
+    assert "Vehicle secured - waiting for connected return road" in dispatch
+    assert "nextReturnRouteRetry = Time.time + 2f;" in dispatch
+    assert "winch.HasSecuredVehicle" in dispatch
+
+
+def test_failed_tow_dispatch_refunds_fee_once_and_hud_reports_failure():
+    recovery = read("Assets/Scripts/World/VehicleRoadsideRecovery.cs")
+    progression = read("Assets/Scripts/Progression/PlayerProgression.cs")
+    hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert "paidWallet.RefundCash(RecoveryFee);" in recovery
+    assert "if (activeDispatch == null || !activeDispatch.HasFailed || failureRefunded) return;" in recovery
+    assert "public void RefundCash(int amount)" in progression
+    assert "HasRecoveryFailed" in hud
+    assert "Recovery fee has been refunded" in hud
