@@ -58,6 +58,7 @@ public static class PrototypeSceneBuilder
         rb.angularDrag = 1.8f;
         rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
         ArcadeVehicleController vehicle = car.AddComponent<ArcadeVehicleController>();
+        car.AddComponent<VehicleEngineAudio>();
         car.AddComponent<FuelTankController>();
         car.AddComponent<VehicleDocumentProfile>();
         car.AddComponent<PlayerMedicalProfile>();
