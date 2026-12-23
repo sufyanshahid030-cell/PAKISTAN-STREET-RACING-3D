@@ -309,3 +309,5 @@
 - Each career event charges a displayed entry fee calculated as 10% of its listed prize, clamped to Rs 100–2,500. Winning still awards the full catalog prize and reputation; the HUD also shows the net cash difference after entry fee. A failed career attempt keeps the entry fee as the race cost.
 - Championship events charge a default Rs 300 entry fee before the race starts. The series completion reward remains a separate idempotent claim. Entry fees are local profile-wallet transactions; unlimited-money test mode keeps the displayed wallet at its configured unlimited value.
 - These are gameplay economy values, not real-money purchases. Validate wallet edge cases and HUD layout in Unity before release.
+
+- Championship race results now grant a separate idempotent podium bonus per event: Rs 500/300/150 and 20/12/6 reputation for first/second/third. The unique claim ID includes championship series, run number and event index to prevent duplicate payout after reload/retry.
