@@ -26,6 +26,8 @@ class RegionalRoadsideVendorTests(unittest.TestCase):
         self.assertIn("DateTime.UtcNow.ToString(\"yyyyMMdd\")", self.vendor)
         self.assertIn('PlayerPrefs.SetInt(Key("sold" + index), sold[index])', self.vendor)
         self.assertIn("StableVendorId", self.vendor)
+        self.assertIn("if (initialized) LoadStock()", self.vendor)
+        self.assertIn("private void Awake() => LoadStock()", self.vendor)
         self.assertNotIn("vendorName.GetHashCode()", self.vendor)
 
     def test_regional_service_area_builds_kiosk_and_interaction_zone(self):
