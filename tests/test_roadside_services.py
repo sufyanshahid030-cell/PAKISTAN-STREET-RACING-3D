@@ -2691,10 +2691,10 @@ def test_makkah_auto_npc_ages_and_distinct_beard_styles_are_authored():
     assert '"Owner - Mirza Maqsood (Dari wale uncle)", 50, "owner-dari"' in builder
     assert '"Owner ka beta - Mahad", 22, "none"' in builder
     assert '"Shop worker - age 25 - thora heavy", 25, "none"' in builder
-    assert '"Hamza - slim fitter - normal beard", 25, "normal"' in builder
-    assert '"Ahmar - average fitter - dense rocky metal beard", 25, "rocky-metal"' in builder
+    assert '"Hamza - slim fitter - normal beard", 0, "normal"' in builder
+    assert '"Ahmar - average fitter - dense rocky metal beard", 0, "rocky-metal"' in builder
     assert "Mirza Maqsood - mature full Dari" in builder
     assert "Hamza - normal natural Dari" in builder
     assert "Ahmar - dense rocky metal Dari" in builder
     assert "Rocky beard texture left" in builder
-    assert 'label + " - Age " + age' in builder
+    assert 'age > 0 ? " - Age " + age : " - Age not specified"' in builder
