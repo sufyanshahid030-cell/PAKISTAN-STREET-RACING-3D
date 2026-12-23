@@ -105,7 +105,7 @@ namespace PakistanStreetRacing
 
         public bool RequestEmergencyPriority(UnityEngine.Object owner)
         {
-            if (owner == null) return false;
+            if (owner == null || HasPedestrianReservation(junctionGroupId)) return false;
             if (priorityOwner != null && priorityOwner != owner) return false;
             priorityOwner = owner;
             prioritySignal = this;
