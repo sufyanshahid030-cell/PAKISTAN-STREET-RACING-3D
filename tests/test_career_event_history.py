@@ -88,6 +88,6 @@ if __name__ == "__main__":
     def test_championship_awards_idempotent_podium_rewards_per_event(self):
         controller = (ROOT / "Assets/Scripts/Modes/ChampionshipSeriesController.cs").read_text(encoding="utf-8")
         self.assertIn("AwardEventPodiumReward(finishingPosition, finishedRace)", controller)
-        self.assertIn('"championship:" + SafeId(seriesId) + ":" + runNumber + ":event:" + currentEvent', controller)
+        self.assertIn('"championship:" + SafeId(seriesId) + ":" + runNumber + ":event:" + Mathf.Max(0, currentEvent - 1)', controller)
         self.assertIn("finishingPosition == 1 ? 500 : finishingPosition == 2 ? 300 : 150", controller)
         self.assertIn("progression.TryAwardUniqueReward", controller)
