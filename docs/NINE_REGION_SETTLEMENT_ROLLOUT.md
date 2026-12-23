@@ -888,3 +888,8 @@ The Makkah Auto runtime now binds a fitting order to the nearby player vehicle a
 
 
 Paid Makkah Auto fitting orders now store the selected package, target vehicle ID, agreed bill and UTC completion deadline in PlayerPrefs. A pending job resumes after an app restart; if its deadline has passed, completion records the installed package and receipt, and the next time that vehicle enters the shop the saved visual decoration is restored. This protects the paid order from being silently lost on app closure. PlayerPrefs is local-device persistence, not cloud account sync.
+
+
+### Makkah Auto staff, fitting and billing interactions
+
+The Sahiwal Railway Road flagship decoration shop now exposes separate rate-negotiation actions for the owner and the owner's son, followed by a paid fitting action. Hamza and Ahmar receive a lightweight procedural arm-work animation while the fitting timer is active; their arms return to rest when the job completes. Paid fitting jobs persist their selected package, vehicle identifier, agreed amount and UTC completion deadline so an app restart does not silently discard the order. Invalid/corrupt saved deadlines are cleared safely. Completed packages are stored per vehicle and re-applied when that vehicle returns to the shop. The bill counter is filtered to Makkah Auto receipts rather than the global roadside-shop ledger. Staff are fictionalized greybox NPCs based on requested gameplay roles, not verified depictions of real shop employees. Animation, trigger behaviour, vehicle-specific visual fit and Android performance still require Unity Play Mode and device testing.
