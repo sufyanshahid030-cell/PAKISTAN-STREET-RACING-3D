@@ -15,7 +15,8 @@ public static class PakistanPlayerHomeBuilder
         BuildPart(root.transform, "Estate Plot", plot + Vector3.down * 0.72f, new Vector3(104f, 0.35f, 94f), new Color(0.20f,0.30f,0.19f));
         BuildPart(root.transform, "Ground Floor Interior Base", plot + new Vector3(0f,0.25f,8f), new Vector3(42f,0.5f,30f), new Color(0.55f,0.52f,0.46f));
         BuildHouseWalls(root.transform, plot, 0f, "Ground Floor");
-        BuildPart(root.transform, "Upper Floor Interior Base", plot + new Vector3(0f,14.2f,8f), new Vector3(34f,0.5f,24f), new Color(0.62f,0.59f,0.53f));
+        BuildPart(root.transform, "Upper Floor Front Landing Slab", plot + new Vector3(0f,14.2f,-1f), new Vector3(34f,0.5f,6f), new Color(0.62f,0.59f,0.53f));
+        BuildPart(root.transform, "Upper Floor Rear Slab", plot + new Vector3(0f,14.2f,16f), new Vector3(34f,0.5f,8f), new Color(0.62f,0.59f,0.53f));
         BuildHouseWalls(root.transform, plot, 14f, "Upper Floor");
         BuildLuxuryInteriors(root.transform, plot);
         BuildPart(root.transform, "Front Entrance Portico", plot + new Vector3(0f,5f,-10f), new Vector3(18f,10f,8f), new Color(0.68f,0.62f,0.52f));
@@ -78,9 +79,19 @@ public static class PakistanPlayerHomeBuilder
         BuildPart(root,level+" Front Left Wall",plot+new Vector3(-15f,floorY+3.5f,-6.5f),new Vector3(12f,7f,1f),wall);
         BuildPart(root,level+" Front Right Wall",plot+new Vector3(15f,floorY+3.5f,-6.5f),new Vector3(12f,7f,1f),wall);
         BuildPart(root,level+" Front Header",plot+new Vector3(0f,floorY+6.6f,-6.5f),new Vector3(18f,0.8f,1f),wall);
-        BuildPart(root,level+" Ceiling",plot+new Vector3(0f,floorY+7.1f,8f),new Vector3(42f,0.35f,30f),new Color(0.91f,0.89f,0.83f));
-        BuildPart(root,level+" Interior Partition A",plot+new Vector3(0f,floorY+3.5f,8f),new Vector3(0.35f,7f,28f),wall);
-        BuildPart(root,level+" Interior Partition B",plot+new Vector3(10f,floorY+3.5f,8f),new Vector3(0.35f,7f,28f),wall);
+        if (floorY == 0f)
+        {
+            // Leave a clear stairwell opening above the staircase.
+            BuildPart(root,level+" Ceiling Left",plot+new Vector3(-6f,floorY+7.1f,8f),new Vector3(30f,0.35f,30f),new Color(0.91f,0.89f,0.83f));
+            BuildPart(root,level+" Ceiling Right",plot+new Vector3(19f,floorY+7.1f,8f),new Vector3(4f,0.35f,30f),new Color(0.91f,0.89f,0.83f));
+        }
+        else
+            BuildPart(root,level+" Ceiling",plot+new Vector3(0f,floorY+7.1f,8f),new Vector3(42f,0.35f,30f),new Color(0.91f,0.89f,0.83f));
+        // Partition walls are split around wide door openings to keep rooms connected.
+        BuildPart(root,level+" Interior Partition A Front",plot+new Vector3(0f,floorY+3.5f,-2f),new Vector3(0.35f,7f,9f),wall);
+        BuildPart(root,level+" Interior Partition A Rear",plot+new Vector3(0f,floorY+3.5f,18f),new Vector3(0.35f,7f,9f),wall);
+        BuildPart(root,level+" Interior Partition B Front",plot+new Vector3(10f,floorY+3.5f,-2f),new Vector3(0.35f,7f,9f),wall);
+        BuildPart(root,level+" Interior Partition B Rear",plot+new Vector3(10f,floorY+3.5f,18f),new Vector3(0.35f,7f,9f),wall);
     }
 
     private static void BuildLuxuryInteriors(Transform root, Vector3 plot)
@@ -99,6 +110,8 @@ public static class PakistanPlayerHomeBuilder
         BuildPart(root,"Kitchen Counter Rear",plot+new Vector3(15f,1.2f,18f),new Vector3(8f,1.5f,2f),new Color(0.35f,0.37f,0.39f));
         BuildPart(root,"Kitchen Island",plot+new Vector3(14f,1.2f,10f),new Vector3(6f,1.5f,3f),new Color(0.72f,0.70f,0.65f));
         BuildPart(root,"Kitchen Fridge",plot+new Vector3(18f,2.3f,17f),new Vector3(2f,4f,2f),new Color(0.72f,0.75f,0.77f));
+        // Open staircase connects both floors; the upper slab and ground ceiling leave matching stairwell clearance.
+        BuildStaircase(root, plot);
         // Upper floor: master bedroom, gaming room and gym zones.
         BuildPart(root,"Master Bedroom Bed Base",plot+new Vector3(-12f,14.9f,1f),new Vector3(8f,1f,7f),wood);
         BuildPart(root,"Master Bedroom Mattress",plot+new Vector3(-12f,15.6f,1f),new Vector3(7.6f,0.5f,6.6f),new Color(0.86f,0.84f,0.78f));
@@ -114,6 +127,30 @@ public static class PakistanPlayerHomeBuilder
         // Room plaques make the layout readable in the greybox pass.
         CreateRoomLabel(root,"GROUND FLOOR - LOUNGE / DINING / KITCHEN",plot+new Vector3(0f,5.8f,-5.8f));
         CreateRoomLabel(root,"UPPER FLOOR - MASTER / GAMING / GYM",plot+new Vector3(0f,19.6f,-4.8f));
+    }
+
+    private static void BuildStaircase(Transform root, Vector3 plot)
+    {
+        Color stone = new Color(0.48f,0.46f,0.42f);
+        Color rail = new Color(0.12f,0.16f,0.19f);
+        for (int i = 0; i < 14; i++)
+        {
+            float rise = 0.92f + i * 0.96f;
+            float z = -2.8f + i * 1.02f;
+            BuildPart(root,"Grand Stair Tread "+i,plot+new Vector3(14.2f,rise,z),
+                new Vector3(4.2f,0.32f,1.08f),stone);
+            BuildPart(root,"Stair Left Baluster "+i,plot+new Vector3(12.15f,rise+0.52f,z),
+                new Vector3(0.12f,1.05f,0.12f),rail);
+            BuildPart(root,"Stair Right Baluster "+i,plot+new Vector3(16.25f,rise+0.52f,z),
+                new Vector3(0.12f,1.05f,0.12f),rail);
+        }
+        BuildPart(root,"Stair Upper Landing",plot+new Vector3(14.2f,14.15f,12.1f),
+            new Vector3(5f,0.35f,3.5f),stone);
+        BuildPart(root,"Stair Left Handrail",plot+new Vector3(12.15f,8.1f,4.2f),
+            new Vector3(0.18f,0.18f,15f),rail);
+        BuildPart(root,"Stair Right Handrail",plot+new Vector3(16.25f,8.1f,4.2f),
+            new Vector3(0.18f,0.18f,15f),rail);
+        CreateRoomLabel(root,"STAIRS TO UPPER FLOOR",plot+new Vector3(14.2f,5.8f,-4.2f));
     }
 
     private static void CreateRoomLabel(Transform root,string value,Vector3 position)
@@ -144,8 +181,7 @@ public static class PakistanPlayerHomeBuilder
             material.color=color;
             renderer.sharedMaterial=material;
         }
-        Collider collider=part.GetComponent<Collider>();
-        if(collider!=null && name!="Player Home Interaction Zone") Object.DestroyImmediate(collider);
+        // Keep primitive colliders: walls, stairs and furniture must physically block/ support the player.
     }
 }
 #endif
