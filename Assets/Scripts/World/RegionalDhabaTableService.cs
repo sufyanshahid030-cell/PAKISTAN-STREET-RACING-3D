@@ -69,8 +69,8 @@ namespace PakistanStreetRacing
             if (!player.TrySpendCash(price)) { status = "Not enough cash."; return; }
             orderPending = true;
             status = meal ? "Meal ordered. Preparing and bringing it to your table..." : "Chai ordered. Preparing and bringing it to your table...";
-            if (waiter != null) waiter.EnqueueOrder(this, tableIndex, meal);
-            else delivery = StartCoroutine(DeliverAfterDelay(meal, key));
+            if (waiter == null || !waiter.EnqueueOrder(this, tableIndex, meal))
+                delivery = StartCoroutine(DeliverAfterDelay(meal, key));
         }
 
         public void CancelWaiterDelivery()
