@@ -14,6 +14,8 @@ namespace PakistanStreetRacing
         [SerializeField] private Text underglowText;
         [SerializeField] private Text exhaustText;
         [SerializeField] private Text bodyKitText;
+        [SerializeField] private Text interiorText;
+        [SerializeField] private Text cabinLightText;
         [SerializeField] private InputField plateInput;
         [SerializeField] private Text cashText;
         [SerializeField] private Button buyButton;
@@ -85,6 +87,10 @@ namespace PakistanStreetRacing
         public void NextUnderglow() { if (garage != null) garage.SelectUnderglow(garage.SelectedUnderglowIndex + 1); }
         public void NextExhaust() { if (garage != null) garage.SelectExhaustStyle(garage.SelectedExhaustStyle + 1); }
         public void NextBodyKit() { if (garage != null) garage.SelectBodyKitStyle(garage.SelectedBodyKitStyle + 1); }
+        public void NextInteriorStyle() { if (garage != null) garage.SelectInteriorStyle(garage.SelectedInteriorStyle + 1); }
+        public void NextCabinLight() { if (garage != null) garage.SelectCabinLightStyle(garage.SelectedCabinLightStyle + 1); }
+        public void BindInteriorText(Text label) { interiorText = label; Refresh(); }
+        public void BindCabinLightText(Text label) { cabinLightText = label; Refresh(); }
         public void BindExhaustText(Text label) { exhaustText = label; Refresh(); }
         public void BindBodyKitText(Text label) { bodyKitText = label; Refresh(); }
 
@@ -124,6 +130,8 @@ namespace PakistanStreetRacing
             if (underglowText != null) underglowText.text = "UNDERGLOW " + GarageCatalog.UnderglowNames[garage.SelectedUnderglowIndex];
             if (exhaustText != null) exhaustText.text = "EXHAUST " + new string[] { "STOCK", "SINGLE", "DUAL", "QUAD", "SPORT ANGLED" }[garage.SelectedExhaustStyle];
             if (bodyKitText != null) bodyKitText.text = "BODY KIT " + new string[] { "STOCK", "STREET LIP", "WIDE BODY", "TRACK", "RALLY" }[garage.SelectedBodyKitStyle];
+            if (interiorText != null) interiorText.text = "INTERIOR " + new string[] { "BLACK", "TAN", "RED SPORT", "BLUE SPORT", "CREAM" }[garage.SelectedInteriorStyle];
+            if (cabinLightText != null) cabinLightText.text = "CABIN LIGHT " + new string[] { "BLUE", "CYAN", "PURPLE", "RED", "AMBER" }[garage.SelectedCabinLightStyle];
             if (plateInput != null && !plateInput.isFocused && plateInput.text != garage.SelectedPlateText) plateInput.text = garage.SelectedPlateText;
             if (cashText != null) cashText.text = "CASH Rs " + garage.Cash;
             if (buyButton != null)
