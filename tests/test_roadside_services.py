@@ -2958,3 +2958,20 @@ def test_player_home_guard_patrol_is_trusted_by_security_alarm():
     assert "patrolA" in guard and "patrolB" in guard
     assert "Vector3.MoveTowards" not in guard
     assert "PakistanHomeSecurityGuard>() != null" in security
+
+
+def test_player_home_lifestyle_lighting_and_guarded_visitor_decisions():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    home = read("Assets/Scripts/World/PakistanPlayerHome.cs")
+    lifestyle = read("Assets/Scripts/World/PakistanPlayerHomeLifestyle.cs")
+    assert "Ceiling Light - " in builder
+    assert "PakistanPlayerHomeLifestyle" in builder
+    assert "Configure(roomLights, guard.transform)" in builder
+    assert "PSR_PlayerHome_RoomLights" in lifestyle
+    assert "ToggleRoomLights()" in lifestyle
+    assert "ApproveVisitor()" in lifestyle and "DenyVisitor()" in lifestyle
+    assert "HOME LIGHTS & VISITOR CONTROL" in home
+    assert "APPROVE WAITING VISITOR" in home
+    assert "DENY WAITING VISITOR" in home
+    assert "PSR_PlayerHome_VisitorsApproved" in lifestyle
+    assert "PSR_PlayerHome_VisitorsDenied" in lifestyle
