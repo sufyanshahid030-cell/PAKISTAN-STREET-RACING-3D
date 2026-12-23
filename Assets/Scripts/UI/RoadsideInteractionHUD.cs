@@ -15,6 +15,7 @@ namespace PakistanStreetRacing
         private PoliceStationFacility nearbyPoliceStation;
         private PlayerProgression progression;
         private PlayerRoadsideInventory inventory;
+        private ArcadeVehicleController drivingVehicle;
         private VehicleDocumentProfile documents;
         private string feedback = "";
         private Vector2 serviceScroll;
@@ -26,6 +27,7 @@ namespace PakistanStreetRacing
         private void Awake()
         {
             progression = GetComponent<PlayerProgression>();
+            drivingVehicle = GetComponent<ArcadeVehicleController>();
             inventory = GetComponent<PlayerRoadsideInventory>();
             if (inventory == null) inventory = gameObject.AddComponent<PlayerRoadsideInventory>();
             vehicleCondition = GetComponent<VehicleConditionController>();
@@ -76,6 +78,17 @@ namespace PakistanStreetRacing
 
         private void OnGUI()
         {
+            if (drivingVehicle != null)
+            {
+                float panelWidth = Mathf.Min(260f, Screen.width * 0.34f);
+                float panelX = Screen.width - panelWidth - 18f;
+                float panelY = Screen.height - 104f;
+                GUI.Box(new Rect(panelX, panelY, panelWidth, 88f), "TRIP COMPUTER");
+                GUI.Label(new Rect(panelX + 10f, panelY + 24f, panelWidth - 20f, 20f), "ODO  " + drivingVehicle.OdometerKm.ToString("0.0") + " km");
+                GUI.Label(new Rect(panelX + 10f, panelY + 44f, panelWidth - 20f, 20f), "TRIP " + drivingVehicle.TripDistanceKm.ToString("0.00") + " km");
+                if (GUI.Button(new Rect(panelX + panelWidth - 92f, panelY + 62f, 82f, 22f), "RESET TRIP"))
+                    drivingVehicle.ResetTripMeter();
+            }
             if (nearbyStation == null && nearbyShop == null && nearbyCheckpoint == null && nearbyToll == null &&
                 nearbyHospital == null && nearbyPoliceStation == null && nearbyWorkshop == null) return;
             float width = Mathf.Min(340f, Screen.width * 0.42f);
