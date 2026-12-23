@@ -104,6 +104,7 @@ public static class PakistanCityWorldBuilder
         PakistanCityCrosswalkBuilder.BuildCity(city);
         PakistanCityTrafficNetworkBuilder.BuildCity(city);
         PakistanCarShowroomBuilder.BuildCity(city);
+        if (city.id == "sahiwal") PakistanMakkahAutoDecorationBuilder.BuildSahiwal();
         BuildRegionalFeatures(city, half);
         PakistanScenicTourBuilder.BuildCity(city);
         BuildLandmarks(city, half);
