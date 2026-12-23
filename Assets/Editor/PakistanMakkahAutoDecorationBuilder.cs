@@ -33,6 +33,14 @@ public static class PakistanMakkahAutoDecorationBuilder
         CreatePerson(root.transform, "Hamza - slim fitter - normal beard", 28, "normal", new Vector3(5f, 0f, 5f), 0.92f, new Color(0.10f, 0.32f, 0.42f), false);
         CreatePerson(root.transform, "Ahmar - average fitter - dense rocky metal beard", 25, "rocky-metal", new Vector3(7.5f, 0f, 5f), 1.0f, new Color(0.50f, 0.20f, 0.12f), false);
         AddPart(root.transform, "Fitting bay work platform", new Vector3(6f, 0.12f, 10f), new Vector3(13f, 0.24f, 8f), new Color(0.22f, 0.24f, 0.26f));
+        AddPart(root.transform, "Bay 1 left safety line", new Vector3(0.2f, 0.27f, 10f), new Vector3(0.08f, 0.025f, 7.2f), new Color(0.98f, 0.72f, 0.08f));
+        AddPart(root.transform, "Bay 1 right safety line", new Vector3(4.8f, 0.27f, 10f), new Vector3(0.08f, 0.025f, 7.2f), new Color(0.98f, 0.72f, 0.08f));
+        AddPart(root.transform, "Bay 2 left safety line", new Vector3(7.2f, 0.27f, 10f), new Vector3(0.08f, 0.025f, 7.2f), new Color(0.98f, 0.72f, 0.08f));
+        AddPart(root.transform, "Bay 2 right safety line", new Vector3(11.8f, 0.27f, 10f), new Vector3(0.08f, 0.025f, 7.2f), new Color(0.98f, 0.72f, 0.08f));
+        AddPart(root.transform, "Bay 1 numbered post", new Vector3(0.25f, 1.25f, 6.1f), new Vector3(0.25f, 2.5f, 0.25f), new Color(0.08f, 0.38f, 0.52f));
+        AddPart(root.transform, "Bay 2 numbered post", new Vector3(11.75f, 1.25f, 6.1f), new Vector3(0.25f, 2.5f, 0.25f), new Color(0.08f, 0.38f, 0.52f));
+        AddBayNumber(root.transform, "FITTING BAY 1", new Vector3(2.5f, 0.32f, 6.35f));
+        AddBayNumber(root.transform, "FITTING BAY 2", new Vector3(9.5f, 0.32f, 6.35f));
         BuildWorkshopEquipment(root.transform);
         BuildWorkshopServiceDesk(root.transform);
         BuildExteriorPresentation(root.transform);
@@ -411,6 +419,22 @@ public static class PakistanMakkahAutoDecorationBuilder
         text.fontStyle = FontStyle.Bold;
         text.richText = false;
         plate.AddComponent<PakistanStreetRacing.MakkahAutoNpcNameplate>();
+    }
+
+
+    private static void AddBayNumber(Transform parent, string label, Vector3 position)
+    {
+        GameObject textObject = new GameObject(label);
+        textObject.transform.SetParent(parent, false);
+        textObject.transform.localPosition = position;
+        TextMesh text = textObject.AddComponent<TextMesh>();
+        text.text = label;
+        text.anchor = TextAnchor.MiddleCenter;
+        text.alignment = TextAlignment.Center;
+        text.fontSize = 48;
+        text.characterSize = 0.075f;
+        text.color = new Color(1f, 0.82f, 0.18f);
+        text.fontStyle = FontStyle.Bold;
     }
 
     private static GameObject AddPart(Transform parent, string name, Vector3 localPosition, Vector3 localScale, Color color)
