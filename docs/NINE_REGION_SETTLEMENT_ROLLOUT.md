@@ -786,3 +786,10 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 
 
 - Ambient traffic cars carry a dedicated `TrafficVehicleProfile` marker. `ArcadeVehicleController` keeps the shared driving physics and transmission but skips player-only lighting, wipers, mirrors, engine audio, condition wear, roadside recovery and suspension components; traffic cars also skip player odometer persistence. This reduces per-car runtime overhead and prevents all AI cars from writing to the same default player mileage key.
+
+
+### District pedestrian sidewalks and zebra crossings
+- The pedestrian builder now authors sidewalks along both sides of all five north-south and five east-west district arterials: 20 sidewalk routes and 40 lightweight walkers per city.
+- Walkers retain their vehicle-approach awareness, pause while a moving vehicle is closing in, and resume their walking animation and route after the vehicle clears.
+- Every one of the 25 district-grid junctions receives four zebra-crossing approaches. Markings are batched into one generated mesh per city (600 painted stripe quads) to avoid hundreds of separate GameObjects.
+- Crosswalks are visual road markings; a dedicated pedestrian signal phase and animated crossing behaviour are not implemented. Pedestrian/vehicle interaction and visual placement still require Unity Play Mode validation.
