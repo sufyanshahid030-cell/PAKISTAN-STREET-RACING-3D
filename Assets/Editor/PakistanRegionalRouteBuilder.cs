@@ -476,6 +476,7 @@ public static class PakistanRegionalRouteBuilder
         if (servingArmCollider != null) Object.DestroyImmediate(servingArmCollider);
         GameObject servingTray = CreateCube(prefix + "Worker Serving Tray", workerCounter + Vector3.up * 0.65f,
             new Vector3(0.72f, 0.06f, 0.48f), new Color(0.48f, 0.43f, 0.34f), false);
+        servingTray.name = "Serving Tray";
         servingTray.transform.SetParent(dhabaWorker.transform, true);
         servingTray.transform.localPosition = new Vector3(0.42f, 0.25f, 0.12f);
         servingTray.transform.localScale = new Vector3(0.72f, 0.06f, 0.48f);
