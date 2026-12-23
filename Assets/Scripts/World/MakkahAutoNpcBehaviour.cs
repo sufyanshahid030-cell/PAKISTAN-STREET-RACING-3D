@@ -18,12 +18,16 @@ namespace PakistanStreetRacing
         private Vector3 patrolOrigin;
         private float phase;
         private float patrolDirection = 1f;
+        private MakkahAutoNpcIdentity identity;
+        private Transform dutyProp;
+        private float dutyPhase;
         private const float PatrolRadius = 0.42f;
         private const float PatrolSpeed = 0.32f;
 
         private void Awake()
         {
             rootRest = transform.localRotation;
+            identity = GetComponent<MakkahAutoNpcIdentity>();
             patrolOrigin = transform.localPosition;
             Transform[] parts = GetComponentsInChildren<Transform>(true);
             int legIndex = 0;
@@ -59,6 +63,26 @@ namespace PakistanStreetRacing
 
         public bool IsInteracting { get { return focus != null; } }
 
+        public void RefreshDuty()
+        {
+            if (dutyProp != null) Destroy(dutyProp.gameObject);
+            dutyProp = null;
+            if (identity == null) identity = GetComponent<MakkahAutoNpcIdentity>();
+            if (identity == null || identity.assignedDuty == "Counter & sales" || identity.assignedDuty == "LED / electrical fitter" || identity.assignedDuty == "Interior & exterior fitter") return;
+            GameObject prop = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            prop.name = "Duty Prop - " + identity.assignedDuty;
+            prop.transform.SetParent(transform, false);
+            prop.transform.localPosition = new Vector3(0.42f, 0.92f, -0.08f);
+            prop.transform.localScale = identity.assignedDuty == "Cleaning & display" ? new Vector3(0.07f, 0.9f, 0.07f) : new Vector3(0.32f, 0.42f, 0.06f);
+            Collider col = prop.GetComponent<Collider>();
+            if (col != null) Destroy(col);
+            Renderer renderer = prop.GetComponent<Renderer>();
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (renderer != null && shader != null) { Material mat = new Material(shader); mat.color = identity.assignedDuty == "Cleaning & display" ? new Color(0.75f, 0.72f, 0.62f) : new Color(0.16f, 0.22f, 0.28f); renderer.sharedMaterial = mat; }
+            dutyProp = prop.transform;
+        }
+
         public void SetInteractionFocus(Transform target)
         {
             focus = target;
@@ -67,6 +91,7 @@ namespace PakistanStreetRacing
         private void Update()
         {
             phase += Time.deltaTime;
+            dutyPhase += Time.deltaTime;
             bool moving = patrol && focus == null;
             if (moving)
             {
@@ -102,9 +127,11 @@ namespace PakistanStreetRacing
                 for (int i = 0; i < arms.Length; i++)
                 {
                     if (arms[i] == null) continue;
-                    float gesture = focus != null
-                        ? Mathf.Sin(phase * 3.8f + i * Mathf.PI) * 18f
-                        : Mathf.Sin(phase * 0.8f + i * Mathf.PI) * 2f;
+                    string duty = identity != null ? identity.assignedDuty : "Counter & sales";
+                    float task = duty == "Inventory & customer help" ? Mathf.Sin(dutyPhase * 2.2f + i) * 24f :
+                                 duty == "Cleaning & display" ? Mathf.Sin(dutyPhase * 4f + i * Mathf.PI) * 38f :
+                                 Mathf.Sin(dutyPhase * 1.5f + i) * 9f;
+                    float gesture = focus != null ? Mathf.Sin(phase * 3.8f + i * Mathf.PI) * 18f : task;
                     arms[i].localRotation = armRest[i] * Quaternion.Euler(gesture, 0f, i == 0 ? -8f : 8f);
                 }
                 for (int i = 0; i < legs.Length; i++)
