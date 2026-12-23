@@ -47,5 +47,14 @@ class PedestrianGenerationTests(unittest.TestCase):
         self.assertIn("ScanForward(out signal, out obstacleDistance, out obstacleSteering)", driver)
 
 
+    def test_city_pedestrian_and_crosswalk_builders_replace_previous_generated_roots(self):
+        pedestrian = read("Assets/Editor/PakistanPedestrianBuilder.cs")
+        crosswalk = read("Assets/Editor/PakistanCityCrosswalkBuilder.cs")
+        self.assertIn('GameObject.Find(rootName)', pedestrian)
+        self.assertIn("Object.DestroyImmediate(previous)", pedestrian)
+        self.assertIn('GameObject.Find(rootName)', crosswalk)
+        self.assertIn("Object.DestroyImmediate(previous)", crosswalk)
+
+
 if __name__ == "__main__":
     unittest.main()
