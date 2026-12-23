@@ -337,8 +337,9 @@ public static class PrototypeSceneBuilder
         RaceHUD raceHud = canvasObject.AddComponent<RaceHUD>();
         raceHud.Configure(race, timerText, statusText);
         Text positionText = CreateText(canvasObject.transform, "Race Position", "POSITION  1 / 3", new Vector2(0.5f, 1f), new Vector2(0f, -285f), new Vector2(300f, 42f), 20, TextAnchor.MiddleCenter);
+        Text overtakeText = CreateText(canvasObject.transform, "Race Position Change", string.Empty, new Vector2(0.5f, 1f), new Vector2(0f, -325f), new Vector2(420f, 38f), 18, TextAnchor.MiddleCenter);
         RacePositionHUD positionHud = canvasObject.AddComponent<RacePositionHUD>();
-        positionHud.Configure(race, car.transform, positionText);
+        positionHud.Configure(race, car.transform, positionText, overtakeText);
         Text dragText = CreateText(canvasObject.transform, "Drag Race Status", "APPROACH START LINE", new Vector2(0.5f, 0f), new Vector2(0f, 55f), new Vector2(520f, 45f), 20, TextAnchor.MiddleCenter);
         DragRaceHUD dragHud = canvasObject.AddComponent<DragRaceHUD>();
         dragHud.Configure(dragRace, dragText);
