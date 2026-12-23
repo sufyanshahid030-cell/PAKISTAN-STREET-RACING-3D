@@ -2403,3 +2403,39 @@ def test_ambient_traffic_skips_player_only_vehicle_systems_and_odometer_persiste
         "VehicleSuspensionController"
     ):
         assert "GetComponent<" + player_only + ">()" in controller
+
+
+def test_pedestrians_are_generated_along_both_sides_of_every_city_district_arterial():
+    builder = read("Assets/Editor/PakistanPedestrianBuilder.cs")
+    city_builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
+    assert "PakistanPedestrianBuilder.BuildCity(city);" in city_builder
+    assert "for (int i = 0; i < RoadOffsets.Length; i++)" in builder
+    assert 'BuildSidewalkRoute(root, "Vertical Road " + i + " East Sidewalk"' in builder
+    assert 'BuildSidewalkRoute(root, "Vertical Road " + i + " West Sidewalk"' in builder
+    assert 'BuildSidewalkRoute(root, "Horizontal Road " + i + " North Sidewalk"' in builder
+    assert 'BuildSidewalkRoute(root, "Horizontal Road " + i + " South Sidewalk"' in builder
+    assert "CreatePedestrian(parent, label + \" Pedestrian A\"" in builder
+    assert "CreatePedestrian(parent, label + \" Pedestrian B\"" in builder
+
+
+def test_every_city_junction_receives_batched_zebra_crossings():
+    builder = read("Assets/Editor/PakistanCityCrosswalkBuilder.cs")
+    city_builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
+    assert "PakistanCityCrosswalkBuilder.BuildCity(city);" in city_builder
+    assert "for (int x = 0; x < RoadOffsets.Length; x++)" in builder
+    assert "for (int z = 0; z < RoadOffsets.Length; z++)" in builder
+    assert "StripesPerCrossing = 6" in builder
+    assert "AddCrossing(vertices, triangles, true" in builder
+    assert "AddCrossing(vertices, triangles, false" in builder
+    assert "mesh.SetVertices(vertices);" in builder
+    assert "mesh.SetTriangles(triangles, 0);" in builder
+    assert "AddQuad(vertices, triangles" in builder
+
+
+def test_city_traffic_builder_creates_two_opposing_spawners_for_each_grid_cell():
+    builder = read("Assets/Editor/PakistanCityTrafficNetworkBuilder.cs")
+    assert "for (int x = 0; x < Offsets.Length - 1; x++)" in builder
+    assert "for (int z = 0; z < Offsets.Length - 1; z++)" in builder
+    assert 'CreateSpawner(root.transform, city, prefab, forwardRoute, "Forward", x, z);' in builder
+    assert 'CreateSpawner(root.transform, city, prefab, reverseOrder, "Reverse", x, z);' in builder
+    assert "loops += 2;" in builder
