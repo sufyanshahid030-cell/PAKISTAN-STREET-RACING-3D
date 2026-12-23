@@ -26,6 +26,8 @@ namespace PakistanStreetRacing
         private const string RatingKey = Prefix + "RatingTotal";
         private const string UpgradeKey = Prefix + "Upgrade";
         private const string DayKey = Prefix + "Day";
+        private const string PayrollDayKey = Prefix + "PayrollDay";
+        private const string PayrollPayableKey = Prefix + "PayrollPayable";
         private int businessCash;
         private int expenses;
         private int jobs;
@@ -34,6 +36,14 @@ namespace PakistanStreetRacing
         private int upgradeLevel;
         private int dailyJobs;
         private int dailyRevenue;
+        private int payrollPayable;
+        private string payrollDay = "";
+        private readonly string[] staffNames = { "Mahad", "Shop Worker", "Hamza", "Ahmar" };
+        private readonly string[] staffRoles = { "Counter & sales", "Inventory & customer help", "LED / electrical fitter", "Interior & exterior fitter" };
+        private readonly int[] staffWages = { 1800, 1500, 2200, 2200 };
+        private readonly bool[] staffOnDuty = { true, true, true, true };
+        private readonly string[] dutyChoices = { "Counter & sales", "Inventory & customer help", "LED / electrical fitter", "Interior & exterior fitter", "Cleaning & display" };
+        private Transform upgradeVisualRoot;
         private int selectedRestock;
         private bool playerNearby;
         private readonly HashSet<int> nearbyPlayerColliders = new HashSet<int>();
@@ -41,6 +51,8 @@ namespace PakistanStreetRacing
 
         public int BusinessCash { get { return businessCash; } }
         public int CompletedJobs { get { return jobs; } }
+        public int UpgradeLevel { get { return upgradeLevel; } }
+        public int AverageReview { get { return reviews == 0 ? 0 : Mathf.Clamp(Mathf.RoundToInt((float)ratingTotal / reviews), 1, 5); } }
 
         private void Awake()
         {
@@ -56,8 +68,12 @@ namespace PakistanStreetRacing
                 sold[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Sold" + i, 0));
             }
             ResetDailyIfNeeded();
+            payrollPayable = Mathf.Max(0, PlayerPrefs.GetInt(PayrollPayableKey, 0));
+            payrollDay = PlayerPrefs.GetString(PayrollDayKey, "");
+            ProcessPayroll();
             dailyJobs = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "DailyJobs", 0));
             dailyRevenue = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "DailyRevenue", 0));
+            for (int i = 0; i < staffNames.Length; i++) staffRoles[i] = PlayerPrefs.GetString(Prefix + "Duty" + i, staffRoles[i]);
         }
 
         private void ResetDailyIfNeeded()
@@ -71,6 +87,8 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(Prefix + "DailyRevenue", 0);
             PlayerPrefs.Save();
         }
+
+        private void Start() { ApplyUpgradeVisuals(); }
 
         private void OnTriggerEnter(Collider other)
         {
@@ -91,6 +109,85 @@ namespace PakistanStreetRacing
             return other.GetComponentInParent<PlayerVehicleExitController>() != null ||
                    other.GetComponentInParent<PlayerOnFootController>() != null ||
                    other.GetComponentInParent<ArcadeVehicleController>() != null;
+        }
+
+        public int CustomerReviewForPackage(int packageIndex)
+        {
+            int score = 3 + upgradeLevel;
+            if (packageIndex < 0 || packageIndex >= stock.Length || stock[packageIndex] <= 1) score--;
+            if (upgradeLevel >= 2) score++;
+            return Mathf.Clamp(score, 1, 5);
+        }
+
+        private void ProcessPayroll()
+        {
+            string today = DateTime.UtcNow.ToString("yyyyMMdd");
+            if (payrollDay == today) return;
+            DateTime previous;
+            int days = DateTime.TryParseExact(payrollDay, "yyyyMMdd", null, System.Globalization.DateTimeStyles.None, out previous)
+                ? Mathf.Clamp((DateTime.UtcNow.Date - previous.Date).Days, 1, 30) : 1;
+            int dailyWages = 0;
+            for (int i = 0; i < staffWages.Length; i++) if (staffOnDuty[i]) dailyWages += staffWages[i];
+            int due = dailyWages * days;
+            int paid = Mathf.Min(businessCash, due);
+            businessCash -= paid;
+            payrollPayable = Mathf.Min(2000000000, payrollPayable + due - paid);
+            expenses = Mathf.Min(2000000000, expenses + paid);
+            payrollDay = today;
+            PlayerPrefs.SetString(PayrollDayKey, payrollDay);
+            PlayerPrefs.SetInt(PayrollPayableKey, payrollPayable);
+            SaveAll();
+        }
+
+        private void SetStaffDuty(int index, int duty)
+        {
+            if (index < 0 || index >= staffNames.Length) return;
+            staffRoles[index] = dutyChoices[Mathf.Clamp(duty, 0, dutyChoices.Length - 1)];
+            PlayerPrefs.SetString(Prefix + "Duty" + index, staffRoles[index]);
+            PlayerPrefs.Save();
+        }
+
+        private void ApplyUpgradeVisuals()
+        {
+            if (upgradeVisualRoot != null) Destroy(upgradeVisualRoot.gameObject);
+            GameObject visuals = new GameObject("Makkah Auto Upgrade Visuals - Level " + upgradeLevel);
+            visuals.transform.SetParent(transform, false);
+            upgradeVisualRoot = visuals.transform;
+            if (upgradeLevel >= 1)
+            {
+                CreateUpgradePart(visuals.transform, "Premium LED fascia extension", new Vector3(0f, 7.75f, -10.25f), new Vector3(24f, 0.18f, 0.22f), new Color(0.1f, 0.85f, 1f));
+                CreateUpgradePart(visuals.transform, "Premium accessory display rack", new Vector3(-13f, 1.4f, 5f), new Vector3(2f, 2.8f, 5f), new Color(0.12f, 0.22f, 0.30f));
+            }
+            if (upgradeLevel >= 2)
+            {
+                CreateUpgradePart(visuals.transform, "Second fitting bay canopy", new Vector3(14f, 4.2f, 12f), new Vector3(10f, 0.3f, 8f), new Color(0.08f, 0.30f, 0.38f));
+                CreateUpgradePart(visuals.transform, "Second fitting bay floor marking", new Vector3(14f, 0.06f, 12f), new Vector3(9f, 0.08f, 7f), new Color(0.95f, 0.72f, 0.12f));
+            }
+            if (upgradeLevel >= 3)
+            {
+                CreateUpgradePart(visuals.transform, "Premium customer lounge", new Vector3(-14f, 1.2f, -1f), new Vector3(5f, 2.4f, 5f), new Color(0.12f, 0.16f, 0.22f));
+                CreateUpgradePart(visuals.transform, "Customer lounge LED sign", new Vector3(-14f, 2.7f, -3.55f), new Vector3(4f, 0.35f, 0.12f), new Color(0.1f, 0.8f, 1f));
+            }
+        }
+
+        private static void CreateUpgradePart(Transform parent, string label, Vector3 position, Vector3 scale, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = label;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = scale;
+            Collider collider = part.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            Renderer renderer = part.GetComponent<Renderer>();
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (renderer != null && shader != null)
+            {
+                Material material = new Material(shader);
+                material.color = color;
+                renderer.sharedMaterial = material;
+            }
         }
 
         public bool CanFulfilPackage(int packageIndex)
@@ -134,6 +231,7 @@ namespace PakistanStreetRacing
             expenses = Mathf.Min(2000000000, expenses + prices[upgradeLevel]);
             upgradeLevel++;
             SaveAll();
+            ApplyUpgradeVisuals();
         }
 
         private void SaveAll()
@@ -144,6 +242,8 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(ReviewsKey, reviews);
             PlayerPrefs.SetInt(RatingKey, ratingTotal);
             PlayerPrefs.SetInt(UpgradeKey, upgradeLevel);
+            PlayerPrefs.SetInt(PayrollPayableKey, payrollPayable);
+            PlayerPrefs.SetString(PayrollDayKey, payrollDay);
             PlayerPrefs.SetInt(Prefix + "DailyJobs", dailyJobs);
             PlayerPrefs.SetInt(Prefix + "DailyRevenue", dailyRevenue);
             for (int i = 0; i < stock.Length; i++)
@@ -171,6 +271,18 @@ namespace PakistanStreetRacing
             GUILayout.Label("Today's sales: Rs " + dailyRevenue.ToString("N0"));
             GUILayout.Label("Customer reviews: " + reviews + " | Average: " + (reviews == 0 ? "N/A" : ((float)ratingTotal / reviews).ToString("0.0") + "/5"));
             GUILayout.Label("Shop upgrade level: " + upgradeLevel + "/3");
+            GUILayout.Label("Staff payroll payable: Rs " + payrollPayable.ToString("N0"));
+            GUILayout.Space(6f);
+            GUILayout.Label("STAFF DUTIES / DAILY PAYROLL");
+            for (int i = 0; i < staffNames.Length; i++)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(staffNames[i] + " | Rs " + staffWages[i].ToString("N0") + "/day", GUILayout.Width(150f));
+                int current = Array.IndexOf(dutyChoices, staffRoles[i]);
+                int next = GUILayout.Toolbar(Mathf.Max(0, current), new[] { "Counter", "Stock", "Fitter", "Interior", "Clean" }, GUILayout.Width(width - 180f));
+                if (next != current) SetStaffDuty(i, next);
+                GUILayout.EndHorizontal();
+            }
             GUILayout.Space(8f);
             GUILayout.Label("INVENTORY / STOCK CONTROL");
             for (int i = 0; i < Items.Length; i++)
