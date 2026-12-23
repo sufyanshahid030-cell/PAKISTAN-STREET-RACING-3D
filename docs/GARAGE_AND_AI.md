@@ -95,3 +95,10 @@
 - Two procedural front wiper arms sweep continuously while enabled; manual ON/OFF and AUTO mode controls are available in the vehicle HUD.
 - AUTO mode follows the shared weather preset and activates during rain, then stops in clear or dense-fog presets.
 - Wiper blades are collider-free. This is a generic two-blade front-windscreen prototype; rear wipers, model-specific blade geometry, washer-fluid spray and audio are not implemented yet. Verify blade placement against each vehicle windshield and mobile HUD layout in Unity/Android.
+
+ 
+## Adjustable and folding side mirrors
+- Every drivable vehicle auto-adds a procedural left/right side-mirror assembly.
+- Both mirror housings animate between normal and folded positions; the driver can adjust horizontal and vertical mirror aim with bounded controls and reset the aim.
+- Mirror supports, housings and glass use collider-free procedural meshes; the controls are player-only.
+- This pass provides physical mirror housings and aim adjustment, not a live rendered rear-camera reflection or per-vehicle authored mirror geometry. Verify positioning, folding clearance and HUD placement in Unity/Android.
