@@ -31,6 +31,13 @@ class PakistanRegionalRouteBuilderTests(unittest.TestCase):
         self.assertIn("BuildDestinationSign(stop, centre - axis * 5f, side, label, i)", self.source)
         self.assertIn("Settlement Label - ", self.source)
 
+    def test_route_stops_receive_dhaba_and_bus_stop_service_areas(self):
+        self.assertIn("BuildRoadsideServiceStop(stop, centre, side, axis, label, i)", self.source)
+        self.assertIn("DHABA Building", self.source)
+        self.assertIn("Bus Stop Waiting Pad", self.source)
+        self.assertIn("Bus Shelter Roof", self.source)
+        self.assertIn("Outdoor Bench", self.source)
+
     def test_road_signs_face_approaching_traffic(self):
         self.assertIn("Quaternion.LookRotation(-roadAxis, Vector3.up)", self.source)
         self.assertIn("label.transform.rotation = facing", self.source)
