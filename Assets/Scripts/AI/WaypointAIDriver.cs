@@ -534,8 +534,17 @@ namespace PakistanStreetRacing
             return Mathf.Clamp(raceDifficultyMultiplier * catchUpMultiplier, 0.75f, 1.35f);
         }
 
+        private void OnDisable()
+        {
+            junctionAllowed = true;
+            if (vehicle != null) vehicle.ClearInputs();
+            stuckTimer = 0f;
+            reverseRecoveryTimer = 0f;
+        }
+
         public void Configure(Transform[] route, bool shouldLoop = true)
         {
+            junctionAllowed = true;
             waypoints = route;
             loopPath = shouldLoop;
             spawnPosition = transform.position;
