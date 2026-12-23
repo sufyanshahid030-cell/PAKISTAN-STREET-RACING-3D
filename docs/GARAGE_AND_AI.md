@@ -489,3 +489,5 @@
 - The Android picker copies user-selected files into app-private external storage. Actual supported codecs and performance still depend on the Android device's media decoders.
 
 - Sales staff now physically walk from their current shop position to a customer during a counter conversation, stop at a respectful interaction distance, face the customer, and return to their saved station after the conversation. This uses lightweight transform movement, not NavMesh pathfinding.
+
+- Customer conversations hold a priority focus lock on their assigned staff member so the shop's player-proximity attention system cannot pull the employee away mid-dialogue. Off-shift staff are excluded from direct player interactions.
