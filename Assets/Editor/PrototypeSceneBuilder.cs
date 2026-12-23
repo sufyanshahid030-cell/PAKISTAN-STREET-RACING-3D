@@ -73,12 +73,12 @@ public static class PrototypeSceneBuilder
         GameObject raceObject = new GameObject("Race Session");
         RaceSessionManager race = raceObject.AddComponent<RaceSessionManager>();
         race.Configure(3, car.transform, 1);
-        raceObject.AddComponent<RaceStartFinishPresentation>().Configure(race, car.transform, startLights);
         CreateRaceGate("Checkpoint 1", 0, new Vector3(0f, 1.5f, 8f), race);
         CreateRaceGate("Checkpoint 2", 1, new Vector3(0f, 1.5f, 27f), race);
         CreateRaceGate("Finish Line", 2, new Vector3(0f, 1.5f, 45f), race);
         Light[] startLights = CreateRaceStartGantry();
         CreateRaceFinishArch();
+        raceObject.AddComponent<RaceStartFinishPresentation>().Configure(race, car.transform, startLights);
 
         race.RegisterCompetitor(CreateAIOpponent("AI Rival 1", new Vector3(-5f, 0.65f, -8f), new Color(0.72f, 0.12f, 0.08f), -5f));
         race.RegisterCompetitor(CreateAIOpponent("AI Rival 2", new Vector3(5f, 0.65f, -8f), new Color(0.82f, 0.62f, 0.08f), 5f));
