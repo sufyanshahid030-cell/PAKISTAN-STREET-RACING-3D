@@ -900,3 +900,8 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 - Added customer-facing shop-worker parts information and Hamza/Ahmar role/status dialogue controls.
 - Bargaining now recalculates the displayed offer immediately after each negotiation action, avoiding a one-frame stale quote message.
 - Equipment and dialogue are source-level procedural content; Unity rendering, collision, mobile layout and gameplay still require editor/device validation.
+
+
+### Makkah Auto trigger reliability
+- The shop tracks each entering player/vehicle collider independently. The customer panel and nearby vehicle reference remain active until the last tracked actor collider exits, avoiding premature UI closure on multi-collider vehicles.
+- The player wallet reference is cleared when the final tracked collider leaves the shop zone.
