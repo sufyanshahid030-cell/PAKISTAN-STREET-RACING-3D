@@ -54,8 +54,9 @@ namespace PakistanStreetRacing
             if (found == null) return;
             actor = found;
             ArcadeVehicleController vehicleController = other.GetComponentInParent<ArcadeVehicleController>();
+            PlayerVehicleExitController exitController = other.GetComponentInParent<PlayerVehicleExitController>();
             if (vehicleController != null) serviceVehicle = vehicleController.transform;
-            else if (serviceVehicle == null) serviceVehicle = found;
+            else if (exitController != null) serviceVehicle = exitController.transform;
             actorColliderIds.Add(other.GetInstanceID());
             progression = other.GetComponentInParent<PlayerProgression>();
             if (progression == null && other.attachedRigidbody != null)
