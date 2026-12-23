@@ -87,6 +87,12 @@ public static class PakistanPedestrianBuilder
         float startProgress = index % 2 == 0 ? 0.05f : 0.95f;
         CreatePedestrian(parent, label + " Walker", route, startProgress,
             index % 2 == 0 ? 1 : -1, style);
+        string group = parent.name.Replace(" Sidewalk Pedestrians", "") + "-junction-" +
+            label.Substring(label.LastIndexOf("Junction ") + 9).Split(' ')[0];
+        string approach = label.Contains("Vertical Crossing") ? "Northbound" : "Eastbound";
+        TrafficSignalController signal = TrafficSignalController.FindApproach(group, approach);
+        PedestrianWalker walker = parent.Find(label + " Walker").GetComponent<PedestrianWalker>();
+        if (walker != null) walker.SetCrossingSignal(signal);
     }
 
     private static void BuildSidewalkRoute(Transform parent, string label, Vector3 start, Vector3 end, int style)
