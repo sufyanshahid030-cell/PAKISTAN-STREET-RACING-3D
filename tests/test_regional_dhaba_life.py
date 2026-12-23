@@ -66,6 +66,7 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn("WalkTo(tables[order.tableIndex])", self.worker)
         self.assertIn("WalkTo(counterPosition)", self.worker)
         self.assertIn("ServeAtTable(order.meal)", self.worker)
+        self.assertIn("PrepareOrder(order.meal)", self.worker)
         self.assertIn("Serving Tray", self.builder)
         self.assertIn('servingTray.name = "Serving Tray"', self.builder)
         self.assertIn("RegionalDhabaWorkerAnimation", self.builder)
