@@ -293,3 +293,9 @@
 - Race result screen lists up to eight entrants ordered by live race rank, including final time for finishers and lap/checkpoint progress for unfinished rivals.
 - Position HUD detects rank changes and briefly announces an overtake or lost position.
 - Standings use registered race entrants only; ambient traffic is not included. Verify text fit and sorting in Unity with different entrant counts.
+
+
+## Race grid, countdown and finish presentation
+- The prototype race now holds the player vehicle at its configured grid transform throughout the countdown, clears throttle/steering input, and zeroes rigidbody velocity before releasing the grid at GO.
+- A race presentation component displays a large 3-2-1-GO overlay, plays procedural countdown tones and a finish sting, and emits a short celebratory particle burst when the player finishes.
+- The system uses generated audio/particles rather than licensed sound or art. Verify mobile UI safe areas, physics release, audio mixing, and particle performance in Unity on device.
