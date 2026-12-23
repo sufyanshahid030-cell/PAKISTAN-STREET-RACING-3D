@@ -9,6 +9,7 @@ class CityVisualDetailTests(unittest.TestCase):
     def setUpClass(cls):
         cls.source = (ROOT / "Assets/Editor/PakistanCityVisualDetailBuilder.cs").read_text(encoding="utf-8")
         cls.city_builder = (ROOT / "Assets/Editor/PakistanCityWorldBuilder.cs").read_text(encoding="utf-8")
+        cls.makkah_builder = (ROOT / "Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs").read_text(encoding="utf-8")
 
     def test_facade_detail_uses_four_sides_and_shared_materials(self):
         self.assertIn("Rear Facade Window", self.source)
@@ -78,6 +79,19 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("District Sign Text", self.source)
         self.assertIn("TextAnchor.MiddleCenter", self.source)
         self.assertIn("PSR Wayfinding Sign Board", self.source)
+
+
+    def test_makkah_auto_is_part_of_sahiwal_city_generation(self):
+        self.assertIn('if (city.id == "sahiwal") PakistanMakkahAutoDecorationBuilder.BuildSahiwal();', self.city_builder)
+
+    def test_makkah_auto_has_railway_road_forecourt_and_customer_parking(self):
+        self.assertIn("BuildExteriorPresentation(root.transform);", self.makkah_builder)
+        self.assertIn("Railway Road shopfront forecourt asphalt", self.makkah_builder)
+        self.assertIn("Customer entrance canopy", self.makkah_builder)
+        self.assertIn("Customer parking bay divider", self.makkah_builder)
+        self.assertIn("Customer parking wheel stop", self.makkah_builder)
+        self.assertIn("MAKKAH AUTO roadside pylon sign", self.makkah_builder)
+        self.assertIn("Showroom exterior light pole", self.makkah_builder)
 
     def test_all_city_scenes_run_the_visual_detail_pass(self):
         self.assertIn("PakistanCityVisualDetailBuilder.BuildCity(city);", self.city_builder)
