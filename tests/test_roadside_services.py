@@ -2836,3 +2836,18 @@ def test_player_luxury_home_has_furnished_ground_and_upper_floor_rooms():
     assert "EXPLORE HOUSE ROOMS" in runtime
     assert "HOUSE DIRECTORY" in runtime
     assert "private bool roomMenuOpen" in runtime
+
+
+def test_player_home_has_walkable_stairwell_door_gaps_and_physical_colliders():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    assert "BuildStaircase(root, plot)" in builder
+    assert "Grand Stair Tread" in builder
+    assert "Stair Upper Landing" in builder
+    assert "Upper Floor Front Landing Slab" in builder
+    assert "Upper Floor Rear Slab" in builder
+    assert "Interior Partition A Front" in builder
+    assert "Interior Partition A Rear" in builder
+    assert "Interior Partition B Front" in builder
+    assert "Interior Partition B Rear" in builder
+    assert "Keep primitive colliders" in builder
+    assert "Object.DestroyImmediate(collider)" not in builder
