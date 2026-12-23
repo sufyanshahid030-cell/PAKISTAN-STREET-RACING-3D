@@ -94,10 +94,6 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn("Dhaba Counter Worker", self.builder)
         self.assertIn("AddComponent<RegionalVendorIdleAnimation>()", self.builder)
 
-
-if __name__ == "__main__":
-    unittest.main()
-
     def test_player_orders_are_queued_for_waiter_and_delivered_at_their_table(self):
         self.assertIn("waiter.EnqueueOrder(this, tableIndex, meal)", self.table_service)
         self.assertIn("BindWaiter(RegionalDhabaWorkerAnimation worker, int index)", self.table_service)
@@ -107,3 +103,7 @@ if __name__ == "__main__":
         self.assertIn("WalkTo(counterPosition)", self.worker)
         self.assertIn("tableService.BindWaiter(workerRoutine, tableIndex)", self.builder)
         self.assertIn("CancelWaiterDelivery()", self.table_service)
+
+
+if __name__ == "__main__":
+    unittest.main()
