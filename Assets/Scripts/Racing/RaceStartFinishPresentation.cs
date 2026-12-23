@@ -13,6 +13,7 @@ namespace PakistanStreetRacing
         private AudioClip goClip;
         private AudioClip finishClip;
         private ParticleSystem celebration;
+        private VehicleEngineAudio playerEngineAudio;
         private Light[] startLights;
         private int lastCountdownNumber = -1;
         private bool goPlayed;
@@ -24,6 +25,7 @@ namespace PakistanStreetRacing
         {
             race = session;
             player = playerRoot;
+            playerEngineAudio = playerRoot != null ? playerRoot.GetComponent<VehicleEngineAudio>() : null;
             startLights = lights;
             EnsureEffects();
         }
@@ -97,6 +99,7 @@ namespace PakistanStreetRacing
         {
             if (race == null) return;
             UpdateStartLights();
+            if (playerEngineAudio != null) playerEngineAudio.SetRaceLaunchRev(!race.HasStarted && !race.IsFinished && race.CountdownRemaining > 0f);
             if (!race.HasStarted && !race.IsFinished)
             {
                 int number = Mathf.CeilToInt(race.CountdownRemaining);
@@ -155,6 +158,7 @@ namespace PakistanStreetRacing
 
         private void OnDestroy()
         {
+            if (playerEngineAudio != null) playerEngineAudio.SetRaceLaunchRev(false);
             if (countdownClip != null) Destroy(countdownClip);
             if (goClip != null) Destroy(goClip);
             if (finishClip != null) Destroy(finishClip);
