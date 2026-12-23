@@ -15,6 +15,7 @@ namespace PakistanStreetRacing
         private const string CompletedKey = "PSR_MakkahWorkshop_Completed";
         private PlayerProgression progression;
         private Transform actor;
+        private Transform serviceVehicle;
         private bool nearby;
         private bool active;
         private int selectedService;
@@ -52,6 +53,9 @@ namespace PakistanStreetRacing
             Transform found = FindActor(other);
             if (found == null) return;
             actor = found;
+            ArcadeVehicleController vehicleController = other.GetComponentInParent<ArcadeVehicleController>();
+            if (vehicleController != null) serviceVehicle = vehicleController.transform;
+            else if (serviceVehicle == null) serviceVehicle = found;
             actorColliderIds.Add(other.GetInstanceID());
             progression = other.GetComponentInParent<PlayerProgression>();
             if (progression == null && other.attachedRigidbody != null)
@@ -70,6 +74,7 @@ namespace PakistanStreetRacing
                 {
                     nearby = false;
                     actor = null;
+                    serviceVehicle = null;
                     progression = null;
                 }
             }
@@ -142,6 +147,12 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt("PSR_MakkahWorkshop_Selected", selectedService);
             PlayerPrefs.SetString(FinishKey, DateTime.UtcNow.AddSeconds(remaining).Ticks.ToString());
             PlayerPrefs.Save();
+            if (serviceVehicle != null)
+            {
+                MakkahAutoWorkshopEffects effects = serviceVehicle.GetComponent<MakkahAutoWorkshopEffects>();
+                if (effects == null) effects = serviceVehicle.gameObject.AddComponent<MakkahAutoWorkshopEffects>();
+                effects.Begin(selectedService, remaining);
+            }
             status = "Payment received. Workshop service shuru ho gayi.";
         }
 
