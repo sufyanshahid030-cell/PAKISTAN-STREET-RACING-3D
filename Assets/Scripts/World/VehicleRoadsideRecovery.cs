@@ -122,6 +122,10 @@ namespace PakistanStreetRacing
             }
             else transform.SetPositionAndRotation(destination, rotation);
             recoveryCompleted = true;
+            VehicleRecoveryPoint recoveryPoint = safeRecoveryPoint.GetComponent<VehicleRecoveryPoint>();
+            TowTruckWinchController winch = recoveryPoint != null
+                ? recoveryPoint.GetComponentInChildren<TowTruckWinchController>(true) : null;
+            if (winch != null) winch.BeginLoadingSequence(transform);
             return true;
         }
     }
