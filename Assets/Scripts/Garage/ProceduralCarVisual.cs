@@ -142,7 +142,9 @@ namespace PakistanStreetRacing
                 dashboardGaugeReadout.text = "RPM " + BuildGaugeBar(rpm01, 10) +
                     "  FUEL " + BuildGaugeBar(fuel / 100f, 5) + "\n" +
                     "BATT " + BuildGaugeBar(battery / 100f, 5) +
-                    "  TEMP " + BuildGaugeBar(Mathf.InverseLerp(50f, 125f, temperature), 5);
+                    "  TEMP " + BuildGaugeBar(Mathf.InverseLerp(50f, 125f, temperature), 5) + "\n" +
+                    "ODO " + (drivingVehicle.OdometerKm * 1000f).ToString("000000") + " km" +
+                    "  TRIP " + (drivingVehicle.TripDistanceKm * 1000f).ToString("0.0") + " m";
                 dashboardGaugeReadout.color = !string.IsNullOrEmpty(warning)
                     ? new Color(1f, 0.34f, 0.12f)
                     : rpm01 > 0.92f ? new Color(1f, 0.72f, 0.12f)
