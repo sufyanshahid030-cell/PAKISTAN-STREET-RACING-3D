@@ -223,7 +223,7 @@ namespace PakistanStreetRacing
 
         public bool RecordCustomerSale(int packageIndex, int saleAmount, int starRating)
         {
-            if (!CanFulfilPackage(packageIndex) || saleAmount <= 0) return false;
+            if (packageIndex < 0 || packageIndex >= stock.Length || saleAmount <= 0) return false;
             int cost = Wholesale[packageIndex];
             sold[packageIndex]++;
             businessCash = Mathf.Min(2000000000, businessCash + saleAmount);
