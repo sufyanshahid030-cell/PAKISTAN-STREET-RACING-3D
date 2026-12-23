@@ -37,6 +37,7 @@ namespace PakistanStreetRacing
         public float SpeedKph => body == null ? 0f : Vector3.ProjectOnPlane(body.velocity, Vector3.up).magnitude * 3.6f;
         public float EngineLoad01 => Mathf.Clamp01(Mathf.Abs(throttleInput));
         public float ThrottleInput => throttleInput;
+        public float SteeringInput => steerInput;
         public float BrakeInput => brakeInput;
         public float NormalizedSpeed => Mathf.Clamp01(SpeedKph / Mathf.Max(1f, maxSpeedKph));
         public float MaxSpeedKph => SafeRange(maxSpeedKph, 220f, 80f, 500f);
