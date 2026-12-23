@@ -207,3 +207,10 @@
 - If the winch is missing or already busy, the request fails without charging the player.
 - Winch shutdown restores the vehicle Rigidbody kinematic state and vehicle-controller enabled state, preventing a frozen player car after scene unload or component shutdown.
 - Current limitation remains: recovery relocates the disabled vehicle to the nearest authored safe bay before the local winch animation. The tow truck does not yet drive to the breakdown over the road graph; this is not represented as a completed road-dispatch feature.
+
+
+### Connected-road tow route planning foundation
+- Added a reusable shortest-path planner that consumes the same scene-authored AmbulanceRoadLink graph used by emergency response.
+- It validates graph size, requires both endpoints to snap within 45 metres of authored road nodes, and computes a shortest connected path using graph edge lengths.
+- Disconnected or missing road networks return unavailable; no straight-line shortcut or fabricated route is used.
+- This is the route-planning foundation only. The tow truck is not yet dispatched/moved along this path; runtime truck movement, traffic/signal compliance and pickup/return integration remain pending.
