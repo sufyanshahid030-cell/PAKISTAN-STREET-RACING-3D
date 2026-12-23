@@ -33,6 +33,7 @@ namespace PakistanStreetRacing
         {
             if (!armed || other == null) return;
             if (other.transform.root == transform.root) return;
+            if (other.GetComponentInParent<PakistanHomeSecurityGuard>() != null) return;
             if (other.GetComponentInParent<PlayerVehicleExitController>() != null ||
                 other.GetComponentInParent<PlayerOnFootController>() != null ||
                 other.GetComponentInParent<ArcadeVehicleController>() != null) return;
