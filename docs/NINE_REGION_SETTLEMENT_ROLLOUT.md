@@ -968,3 +968,10 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 - Each customer has a package request and starting quote; the player can accept the discussion, negotiate down in Rs 500 steps, accept the order, wait for a timed fitting state, and confirm delivery.
 - Delivery increments a locally persisted customer-job count and reputation score. This prototype does not pay cash, debit player money, or install decoration onto the static display cars; customer quotes are gameplay dialogue values only, not actual shop income.
 - Customer state and fitting timer are session-only; reputation and completed job count persist locally. Full save/restore of in-progress customer orders, actual customer-car decoration, audio/voice dialogue, and Unity runtime validation remain future work.
+
+
+### Makkah Auto customer order persistence and decoration pass
+- Customer order state, selected package, negotiated quote and UTC fitting deadline are now stored per customer in PlayerPrefs and restored when the scene reloads. Expired saved fitting timers restore directly to READY FOR DELIVERY; malformed timer values safely return the order to negotiation.
+- Accepted jobs add visible package-specific greybox decoration parts to the corresponding static customer display car. These are visual prototypes, not production vehicle meshes.
+- Delivery records local customer-service revenue, completed job count and reputation. This revenue is a separate Makkah Auto business statistic; it is not credited to the player's wallet/economy.
+- Unity compile, Play Mode, visual placement and Android performance still require validation.
