@@ -84,6 +84,8 @@ namespace PakistanStreetRacing
 
         private void OnGUI()
         {
+            // AI traffic also has this controller; only the player vehicle should draw controls.
+            if (GetComponent<PlayerVehicleExitController>() == null) return;
             float width = 132f;
             float x = 18f;
             float y = Screen.height - 176f;
