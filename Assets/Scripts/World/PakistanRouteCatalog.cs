@@ -233,6 +233,8 @@ namespace PakistanStreetRacing
                     if (string.IsNullOrWhiteSpace(route.stops[s].name))
                         errors.Add("Route " + route.id + " has a blank stop at index " + s + ".");
             }
+            if (!HasOnlyKnownCityEndpoints())
+                errors.Add("One or more routes reference a city missing from PakistanCityCatalog.");
             return errors.ToArray();
         }
 
@@ -270,6 +272,35 @@ namespace PakistanStreetRacing
                     string.Equals(Routes[i].toCityId, cityId, StringComparison.OrdinalIgnoreCase))
                     matches.Add(CloneRoute(Routes[i]));
             return matches.ToArray();
+        }
+
+        /// <summary>Returns unique directly connected destination city IDs.</summary>
+        public static string[] ConnectedCityIds(string cityId)
+        {
+            if (string.IsNullOrWhiteSpace(cityId)) return Array.Empty<string>();
+            var connected = new System.Collections.Generic.List<string>();
+            var seen = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < Routes.Length; i++)
+            {
+                string candidate = null;
+                if (string.Equals(Routes[i].fromCityId, cityId, StringComparison.OrdinalIgnoreCase))
+                    candidate = Routes[i].toCityId;
+                else if (string.Equals(Routes[i].toCityId, cityId, StringComparison.OrdinalIgnoreCase))
+                    candidate = Routes[i].fromCityId;
+                if (!string.IsNullOrWhiteSpace(candidate) && seen.Add(candidate))
+                    connected.Add(candidate);
+            }
+            return connected.ToArray();
+        }
+
+        /// <summary>Checks route endpoints against the nine-city hub catalog.</summary>
+        public static bool HasOnlyKnownCityEndpoints()
+        {
+            for (int i = 0; i < Routes.Length; i++)
+                if (PakistanCityCatalog.IndexOf(Routes[i].fromCityId) < 0 ||
+                    PakistanCityCatalog.IndexOf(Routes[i].toCityId) < 0)
+                    return false;
+            return true;
         }
     }
 }
