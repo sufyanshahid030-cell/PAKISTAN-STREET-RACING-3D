@@ -29,11 +29,14 @@ namespace PakistanStreetRacing
             if (championship == null || race == null || awaitingResult || race.IsRunning || !race.CareerRewardsEnabled)
                 return;
             if (championship.IsComplete) championship.BeginSeries();
+            if (!championship.CanAffordEntry || championship.EventEntryFee > 0 && !GetProgression().TrySpendCash(championship.EventEntryFee)) return;
             awaitingResult = true;
             race.SetCareerRewardsEnabled(false);
             race.ResetRace();
             race.SetResultLabel("CHAMPIONSHIP EVENT " + (championship.CurrentEvent + 1));
         }
+
+        private PlayerProgression GetProgression() => championship != null ? GetComponent<PlayerProgression>() : null;
 
         private void Update()
         {
@@ -52,7 +55,7 @@ namespace PakistanStreetRacing
             if (championship == null) return;
             if (statusText != null)
                 statusText.text = "CHAMPIONSHIP | " + championship.Status +
-                    " | BEST " + championship.BestSeriesPoints + " PTS | " + championship.StandingsSummary;
+                    " | ENTRY Rs " + championship.EventEntryFee.ToString("N0") + " | BEST " + championship.BestSeriesPoints + " PTS | " + championship.StandingsSummary;
             if (startButton != null)
             {
                 Text label = startButton.GetComponentInChildren<Text>();
@@ -61,7 +64,7 @@ namespace PakistanStreetRacing
                         championship.IsComplete ? "RESTART CHAMPIONSHIP" :
                         "START EVENT " + (championship.CurrentEvent + 1);
                 startButton.interactable = !awaitingResult &&
-                    (race == null || (!race.IsRunning && race.CareerRewardsEnabled));
+                    championship.CanAffordEntry && (race == null || (!race.IsRunning && race.CareerRewardsEnabled));
             }
         }
 
