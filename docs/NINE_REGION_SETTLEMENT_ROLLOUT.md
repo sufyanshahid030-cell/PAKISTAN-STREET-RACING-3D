@@ -867,3 +867,5 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Traffic spawn clearance now checks active AI vehicles even though pooled cars are parented under the spawner object; previously the parent-child filter could skip those cars and allow overlapping spawn positions.
 - The 24-collider `OverlapSphereNonAlloc` buffer now fails closed when saturated, because the truncated result cannot prove a spawn slot is clear.
 - Automated source tests cover parented active-car detection and saturated-buffer rejection. Scene density, actual overlap geometry and Android performance still need Unity Play Mode profiling.
+
+- Side-lane and forward-diagonal merge corridor scans also fail closed on a saturated 12-hit buffer by reporting zero clearance; the AI will not merge into an incompletely classified lane. No `SphereCastAll` fallback remains in these AI traffic scans.
