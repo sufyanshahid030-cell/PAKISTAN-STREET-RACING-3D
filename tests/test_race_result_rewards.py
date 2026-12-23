@@ -57,3 +57,13 @@ def test_race_start_finish_presentation_is_connected_to_prototype_scene():
     assert "RaceStartFinishPresentation>().Configure(race, car.transform)" in builder
     for token in ("CountdownRemaining", "HasStarted", "IsFinished", "AudioSource", "Emit(96)", "RACE FINISHED"):
         assert token in presentation
+
+def test_prototype_race_has_physical_start_lights_and_checkered_finish_arch():
+    builder = read("Assets/Editor/PrototypeSceneBuilder.cs")
+    presentation = read("Assets/Scripts/Racing/RaceStartFinishPresentation.cs")
+    assert "CreateRaceStartGantry()" in builder
+    assert "CreateRaceFinishArch()" in builder
+    assert "Finish Check Tile " in builder
+    assert "Start Light Red" in builder and "Start Light Amber" in builder and "Start Light Green" in builder
+    assert "UpdateStartLights()" in presentation
+    assert "startLights[i].enabled = i == active" in presentation
