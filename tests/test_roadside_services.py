@@ -2671,3 +2671,14 @@ def test_makkah_auto_fitting_bay_has_visible_parking_boundaries_and_wheel_stops(
                  "Fitting bay entrance line", "Fitting bay rear line",
                  "Left wheel stop", "Right wheel stop", "PARK CAR HERE bay sign"):
         assert prop in builder
+
+
+def test_makkah_auto_uses_user_confirmed_owner_and_son_names():
+    builder = read("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert "Owner - Mirza Maqsood (Dari wale uncle)" in builder
+    assert "Owner ka beta - Mahad" in builder
+    assert "MIRZA MAQSOOD SE RATE KARO" in shop
+    assert "MAHAD SE RATE KARO" in shop
+    assert 'ApplyNegotiation("Mirza Maqsood")' in shop
+    assert 'ApplyNegotiation("Mahad")' in shop
