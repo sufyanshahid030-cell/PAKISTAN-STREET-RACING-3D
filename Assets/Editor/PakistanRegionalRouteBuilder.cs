@@ -402,6 +402,13 @@ public static class PakistanRegionalRouteBuilder
         for (int table = 0; table < 3; table++)
         {
             Vector3 dining = forecourt - side * 4.8f + roadAxis * ((table - 1) * 3.5f);
+            GameObject tableServiceZone = new GameObject(prefix + "Table Service Zone " + table);
+            tableServiceZone.transform.position = dining + Vector3.up * 1.15f;
+            BoxCollider tableServiceTrigger = tableServiceZone.AddComponent<BoxCollider>();
+            tableServiceTrigger.isTrigger = true;
+            tableServiceTrigger.size = new Vector3(3.2f, 2.6f, 2.8f);
+            RegionalDhabaTableService tableService = tableServiceZone.AddComponent<RegionalDhabaTableService>();
+            tableService.Configure(stop.name + " Dhaba Table " + (table + 1), 120, 350);
             CreateCube(prefix + "Dining Table " + table, dining + Vector3.up * 0.92f,
                 new Vector3(2.0f, 0.14f, 1.35f), new Color(0.36f, 0.23f, 0.14f), false);
             CreateCube(prefix + "Table Serving Mat " + table, dining + Vector3.up * 1.01f,
