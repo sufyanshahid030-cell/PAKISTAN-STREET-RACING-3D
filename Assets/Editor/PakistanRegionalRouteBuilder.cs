@@ -55,7 +55,7 @@ public static class PakistanRegionalRouteBuilder
             Vector3 centre = axis * distance;
             if (i < route.stops.Length - 1)
                 BuildRoadsideSettlement(stop, centre, side, label, i);
-            BuildDestinationSign(stop, centre - axis * 5f, side, label, i);
+            BuildDestinationSign(stop, centre - axis * 5f, side, axis, label, i);
         }
 
         GameObject marker = new GameObject(label + " ROUTE GREYBOX - NOT SURVEYED");
@@ -86,15 +86,18 @@ public static class PakistanRegionalRouteBuilder
         text.color = new Color(0.16f, 0.13f, 0.09f);
     }
 
-    private static void BuildDestinationSign(PakistanRouteStop stop, Vector3 position, Vector3 side, string route, int index)
+    private static void BuildDestinationSign(PakistanRouteStop stop, Vector3 position, Vector3 side, Vector3 roadAxis, string route, int index)
     {
         Vector3 signPosition = position + side * 9f + Vector3.up * 3.2f;
         CreateCube(route + " Sign Post " + index, signPosition + Vector3.down * 1.4f,
             new Vector3(0.18f, 2.8f, 0.18f), new Color(0.36f, 0.37f, 0.34f), false);
-        CreateCube(route + " Sign Panel " + index, signPosition,
+        GameObject panel = CreateCube(route + " Sign Panel " + index, signPosition,
             new Vector3(4.8f, 1.1f, 0.18f), SignFace, false);
+        Quaternion facing = Quaternion.LookRotation(-roadAxis, Vector3.up);
+        panel.transform.rotation = facing;
         GameObject label = new GameObject(route + " Road Sign Text " + stop.name);
-        label.transform.position = signPosition + Vector3.forward * 0.12f;
+        label.transform.position = signPosition + (-roadAxis) * 0.12f;
+        label.transform.rotation = facing;
         TextMesh text = label.AddComponent<TextMesh>();
         text.text = stop.name;
         text.fontSize = 54;
@@ -104,7 +107,7 @@ public static class PakistanRegionalRouteBuilder
         text.color = SignText;
     }
 
-    private static void CreateCube(string name, Vector3 position, Vector3 scale, Color color, bool collider)
+    private static GameObject CreateCube(string name, Vector3 position, Vector3 scale, Color color, bool collider)
     {
         GameObject item = GameObject.CreatePrimitive(PrimitiveType.Cube);
         item.name = name;
@@ -128,6 +131,7 @@ public static class PakistanRegionalRouteBuilder
             if (c != null) Object.DestroyImmediate(c);
         }
         GameObjectUtility.SetStaticEditorFlags(item, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+        return item;
     }
 }
 
