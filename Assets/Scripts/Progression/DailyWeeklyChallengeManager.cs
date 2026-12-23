@@ -37,6 +37,7 @@ namespace PakistanStreetRacing
             public int currentWinStreak;
             public int bestWinStreak;
             public string lastRaceUtc;
+            public List<string> achievements = new List<string>();
         }
 
         [Serializable]
@@ -133,6 +134,7 @@ namespace PakistanStreetRacing
                 catch { value = null; }
             }
             if (value == null) value = new Stats();
+            if (value.achievements == null) value.achievements = new List<string>();
             value.totalRaces = Mathf.Max(0, value.totalRaces);
             value.wins = Mathf.Clamp(value.wins, 0, value.totalRaces);
             value.podiums = Mathf.Clamp(value.podiums, value.wins, value.totalRaces);
@@ -201,6 +203,7 @@ namespace PakistanStreetRacing
             }
             SaveAll();
             UpdateLeaderboard(seconds);
+            EvaluateAchievements();
             TryClaimDaily("finish", daily.races >= 1, 200, 5);
             TryClaimDaily("podium", daily.podiums >= 2, 400, 10);
             TryClaimDaily("win", daily.wins >= 1, 600, 15);
@@ -208,6 +211,48 @@ namespace PakistanStreetRacing
             TryClaimWeekly("podiums", weekly.podiums >= 3, 1500, 30);
             TryClaimWeekly("wins", weekly.wins >= 3, 2000, 40);
             SaveAll();
+        }
+
+        private void EvaluateAchievements()
+        {
+            if (progression == null || stats == null) return;
+            TryUnlockAchievement("first_race", stats.totalRaces >= 1, 100, 3);
+            TryUnlockAchievement("first_win", stats.wins >= 1, 250, 5);
+            TryUnlockAchievement("podium_10", stats.podiums >= 10, 500, 10);
+            TryUnlockAchievement("races_25", stats.totalRaces >= 25, 750, 15);
+            TryUnlockAchievement("wins_10", stats.wins >= 10, 1000, 20);
+            TryUnlockAchievement("personal_best_90", stats.bestTime > 0f && stats.bestTime <= 90f, 1200, 25);
+        }
+
+        private void TryUnlockAchievement(string id, bool condition, int cash, int reputation)
+        {
+            if (!condition || stats.achievements.Contains(id)) return;
+            if (progression.TryAwardUniqueReward("achievement:" + id, cash, reputation))
+            {
+                stats.achievements.Add(id);
+                SaveAll();
+            }
+        }
+
+        private string GetProfileRank()
+        {
+            int score = stats.totalRaces + stats.wins * 3 + stats.podiums * 2;
+            int level = Mathf.Clamp(1 + score / 10, 1, 50);
+            if (level >= 40) return "LEGEND " + level;
+            if (level >= 25) return "ELITE " + level;
+            if (level >= 12) return "PRO " + level;
+            if (level >= 5) return "RISING " + level;
+            return "ROOKIE " + level;
+        }
+
+        private string GetTrophyRoomText()
+        {
+            string[] ids = { "first_race", "first_win", "podium_10", "races_25", "wins_10", "personal_best_90" };
+            string[] names = { "FIRST RACE", "FIRST WIN", "10 PODIUMS", "25 RACES", "10 WINS", "SUB-90 SECOND PB" };
+            System.Text.StringBuilder result = new System.Text.StringBuilder("TROPHY ROOM");
+            for (int i = 0; i < ids.Length; i++)
+                result.Append("\\n").Append(stats.achievements.Contains(ids[i]) ? "[GOLD] " : "[LOCKED] ").Append(names[i]);
+            return result.ToString();
         }
 
         private static int SafeAdd(int current, int amount)
