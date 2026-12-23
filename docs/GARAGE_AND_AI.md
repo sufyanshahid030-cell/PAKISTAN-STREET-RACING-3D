@@ -120,3 +120,10 @@
 
 - Follow-up cockpit gauge pass: live RPM, fuel and battery bar gauges now fill from the vehicle telemetry; high RPM and active warnings use distinct display colors. Left/right indicators and hazard telltales blink in sync on the dashboard.
 - Corrected a stale wiper regression assertion: the implementation uses an explicit zero-angle branch when wipers are off, so the test now checks that actual behavior instead of an outdated conditional expression.
+
+
+## Engine temperature gauge and warning telltales
+- The instrument cluster now reads the live engine temperature, coolant condition and oil condition from the vehicle maintenance controller.
+- Temperature is shown numerically in Celsius and as a segmented gauge; near-limit temperature uses amber and overheating uses red.
+- Warning telltales cover overheating, low engine oil, low coolant, electrical faults and low fuel. The dashboard shows a normal-systems state when no warning is active.
+- This is a shared procedural TextMesh cluster. Actual readability, placement, warning timing and behavior during driving need Unity Play Mode and Android device verification.
