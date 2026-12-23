@@ -52,3 +52,23 @@ def test_invalid_race_times_and_positions_do_not_pollute_challenge_stats():
     manager = read("Assets/Scripts/Progression/DailyWeeklyChallengeManager.cs")
     assert 'position < 1 || position > 100 || !IsValidTime(seconds)' in manager
     assert 'seconds > 0f && seconds < 86400f' in manager
+
+
+def test_profile_rank_and_trophy_room_unlocks_are_persisted_and_rewarded_once():
+    manager = read("Assets/Scripts/Progression/DailyWeeklyChallengeManager.cs")
+    assert "public List<string> achievements = new List<string>()" in manager
+    assert "EvaluateAchievements();" in manager
+    assert 'TryUnlockAchievement("first_race", stats.totalRaces >= 1' in manager
+    assert 'TryUnlockAchievement("personal_best_90", stats.bestTime > 0f && stats.bestTime <= 90f' in manager
+    assert 'progression.TryAwardUniqueReward("achievement:" + id' in manager
+    assert 'stats.achievements.Add(id)' in manager
+    assert 'GetProfileRank()' in manager and 'GetTrophyRoomText()' in manager
+
+
+def test_unique_bonus_rewards_do_not_inflate_actual_race_win_count():
+    progression = read("Assets/Scripts/Progression/PlayerProgression.cs")
+    start = progression.index("public bool TryAwardUniqueReward")
+    end = progression.index("public void AwardDrift", start)
+    method = progression[start:end]
+    assert "Reputation = AddNonNegative(Reputation, reputationReward);" in method
+    assert "Wins = AddNonNegative(Wins, 1);" not in method
