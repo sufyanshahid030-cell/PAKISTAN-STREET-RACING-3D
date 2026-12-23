@@ -441,7 +441,8 @@ def test_city_scenes_generate_connected_ambulance_road_network_and_hospital_acce
     assert "public sealed class AmbulanceRoadNetwork" in network
     assert "network.Configure(links.ToArray())" in builder
     assert "FindObjectsOfType<AmbulanceRoadNetwork>()" in ambulance
-    assert "roadLinks = networks[i].Links" in ambulance
+    assert "roadLinks = network.Links" in ambulance
+    assert "network.ValidateGraph(out validation)" in ambulance
 
 
 def test_ambulance_uses_hospital_emergency_entrance_for_both_legs():
