@@ -961,3 +961,10 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 - Added a separate customer waiting forecourt outside the shop interaction trigger, with three fictional customer NPCs (Ali, Bilal and Usman), visible WAITING nameplates, three greybox customer vehicles (sedan, hatchback and SUV), and marked parking bays.
 - Customer display cars are static scenery and are not player-drivable, do not enter the player's fitting workflow, and do not create paid orders or rewards. A live customer-service queue, order negotiation, delivery and review gameplay are not implemented in this batch.
 - The models are procedural primitive greybox placeholders. Scene placement, visual quality and Android performance still require Unity editor/Play Mode validation.
+
+
+### Makkah Auto customer service gameplay prototype
+- Added proximity-based customer desk UI for the three forecourt customers. The player must approach a customer to see the order panel.
+- Each customer has a package request and starting quote; the player can accept the discussion, negotiate down in Rs 500 steps, accept the order, wait for a timed fitting state, and confirm delivery.
+- Delivery increments a locally persisted customer-job count and reputation score. This prototype does not pay cash, debit player money, or install decoration onto the static display cars; customer quotes are gameplay dialogue values only, not actual shop income.
+- Customer state and fitting timer are session-only; reputation and completed job count persist locally. Full save/restore of in-progress customer orders, actual customer-car decoration, audio/voice dialogue, and Unity runtime validation remain future work.
