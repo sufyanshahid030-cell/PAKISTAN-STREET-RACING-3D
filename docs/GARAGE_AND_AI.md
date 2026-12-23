@@ -328,3 +328,10 @@
 - Six locally persisted trophies cover first race, first win, ten podiums, 25 races, ten wins and a sub-90-second personal best. Each trophy grants a one-time in-game cash/reputation reward through unique claim IDs.
 - Bonus reward claims no longer increment the actual race-win counter; only race-result logic records wins. Trophy progress is tied to completed prototype races and local PlayerPrefs, not cloud accounts or online competition.
 - Trophy unlock persistence, reward idempotency and the longer mobile board layout still need Unity Play Mode and Android device validation.
+
+
+## Procedural car exterior detail pass
+- Procedural catalog cars now include mirror mounts and indicator lenses, front fender indicators, inner LED-style headlamp strips and rear reflectors.
+- Each wheel now has a ventilated brake-disc visual, sport/non-sport caliper finish and outward-facing alloy hub detail.
+- Added parts are visual-only and are created through the existing collider-stripping helper; they do not alter the vehicle physics colliders or handling.
+- These are improved procedural greybox visuals, not final authored photorealistic car assets. Review wheel alignment, transparency, lighting and mobile draw-call cost in Unity before release.
