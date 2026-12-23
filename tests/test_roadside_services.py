@@ -2587,3 +2587,11 @@ def test_makkah_auto_paid_fitting_job_survives_app_restart_without_losing_paymen
     assert "CompleteFitting();" in shop
     assert "PlayerPrefs.DeleteKey(PendingAmountKey)" in shop
     assert "PlayerPrefs.SetInt(InstalledKey(vehicleId, job), 1)" in shop
+
+
+def test_makkah_auto_restart_timer_rejects_corrupt_utc_ticks_safely():
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert "using System;" in shop
+    assert "finishTicks <= DateTime.MaxValue.Ticks" in shop
+    assert "Invalid pending fitting record safely reset." in shop
+    assert "PlayerPrefs.DeleteKey(PendingAmountKey);" in shop
