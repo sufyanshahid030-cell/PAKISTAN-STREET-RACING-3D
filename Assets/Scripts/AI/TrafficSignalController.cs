@@ -17,6 +17,7 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float startOffset;
         [SerializeField] private bool startOnGreen = true;
         [SerializeField] private string junctionGroupId = "default";
+        [SerializeField] private string approachId = "unspecified";
         [SerializeField] private GameObject greenLamp;
         [SerializeField] private GameObject yellowLamp;
         [SerializeField] private GameObject redLamp;
@@ -33,6 +34,24 @@ namespace PakistanStreetRacing
             : state;
         public bool RequiresStop => State != TrafficSignalState.Green;
         public bool HasEmergencyPriority => prioritySignal == this;
+        public string JunctionGroupId => junctionGroupId;
+        public string ApproachId => approachId;
+
+        public void SetApproachId(string id)
+        {
+            approachId = string.IsNullOrWhiteSpace(id) ? "unspecified" : id.Trim();
+        }
+
+        public static TrafficSignalController FindApproach(string groupId, string approach)
+        {
+            for (int i = 0; i < activeSignals.Count; i++)
+            {
+                TrafficSignalController signal = activeSignals[i];
+                if (signal != null && signal.isActiveAndEnabled &&
+                    signal.junctionGroupId == groupId && signal.approachId == approach) return signal;
+            }
+            return null;
+        }
 
         public void SetJunctionGroup(string groupId)
         {
