@@ -1966,3 +1966,24 @@ def test_onfoot_shop_panel_displays_recent_purchase_receipts():
     assert "ShopPurchaseLedger.Recent(purchaseIndex)" in hud
     assert "purchase.shopName" in hud
     assert "purchase.itemName" in hud
+
+
+def test_player_inventory_can_consume_owned_items_without_negative_stock():
+    shop = read("Assets/Scripts/World/RoadsideShop.cs")
+    assert "public bool TryRemove(string itemId, int quantity)" in shop
+    assert "Count(itemId) < quantity" in shop
+    assert "PlayerPrefs.SetInt(KeyPrefix + itemId, Count(itemId) - quantity)" in shop
+
+
+def test_shop_food_and_water_restore_persistent_player_needs():
+    needs = read("Assets/Scripts/World/PlayerNeedsController.cs")
+    hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert "TryEatSnack(PlayerRoadsideInventory inventory)" in needs
+    assert "TryDrinkWater(PlayerRoadsideInventory inventory)" in needs
+    assert 'inventory.TryRemove("snack_pack", 1)' in needs
+    assert 'inventory.TryRemove("water_bottle", 1)' in needs
+    assert "hungerDrainPerMinute" in needs and "thirstDrainPerMinute" in needs
+    assert "PlayerPrefs.SetFloat(HungerKey, Hunger)" in needs
+    assert "PlayerPrefs.SetFloat(ThirstKey, Thirst)" in needs
+    assert "needs.TryDrinkWater(inventory)" in hud
+    assert "needs.TryEatSnack(inventory)" in hud
