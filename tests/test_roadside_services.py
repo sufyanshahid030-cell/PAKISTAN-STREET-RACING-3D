@@ -2172,3 +2172,31 @@ def test_tow_dispatch_planner_never_substitutes_straight_line_for_missing_road_r
     assert "Vector3.Distance(start, end)" not in planner
     assert "if (float.IsInfinity(distances[target])) return false;" in planner
     assert "MaximumEndpointSnapDistance" in planner
+
+
+def test_tow_truck_dispatch_follows_connected_road_path_and_uses_winch_at_arrival():
+    dispatch = read("Assets/Scripts/World/TowTruckRoadDispatchController.cs")
+    recovery = read("Assets/Scripts/World/VehicleRoadsideRecovery.cs")
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    assert "TowTruckRoadRoutePlanner.TryBuildPath" in dispatch
+    assert "MoveAlongRoute();" in dispatch
+    assert "winch.BeginLoadingSequence(target)" in dispatch
+    assert "TowTruckRoadDispatchController" in builder
+    assert "dispatch.BeginDispatch(transform)" in recovery
+    assert "body.position = destination;" not in recovery
+
+
+def test_tow_truck_obeys_traffic_and_waits_for_winch_before_returning():
+    dispatch = read("Assets/Scripts/World/TowTruckRoadDispatchController.cs")
+    assert 'status = "Tow truck waiting at red/yellow traffic signal";' in dispatch
+    assert "signal.RequiresStop" in dispatch
+    assert "FindTraffic(direction, out trafficHit)" in dispatch
+    assert "if (winch != null && winch.IsBusy) return;" in dispatch
+    assert "TowTruckRoadRoutePlanner.TryBuildPath(ResolveRoadLinks(), transform.position," in dispatch
+
+
+def test_tow_recovery_validates_dispatch_before_deducting_fee():
+    recovery = read("Assets/Scripts/World/VehicleRoadsideRecovery.cs")
+    assert "if (!dispatch.BeginDispatch(transform)) return false;" in recovery
+    assert recovery.index("if (!dispatch.BeginDispatch(transform)) return false;") < recovery.index("if (!wallet.TrySpendCash(RecoveryFee))")
+    assert "dispatch.CancelDispatch(\"Tow cancelled - insufficient cash\");" in recovery
