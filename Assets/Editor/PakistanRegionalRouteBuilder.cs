@@ -60,7 +60,6 @@ public static class PakistanRegionalRouteBuilder
 
         GameObject marker = new GameObject(label + " ROUTE GREYBOX - NOT SURVEYED");
         marker.transform.position = axis * (end + 8f);
-        marker.AddComponent<RouteGreyboxIdentity>().Configure(route.id, route.roadName, route.stops.Length);
     }
 
     private static void BuildRoadsideSettlement(PakistanRouteStop stop, Vector3 centre, Vector3 side, string route, int index)
@@ -132,16 +131,4 @@ public static class PakistanRegionalRouteBuilder
     }
 }
 
-public sealed class RouteGreyboxIdentity : MonoBehaviour
-{
-    [SerializeField] private string routeId;
-    [SerializeField] private string roadName;
-    [SerializeField] private int stopCount;
-    public void Configure(string id, string road, int count)
-    {
-        routeId = id;
-        roadName = road;
-        stopCount = count;
-    }
-}
 #endif
