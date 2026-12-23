@@ -31,3 +31,6 @@ Each of the three generated outdoor dining tables now has its own player interac
 ## Waiter delivery queue
 
 Player orders placed at any of the three dining tables are now queued to the generated counter worker. The waiter walks from the counter to the exact ordering table, performs a serving gesture with a tray visual sized for chai or a meal, completes the order into the shared saved consumable inventory, and returns to the counter. Multiple accepted table orders are processed sequentially, avoiding simultaneous movement conflicts. If the waiter component is disabled, queued orders are unlocked for retry; Unity lifecycle and scene-unload behavior still require runtime validation. This remains procedural greybox movement and a visual serving gesture, not a cooked food simulation or final character animation.
+
+
+The waiter tray now has separate lightweight chai-glass and meal-plate props. During delivery, the visible prop switches to match the player's queued order; these are simple primitive visuals and do not represent detailed food meshes.
