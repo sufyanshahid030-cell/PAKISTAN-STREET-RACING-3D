@@ -21,7 +21,7 @@ for key, path in targets.items():
 
 checks = {
     "driver": ("ScanForward", "GetSideClearance", "stuckTimer",
-               "reverseRecoveryTimer", "SetThrottle(-0.42f)", "reverseSafetyDistance = SafeFinite(reverseSafetyDistance, 5f, 1f, 30f)", "private bool IsRearPathClear()", "if (!IsRearPathClear())", "Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, -transform.forward", "Physics.SphereCastAll(origin, obstacleDetectionRadius, -transform.forward", "ResetForRace",
+               "reverseRecoveryTimer", "SetThrottle(-0.42f)", "reverseSafetyDistance = SafeFinite(reverseSafetyDistance, 5f, 1f, 30f)", "private bool IsRearPathClear()", "if (!IsRearPathClear())", "Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, -transform.forward", "if (hitCount >= sideHits.Length) return false", "ResetForRace",
                "laneChangeDistance", "currentLaneOffset", "targetLaneOffset", "laneChangeCooldownTimer",
                "laneReturnSpeed", "Vector3 returnOrigin", "returnClearance", "forwardMergeClearance", "mergeDirection = (transform.forward + returnDirection).normalized", "minimumReturnClearance", "forwardMergeClearance >= minimumReturnClearance", "targetLaneOffset = currentLaneOffset", "GetSideClearance(returnOrigin, returnDirection)", "Vector3 laneTarget", "laneShiftSteer", "avoidanceSteer", "minimumLaneClearance", "Vector3 leftMergeDirection = (transform.forward - transform.right).normalized", "Vector3 rightMergeDirection = (transform.forward + transform.right).normalized", "float leftForwardClearance = GetSideClearance(origin, leftMergeDirection)", "float rightForwardClearance = GetSideClearance(origin, rightMergeDirection)", "bool leftLaneSafe = leftClearance >= minimumLaneClearance &&", "leftForwardClearance >= minimumLaneClearance", "rightForwardClearance >= minimumLaneClearance", "bool rightLaneSafe = rightClearance >= minimumLaneClearance &&", "else if (leftLaneSafe && !rightLaneSafe)", "else if (rightLaneSafe && !leftLaneSafe)", "junctionPriority",
                "SetJunctionPermission", "SetJunctionPriority", "if (!junctionAllowed)",
@@ -99,14 +99,14 @@ if "driver" in sources:
             errors.append(f"red-light wait must clear recovery state: {token}")
     if sources["driver"].count("private void ScanForward") != 1 or sources["driver"].count("ScanForward(out signal, out obstacleDistance, out obstacleSteering, out pedestrianAhead);") != 1:
         errors.append("expected one shared forward-sensing method")
-    for token in ("QueryTriggerInteraction.Ignore", "if (hitCount >= obstacleHits.Length)",
-                  "Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward",
+    for token in ("QueryTriggerInteraction.Ignore", "pedestrianAhead = hitCount >= obstacleHits.Length", "obstacleDistance = 0f;",
+                  
                   "private void ScanForward(out TrafficSignalController nearestSignal", "RaycastHit[] hits = obstacleHits",
                   "out float avoidanceSteer, out bool pedestrianAhead",
                   "hitCollider.GetComponentInParent<PedestrianWalker>() != null",
                   "if (pedestrianAhead)",
                   "if (hitCount >= sideHits.Length)",
-                  "Physics.SphereCastAll(origin, obstacleDetectionRadius, direction",
+                  "if (hitCount >= sideHits.Length) return 0f",
                   "hitCollider.GetComponentInParent<TrafficSignalController>()",
                   "hits[i].distance < nearest"):
         if token not in sources["driver"]:
