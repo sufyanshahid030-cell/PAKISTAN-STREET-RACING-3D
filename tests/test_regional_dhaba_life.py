@@ -63,6 +63,7 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn("WalkTo(counterPosition)", self.worker)
         self.assertIn("ServeAtTable()", self.worker)
         self.assertIn("Serving Tray", self.builder)
+        self.assertIn('servingTray.name = "Serving Tray"', self.builder)
         self.assertIn("RegionalDhabaWorkerAnimation", self.builder)
         self.assertIn("workerRoutine.Configure(workerCounter, servingPoints)", self.builder)
 
