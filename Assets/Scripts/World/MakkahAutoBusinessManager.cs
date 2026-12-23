@@ -218,6 +218,27 @@ namespace PakistanStreetRacing
             }
         }
 
+        public float GetFittingDuration(float baseSeconds)
+        {
+            int activeFitters = 0;
+            for (int i = 0; i < staffNames.Length; i++)
+                if (staffOnDuty[i] && (staffRoles[i] == "LED / electrical fitter" || staffRoles[i] == "Interior & exterior fitter")) activeFitters++;
+            float staffing = activeFitters >= 2 ? 1f : activeFitters == 1 ? 1.3f : 1.8f;
+            float upgradeBonus = upgradeLevel == 0 ? 1f : upgradeLevel == 1 ? 0.92f : upgradeLevel == 2 ? 0.82f : 0.72f;
+            return Mathf.Max(5f, baseSeconds * staffing * upgradeBonus);
+        }
+
+        public int ActiveFitterCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < staffNames.Length; i++)
+                    if (staffOnDuty[i] && (staffRoles[i] == "LED / electrical fitter" || staffRoles[i] == "Interior & exterior fitter")) count++;
+                return count;
+            }
+        }
+
         public bool CanFulfilPackage(int packageIndex)
         {
             return packageIndex >= 0 && packageIndex < stock.Length && stock[packageIndex] > 0;
