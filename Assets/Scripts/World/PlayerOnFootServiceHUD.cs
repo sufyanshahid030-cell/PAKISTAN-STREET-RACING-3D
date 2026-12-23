@@ -119,7 +119,8 @@ namespace PakistanStreetRacing
                         "% | ALTERNATOR " + Mathf.RoundToInt(parkedEngine.AlternatorHealth) +
                         "% | WIRING " + Mathf.RoundToInt(parkedEngine.WiringHealth) + "%");
                     GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) &&
-                        parkedEngine.BatteryChargePercent < 99.5f;
+                        parkedEngine.BatteryChargePercent < 99.5f &&
+                        parkedEngine.State != VehicleEngineState.Running && parkedEngine.State != VehicleEngineState.Starting;
                     if (GUILayout.Button("REPLACE BATTERY - Rs " + VehicleEngineController.BatteryReplacementPrice, GUILayout.Height(34f)))
                         feedback = workshop.TryReplaceBatteryVehicle(parkedVehicleCondition, wallet) ?
                             "Parked vehicle battery replaced" : "Battery replacement failed - stop engine and check cash";
