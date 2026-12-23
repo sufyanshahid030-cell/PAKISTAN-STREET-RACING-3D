@@ -141,7 +141,8 @@ class CityVisualDetailTests(unittest.TestCase):
 
     def test_workshop_services_drive_vehicle_wash_detail_and_tyre_effects(self):
         self.assertIn("MakkahAutoWorkshopEffects", self.workshop_service)
-        self.assertIn("effects.Begin(selectedService, remaining)", self.workshop_service)
+        self.assertIn("effects.Begin(selectedService, Mathf.Max(1f, remaining))", self.workshop_service)
+        self.assertIn("BeginVehicleEffects()", self.workshop_service)
         self.assertIn("Exterior Wash Water Spray", self.workshop_effects)
         self.assertIn("Premium Detailing Shine", self.workshop_effects)
         self.assertIn("wheelSpin = activeService == 2", self.workshop_effects)
