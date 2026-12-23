@@ -780,3 +780,6 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Each route waypoint is placed along the same normalized district-road axes used by the city road slabs. Opposing loops use opposite lane offsets so traffic is not authored on the same centreline.
 - A lightweight procedural traffic car template includes Rigidbody, ArcadeVehicleController, WaypointAIDriver, body, cabin, windscreens and tyres. Existing AI logic handles red/yellow signals, forward obstacle detection, lane avoidance and safe stuck recovery.
 - Scene generation only authors the traffic network. Actual Unity runtime spawning, driving stability, collision tuning, traffic density and Android frame cost have not been tested here; regenerate city scenes and validate in Play Mode before release.
+
+
+- Traffic loop spawn anchors are now placed at mid-block route points rather than shared junction corners, and reverse routes reverse the complete waypoint array. This reduces initial spawn overlap and preserves the full route order in both directions.
