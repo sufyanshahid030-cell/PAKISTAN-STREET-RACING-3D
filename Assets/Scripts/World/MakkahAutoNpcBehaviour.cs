@@ -57,6 +57,8 @@ namespace PakistanStreetRacing
             patrolOrigin = transform.localPosition;
         }
 
+        public bool IsInteracting { get { return focus != null; } }
+
         public void SetInteractionFocus(Transform target)
         {
             focus = target;
