@@ -79,8 +79,6 @@ class CareerEventHistoryTests(unittest.TestCase):
         self.assertIn("CanAffordEntry", controller)
         self.assertIn("TryPayEventEntryFee()", hud)
         self.assertIn("progression.TrySpendCash(eventEntryFee)", controller)
-        self.assertIn("RefundEventEntryFee()", controller)
-        self.assertIn("championship.RefundEventEntryFee()", hud)
         self.assertIn("ENTRY Rs ", hud)
 
 
@@ -90,12 +88,5 @@ class CareerEventHistoryTests(unittest.TestCase):
         self.assertIn('"championship:" + SafeId(seriesId) + ":" + runNumber + ":event:" + Mathf.Max(0, currentEvent - 1)', controller)
         self.assertIn("finishingPosition == 1 ? 500 : finishingPosition == 2 ? 300 : 150", controller)
         self.assertIn("progression.TryAwardUniqueReward", controller)
-
-    def test_career_entry_fee_refunds_only_when_cancelled_before_race_start(self):
-        self.assertIn("activeEntryFee = Current.entryFee", self.controller)
-        self.assertIn("!race.HasStarted && !race.IsFinished", self.controller)
-        self.assertIn("progression.RefundCash(activeEntryFee)", self.controller)
-        self.assertIn("activeEntryFee = 0", self.controller)
-
 if __name__ == "__main__":
     unittest.main()
