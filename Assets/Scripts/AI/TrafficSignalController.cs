@@ -27,8 +27,12 @@ namespace PakistanStreetRacing
         private static TrafficSignalController prioritySignal;
         private static UnityEngine.Object priorityOwner;
         private static readonly List<TrafficSignalController> activeSignals = new List<TrafficSignalController>(64);
+        private static readonly Dictionary<string, HashSet<int>> pedestrianReservations =
+            new Dictionary<string, HashSet<int>>(System.StringComparer.Ordinal);
 
-        public TrafficSignalState State => prioritySignal != null &&
+        public TrafficSignalState State => HasPedestrianReservation(junctionGroupId)
+            ? TrafficSignalState.Red
+            : prioritySignal != null &&
             prioritySignal.junctionGroupId == junctionGroupId
             ? (prioritySignal == this ? TrafficSignalState.Green : TrafficSignalState.Red)
             : state;
@@ -40,6 +44,40 @@ namespace PakistanStreetRacing
         public void SetApproachId(string id)
         {
             approachId = string.IsNullOrWhiteSpace(id) ? "unspecified" : id.Trim();
+        }
+
+        public bool TryAcquirePedestrianCrossing(PedestrianWalker owner)
+        {
+            if (owner == null || !isActiveAndEnabled || State != TrafficSignalState.Red ||
+                HasEmergencyPriorityInGroup(junctionGroupId)) return false;
+            HashSet<int> owners;
+            if (!pedestrianReservations.TryGetValue(junctionGroupId, out owners))
+            {
+                owners = new HashSet<int>();
+                pedestrianReservations.Add(junctionGroupId, owners);
+            }
+            bool added = owners.Add(owner.GetInstanceID());
+            if (added) RefreshRegisteredSignals();
+            return added;
+        }
+
+        public void ReleasePedestrianCrossing(PedestrianWalker owner)
+        {
+            if (owner == null) return;
+            HashSet<int> owners;
+            if (!pedestrianReservations.TryGetValue(junctionGroupId, out owners)) return;
+            if (owners.Remove(owner.GetInstanceID()))
+            {
+                if (owners.Count == 0) pedestrianReservations.Remove(junctionGroupId);
+                RefreshRegisteredSignals();
+            }
+        }
+
+        public static bool HasPedestrianReservation(string groupId)
+        {
+            if (string.IsNullOrWhiteSpace(groupId)) return false;
+            HashSet<int> owners;
+            return pedestrianReservations.TryGetValue(groupId, out owners) && owners.Count > 0;
         }
 
         public static bool HasEmergencyPriorityInGroup(string groupId)
