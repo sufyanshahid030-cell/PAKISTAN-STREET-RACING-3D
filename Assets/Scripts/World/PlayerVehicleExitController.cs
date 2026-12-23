@@ -157,6 +157,11 @@ namespace PakistanStreetRacing
                 Renderer[] renderers = carVisual.GetComponentsInChildren<Renderer>(true);
                 for (int i = 0; i < renderers.Length; i++) renderers[i].enabled = visible;
             }
+            if (accessPanels != null)
+            {
+                Renderer[] panelRenderers = accessPanels.GetComponentsInChildren<Renderer>(true);
+                for (int i = 0; i < panelRenderers.Length; i++) panelRenderers[i].enabled = visible;
+            }
             if (vehicleCollider != null) vehicleCollider.enabled = visible;
         }
         private static void SetCameraTarget(Transform target)
