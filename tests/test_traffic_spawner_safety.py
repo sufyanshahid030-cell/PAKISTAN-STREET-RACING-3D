@@ -23,6 +23,13 @@ class TrafficSpawnerSafetyTests(unittest.TestCase):
         self.assertIn("GetComponentInParent<ArcadeVehicleController>()", self.source)
         self.assertIn("vehicle.gameObject.activeInHierarchy", self.source)
 
+    def test_spawn_clearance_does_not_ignore_active_traffic_parented_to_spawner(self):
+        vehicle_check = self.source.index('GetComponentInParent<ArcadeVehicleController>()')
+        parent_filter = self.source.index('hit.transform.IsChildOf(transform)')
+        self.assertLess(vehicle_check, parent_filter)
+        self.assertIn('// Spawned traffic is parented under this spawner', self.source)
+        self.assertIn('if (vehicle != null && vehicle.gameObject.activeInHierarchy) return false;', self.source)
+
     def test_spawn_clearance_radius_is_normalized(self):
         self.assertIn("spawnVehicleClearanceRadius", self.source)
         self.assertIn("Mathf.Clamp(spawnVehicleClearanceRadius, 0.5f, 15f)", self.source)
