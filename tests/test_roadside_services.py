@@ -2810,3 +2810,16 @@ def test_makkah_auto_customer_orders_persist_and_decorate_customer_cars():
         assert token in queue
     assert "DateTimeKind.Utc" in queue
     assert "DELIVER CAR & RECEIVE REVIEW" in queue
+
+
+def test_sahiwal_has_large_persistent_player_owned_luxury_home():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    runtime = read("Assets/Scripts/World/PakistanPlayerHome.cs")
+    city_builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
+    for token in ("Grand House Main Structure", "Private Garage" , "Swimming Pool",
+                  "Grand Driveway", "Boundary Wall Front", "Estate Main Gate",
+                  "Player Home Interaction Zone", "BuildSahiwal"):
+        assert token in builder
+    assert "PakistanPlayerHome" in runtime
+    assert "PSR_PlayerHome_Visits" in runtime
+    assert 'if (city.id == \"sahiwal\") PakistanPlayerHomeBuilder.BuildSahiwal();' in city_builder
