@@ -29,6 +29,12 @@ class PakistanRouteCatalogTests(unittest.TestCase):
         self.assertIn("float.IsNaN(route.approximateLengthKm)", self.source)
         self.assertIn("route.stops.Length < 2", self.source)
 
+    def test_connected_city_discovery_is_bidirectional_and_unique(self):
+        self.assertIn("public static string[] ConnectedCityIds(string cityId)", self.source)
+        self.assertIn("seen.Add(candidate)", self.source)
+        self.assertIn("PakistanCityCatalog.IndexOf(Routes[i].fromCityId)", self.source)
+        self.assertIn("HasOnlyKnownCityEndpoints()", self.source)
+
     def test_travel_stops_returns_empty_for_unknown_route(self):
         self.assertIn("return route == null ? Array.Empty<PakistanRouteStop>()", self.source)
 
