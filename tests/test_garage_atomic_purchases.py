@@ -145,7 +145,7 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         visual = (ROOT / "Assets/Scripts/Garage/ProceduralCarVisual.cs").read_text(encoding="utf-8")
         self.assertIn("CreateInteriorDetails", visual)
         for token in ("Full Dashboard", "Front Seat Cushion", "Front Seat Backrest", "Front Headrest",
-                      "Steering Wheel Rim", "Gear Lever", "Gear Knob", "Centre Display", "Cabin Ambient Light Strip"):
+                      "Steering Wheel Rim", "Gear Lever", "Gear Knob", "HD Infotainment LED Screen", "Cabin Ambient Light Strip"):
             self.assertIn(token, visual)
         self.assertIn("SetInteriorStyle(int style)", visual)
         self.assertIn("SetCabinLighting(Color color)", visual)
