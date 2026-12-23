@@ -2490,3 +2490,15 @@ def test_pedestrians_yield_to_approaching_vehicle_and_ignore_their_own_visual_co
     assert "Vector3.Dot(velocity.normalized, toPedestrian.normalized)" in pedestrian
     assert "private void AlignToGround()" in pedestrian
     assert "GetComponentInParent<ArcadeVehicleController>() != null" in pedestrian
+
+
+def test_pedestrian_walker_clamps_non_finite_movement_and_detection_settings():
+    pedestrian = read("Assets/Scripts/World/PedestrianWalker.cs")
+    assert "private static float SafeRange(float value" in pedestrian
+    assert "private void Awake() { NormalizeSettings(); }" in pedestrian
+    assert "private void OnValidate() { NormalizeSettings(); }" in pedestrian
+    assert "vehicleClearHoldSeconds = SafeRange" in pedestrian
+    assert "obstacleDetectionDistance = SafeRange" in pedestrian
+    assert "groundCheckDistance = SafeRange" in pedestrian
+    assert "walkSpeed = SafeRange(speed, 1.25f, 0.4f, 2.2f);" in pedestrian
+    assert "startAlongRoute = SafeRange(startAlongRoute, 0.5f, 0f, 1f);" in pedestrian
