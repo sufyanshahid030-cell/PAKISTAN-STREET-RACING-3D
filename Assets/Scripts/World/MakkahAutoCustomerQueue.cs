@@ -171,15 +171,15 @@ namespace PakistanStreetRacing
                 if (GUILayout.Button("ACCEPT ORDER & START FITTING"))
                 {
                     MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
-                    if (business != null && !business.CanFulfilPackage(customerPackage[nearest]))
+                    if (business != null && !business.TryReservePackage(customerPackage[nearest]))
                     {
                         GUILayout.Label("Selected package stock khatam hai. Business office se restock karein.");
                     }
                     else
                     {
-                    customerState[nearest] = 5;
-                    vehicleRouteStep[nearest] = 0;
-                    SaveCustomer(nearest);
+                        customerState[nearest] = 5;
+                        vehicleRouteStep[nearest] = 0;
+                        SaveCustomer(nearest);
                     }
                 }
             }
