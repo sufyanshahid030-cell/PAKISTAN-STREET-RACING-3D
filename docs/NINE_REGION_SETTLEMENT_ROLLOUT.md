@@ -848,3 +848,10 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Emergency priority cannot override an active pedestrian reservation; it must wait for the crossing to clear. This is a source-level interlock and still needs Unity Play Mode timing, multi-walker, and emergency dispatch testing.
 
 - Emergency-priority requests are rejected while a pedestrian reservation is active (rather than merely being visually masked by the red state). A walker also releases any previous reservation before it is reconfigured, preventing stale ownership when pooled/reused.
+
+
+### Pedestrian runtime query budget
+- Pedestrian vehicle-approach checks are sampled on a bounded 0.16-second interval instead of running OverlapSphereNonAlloc every rendered frame; the last approach result is cached and the existing clear-hold timer remains active.
+- Ground alignment raycasts are sampled every 0.28 seconds instead of every movement frame.
+- Per-walker randomized initial timer offsets stagger scans so all generated pedestrians do not issue physics queries on the same frame. Both intervals are finite/range-clamped in OnValidate and Awake.
+- These are query-frequency reductions, not a measured FPS claim. Actual CPU/GPU impact, pedestrian density and collision behaviour require Unity profiling on target Android hardware.
