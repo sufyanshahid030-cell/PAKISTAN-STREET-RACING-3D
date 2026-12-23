@@ -93,7 +93,12 @@ namespace PakistanStreetRacing
             ledScreen.SetPropertyBlock(propertyBlock);
         }
 
-        private void Start()\n        {\n            if (!string.IsNullOrEmpty(videoPath) && File.Exists(videoPath)) PrepareVideo(videoPath);\n        }\n\n        private void Update()
+        private void Start()
+        {
+            if (!string.IsNullOrEmpty(videoPath) && File.Exists(videoPath)) PrepareVideo(videoPath);
+        }
+
+        private void Update()
         {
             if (videoPlayer != null && videoPlayer.isPlaying && !screenOn) videoPlayer.Pause();
             else if (videoPlayer != null && screenOn && videoPlayer.isPaused) videoPlayer.Play();
@@ -215,7 +220,14 @@ namespace PakistanStreetRacing
             status = "PLAYLIST CLEARED";
         }
 
-        private void CancelAudioLoad()\n        {\n            if (audioLoadRoutine != null) StopCoroutine(audioLoadRoutine);\n            audioLoadRoutine = null;\n            audioLoading = false;\n        }\n\n        private IEnumerator LoadAndPlayAudio(string path)
+        private void CancelAudioLoad()
+        {
+            if (audioLoadRoutine != null) StopCoroutine(audioLoadRoutine);
+            audioLoadRoutine = null;
+            audioLoading = false;
+        }
+
+        private IEnumerator LoadAndPlayAudio(string path)
         {
             audioLoading = true;
             status = "LOADING AUDIO...";
@@ -278,7 +290,21 @@ namespace PakistanStreetRacing
         }
 
         public void StopAudio() { CancelAudioLoad(); if (audioSource != null) audioSource.Stop(); audioPaused = false; audioStopped = true; }
-        private void OnApplicationPause(bool paused)\n        {\n            if (paused)\n            {\n                if (audioSource != null && audioSource.isPlaying) audioSource.Pause();\n                if (videoPlayer != null && videoPlayer.isPlaying) videoPlayer.Pause();\n            }\n            else\n            {\n                if (audioPaused && audioSource != null) audioSource.UnPause();\n                if (screenOn && videoPlayer != null && videoPlayer.isPrepared) videoPlayer.Play();\n            }\n        }\n\n        public void ToggleVideo()
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+            {
+                if (audioSource != null && audioSource.isPlaying) audioSource.Pause();
+                if (videoPlayer != null && videoPlayer.isPlaying) videoPlayer.Pause();
+            }
+            else
+            {
+                if (audioPaused && audioSource != null) audioSource.UnPause();
+                if (screenOn && videoPlayer != null && videoPlayer.isPrepared) videoPlayer.Play();
+            }
+        }
+
+        public void ToggleVideo()
         {
             screenOn = !screenOn;
             if (videoPlayer == null) return;
