@@ -87,6 +87,7 @@ public static class PakistanRoadsideServiceBuilder
         deck.transform.localRotation = Quaternion.identity;
         TowTruckWinchController winch = truck.AddComponent<TowTruckWinchController>();
         winch.Configure(hook, deck.transform);
+        truck.AddComponent<TowTruckRoadDispatchController>();
 
         for (int side = -1; side <= 1; side += 2)
         {
