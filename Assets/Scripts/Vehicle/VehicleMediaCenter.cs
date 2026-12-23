@@ -25,6 +25,7 @@ namespace PakistanStreetRacing
         private string videoPath = string.Empty;
         private string status = "MEDIA CENTER READY";
         private bool audioLoading;
+        private Coroutine audioLoadRoutine;
         private bool audioPaused;
         private bool audioStopped;
         private bool videoPreparing;
@@ -41,7 +42,10 @@ namespace PakistanStreetRacing
             if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
             audioSource.loop = false;
-            audioSource.spatialBlend = 0f;
+            audioSource.spatialBlend = 0.38f;
+            audioSource.minDistance = 3f;
+            audioSource.maxDistance = 32f;
+            audioSource.rolloffMode = AudioRolloffMode.Logarithmic;
             if (videoPlayer == null) videoPlayer = gameObject.AddComponent<VideoPlayer>();
             videoPlayer.playOnAwake = false;
             videoPlayer.isLooping = true;
@@ -89,7 +93,7 @@ namespace PakistanStreetRacing
             ledScreen.SetPropertyBlock(propertyBlock);
         }
 
-        private void Update()
+        private void Start()\n        {\n            if (!string.IsNullOrEmpty(videoPath) && File.Exists(videoPath)) PrepareVideo(videoPath);\n        }\n\n        private void Update()
         {
             if (videoPlayer != null && videoPlayer.isPlaying && !screenOn) videoPlayer.Pause();
             else if (videoPlayer != null && screenOn && videoPlayer.isPaused) videoPlayer.Play();
@@ -167,7 +171,7 @@ namespace PakistanStreetRacing
             audioPaused = false;
             audioStopped = false;
             SaveAudioPlaylist();
-            StartCoroutine(LoadAndPlayAudio(audioPlaylist[audioIndex]));
+            audioLoadRoutine = StartCoroutine(LoadAndPlayAudio(audioPlaylist[audioIndex]));
         }
 
         public void NextSong() { if (audioPlaylist.Count > 0) PlayAudioAt(audioIndex + 1); }
@@ -211,7 +215,7 @@ namespace PakistanStreetRacing
             status = "PLAYLIST CLEARED";
         }
 
-        private IEnumerator LoadAndPlayAudio(string path)
+        private void CancelAudioLoad()\n        {\n            if (audioLoadRoutine != null) StopCoroutine(audioLoadRoutine);\n            audioLoadRoutine = null;\n            audioLoading = false;\n        }\n\n        private IEnumerator LoadAndPlayAudio(string path)
         {
             audioLoading = true;
             status = "LOADING AUDIO...";
@@ -273,8 +277,8 @@ namespace PakistanStreetRacing
             else if (audioPlaylist.Count > 0) PlayAudioAt(audioIndex);
         }
 
-        public void StopAudio() { if (audioSource != null) audioSource.Stop(); audioPaused = false; audioStopped = true; }
-        public void ToggleVideo()
+        public void StopAudio() { CancelAudioLoad(); if (audioSource != null) audioSource.Stop(); audioPaused = false; audioStopped = true; }
+        private void OnApplicationPause(bool paused)\n        {\n            if (paused)\n            {\n                if (audioSource != null && audioSource.isPlaying) audioSource.Pause();\n                if (videoPlayer != null && videoPlayer.isPlaying) videoPlayer.Pause();\n            }\n            else\n            {\n                if (audioPaused && audioSource != null) audioSource.UnPause();\n                if (screenOn && videoPlayer != null && videoPlayer.isPrepared) videoPlayer.Play();\n            }\n        }\n\n        public void ToggleVideo()
         {
             screenOn = !screenOn;
             if (videoPlayer == null) return;
