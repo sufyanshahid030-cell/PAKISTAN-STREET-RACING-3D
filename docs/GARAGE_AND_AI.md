@@ -477,3 +477,5 @@
 
 
 - Fitter capacity is restricted to Hamza and Ahmar; assigning a sales or stock employee a fitter label cannot create a phantom mechanic. If staffing is reduced during concurrent jobs, the second job pauses until another qualified fitter returns. A completed vehicle keeps its bay reserved until the customer collects it.
+
+- Bay reservations also remain held while a delivered customer car is moving through the workshop exit lane; the bay is released only after the vehicle clears the lane.
