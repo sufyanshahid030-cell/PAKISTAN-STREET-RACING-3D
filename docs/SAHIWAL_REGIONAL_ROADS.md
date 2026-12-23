@@ -15,3 +15,8 @@ Roadside dhaba counters now have a simple paid chai/meal interaction with locall
 
 ## Validation
 Source-level Python tests cover route catalog usage, corridor generation, signs, service-area props, lane markings, junctions, street furniture, village entry gateways and Sahiwal highway traffic setup. These tests do not replace Unity compilation or Android device QA.
+
+
+## Regional highway safety dressing
+
+Both Sahiwal regional corridor greyboxes now generate low-poly metal guardrails on both road edges, periodic support posts, reflective red/white delineator markers, and a clearly labelled emergency stopping lay-by. These are scene-dressing and collision-surface placeholders; they are not certified road engineering dimensions, real surveyed placement, illuminated reflectors, or a working emergency-service call point. Unity collision and vehicle clearance checks remain required.
