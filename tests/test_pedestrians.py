@@ -37,5 +37,15 @@ class PedestrianGenerationTests(unittest.TestCase):
         self.assertIn("rightLeg.localRotation", walker)
 
 
+    def test_pedestrians_have_single_simple_collider_for_ai_traffic_detection(self):
+        builder = read("Assets/Editor/PakistanPedestrianBuilder.cs")
+        driver = read("Assets/Scripts/AI/WaypointAIDriver.cs")
+        self.assertIn("CapsuleCollider pedestrianCollider = person.AddComponent<CapsuleCollider>()", builder)
+        self.assertIn("pedestrianCollider.radius = 0.28f", builder)
+        self.assertIn("pedestrianCollider.height = 1.8f", builder)
+        self.assertIn("QueryTriggerInteraction.Ignore", driver)
+        self.assertIn("ScanForward(out signal, out obstacleDistance, out obstacleSteering)", driver)
+
+
 if __name__ == "__main__":
     unittest.main()
