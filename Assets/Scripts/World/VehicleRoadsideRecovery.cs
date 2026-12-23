@@ -108,9 +108,13 @@ namespace PakistanStreetRacing
             TowTruckRoadDispatchController dispatch = recoveryPoint != null
                 ? recoveryPoint.GetComponentInChildren<TowTruckRoadDispatchController>(true) : null;
             if (dispatch == null || !dispatch.CanDispatchTo(transform)) return false;
-            if (!wallet.TrySpendCash(RecoveryFee)) return false;
-            vehicle.ClearInputs();
             if (!dispatch.BeginDispatch(transform)) return false;
+            if (!wallet.TrySpendCash(RecoveryFee))
+            {
+                dispatch.CancelDispatch("Tow cancelled - insufficient cash");
+                return false;
+            }
+            vehicle.ClearInputs();
             recoveryCompleted = true;
             return true;
         }
