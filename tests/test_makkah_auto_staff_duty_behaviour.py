@@ -32,3 +32,18 @@ def test_staff_duty_assignments_are_applied_to_employee_identity():
     assert "identity.assignedDuty = staffRoles[staffIndex]" in manager
     assert "identity.dailyWage = staffWages[staffIndex]" in manager
     assert "public string assignedDuty" in identity
+
+
+def test_fitter_shift_and_shop_upgrade_change_customer_fitting_duration():
+    manager = read("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+    queue = read("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+    assert "public float GetFittingDuration(float baseSeconds)" in manager
+    assert "staffing * upgradeBonus" in manager
+    assert "business.GetFittingDuration(baseDuration)" in queue
+
+
+def test_saved_staff_duties_and_shift_states_load_before_payroll():
+    manager = read("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+    duty_load = manager.index('staffRoles[i] = PlayerPrefs.GetString(Prefix + "Duty" + i')
+    payroll = manager.index("ProcessPayroll();")
+    assert duty_load < payroll
