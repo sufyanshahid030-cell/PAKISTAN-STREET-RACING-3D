@@ -815,3 +815,9 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 
 
 - Pooled AI drivers now restore junction permission and clear steering/throttle/brake inputs on disable and before reconfiguration, preventing a recycled vehicle from inheriting a stale junction stop or reverse-recovery state.
+
+
+### AI pedestrian hard-stop safety
+- AI traffic forward scans now classify `PedestrianWalker` colliders separately from ordinary obstacles. If a pedestrian is in the projected forward vehicle path, the AI clears steering/throttle, applies full brake, and suppresses stuck/reverse recovery for that physics step.
+- This check runs before lane-change/overtake logic. AI cars therefore do not treat a pedestrian as a vehicle to pass around. The existing pedestrian-side proximity check also pauses walkers when a moving car approaches.
+- This is a conservative collision-avoidance layer, not a full pedestrian crossing simulator: pedestrian routes remain sidewalk segments, and crossing signal phases, crowd navigation, kerb ramps and measured crosswalk approach points still need authoring and Unity testing.
