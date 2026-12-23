@@ -45,7 +45,7 @@ namespace PakistanStreetRacing
                         career.Current.title + " - " + career.Current.district + "\n" +
                         "REWARD Rs " + career.Current.cashReward.ToString("N0") +
                         " | REP " + career.Current.reputationReward + "\n" +
-                        "ATTEMPTS " + career.CurrentAttempts + " | BEST " +
+                        "RIVALS " + career.CurrentRivalDifficulty.ToString("0.00") + "x | ATTEMPTS " + career.CurrentAttempts + " | BEST " +
                         (career.CurrentBestTime > 0f ? RaceSessionManager.FormatTime(career.CurrentBestTime) : "--:--.--") + "\n" +
                         career.ProgressSummary + "\n" +
                         career.Status + "\nRECENT: " + career.HistorySummary;
