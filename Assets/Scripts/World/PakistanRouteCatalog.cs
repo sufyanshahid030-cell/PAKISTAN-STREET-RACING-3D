@@ -172,7 +172,84 @@ namespace PakistanStreetRacing
 
         public static PakistanTravelRoute[] All
         {
-            get { return (PakistanTravelRoute[])Routes.Clone(); }
+            get
+            {
+                var copy = new PakistanTravelRoute[Routes.Length];
+                for (int i = 0; i < Routes.Length; i++) copy[i] = CloneRoute(Routes[i]);
+                return copy;
+            }
+        }
+
+        /// <summary>Finds a route in either direction and returns an independent journey plan.</summary>
+        public static PakistanTravelRoute GetTravelPlan(string fromCityId, string toCityId)
+        {
+            if (string.IsNullOrWhiteSpace(fromCityId) || string.IsNullOrWhiteSpace(toCityId))
+                return null;
+            for (int i = 0; i < Routes.Length; i++)
+            {
+                PakistanTravelRoute route = Routes[i];
+                if (string.Equals(route.fromCityId, fromCityId, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(route.toCityId, toCityId, StringComparison.OrdinalIgnoreCase))
+                    return CloneRoute(route);
+                if (string.Equals(route.fromCityId, toCityId, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(route.toCityId, fromCityId, StringComparison.OrdinalIgnoreCase))
+                    return ReverseRoute(route);
+            }
+            return null;
+        }
+
+        public static PakistanRouteStop[] GetTravelStops(string fromCityId, string toCityId)
+        {
+            PakistanTravelRoute route = GetTravelPlan(fromCityId, toCityId);
+            return route == null ? Array.Empty<PakistanRouteStop>() : (PakistanRouteStop[])route.stops.Clone();
+        }
+
+        /// <summary>Returns catalog integrity issues for editor validation and automated checks.</summary>
+        public static string[] ValidateCatalog()
+        {
+            var errors = new System.Collections.Generic.List<string>();
+            var ids = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < Routes.Length; i++)
+            {
+                PakistanTravelRoute route = Routes[i];
+                if (route == null) { errors.Add("Route " + i + " is null."); continue; }
+                if (string.IsNullOrWhiteSpace(route.id) || !ids.Add(route.id))
+                    errors.Add("Route " + i + " has a blank or duplicate id.");
+                if (string.IsNullOrWhiteSpace(route.fromCityId) || string.IsNullOrWhiteSpace(route.toCityId) ||
+                    string.Equals(route.fromCityId, route.toCityId, StringComparison.OrdinalIgnoreCase))
+                    errors.Add("Route " + route.id + " has invalid city endpoints.");
+                if (float.IsNaN(route.approximateLengthKm) || float.IsInfinity(route.approximateLengthKm) ||
+                    route.approximateLengthKm <= 0f)
+                    errors.Add("Route " + route.id + " has an invalid approximate length.");
+                if (route.stops == null || route.stops.Length < 2)
+                {
+                    errors.Add("Route " + route.id + " must contain origin and destination stops.");
+                    continue;
+                }
+                if (string.IsNullOrWhiteSpace(route.stops[0].name) ||
+                    string.IsNullOrWhiteSpace(route.stops[route.stops.Length - 1].name))
+                    errors.Add("Route " + route.id + " has a blank endpoint stop.");
+                for (int s = 0; s < route.stops.Length; s++)
+                    if (string.IsNullOrWhiteSpace(route.stops[s].name))
+                        errors.Add("Route " + route.id + " has a blank stop at index " + s + ".");
+            }
+            return errors.ToArray();
+        }
+
+        private static PakistanTravelRoute CloneRoute(PakistanTravelRoute source)
+        {
+            return new PakistanTravelRoute(source.id, source.fromCityId, source.toCityId,
+                source.roadName, source.approximateLengthKm,
+                source.stops == null ? Array.Empty<PakistanRouteStop>() :
+                (PakistanRouteStop[])source.stops.Clone());
+        }
+
+        private static PakistanTravelRoute ReverseRoute(PakistanTravelRoute source)
+        {
+            PakistanRouteStop[] stops = new PakistanRouteStop[source.stops == null ? 0 : source.stops.Length];
+            for (int i = 0; i < stops.Length; i++) stops[i] = source.stops[stops.Length - 1 - i];
+            return new PakistanTravelRoute(source.id + "-reverse", source.toCityId, source.fromCityId,
+                source.roadName, source.approximateLengthKm, stops);
         }
 
         public static PakistanTravelRoute Get(string routeId)
