@@ -36,8 +36,9 @@ namespace PakistanStreetRacing
             else if (activeService == 1)
             {
                 polish = CreateEmitter("Premium Detailing Shine", new Color(0.72f, 0.92f, 1f), 16f, 1.4f, 0.055f);
-                polish.shape.shapeType = ParticleSystemShapeType.Sphere;
-                polish.shape.radius = 1.6f;
+                ParticleSystem.ShapeModule shineShape = polish.shape;
+                shineShape.shapeType = ParticleSystemShapeType.Sphere;
+                shineShape.radius = 1.6f;
                 polish.transform.localPosition = new Vector3(0f, 1.0f, 0f);
             }
         }
