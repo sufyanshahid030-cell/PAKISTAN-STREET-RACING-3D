@@ -16,7 +16,14 @@ namespace PakistanStreetRacing
         private bool panelVisible;
         private bool orderPending;
         private string status = "Welcome. Order at your table.";
-        private Coroutine delivery;
+        private RegionalDhabaWorkerAnimation waiter;
+        private int tableIndex;
+
+        public void BindWaiter(RegionalDhabaWorkerAnimation worker, int index)
+        {
+            waiter = worker;
+            tableIndex = Mathf.Max(0, index);
+        }
 
         public bool OrderPending => orderPending;
 
@@ -62,17 +69,30 @@ namespace PakistanStreetRacing
             if (!player.TrySpendCash(price)) { status = "Not enough cash."; return; }
             orderPending = true;
             status = meal ? "Meal ordered. Preparing and bringing it to your table..." : "Chai ordered. Preparing and bringing it to your table...";
-            delivery = StartCoroutine(DeliverAfterDelay(meal, key));
+            if (waiter != null) waiter.EnqueueOrder(this, tableIndex, meal);
+            else delivery = StartCoroutine(DeliverAfterDelay(meal, key));
+        }
+
+        public void CancelWaiterDelivery()
+        {
+            orderPending = false;
+            status = "Waiter unavailable. Please order again.";
+        }
+
+        public void CompleteDelivery(bool meal)
+        {
+            string inventoryKey = meal ? "PSR_VENDOR_INVENTORY_1" : "PSR_VENDOR_INVENTORY_0";
+            PlayerPrefs.SetInt(inventoryKey, Mathf.Min(99, PlayerPrefs.GetInt(inventoryKey, 0) + 1));
+            PlayerPrefs.Save();
+            orderPending = false;
+            status = meal ? "Meal delivered to your table!" : "Chai delivered to your table!";
         }
 
         private IEnumerator DeliverAfterDelay(bool meal, string inventoryKey)
         {
             yield return new WaitForSeconds(deliverySeconds);
-            PlayerPrefs.SetInt(inventoryKey, Mathf.Min(99, PlayerPrefs.GetInt(inventoryKey, 0) + 1));
-            PlayerPrefs.Save();
-            orderPending = false;
+            CompleteDelivery(meal);
             delivery = null;
-            status = meal ? "Meal served! Use EAT MEAL at the dhaba counter." : "Chai served! Use DRINK at the dhaba counter.";
         }
 
         private void OnDisable()
