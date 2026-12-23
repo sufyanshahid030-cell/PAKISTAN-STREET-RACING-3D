@@ -2134,3 +2134,22 @@ def test_tow_winch_restores_vehicle_physics_and_controller_after_sequence():
     assert "controller.enabled = wasControllerEnabled;" in winch
     assert "targetBody.velocity = Vector3.zero;" in winch
     assert "targetBody.angularVelocity = Vector3.zero;" in winch
+
+
+
+def test_tow_recovery_requires_available_winch_before_spending_cash():
+    recovery = read("Assets/Scripts/World/VehicleRoadsideRecovery.cs")
+    winch = read("Assets/Scripts/World/TowTruckWinchController.cs")
+    assert "if (winch == null || !winch.CanAcceptVehicle) return false;" in recovery
+    assert recovery.index("if (winch == null || !winch.CanAcceptVehicle) return false;") < recovery.index("wallet.TrySpendCash(RecoveryFee)")
+    assert "public bool CanAcceptVehicle => !busy && deckAnchor != null;" in winch
+    assert "if (!winch.BeginLoadingSequence(transform)) return false;" in recovery
+
+
+def test_tow_winch_restores_vehicle_state_when_component_is_disabled():
+    winch = read("Assets/Scripts/World/TowTruckWinchController.cs")
+    assert "private void RestoreVehicleState()" in winch
+    assert "private void OnDisable()" in winch
+    assert "activeBody.isKinematic = previousKinematic;" in winch
+    assert "activeController.enabled = previousControllerEnabled;" in winch
+    assert "busy = false;" in winch
