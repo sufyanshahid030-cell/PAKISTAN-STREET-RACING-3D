@@ -10,8 +10,14 @@ namespace PakistanStreetRacing
         private bool gateOpen;
         private bool roomMenuOpen;
         private string message = "Welcome home.";
+        private PakistanPlayerHomeGate gateController;
 
-        private void Awake() { gateOpen = PlayerPrefs.GetInt("PSR_PlayerHome_GateOpen", 0) == 1; }
+        private void Awake()
+        {
+            gateOpen = PlayerPrefs.GetInt("PSR_PlayerHome_GateOpen", 0) == 1;
+            gateController = GetComponentInChildren<PakistanPlayerHomeGate>();
+            if (gateController != null) gateController.SetOpen(gateOpen, true);
+        }
 
         public int Visits => PlayerPrefs.GetInt(VisitsKey, 0);
 
@@ -45,6 +51,7 @@ namespace PakistanStreetRacing
             {
                 gateOpen=!gateOpen;
                 PlayerPrefs.SetInt("PSR_PlayerHome_GateOpen",gateOpen?1:0);
+                if (gateController != null) gateController.SetOpen(gateOpen);
                 PlayerPrefs.Save();
                 message=gateOpen?"Main gate opened.":"Main gate closed.";
             }
