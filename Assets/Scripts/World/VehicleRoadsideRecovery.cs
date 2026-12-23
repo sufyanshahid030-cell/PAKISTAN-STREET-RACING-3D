@@ -28,6 +28,8 @@ namespace PakistanStreetRacing
 
         public int RecoveryFee => Mathf.Max(0, recoveryFee);
         public bool IsRecoveryInProgress => activeDispatch != null && activeDispatch.IsDispatching;
+        public bool IsRecoveryComplete => activeDispatch != null && activeDispatch.IsComplete;
+        public bool HasRecoveryFailed => activeDispatch != null && activeDispatch.HasFailed;
         public float RecoveryProgress01 => activeDispatch != null ? activeDispatch.Progress01 : 0f;
         public bool IsBreakdown => !string.IsNullOrEmpty(BreakdownReason);
         public string BreakdownReason
