@@ -30,6 +30,11 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn("colliderCount++", self.dhaba)
         self.assertIn("if (colliderCount > 0) return", self.dhaba)
 
+    def test_bag_capacity_is_checked_before_wallet_charge(self):
+        self.assertIn("Your bag is full for this item.", self.dhaba)
+        self.assertLess(self.dhaba.index("Your bag is full for this item."), self.dhaba.index("nearbyPlayer.TrySpendCash(price)"))
+        self.assertIn('mealsSold = PlayerPrefs.GetInt(Key("meals"), 0)', self.dhaba)
+
     def test_service_area_has_dining_tables_stools_and_seated_customers(self):
         self.assertIn("Dining Table ", self.builder)
         self.assertIn("Dining Stool ", self.builder)
