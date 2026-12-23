@@ -1004,3 +1004,16 @@ The estate also has four slowly sweeping CCTV housings, an internal perimeter de
 The car collection opens as an exclusive, responsive panel from the home interaction menu, avoiding overlap with the home controls on smaller phone screens. The four display models are static showroom representations; selecting a car changes the existing garage selection and does not instantiate four separate drivable player vehicles.
 
 The perimeter alarm explicitly ignores colliders belonging to the estate hierarchy (including its own static showroom vehicles and props), and the home interaction tracks all player colliders so one wheel/body collider exiting does not prematurely close the menu. These trigger-filtering paths are covered by source regression tests; Unity trigger behavior still needs runtime validation.
+
+
+### Luxury mansion access, pool, garage shutters and guard patrol
+
+The Sahiwal player estate greybox now has a two-stop lift between ground and upper floors. Its cabin moves between the two floor heights, the sliding doors open on arrival, the selected floor is saved locally, and a player standing inside the cabin is parented to it during travel so they are carried with the lift. The lift interaction trigger spans both stops.
+
+The poolside interaction starts a 30-second relaxation session and records completed sessions locally. The water surface has a subtle procedural ripple/bob. This is a pool activity interaction and visual effect, not a full swimming locomotion or underwater physics system.
+
+The front facade has two ground-floor garage openings with upward-sliding shutters. Both shutters can be toggled together from the home menu; their open/closed states persist independently. The openings and shutter positions are procedural greybox geometry and need collision/clearance checks in Unity.
+
+A trusted security guard NPC patrols a short route beside the gate house. The perimeter alarm explicitly whitelists the guard so the estate's own security staff do not trigger the intruder alarm. The guard is a simple procedural capsule-character patrol, not a full pathfinding, combat, visitor-checking, or dialogue AI.
+
+All four systems have source regression tests. Unity Play Mode still needs to validate elevator player carry and collider behavior, garage shutter clearance, pool trigger/session timing, guard patrol and mobile frame cost.
