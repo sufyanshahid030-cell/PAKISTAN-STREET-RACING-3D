@@ -9,6 +9,8 @@ namespace PakistanStreetRacing
         private Quaternion[] legRest = new Quaternion[2];
         private Transform head;
         private Quaternion headRest;
+        private Transform[] arms = new Transform[2];
+        private Quaternion[] armRest = new Quaternion[2];
         private Quaternion rootRest;
         private Transform focus;
         private bool patrol;
@@ -25,6 +27,7 @@ namespace PakistanStreetRacing
             patrolOrigin = transform.localPosition;
             Transform[] parts = GetComponentsInChildren<Transform>(true);
             int legIndex = 0;
+            int armIndex = 0;
             foreach (Transform part in parts)
             {
                 if (part.name == "Leg" && legIndex < legs.Length)
@@ -37,6 +40,12 @@ namespace PakistanStreetRacing
                 {
                     head = part;
                     headRest = part.localRotation;
+                }
+                else if (part.name == "Arm" && armIndex < arms.Length)
+                {
+                    arms[armIndex] = part;
+                    armRest[armIndex] = part.localRotation;
+                    armIndex++;
                 }
             }
         }
@@ -88,6 +97,14 @@ namespace PakistanStreetRacing
 
             if (!fitter)
             {
+                for (int i = 0; i < arms.Length; i++)
+                {
+                    if (arms[i] == null) continue;
+                    float gesture = focus != null
+                        ? Mathf.Sin(phase * 3.8f + i * Mathf.PI) * 18f
+                        : Mathf.Sin(phase * 0.8f + i * Mathf.PI) * 2f;
+                    arms[i].localRotation = armRest[i] * Quaternion.Euler(gesture, 0f, i == 0 ? -8f : 8f);
+                }
                 for (int i = 0; i < legs.Length; i++)
                 {
                     if (legs[i] == null) continue;
