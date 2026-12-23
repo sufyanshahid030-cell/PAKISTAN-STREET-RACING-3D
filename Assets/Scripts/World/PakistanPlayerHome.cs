@@ -73,7 +73,7 @@ namespace PakistanStreetRacing
                 return;
             }
 
-            GUI.Box(new Rect(x,y,width,376f),"YOUR LUXURY HOME - SAHIWAL");
+            GUI.Box(new Rect(x,y,width,410f),"YOUR LUXURY HOME - SAHIWAL");
             GUI.Label(new Rect(x+16f,y+32f,width-32f,24f),"Grand estate | Private garage | Garden | Swimming pool");
             GUI.Label(new Rect(x+16f,y+58f,width-32f,24f),"Home visits: "+Visits+" | Gate: "+(gateOpen?"OPEN":"CLOSED"));
             GUI.Label(new Rect(x+16f,y+84f,width-32f,24f),message);
@@ -111,7 +111,7 @@ namespace PakistanStreetRacing
                 message = shouldOpen ? "Garage shutters opening." : "Garage shutters closing.";
             }
             if (securitySystem != null && securitySystem.AlarmActive)
-                GUI.Label(new Rect(x+16f,y+350f,width-32f,24f),"ALARM: PERIMETER INTRUSION DETECTED");
+                GUI.Label(new Rect(x+16f,y+386f,width-32f,20f),"ALARM: PERIMETER INTRUSION DETECTED");
         }
     }
 }
