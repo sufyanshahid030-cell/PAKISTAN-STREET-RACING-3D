@@ -25,8 +25,8 @@ public static class PakistanMakkahAutoDecorationBuilder
         root.AddComponent<PakistanStreetRacing.MakkahAutoDecorationShop>();
 
         // Fictionalized, non-photorealistic shop NPCs based on the user's requested roles.
-        CreatePerson(root.transform, "Owner - Dari wala uncle", new Vector3(-5f, 0f, 0f), true, 1.0f, new Color(0.22f, 0.25f, 0.28f), true);
-        CreatePerson(root.transform, "Owner ka jawan beta", new Vector3(-2.8f, 0f, 0f), false, 0.96f, new Color(0.08f, 0.28f, 0.52f), false);
+        CreatePerson(root.transform, "Owner - Mirza Maqsood (Dari wale uncle)", new Vector3(-5f, 0f, 0f), true, 1.0f, new Color(0.22f, 0.25f, 0.28f), true);
+        CreatePerson(root.transform, "Owner ka beta - Mahad", new Vector3(-2.8f, 0f, 0f), false, 0.96f, new Color(0.08f, 0.28f, 0.52f), false);
         CreatePerson(root.transform, "Shop worker - thora heavy", new Vector3(-0.5f, 0f, 1f), false, 1.08f, new Color(0.30f, 0.36f, 0.22f), false);
         CreatePerson(root.transform, "Hamza - slim fitter", new Vector3(5f, 0f, 5f), false, 0.92f, new Color(0.10f, 0.32f, 0.42f), false);
         CreatePerson(root.transform, "Ahmar - average fitter", new Vector3(7.5f, 0f, 5f), false, 1.0f, new Color(0.50f, 0.20f, 0.12f), false);
