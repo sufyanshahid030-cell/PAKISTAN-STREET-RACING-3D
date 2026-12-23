@@ -24,6 +24,7 @@ namespace PakistanStreetRacing
         private string status = "Workshop service desk: qeemat dekh kar service select karein.";
         private Vector2 scroll;
         private readonly HashSet<int> actorColliderIds = new HashSet<int>();
+        private bool completeOnStart;
 
         private void Awake()
         {
@@ -42,13 +43,13 @@ namespace PakistanStreetRacing
                 else
                 {
                     remaining = Mathf.Max(0f, (float)(new DateTime(ticks, DateTimeKind.Utc) - DateTime.UtcNow).TotalSeconds);
-                    if (remaining <= 0f) CompleteService();
+                    if (remaining <= 0f) completeOnStart = true;
                     else status = "Paid workshop service restored.";
                 }
             }
         }
 
-        private void OnTriggerEnter(Collider other)
+        private void Start()\n        {\n            if (completeOnStart) CompleteService();\n        }\n\n        private void OnTriggerEnter(Collider other)
         {
             Transform found = FindActor(other);
             if (found == null) return;
@@ -61,7 +62,7 @@ namespace PakistanStreetRacing
             progression = other.GetComponentInParent<PlayerProgression>();
             if (progression == null && other.attachedRigidbody != null)
                 progression = other.attachedRigidbody.GetComponent<PlayerProgression>();
-            nearby = true;
+            nearby = true;\n            if (active) BeginVehicleEffects();
         }
 
         private void OnTriggerExit(Collider other)
@@ -148,13 +149,16 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt("PSR_MakkahWorkshop_Selected", selectedService);
             PlayerPrefs.SetString(FinishKey, DateTime.UtcNow.AddSeconds(remaining).Ticks.ToString());
             PlayerPrefs.Save();
-            if (serviceVehicle != null)
-            {
-                MakkahAutoWorkshopEffects effects = serviceVehicle.GetComponent<MakkahAutoWorkshopEffects>();
-                if (effects == null) effects = serviceVehicle.gameObject.AddComponent<MakkahAutoWorkshopEffects>();
-                effects.Begin(selectedService, remaining);
-            }
+            BeginVehicleEffects();
             status = "Payment received. Workshop service shuru ho gayi.";
+        }
+
+        private void BeginVehicleEffects()
+        {
+            if (serviceVehicle == null || !active) return;
+            MakkahAutoWorkshopEffects effects = serviceVehicle.GetComponent<MakkahAutoWorkshopEffects>();
+            if (effects == null) effects = serviceVehicle.gameObject.AddComponent<MakkahAutoWorkshopEffects>();
+            effects.Begin(selectedService, Mathf.Max(1f, remaining));
         }
 
         private void CompleteService()
