@@ -2745,3 +2745,19 @@ def test_makkah_auto_fitter_tools_are_attached_after_arms_and_toggled_with_work(
     assert 'rightArm.localRotation = rightRest' in animation
     assert 'SetFittersWorking(true)' in read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
     assert 'SetFittersWorking(false)' in read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+
+
+def test_makkah_auto_opens_dialogue_only_for_the_nearest_staff_npc():
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    builder = read("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+    identity = read("Assets/Scripts/World/MakkahAutoNpcIdentity.cs")
+    assert "private Transform nearbyActorRoot;" in shop
+    assert "private MakkahAutoNpcIdentity nearestNpc;" in shop
+    assert "private const float NpcInteractionRange = 3.5f;" in shop
+    assert "private void RefreshNearestNpc()" in shop
+    assert "Vector3.Distance(nearbyActorRoot.position, candidate.transform.position)" in shop
+    assert "ShowStaffDialogue(nearestNpc.role)" in shop
+    assert "MakkahAutoNpcIdentity identity = person.AddComponent" in builder
+    assert "identity.Configure(role, displayName, age);" in builder
+    assert "public void Configure(string npcRole, string npcDisplayName, int npcAge)" in identity
+    assert "AHMAR SE FINISHING DETAIL LO" not in shop
