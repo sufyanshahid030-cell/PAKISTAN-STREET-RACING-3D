@@ -106,5 +106,28 @@ class PedestrianGenerationTests(unittest.TestCase):
         self.assertIn("route, startProgress", builder)
 
 
+    def test_pedestrian_crossing_reservation_holds_all_vehicle_approaches_red_until_clear(self):
+        signal = read("Assets/Scripts/AI/TrafficSignalController.cs")
+        walker = read("Assets/Scripts/World/PedestrianWalker.cs")
+        self.assertIn("TryAcquirePedestrianCrossing(PedestrianWalker owner)", signal)
+        self.assertIn("HasPedestrianReservation(junctionGroupId)", signal)
+        self.assertIn("crossingSignal.TryAcquirePedestrianCrossing(this)", walker)
+        self.assertIn("crossingReservationActive = true", walker)
+        self.assertIn("ReleaseCrossingReservation()", walker)
+
+    def test_crossing_reservation_is_released_at_sidewalk_endpoint_and_on_disable(self):
+        walker = read("Assets/Scripts/World/PedestrianWalker.cs")
+        signal = read("Assets/Scripts/AI/TrafficSignalController.cs")
+        self.assertIn("ReleasePedestrianCrossing(this)", signal)
+        self.assertIn("ReleaseCrossingReservation();", walker)
+        self.assertIn("private void OnDisable()", walker)
+        self.assertIn("owners.Count == 0", signal)
+
+    def test_pedestrian_reservation_blocks_emergency_priority_until_crossing_clears(self):
+        signal = read("Assets/Scripts/AI/TrafficSignalController.cs")
+        self.assertIn("HasPedestrianReservation(junctionGroupId)", signal)
+        self.assertLess(signal.index("HasPedestrianReservation(junctionGroupId)"),
+                        signal.index("prioritySignal != null &&"))
+
 if __name__ == "__main__":
     unittest.main()
