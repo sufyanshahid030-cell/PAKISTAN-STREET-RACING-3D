@@ -49,6 +49,11 @@ namespace PakistanStreetRacing
         private Transform speedometerNeedle;
         private Transform tachometerNeedle;
         private Transform temperatureNeedle;
+        private Renderer temperatureWarningLamp;
+        private Renderer oilWarningLamp;
+        private Renderer batteryWarningLamp;
+        private Renderer fuelWarningLamp;
+        private Renderer electricalWarningLamp;
         private ArcadeVehicleController drivingVehicle;
         private VehicleTransmissionController dashboardTransmission;
 
@@ -156,6 +161,11 @@ namespace PakistanStreetRacing
                     ? new Color(1f, 0.16f, 0.08f) : temperature >= 98f
                     ? new Color(1f, 0.68f, 0.12f) : new Color(0.28f, 0.9f, 0.72f);
             }
+            SetWarningLamp(temperatureWarningLamp, condition != null && condition.IsOverheating);
+            SetWarningLamp(oilWarningLamp, condition != null && oil < 15f);
+            SetWarningLamp(batteryWarningLamp, battery < 18f);
+            SetWarningLamp(fuelWarningLamp, fuel < 12f);
+            SetWarningLamp(electricalWarningLamp, engineStatus != null && engineStatus.HasElectricalFault);
             if (dashboardWarningReadout != null)
             {
                 string warnings = string.Empty;
@@ -168,6 +178,13 @@ namespace PakistanStreetRacing
                 dashboardWarningReadout.color = string.IsNullOrEmpty(warnings)
                     ? new Color(0.2f, 0.85f, 0.55f) : new Color(1f, 0.2f, 0.08f);
             }
+        }
+
+        private static void SetWarningLamp(Renderer lamp, bool active)
+        {
+            if (lamp == null) return;
+            Color color = active ? new Color(1f, 0.12f, 0.035f) : new Color(0.045f, 0.055f, 0.065f);
+            SetRendererColor(lamp, color);
         }
 
         private static string BuildGaugeBar(float value, int segments)
@@ -369,6 +386,23 @@ namespace PakistanStreetRacing
             dashboardWarningReadout.fontSize = 28;
             dashboardWarningReadout.characterSize = 0.011f;
             dashboardWarningReadout.text = "SYSTEMS NORMAL";
+            float lampY = 0.315f;
+            float lampZ = dashZ + 0.105f;
+            temperatureWarningLamp = CreateInteriorPart("Temperature Warning Lamp", PrimitiveType.Sphere,
+                new Vector3(clusterX - 0.075f, lampY, lampZ), Vector3.one * 0.018f,
+                new Color(0.045f, 0.055f, 0.065f), false, false);
+            oilWarningLamp = CreateInteriorPart("Oil Pressure Warning Lamp", PrimitiveType.Sphere,
+                new Vector3(clusterX - 0.037f, lampY, lampZ), Vector3.one * 0.018f,
+                new Color(0.045f, 0.055f, 0.065f), false, false);
+            batteryWarningLamp = CreateInteriorPart("Battery Warning Lamp", PrimitiveType.Sphere,
+                new Vector3(clusterX, lampY, lampZ), Vector3.one * 0.018f,
+                new Color(0.045f, 0.055f, 0.065f), false, false);
+            fuelWarningLamp = CreateInteriorPart("Fuel Warning Lamp", PrimitiveType.Sphere,
+                new Vector3(clusterX + 0.037f, lampY, lampZ), Vector3.one * 0.018f,
+                new Color(0.045f, 0.055f, 0.065f), false, false);
+            electricalWarningLamp = CreateInteriorPart("Electrical Warning Lamp", PrimitiveType.Sphere,
+                new Vector3(clusterX + 0.075f, lampY, lampZ), Vector3.one * 0.018f,
+                new Color(0.045f, 0.055f, 0.065f), false, false);
             float lightY = 0.48f + cabinHeight * 0.49f - 0.045f;
             for (int side = -1; side <= 1; side += 2)
                 cabinLightParts.Add(CreateInteriorPart("Cabin Ambient Light Strip", PrimitiveType.Cube,
