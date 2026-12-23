@@ -64,9 +64,6 @@ class CareerEventHistoryTests(unittest.TestCase):
         self.assertIn('"RIVALS " + career.CurrentRivalDifficulty.ToString("0.00")', self.hud)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_career_events_charge_entry_fee_and_show_net_prize(self):
         catalog = (ROOT / "Assets/Scripts/Modes/CareerEventCatalog.cs").read_text(encoding="utf-8")
         self.assertIn("entryFee => Mathf.Clamp(cashReward / 10, 100, 2500)", catalog)
@@ -91,3 +88,6 @@ if __name__ == "__main__":
         self.assertIn('"championship:" + SafeId(seriesId) + ":" + runNumber + ":event:" + Mathf.Max(0, currentEvent - 1)', controller)
         self.assertIn("finishingPosition == 1 ? 500 : finishingPosition == 2 ? 300 : 150", controller)
         self.assertIn("progression.TryAwardUniqueReward", controller)
+
+if __name__ == "__main__":
+    unittest.main()
