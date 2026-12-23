@@ -496,11 +496,6 @@ namespace PakistanStreetRacing
             if (vehicle != null) vehicle.ClearInputs();
         }
 
-        private void OnDisable()
-        {
-            if (vehicle != null) vehicle.ClearInputs();
-            junctionAllowed = true;
-        }
 
         public void ResetForRace()
         {
