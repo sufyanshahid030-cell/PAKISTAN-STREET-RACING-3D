@@ -114,6 +114,7 @@ namespace PakistanStreetRacing
             string path = parts[1];
             if (kind == "audio")
             {
+                if (videoPlayer != null) videoPlayer.Stop();
                 audioPath = path;
                 PlayerPrefs.SetString(AudioPrefsKey, audioPath);
                 PlayerPrefs.Save();
@@ -121,6 +122,7 @@ namespace PakistanStreetRacing
             }
             else if (kind == "video")
             {
+                if (audioSource != null) audioSource.Stop();
                 videoPath = path;
                 PlayerPrefs.SetString(VideoPrefsKey, videoPath);
                 PlayerPrefs.Save();
