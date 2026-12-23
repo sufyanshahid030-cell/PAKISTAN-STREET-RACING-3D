@@ -949,3 +949,9 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 - The shop tracks the player actor transform and selects the closest staff NPC within 3.5 metres.
 - The panel offers a single conversation button for that nearest NPC; walking away removes the prompt. This replaces remote all-staff dialogue buttons.
 - Source-level implementation only; Unity compilation and in-game proximity behaviour still require editor/device validation.
+
+
+### Makkah Auto staff movement and player attention
+- Added a lightweight procedural NPC behaviour to all five staff figures. Owner, son and shop worker make a short bounded side-to-side patrol with subtle idle/body/head motion; Hamza and Ahmar remain at the fitting bay with subtle idle motion so their tool-work animation remains in control of their arms.
+- When the player approaches one NPC, that NPC turns toward the player and gives a small attentive head motion; other staff return to idle/rest attention.
+- Movement is deliberately limited to a short 0.42 m patrol radius to keep the greybox characters near their assigned counters/work areas. Scene collision, foot-grounding and animation appearance need Unity Play Mode tuning.
