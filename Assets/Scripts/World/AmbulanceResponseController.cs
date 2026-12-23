@@ -56,10 +56,20 @@ namespace PakistanStreetRacing
             AmbulanceRoadNetwork[] networks = FindObjectsOfType<AmbulanceRoadNetwork>();
             for (int i = 0; i < networks.Length; i++)
             {
-                if (networks[i] == null || networks[i].Links == null || networks[i].Links.Length == 0) continue;
-                roadLinks = networks[i].Links;
+                AmbulanceRoadNetwork network = networks[i];
+                if (network == null || !network.isActiveAndEnabled || network.Links == null ||
+                    network.Links.Length == 0) continue;
+                string validation;
+                if (!network.ValidateGraph(out validation))
+                {
+                    Debug.LogError("Ambulance routing disabled: " + validation, network);
+                    continue;
+                }
+                roadLinks = network.Links;
                 return;
             }
+            if (roadLinks == null || roadLinks.Length == 0)
+                Debug.LogWarning("Ambulance routing unavailable: no validated connected road graph in this scene", this);
         }
 
         public bool IsDispatched => state != ResponseState.Idle;
