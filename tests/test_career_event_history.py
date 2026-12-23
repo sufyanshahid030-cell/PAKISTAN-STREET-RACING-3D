@@ -54,6 +54,15 @@ class CareerEventHistoryTests(unittest.TestCase):
         self.assertIn("career.ProgressSummary", self.hud)
         self.assertIn("RaceSessionManager.FormatTime(career.CurrentBestTime)", self.hud)
 
+    def test_career_events_scale_rival_difficulty_by_chapter(self):
+        catalog = (ROOT / "Assets/Scripts/Modes/CareerEventCatalog.cs").read_text(encoding="utf-8")
+        self.assertIn("aiDifficultyMultiplier", catalog)
+        self.assertIn("0.88f + chapter * 0.035f", catalog)
+        self.assertIn("CurrentRivalDifficulty", self.controller)
+        self.assertIn("race.SetAIDifficulty(Current.aiDifficultyMultiplier)", self.controller)
+        self.assertIn("race.SetAIDifficulty(1f)", self.controller)
+        self.assertIn('"RIVALS " + career.CurrentRivalDifficulty.ToString("0.00")', self.hud)
+
 
 if __name__ == "__main__":
     unittest.main()
