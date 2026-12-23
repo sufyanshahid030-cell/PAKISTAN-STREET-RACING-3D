@@ -2908,3 +2908,48 @@ def test_player_home_security_alarm_persists_and_cctv_cameras_sweep():
     assert "ARM ESTATE SECURITY" in home
     assert "Mathf.Sin(Time.time * sweepSpeed)" in camera
     assert "estateRoot.GetComponentInChildren<PakistanHomeSecuritySystem>()" in home
+
+
+def test_player_home_has_two_floor_elevator_with_player_carry_and_saved_floor():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    lift = read("Assets/Scripts/World/PakistanPlayerHomeElevator.cs")
+    assert "Luxury Home Elevator" in builder
+    assert "liftTrigger.isTrigger = true" in builder
+    assert "lift.Configure(liftCabin.transform,liftDoorLeft.transform,liftDoorRight.transform)" in builder
+    assert "PSR_PlayerHome_LiftFloor" in lift
+    assert "CallFloor(int floor)" in lift
+    assert "player.SetParent(cabin,true)" in lift
+    assert "GROUND FLOOR" in lift and "UPPER FLOOR" in lift
+
+
+def test_player_home_pool_session_and_water_animation():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    pool = read("Assets/Scripts/World/PakistanPlayerHomePool.cs")
+    assert 'GameObject poolWater = BuildPart' in builder
+    assert "poolZone.AddComponent<PakistanPlayerHomePool>().Configure(poolWater.transform)" in builder
+    assert "Player Home Pool Interaction Zone" in builder
+    assert "START 30-SECOND POOL SESSION" in pool
+    assert "PSR_PlayerHome_PoolSessions" in pool
+    assert "Mathf.Sin(Time.time*1.7f)" in pool
+
+
+def test_player_home_garage_shutters_open_and_save_state():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    home = read("Assets/Scripts/World/PakistanPlayerHome.cs")
+    door = read("Assets/Scripts/World/PakistanPlayerHomeGarageDoor.cs")
+    assert 'AddComponent<PakistanPlayerHomeGarageDoor>().Configure' in builder
+    assert "Left Garage Header" in builder and "Right Garage Header" in builder
+    assert "OPEN / CLOSE BOTH GARAGE DOORS" in home
+    assert "PlayerPrefs.SetInt(saveKey,isOpen?1:0)" in door
+    assert "Vector3.MoveTowards" in door
+
+
+def test_player_home_guard_patrol_is_trusted_by_security_alarm():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    guard = read("Assets/Scripts/World/PakistanHomeSecurityGuard.cs")
+    security = read("Assets/Scripts/World/PakistanHomeSecuritySystem.cs")
+    assert "Player Home Security Guard" in builder
+    assert "PakistanHomeSecurityGuard>().Configure" in builder
+    assert "patrolA" in guard and "patrolB" in guard
+    assert "Vector3.MoveTowards" not in guard
+    assert "PakistanHomeSecurityGuard>() != null" in security
