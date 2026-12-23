@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using System.Collections.Generic;
 
 namespace PakistanStreetRacing
@@ -49,7 +50,8 @@ namespace PakistanStreetRacing
         {
             int pendingJob = PlayerPrefs.GetInt(PendingJobKey, -1);
             long finishTicks = long.TryParse(PlayerPrefs.GetString(PendingFinishKey, "0"), out long parsed) ? parsed : 0L;
-            if (pendingJob >= 0 && pendingJob < jobs.Length && finishTicks > 0)
+            bool validFinishTicks = finishTicks > DateTime.MinValue.Ticks && finishTicks <= DateTime.MaxValue.Ticks;
+            if (pendingJob >= 0 && pendingJob < jobs.Length && validFinishTicks)
             {
                 selectedJob = pendingJob;
                 fittingVehicleId = PlayerPrefs.GetString(PendingVehicleKey, "player");
@@ -58,6 +60,15 @@ namespace PakistanStreetRacing
                 fitting = DateTime.UtcNow.Ticks < fittingEndsAtUtcTicks;
                 if (!fitting) CompleteFitting();
                 else status = "Pehle se paid fitting job restore ho gaya hai.";
+            }
+            else if (pendingJob != -1 || PlayerPrefs.HasKey(PendingFinishKey))
+            {
+                PlayerPrefs.DeleteKey(PendingJobKey);
+                PlayerPrefs.DeleteKey(PendingVehicleKey);
+                PlayerPrefs.DeleteKey(PendingFinishKey);
+                PlayerPrefs.DeleteKey(PendingAmountKey);
+                PlayerPrefs.Save();
+                status = "Invalid pending fitting record safely reset ho gaya.";
             }
         }
 
@@ -244,7 +255,6 @@ namespace PakistanStreetRacing
                     else
                     {
                         fittingVehicleRoot = nearbyVehicleRoot;
-                        fittingVehicleId = nearbyVehicleId;
                         fittingVehicleId = nearbyVehicleId;
                         fittingEndsAtUtcTicks = DateTime.UtcNow.AddSeconds(12).Ticks;
                         PlayerPrefs.SetInt(PendingJobKey, selectedJob);
