@@ -59,6 +59,11 @@ public static class PakistanAmbulanceRoadNetworkBuilder
         }
 
         network.Configure(links.ToArray());
+        string validation;
+        if (!network.ValidateGraph(out validation))
+            Debug.LogError(city.displayName + " ambulance/tow road graph validation failed: " + validation, root);
+        else
+            Debug.Log(city.displayName + " ambulance/tow road graph: " + validation, root);
         EditorUtility.SetDirty(network);
     }
 
