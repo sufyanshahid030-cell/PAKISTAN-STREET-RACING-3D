@@ -714,3 +714,9 @@ Junction reservation now uses wait-time aging so low-priority approaches are not
 ## Traffic spawn gap filling and diagnostics
 
 TrafficSpawner now checks the preferred route slot and up to six nearby half-spacing alternatives before skipping a blocked slot. Accepted vehicles are activated before the next slot is evaluated, so the reusable overlap check also reserves clearance against vehicles spawned earlier in the same batch. Candidate offsets are held in a static array to avoid per-slot allocations. The spawner exposes `SkippedSpawnCount`, reset on each spawn cycle, for diagnostics when all candidate positions are occupied. This improves density around blocked spawn points but does not replace road-capacity planning or live traffic despawning. Regression coverage is in `tests/test_traffic_spawner_gap_fill.py`.
+
+
+## Roadside shop purchase receipts
+- Every successful shop purchase records the shop name, item ID/name, amount, timestamp, and receipt number in a bounded 50-entry local PlayerPrefs ledger.
+- The on-foot shop panel shows the latest three receipts and total recorded spending. Failed purchases do not create receipts.
+- Inventory and stock remain local-device save data; this is not an online shared economy.
