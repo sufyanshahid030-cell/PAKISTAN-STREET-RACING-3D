@@ -15,6 +15,8 @@ namespace PakistanStreetRacing
         private int busVisits;
         private float nextSpawnAt;
         private string status = "Bus stop: waiting for service.";
+        private readonly System.Collections.Generic.List<GameObject> queueVisuals =
+            new System.Collections.Generic.List<GameObject>();
 
         public int WaitingPassengers => waitingPassengers;
         public int TotalBoarded => totalBoarded;
@@ -34,6 +36,7 @@ namespace PakistanStreetRacing
             if (trigger != null) trigger.isTrigger = true;
             waitingPassengers = Mathf.Clamp(initialWaitingPassengers, 0, maximumQueue);
             nextSpawnAt = Time.time + 18f;
+            RefreshQueueVisuals();
         }
 
         private void Update()
@@ -43,6 +46,7 @@ namespace PakistanStreetRacing
                 waitingPassengers++;
                 nextSpawnAt = Time.time + Random.Range(18f, 34f);
                 status = waitingPassengers + " passengers waiting.";
+                RefreshQueueVisuals();
             }
         }
 
@@ -58,6 +62,7 @@ namespace PakistanStreetRacing
             int count = Mathf.Clamp(availableSeats, 0, waitingPassengers);
             waitingPassengers -= count;
             totalBoarded += count;
+            RefreshQueueVisuals();
             return count;
         }
 
@@ -67,6 +72,41 @@ namespace PakistanStreetRacing
             busVisits++;
             status = "Bus " + stopNumber + ": +" + boarded + " boarded, -" + alighted +
                 " dropped. On board: " + onboard + ".";
+        }
+
+        private void RefreshQueueVisuals()
+        {
+            while (queueVisuals.Count < waitingPassengers)
+            {
+                int index = queueVisuals.Count;
+                GameObject person = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                person.name = stopName + " Waiting Passenger " + (index + 1);
+                person.transform.SetParent(transform, false);
+                person.transform.localPosition = new Vector3((index % 4 - 1.5f) * 0.75f, 0.9f,
+                    -1.1f - (index / 4) * 0.85f);
+                person.transform.localScale = new Vector3(0.42f, 0.72f, 0.42f);
+                Renderer renderer = person.GetComponent<Renderer>();
+                if (renderer != null)
+                {
+                    Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                    if (shader == null) shader = Shader.Find("Standard");
+                    if (shader != null)
+                    {
+                        Material material = new Material(shader);
+                        material.color = new Color(0.18f + (index % 3) * 0.12f, 0.24f, 0.38f + (index % 2) * 0.1f);
+                        renderer.sharedMaterial = material;
+                    }
+                }
+                Collider visualCollider = person.GetComponent<Collider>();
+                if (visualCollider != null) Destroy(visualCollider);
+                queueVisuals.Add(person);
+            }
+            while (queueVisuals.Count > waitingPassengers)
+            {
+                int last = queueVisuals.Count - 1;
+                if (queueVisuals[last] != null) Destroy(queueVisuals[last]);
+                queueVisuals.RemoveAt(last);
+            }
         }
 
         private void OnGUI()
