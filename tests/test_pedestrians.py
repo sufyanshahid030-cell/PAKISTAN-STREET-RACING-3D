@@ -90,7 +90,7 @@ class PedestrianGenerationTests(unittest.TestCase):
         self.assertIn('BuildApproach(root.transform, city, group, "Northbound"', signal)
         self.assertIn('BuildApproach(root.transform, city, group, "Eastbound"', signal)
         self.assertIn('label.Contains("Vertical Crossing") ? "Northbound" : "Eastbound"', builder)
-        self.assertIn('parent.name.Replace(" Sidewalk Pedestrians", "")', builder)
+        self.assertIn("cityId + \"-junction-\"", builder)
 
     def test_crossing_walkers_use_two_endpoints_across_both_road_axes(self):
         builder = read("Assets/Editor/PakistanPedestrianBuilder.cs")
