@@ -314,3 +314,10 @@
 
 
 - Championship rivals now scale from 0.92x to 1.16x across the five-event series. The active multiplier is shown on the HUD and restored to 1.0x when the event ends or the HUD is disabled.
+
+## Daily and weekly challenges, player stats and local leaderboard
+- The prototype race now attaches a local challenge manager to the race session and displays daily/weekly progress on the HUD.
+- Daily goals: finish one race, earn two podiums, and win one race. Weekly goals: finish five races, earn three podiums, and win three races. Rewards are Rs 200/400/600 daily and Rs 1,000/1,500/2,000 weekly, with reputation bonuses shown by the challenge system's reward calls.
+- Challenge periods use the device-independent UTC calendar date and ISO-style Monday week key. Progress and claimed markers are stored locally in PlayerPrefs; there is no server validation or cross-device synchronization.
+- Player profile statistics track total completed races, wins, podiums, top-five finishes, personal-best race time and win streaks. A local top-10 leaderboard sorts recorded player race times; it is not an online or multiplayer leaderboard.
+- Challenge rewards use PlayerProgression's unique reward IDs so replaying or reopening the same period cannot intentionally pay the same challenge twice. The local records currently count completed races in the prototype race session only; other modes are not yet connected. Verify rollover, reward persistence and mobile HUD placement in Unity Play Mode and on Android.
