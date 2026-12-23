@@ -753,3 +753,10 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - The validator checks missing endpoints, non-finite coordinates, zero-length links and connected-component coverage using a configurable endpoint tolerance.
 - A connected graph reports its node/link totals in the Unity Console; invalid or disconnected graphs emit an error tied to the generated network object.
 - This validation proves only the authored waypoint graph is connected. It does not prove that every link is physically aligned with a drivable road, that GIS settlement coverage is complete, or that road routing has passed Unity/device testing.
+
+
+### Ambulance and tow runtime road-graph gating
+- Ambulance and tow dispatch now resolve only active scene road networks that pass the connected-graph validator. A missing, disconnected or malformed graph is rejected with a clear Unity Console diagnostic instead of being silently used.
+- The generated five-by-five waypoint grid uses the same normalized offsets as the city district road builder, so its main waypoint corridors are authored over the matching district-road axes; hospital access spurs join the nearest grid node.
+- Tow component shutdown no longer overwrites a successfully completed delivery with a false failure state. Active dispatch shutdown still reports a failure, allowing the recovery controller to apply its one-time refund.
+- This is source-level route safety, not proof that each waypoint is physically centred on the rendered asphalt or that the nine city scenes have been regenerated. Unity Editor generation, route driving, collisions, signals and Android performance remain unverified.
