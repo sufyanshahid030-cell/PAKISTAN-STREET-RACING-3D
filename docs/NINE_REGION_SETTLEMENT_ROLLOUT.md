@@ -802,3 +802,10 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 
 
 - Traffic waypoint height is aligned to the generated road slabs (vehicle wheelbase at approximately road level), and zebra-crossing mesh vertices sit just above the greybox asphalt surface rather than floating above it.
+
+
+### City junction right-of-way and pedestrian yielding
+- Every generated city grid now authors 25 trigger-based conflict zones, each with a `TrafficJunctionController`. AI drivers entering a zone request permission; one vehicle is released at a time, configured lane priority is considered, and waiting-time aging prevents a low-priority approach from waiting forever.
+- The junction controller tracks multi-collider overlap counts and releases permissions when a vehicle exits, is disabled, or the junction component is disabled. Existing signal stop-line checks remain a separate first stop condition, so red/yellow compliance is retained before the conflict zone.
+- Generated sidewalk pedestrians use a simple proximity and closing-velocity check to pause when a moving vehicle approaches, then resume walking after a short clear interval. Their visual limbs are collider-free and a single capsule is used for detection.
+- This is a procedural greybox traffic simulation foundation, not a complete traffic law model: no lane-specific turn rules, pedestrian signal phases, authored yield signs, measured city intersections or full navigation mesh are included. Validate collider placement, vehicle flow and pedestrian safety in Unity Play Mode.
