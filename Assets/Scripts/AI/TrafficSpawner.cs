@@ -122,9 +122,12 @@ namespace PakistanStreetRacing
             for (int i = 0; i < count; i++)
             {
                 Collider hit = spawnOverlaps[i];
-                if (hit == null || hit.transform.IsChildOf(transform)) continue;
+                if (hit == null) continue;
+                // Spawned traffic is parented under this spawner, but must still
+                // reserve its physical space for later vehicles in this batch.
                 ArcadeVehicleController vehicle = hit.GetComponentInParent<ArcadeVehicleController>();
                 if (vehicle != null && vehicle.gameObject.activeInHierarchy) return false;
+                if (hit.transform.IsChildOf(transform)) continue;
             }
             return true;
         }
