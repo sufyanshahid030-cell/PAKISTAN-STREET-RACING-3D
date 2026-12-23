@@ -63,6 +63,7 @@ namespace PakistanStreetRacing
                 DeliveryOrder order = orders.Dequeue();
                 if (order.table == null) continue;
                 activeTable = order.table;
+                if (kitchen != null) yield return kitchen.PrepareOrder(order.meal);
                 if (tray != null) tray.gameObject.SetActive(true);
                 yield return WalkTo(tables[order.tableIndex]);
                 yield return ServeAtTable(order.meal);
