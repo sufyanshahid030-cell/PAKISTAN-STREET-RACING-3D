@@ -377,6 +377,19 @@ public static class PakistanRegionalRouteBuilder
             new Vector3(11.5f, 0.22f, 4f), new Color(0.63f, 0.12f, 0.08f), false);
         CreateCube(prefix + "Dhaba Counter", forecourt + side * 5f - roadAxis * 3.2f + Vector3.up * 1f,
             new Vector3(5.5f, 1.4f, 0.8f), new Color(0.31f, 0.22f, 0.15f), false);
+        CreateCube(prefix + "Dhaba Serving Shelf", forecourt + side * 5f - roadAxis * 3.2f + Vector3.up * 1.82f,
+            new Vector3(5.8f, 0.12f, 1.0f), new Color(0.46f, 0.32f, 0.20f), false);
+        CreateCube(prefix + "Dhaba Cooking Stove", forecourt + side * 5f + roadAxis * 0.8f + Vector3.up * 0.62f,
+            new Vector3(2.3f, 1.15f, 1.6f), new Color(0.18f, 0.19f, 0.19f), true);
+        GameObject cookingPot = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        cookingPot.name = prefix + "Cooking Pot";
+        cookingPot.transform.position = forecourt + side * 5f + roadAxis * 0.8f + Vector3.up * 1.35f;
+        cookingPot.transform.localScale = new Vector3(0.62f, 0.36f, 0.62f);
+        Collider potCollider = cookingPot.GetComponent<Collider>();
+        if (potCollider != null) Object.DestroyImmediate(potCollider);
+        CreateCube(prefix + "Menu Board", forecourt + side * 5f - roadAxis * 4.5f + Vector3.up * 3.3f,
+            new Vector3(3.4f, 1.1f, 0.12f), new Color(0.12f, 0.17f, 0.13f), false);
+
         for (int seat = -1; seat <= 1; seat++)
         {
             CreateCube(prefix + "Outdoor Bench " + seat, forecourt - side * 3f + roadAxis * (seat * 4f) + Vector3.up * 0.55f,
