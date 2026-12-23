@@ -2928,6 +2928,8 @@ def test_player_home_pool_session_and_water_animation():
     assert 'GameObject poolWater = BuildPart' in builder
     assert "poolZone.AddComponent<PakistanPlayerHomePool>().Configure(poolWater.transform)" in builder
     assert "Player Home Pool Interaction Zone" in builder
+    for token in ("Pool Basin Bottom","Pool Deck Left","Pool Deck Right","Pool Deck Front","Pool Deck Rear"):
+        assert token in builder
     assert "START 30-SECOND POOL SESSION" in pool
     assert "PSR_PlayerHome_PoolSessions" in pool
     assert "Mathf.Sin(Time.time*1.7f)" in pool
