@@ -174,3 +174,9 @@
 - Every paid workshop action now writes a bounded local receipt after the service succeeds: body repair, tyres, oil, radiator/coolant, battery jump-start, lighting/fuse repair, alternator/wiring repair, battery replacement and full service.
 - Receipts capture workshop name, selected vehicle ID, service category, exact charged amount and local timestamp through the existing 40-entry service ledger.
 - Failed, unavailable or unpaid service attempts do not create receipts. This ledger remains local PlayerPrefs data and is not cloud-synchronised.
+
+
+## On-foot parked-car maintenance and service history
+- When the player exits a vehicle near a workshop, parked-car service now offers body repair, tyre replacement, engine oil change, radiator/coolant service and a complete full-service quote covering all four systems.
+- Oil and coolant actions use target-specific workshop methods, so the parked vehicle is serviced rather than relying on the workshop's currently-triggered vehicle reference.
+- Both driving and on-foot service panels show the three newest receipts, including workshop name, vehicle ID, service type, amount and timestamp.
