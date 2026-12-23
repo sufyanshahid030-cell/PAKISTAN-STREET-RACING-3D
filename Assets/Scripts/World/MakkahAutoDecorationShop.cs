@@ -44,6 +44,9 @@ namespace PakistanStreetRacing
         private const string PendingVehicleKey = "PSR_MakkahAuto_PendingVehicle";
         private const string PendingFinishKey = "PSR_MakkahAuto_PendingFinishUtc";
         private const string PendingAmountKey = "PSR_MakkahAuto_PendingAmount";
+        private const string PendingBusinessSaleKey = "PSR_MakkahAuto_PendingBusinessSale";
+        private bool pendingBusinessSale;
+        private bool completeOnStart;
         private string status = "Owner se decoration package select karein.";
         private bool fitting;
         private Vector2 uiScrollPosition;
@@ -62,8 +65,9 @@ namespace PakistanStreetRacing
                 fittingVehicleId = PlayerPrefs.GetString(PendingVehicleKey, "player");
                 agreedTotal = Mathf.Max(0, PlayerPrefs.GetInt(PendingAmountKey, 0));
                 fittingEndsAtUtcTicks = finishTicks;
+                pendingBusinessSale = PlayerPrefs.GetInt(PendingBusinessSaleKey, 0) == 1;
                 fitting = DateTime.UtcNow.Ticks < fittingEndsAtUtcTicks;
-                if (!fitting) CompleteFitting();
+                if (!fitting) completeOnStart = true;
                 else status = "Pehle se paid fitting job restore ho gaya hai.";
                 SetFittersWorking(fitting);
             }
@@ -78,7 +82,7 @@ namespace PakistanStreetRacing
             }
         }
 
-        private void OnTriggerEnter(Collider other)
+        private void Start()\n        {\n            if (completeOnStart) CompleteFitting();\n        }\n\n        private void OnTriggerEnter(Collider other)
         {
             if (other.GetComponentInParent<PlayerVehicleExitController>() == null &&
                 other.GetComponentInParent<PlayerOnFootController>() == null &&
@@ -343,8 +347,8 @@ namespace PakistanStreetRacing
                 for (int i = 0; i < jobs.Length; i++)
                 {
                     DecorationJob job = jobs[i];
-                    GUI.enabled = i == selectedJob || !fitting;
-                    if (GUILayout.Button(job.title + " | Parts Rs " + job.parts + " + Labour Rs " + job.labour, GUILayout.Height(34f)))
+                    MakkahAutoBusinessManager inventory = GetComponent<MakkahAutoBusinessManager>();\n                    int available = inventory != null ? inventory.GetPackageStock(i) : -1;\n                    GUI.enabled = !fitting && (inventory == null || available > 0);
+                    if (GUILayout.Button(job.title + " | Parts Rs " + job.parts + " + Labour Rs " + job.labour + (available >= 0 ? " | Stock " + available : ""), GUILayout.Height(34f)))
                     {
                         selectedJob = i;
                         negotiationStep = 0;
@@ -369,20 +373,33 @@ namespace PakistanStreetRacing
                     if (nearbyVehicleRoot == null) status = "Pehle apni car showroom ke andar laayein.";
                     else if (!IsVehicleInFittingBay()) status = "Car ko fitting bay ke yellow floor marks ke andar park karein.";
                     else if (progression == null) status = "Player wallet nahi mila. Player ke qareeb dobara aayein.";
-                    else if (!progression.TrySpendCash(agreedTotal)) status = "Cash transaction fail. Balance check karein.";
                     else
                     {
-                        fittingVehicleRoot = nearbyVehicleRoot;
-                        fittingVehicleId = nearbyVehicleId;
-                        fittingEndsAtUtcTicks = DateTime.UtcNow.AddSeconds(12).Ticks;
-                        PlayerPrefs.SetInt(PendingJobKey, selectedJob);
-                        PlayerPrefs.SetString(PendingVehicleKey, fittingVehicleId);
-                        PlayerPrefs.SetString(PendingFinishKey, fittingEndsAtUtcTicks.ToString());
-                        PlayerPrefs.SetInt(PendingAmountKey, agreedTotal);
-                        PlayerPrefs.Save();
-                        fitting = true;
-                        SetFittersWorking(true);
-                        status = "Rate fix. Hamza aur Ahmar ne fitting start kar di.";
+                        MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
+                        if (business != null && business.ActiveFitterCount <= 0) status = "Koi fitter duty par nahi. Business office se fitter shift ON karein.";
+                        else if (business != null && !business.TryReservePackage(selectedJob)) status = "Is package ka stock khatam hai. Business office se restock karein.";
+                        else if (!progression.TrySpendCash(agreedTotal))
+                        {
+                            if (business != null) business.TryReleasePackageReservation(selectedJob);
+                            status = "Cash transaction fail. Balance check karein.";
+                        }
+                        else
+                        {
+                            fittingVehicleRoot = nearbyVehicleRoot;
+                            fittingVehicleId = nearbyVehicleId;
+                            float duration = business != null ? business.GetFittingDuration(12f) : 12f;
+                            fittingEndsAtUtcTicks = DateTime.UtcNow.AddSeconds(duration).Ticks;
+                            pendingBusinessSale = business != null;
+                            PlayerPrefs.SetInt(PendingBusinessSaleKey, pendingBusinessSale ? 1 : 0);
+                            PlayerPrefs.SetInt(PendingJobKey, selectedJob);
+                            PlayerPrefs.SetString(PendingVehicleKey, fittingVehicleId);
+                            PlayerPrefs.SetString(PendingFinishKey, fittingEndsAtUtcTicks.ToString());
+                            PlayerPrefs.SetInt(PendingAmountKey, agreedTotal);
+                            PlayerPrefs.Save();
+                            fitting = true;
+                            SetFittersWorking(true);
+                            status = "Rate fix. Stock reserve ho gaya; Hamza aur Ahmar fitting shuru kar rahe hain.";
+                        }
                     }
                 }
             }
