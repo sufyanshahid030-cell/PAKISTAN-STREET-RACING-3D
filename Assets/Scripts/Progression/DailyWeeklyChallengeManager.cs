@@ -251,7 +251,7 @@ namespace PakistanStreetRacing
             string[] names = { "FIRST RACE", "FIRST WIN", "10 PODIUMS", "25 RACES", "10 WINS", "SUB-90 SECOND PB" };
             System.Text.StringBuilder result = new System.Text.StringBuilder("TROPHY ROOM");
             for (int i = 0; i < ids.Length; i++)
-                result.Append("\\n").Append(stats.achievements.Contains(ids[i]) ? "[GOLD] " : "[LOCKED] ").Append(names[i]);
+                result.Append("\n").Append(stats.achievements.Contains(ids[i]) ? "[GOLD] " : "[LOCKED] ").Append(names[i]);
             return result.ToString();
         }
 
@@ -336,7 +336,7 @@ namespace PakistanStreetRacing
                 + "\nGet 3 podiums: " + Mathf.Min(3, weekly.podiums) + "/3  " + (IsClaimed(weekly, "podiums") ? "CLAIMED" : "Rs 1,500")
                 + "\nWin 3 races: " + Mathf.Min(3, weekly.wins) + "/3  " + (IsClaimed(weekly, "wins") ? "CLAIMED" : "Rs 2,000")
                 + "\nSTATS  RACES " + stats.totalRaces + " | WINS " + stats.wins + " | PODIUMS " + stats.podiums + " | PB " + FormatTime(stats.bestTime)
-                + "\nLOCAL TOP 10";
+                + "\nPROFILE  " + GetProfileRank() + " | STREAK " + stats.currentWinStreak + " | BEST " + stats.bestWinStreak\n                + "\n" + GetTrophyRoomText()\n                + "\nLOCAL TOP 10";
             for (int i = 0; i < board.records.Count; i++)
                 text += "\n" + (i + 1) + ". " + FormatTime(board.records[i].seconds) + "  " + board.records[i].recordedUtc;
             boardText.text = text;
