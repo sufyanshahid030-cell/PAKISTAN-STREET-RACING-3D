@@ -160,16 +160,26 @@ namespace PakistanStreetRacing
             if (playerVehicleRoot != null)
             {
                 VehicleRoadsideRecovery recovery = playerVehicleRoot.GetComponent<VehicleRoadsideRecovery>();
-                if (recovery != null && recovery.IsBreakdown)
+                if (recovery != null && (recovery.IsBreakdown || recovery.IsRecoveryInProgress ||
+                    recovery.IsRecoveryComplete || recovery.HasRecoveryFailed))
                 {
                     GUILayout.Label("VEHICLE BREAKDOWN | " + recovery.BreakdownReason);
-                    GUILayout.Label(recovery.RecoveryStatus);
+                    GUILayout.Label("TOW STATUS: " + recovery.RecoveryStatus);
+                    if (recovery.IsRecoveryInProgress || recovery.IsRecoveryComplete)
+                    {
+                        float progress = recovery.RecoveryProgress01;
+                        GUILayout.Label("RECOVERY PROGRESS " + Mathf.RoundToInt(progress * 100f) + "%");
+                        GUI.enabled = false;
+                        GUILayout.HorizontalSlider(progress, 0f, 1f, GUILayout.Height(18f));
+                        GUI.enabled = true;
+                    }
+                    if (recovery.HasRecoveryFailed)
+                        GUILayout.Label("Dispatch failed safely. Recovery fee has been refunded; check road access and retry.");
                     GUI.enabled = recovery.CanRequestRecovery(wallet) &&
                         Vector3.Distance(transform.position, playerVehicleRoot.position) <= 8f;
                     if (GUILayout.Button("CALL TOW TRUCK - Rs " + recovery.RecoveryFee, GUILayout.Height(38f)))
                         feedback = recovery.TryRequestRecovery(wallet) ?
-                            "Recovery team arrived - winch loading and unloading vehicle at safe bay" :
-                            recovery.RecoveryStatus;
+                            "Tow truck dispatched - follow live recovery status" : recovery.RecoveryStatus;
                     GUI.enabled = true;
                 }
             }
