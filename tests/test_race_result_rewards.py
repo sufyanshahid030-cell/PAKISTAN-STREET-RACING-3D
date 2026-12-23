@@ -28,3 +28,18 @@ def test_race_reward_receipt_is_saved_and_shown_only_for_rewarded_free_races():
 def test_invalid_race_positions_do_not_grant_rewards():
     progression = read("Assets/Scripts/Progression/PlayerProgression.cs")
     assert "if (finishingPosition < 1 || finishingPosition > 100) return false;" in progression
+
+def test_race_results_include_final_standings():
+    race = read("Assets/Scripts/Racing/RaceSessionManager.cs")
+    hud = read("Assets/Scripts/UI/RaceResultsHUD.cs")
+    assert "public string GetStandingsSummary(int maximumRows = 6)" in race
+    assert "ordered.Sort" in race
+    assert "FINISHED" in race and "LAP " in race and "CP " in race
+    assert 'race.GetStandingsSummary(8)' in hud
+
+def test_race_position_hud_announces_overtakes_and_position_losses():
+    position = read("Assets/Scripts/UI/RacePositionHUD.cs")
+    assert "lastKnownPosition" in position
+    assert "OVERTAKE!" in position
+    assert "POSITION LOST" in position
+    assert "messageUntil = Time.unscaledTime + 2.2f" in position
