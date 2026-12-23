@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 namespace PakistanStreetRacing
 {
@@ -11,6 +12,11 @@ namespace PakistanStreetRacing
         private Vector3 potBaseScale;
         private Vector3 potBasePosition;
         private float phase;
+        private bool cooking;
+        private float cookingUntil;
+        private string currentRecipe = "Idle";
+        public string CurrentRecipe => currentRecipe;
+        public bool IsCooking => cooking;
 
         public void Configure(Transform cookingPot)
         {
@@ -74,7 +80,7 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
-            float t = Time.time * 7f + phase;
+            float t = Time.time * (cooking ? 10f : 7f) + phase;
             if (flame != null)
             {
                 float pulse = 0.82f + Mathf.Abs(Mathf.Sin(t)) * 0.32f;
