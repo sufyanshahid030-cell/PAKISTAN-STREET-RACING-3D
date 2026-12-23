@@ -98,6 +98,8 @@ namespace PakistanStreetRacing
             if (vehicleAudio == null) vehicleAudio = gameObject.AddComponent<VehicleEngineAudio>();
             if (GetComponent<VehicleConditionController>() == null)
                 gameObject.AddComponent<VehicleConditionController>();
+            if (GetComponent<VehicleRoadsideRecovery>() == null)
+                gameObject.AddComponent<VehicleRoadsideRecovery>();
             if (GetComponent<VehicleSuspensionController>() == null)
                 gameObject.AddComponent<VehicleSuspensionController>();
             body.interpolation = RigidbodyInterpolation.Interpolate;
