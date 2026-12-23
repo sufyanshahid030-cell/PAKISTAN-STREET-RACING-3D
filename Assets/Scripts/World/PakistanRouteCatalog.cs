@@ -257,7 +257,7 @@ namespace PakistanStreetRacing
             if (string.IsNullOrWhiteSpace(routeId)) return null;
             for (int i = 0; i < Routes.Length; i++)
                 if (string.Equals(Routes[i].id, routeId, StringComparison.OrdinalIgnoreCase))
-                    return Routes[i];
+                    return CloneRoute(Routes[i]);
             return null;
         }
 
@@ -268,7 +268,7 @@ namespace PakistanStreetRacing
             for (int i = 0; i < Routes.Length; i++)
                 if (string.Equals(Routes[i].fromCityId, cityId, StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(Routes[i].toCityId, cityId, StringComparison.OrdinalIgnoreCase))
-                    matches.Add(Routes[i]);
+                    matches.Add(CloneRoute(Routes[i]));
             return matches.ToArray();
         }
     }
