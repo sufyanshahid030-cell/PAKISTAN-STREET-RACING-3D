@@ -33,6 +33,7 @@ namespace PakistanStreetRacing
         public int CompletionRewardCash => completionCashReward;
         public int EventEntryFee => eventEntryFee;
         public bool CanAffordEntry => progression != null && (PlayerProgression.UnlimitedMoneyEnabled || progression.Cash >= eventEntryFee);
+        public bool TryPayEventEntryFee() => CanAffordEntry && (eventEntryFee <= 0 || progression.TrySpendCash(eventEntryFee));
         public int CompletionRewardReputation => completionReputationReward;
         public string Status => IsComplete ? "RUN " + runNumber + " COMPLETE" :
             "RUN " + runNumber + " | EVENT " + (currentEvent + 1) + " / " + eventsRequired + "  •  " + TotalPoints + " PTS";
