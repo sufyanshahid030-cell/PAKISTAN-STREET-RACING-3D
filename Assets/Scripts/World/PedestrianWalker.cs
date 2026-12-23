@@ -147,6 +147,8 @@ namespace PakistanStreetRacing
             float radius = Mathf.Max(obstacleDetectionDistance, 2.4f);
             int count = Physics.OverlapSphereNonAlloc(transform.position + Vector3.up * 0.7f,
                 radius, nearbyVehicles, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            // An incomplete overlap set cannot prove the crossing is clear.
+            if (count >= nearbyVehicles.Length) return true;
             for (int i = 0; i < count; i++)
             {
                 Collider hit = nearbyVehicles[i];
