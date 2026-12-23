@@ -59,6 +59,24 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
+            if (drivingVehicle == null) drivingVehicle = GetComponent<ArcadeVehicleController>();
+            if (dashboardTransmission == null) dashboardTransmission = GetComponent<VehicleTransmissionController>();
+            if (steeringWheelVisual != null && drivingVehicle != null)
+            {
+                Quaternion target = Quaternion.Euler(90f, 0f, -drivingVehicle.SteeringInput * 115f);
+                steeringWheelVisual.localRotation = Quaternion.Slerp(steeringWheelVisual.localRotation, target,
+                    1f - Mathf.Exp(-12f * Time.deltaTime));
+            }
+            if (gearLeverVisual != null && dashboardTransmission != null)
+            {
+                float gearOffset = dashboardTransmission.CurrentGear == -1 ? -0.045f :
+                    dashboardTransmission.CurrentGear == 0 ? 0f : (dashboardTransmission.CurrentGear - 1) * 0.012f;
+                Vector3 targetPosition = gearLeverVisual.localPosition;
+                targetPosition.x = gearOffset;
+                gearLeverVisual.localPosition = Vector3.Lerp(gearLeverVisual.localPosition, targetPosition,
+                    1f - Mathf.Exp(-10f * Time.deltaTime));
+            }
+            UpdateDashboardReadout();
             if (underglowRenderers.Count == 0) return;
             neonPulsePhase += Time.deltaTime * 2.4f;
             float pulse = 1.55f + Mathf.Sin(neonPulsePhase) * 0.38f;
@@ -74,6 +92,30 @@ namespace PakistanStreetRacing
                 colorBlock.SetColor(EmissionColorId, (current / Mathf.Max(0.001f, current.maxColorComponent)) * pulse);
                 renderer.SetPropertyBlock(colorBlock);
             }
+        }
+
+        private void UpdateDashboardReadout()
+        {
+            if (dashboardReadout == null || drivingVehicle == null) return;
+            VehicleEngineController engineStatus = GetComponent<VehicleEngineController>();
+            FuelTankController fuelStatus = GetComponent<FuelTankController>();
+            VehicleLightingController lamps = GetComponent<VehicleLightingController>();
+            int speed = Mathf.RoundToInt(drivingVehicle.SpeedKph);
+            string gear = dashboardTransmission == null ? "N" : dashboardTransmission.GearLabel;
+            int rpm = dashboardTransmission == null ? 0 : Mathf.RoundToInt(dashboardTransmission.EngineRpm);
+            float fuel = fuelStatus == null ? 100f : fuelStatus.Fuel01 * 100f;
+            float battery = engineStatus == null ? 100f : engineStatus.BatteryChargePercent;
+            string left = lamps != null && lamps.LeftIndicatorOn ? "<" : " ";
+            string right = lamps != null && lamps.RightIndicatorOn ? ">" : " ";
+            string engineLabel = engineStatus == null ? "ENGINE --" : engineStatus.StatusLabel;
+            string warning = engineStatus != null && !string.IsNullOrEmpty(engineStatus.ElectricalWarning)
+                ? engineStatus.ElectricalWarning : fuel < 12f ? "LOW FUEL" : battery < 18f ? "LOW BATTERY" : "";
+            dashboardReadout.text = speed.ToString("000") + " km/h  " + gear + "\\n" +
+                rpm.ToString("0000") + " rpm  F:" + fuel.ToString("00") + "%\\n" +
+                "BAT:" + battery.ToString("00") + "%  " + engineLabel + "\\n" +
+                left + "  SIGNAL  " + right + (string.IsNullOrEmpty(warning) ? "" : "\\n!" + warning);
+            dashboardReadout.color = string.IsNullOrEmpty(warning)
+                ? new Color(0.22f, 0.95f, 1f) : new Color(1f, 0.32f, 0.12f);
         }
 
         public void SetBodyKitStyle(int style)
