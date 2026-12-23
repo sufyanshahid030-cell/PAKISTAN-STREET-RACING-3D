@@ -55,7 +55,6 @@ public static class PakistanMakkahAutoDecorationBuilder
             new Color(0.18f, 0.31f, 0.25f),
             new Color(0.28f, 0.23f, 0.32f)
         };
-        MaterialCacheNotAvailable();
         for (int i = 0; i < shopNames.Length; i++)
         {
             float x = 25f + i * 11.2f;
@@ -105,11 +104,6 @@ public static class PakistanMakkahAutoDecorationBuilder
         AddPart(root, "Railway Road commercial kerb",
             new Vector3(47.4f, -0.45f, -11.15f), new Vector3(57f, 0.22f, 0.22f),
             new Color(0.70f, 0.68f, 0.60f));
-    }
-
-    private static void MaterialCacheNotAvailable()
-    {
-        // Intentional no-op: this builder uses per-part materials through AddPart.
     }
 
     private static void BuildExteriorPresentation(Transform root)
