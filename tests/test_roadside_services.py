@@ -2851,3 +2851,17 @@ def test_player_home_has_walkable_stairwell_door_gaps_and_physical_colliders():
     assert "Interior Partition B Rear" in builder
     assert "Keep primitive colliders" in builder
     assert "Object.DestroyImmediate(collider)" not in builder
+
+
+def test_player_home_main_gate_animates_and_restores_saved_state():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    home = read("Assets/Scripts/World/PakistanPlayerHome.cs")
+    gate = read("Assets/Scripts/World/PakistanPlayerHomeGate.cs")
+    assert "GameObject mainGate = BuildPart" in builder
+    assert "mainGate.AddComponent<PakistanPlayerHomeGate>()" in builder
+    assert "private static GameObject BuildPart" in builder
+    assert "return part;" in builder
+    assert "gateController.SetOpen(gateOpen, true)" in home
+    assert "gateController.SetOpen(gateOpen)" in home
+    assert "Vector3.MoveTowards" in gate
+    assert "slideDistance" in gate
