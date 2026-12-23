@@ -11,6 +11,9 @@ class CityVisualDetailTests(unittest.TestCase):
         cls.city_builder = (ROOT / "Assets/Editor/PakistanCityWorldBuilder.cs").read_text(encoding="utf-8")
         cls.makkah_builder = (ROOT / "Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs").read_text(encoding="utf-8")
         cls.workshop_service = (ROOT / "Assets/Scripts/World/MakkahAutoWorkshopService.cs").read_text(encoding="utf-8")
+        cls.workshop_effects = (ROOT / "Assets/Scripts/World/MakkahAutoWorkshopEffects.cs").read_text(encoding="utf-8")
+        cls.customer_queue = (ROOT / "Assets/Scripts/World/MakkahAutoCustomerQueue.cs").read_text(encoding="utf-8")
+        cls.fitter_animation = (ROOT / "Assets/Scripts/World/MakkahAutoFitterAnimation.cs").read_text(encoding="utf-8")
 
     def test_facade_detail_uses_four_sides_and_shared_materials(self):
         self.assertIn("Rear Facade Window", self.source)
@@ -134,6 +137,25 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("CompletedKey", self.workshop_service)
         self.assertIn("actorColliderIds", self.workshop_service)
         self.assertIn("tyre inspection is a check, not a tyre replacement", self.workshop_service)
+
+
+    def test_workshop_services_drive_vehicle_wash_detail_and_tyre_effects(self):
+        self.assertIn("MakkahAutoWorkshopEffects", self.workshop_service)
+        self.assertIn("effects.Begin(selectedService, remaining)", self.workshop_service)
+        self.assertIn("Exterior Wash Water Spray", self.workshop_effects)
+        self.assertIn("Premium Detailing Shine", self.workshop_effects)
+        self.assertIn("wheelSpin = activeService == 2", self.workshop_effects)
+        self.assertIn("StopEmittingAndClear", self.workshop_effects)
+        self.assertIn("GetComponentInParent<ArcadeVehicleController>()", self.workshop_service)
+
+    def test_customer_fitting_activates_hamza_and_ahmar_fitter_animations(self):
+        self.assertIn("MakkahAutoFitterAnimation[] fitters", self.customer_queue)
+        self.assertIn("RefreshFitterActivity();", self.customer_queue)
+        self.assertIn("customerState[i] == 2", self.customer_queue)
+        self.assertIn("fitters[i].SetWorking(fittersWorking)", self.customer_queue)
+        self.assertIn("Fitter Tool -", self.fitter_animation)
+        self.assertIn("leftArm.localRotation", self.fitter_animation)
+        self.assertIn("rightArm.localRotation", self.fitter_animation)
 
     def test_all_city_scenes_run_the_visual_detail_pass(self):
         self.assertIn("PakistanCityVisualDetailBuilder.BuildCity(city);", self.city_builder)
