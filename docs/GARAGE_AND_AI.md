@@ -487,3 +487,5 @@
 - Car audio uses spatial playback settings. While a song is playing without a video, the HD infotainment LED screen displays the selected track title and a lightweight animated equalizer. Video playback takes over the screen while music visualization is hidden.
 - Audio and video that were actively playing are resumed after the app returns from Android backgrounding; user-paused media remains paused.
 - The Android picker copies user-selected files into app-private external storage. Actual supported codecs and performance still depend on the Android device's media decoders.
+
+- Sales staff now physically walk from their current shop position to a customer during a counter conversation, stop at a respectful interaction distance, face the customer, and return to their saved station after the conversation. This uses lightweight transform movement, not NavMesh pathfinding.
