@@ -134,3 +134,10 @@
 - Speed needle follows live vehicle speed (0–240 km/h); tachometer follows live engine RPM relative to redline; temperature needle follows the engine temperature range.
 - Dial geometry is sized to fit the generated dashboard cluster and needle meshes have no physics colliders.
 - The dials are procedural generic geometry, not model-specific OEM clusters. Unity scene visibility, camera angle, needle direction and Android rendering still require in-editor and device verification.
+
+
+## Physical dashboard warning lamps
+- Added five physical instrument-cluster telltale lamps for engine temperature, oil condition, battery, fuel and electrical-system faults.
+- Each lamp follows the live vehicle subsystem state; inactive lamps stay dim and active warnings turn red.
+- Corrected the Python test quoting issue that had caused the previous instrument-cluster CI run to fail during py_compile.
+- Lamp appearance and visibility still need Unity Play Mode and Android device validation.
