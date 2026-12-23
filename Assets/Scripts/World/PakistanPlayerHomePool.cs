@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PakistanStreetRacing
@@ -12,6 +13,7 @@ namespace PakistanStreetRacing
         private bool playerNearby;
         private bool sessionActive;
         private float sessionEndsAt;
+        private readonly HashSet<int> playerColliderIds = new HashSet<int>();
 
         public void Configure(Transform waterSurface)
         {
@@ -25,12 +27,20 @@ namespace PakistanStreetRacing
 
         private void OnTriggerEnter(Collider other)
         {
-            if (IsPlayer(other)) playerNearby = true;
+            if (IsPlayer(other))
+            {
+                playerColliderIds.Add(other.GetInstanceID());
+                playerNearby = playerColliderIds.Count > 0;
+            }
         }
 
         private void OnTriggerExit(Collider other)
         {
-            if (IsPlayer(other)) playerNearby = false;
+            if (IsPlayer(other))
+            {
+                playerColliderIds.Remove(other.GetInstanceID());
+                playerNearby = playerColliderIds.Count > 0;
+            }
         }
 
         private static bool IsPlayer(Collider other)
