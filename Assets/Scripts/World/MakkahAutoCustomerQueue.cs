@@ -170,9 +170,17 @@ namespace PakistanStreetRacing
                 }
                 if (GUILayout.Button("ACCEPT ORDER & START FITTING"))
                 {
+                    MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
+                    if (business != null && !business.CanFulfilPackage(customerPackage[nearest]))
+                    {
+                        GUILayout.Label("Selected package stock khatam hai. Business office se restock karein.");
+                    }
+                    else
+                    {
                     customerState[nearest] = 5;
                     vehicleRouteStep[nearest] = 0;
                     SaveCustomer(nearest);
+                    }
                 }
             }
             else if (customerState[nearest] == 2)
@@ -459,6 +467,8 @@ namespace PakistanStreetRacing
             else if (customerState[index] == 6 && vehicleRouteStep[index] >= 4)
             {
                 reputation = Mathf.Min(100, reputation + 1);
+                MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
+                if (business != null) business.RecordCustomerSale(customerPackage[index], customerQuote[index], 5);
                 shopRevenue = Mathf.Min(2000000000, shopRevenue + customerQuote[index]);
                 PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerReputation", reputation);
                 PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerRevenue", shopRevenue);
