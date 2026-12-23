@@ -2595,3 +2595,15 @@ def test_makkah_auto_restart_timer_rejects_corrupt_utc_ticks_safely():
     assert "finishTicks <= DateTime.MaxValue.Ticks" in shop
     assert "Invalid pending fitting record safely reset." in shop
     assert "PlayerPrefs.DeleteKey(PendingAmountKey);" in shop
+
+
+def test_makkah_auto_fitters_animate_only_during_paid_fitting():
+    animation = read("Assets/Scripts/World/MakkahAutoFitterAnimation.cs")
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    builder = read("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+    assert "SetWorking(bool value)" in animation
+    assert "Mathf.Sin(phase)" in animation
+    assert 'label.Contains("fitter")' in builder
+    assert "SetFittersWorking(true)" in shop
+    assert "SetFittersWorking(false)" in shop
+    assert "Hamza aur Ahmar ne fitting start kar di." in shop
