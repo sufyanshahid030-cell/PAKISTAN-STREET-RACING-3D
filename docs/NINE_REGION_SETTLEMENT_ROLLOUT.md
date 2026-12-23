@@ -1053,4 +1053,5 @@ The lounge TV and gaming monitor now receive short blue/green screen-glow pulses
 - Pool trigger now switches the on-foot character into a dedicated swim movement mode and restores walking when the player exits. Multiple player colliders are tracked so one collider exiting does not prematurely cancel swimming.
 - Swimming uses the existing mobile movement pad at reduced speed, adds surface buoyancy correction, and animates the existing procedural arm/leg rig with swim strokes.
 - Added a DIVE/SURFACE control for a shallow underwater movement mode. Pool water ripple and the optional relaxation session remain.
-- This is a first-pass character-controller swimming implementation: no breath/oxygen meter, underwater camera/post-processing, splash particles, or tested swimming animation rig. Unity Play Mode and Android device verification are still required.
+- Added a 20-second underwater oxygen meter; oxygen drains while diving, automatically forces the player back to the surface at zero, and recharges while surfaced.
+- This is a first-pass character-controller swimming implementation: no underwater camera/post-processing, splash particles, or tested swimming animation rig. Unity Play Mode and Android device verification are still required.
