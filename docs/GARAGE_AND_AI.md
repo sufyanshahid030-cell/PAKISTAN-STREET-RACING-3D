@@ -102,3 +102,11 @@
 - Both mirror housings animate between normal and folded positions; the driver can adjust horizontal and vertical mirror aim with bounded controls and reset the aim.
 - Mirror supports, housings and glass use collider-free procedural meshes; the controls are player-only.
 - This pass provides physical mirror housings and aim adjustment, not a live rendered rear-camera reflection or per-vehicle authored mirror geometry. Verify positioning, folding clearance and HUD placement in Unity/Android.
+
+ 
+## Animated cockpit and live instrument readout
+- The procedural steering wheel now follows the actual vehicle steering input with smoothed rotation.
+- The gear lever shifts its visible position with the active transmission gear.
+- A small in-cabin digital readout updates vehicle speed, selected gear and engine RPM while the car is driven.
+- The steering input is exposed read-only for visual systems; vehicle physics and player input ownership are unchanged.
+- This remains lightweight shared prototype geometry. It is not a model-specific instrument cluster, a fully legible first-person HUD on every camera, or a replacement for the external mobile HUD. Validate cockpit visibility, text orientation and scale on each vehicle in Unity/Android.
