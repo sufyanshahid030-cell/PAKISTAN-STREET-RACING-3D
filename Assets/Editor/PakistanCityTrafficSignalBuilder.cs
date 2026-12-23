@@ -61,6 +61,7 @@ public static class PakistanCityTrafficSignalBuilder
         GameObject green = CreateLamp(head.transform, "GREEN", new Vector3(0f, -0.42f, 0f), new Color(0.05f, 0.85f, 0.22f));
         signal.Configure(10f, 3f, 10f, green, yellow, red, phaseOffset);
         signal.SetJunctionGroup(group);
+        signal.SetApproachId(direction);
         GameObjectUtility.SetStaticEditorFlags(head, StaticEditorFlags.BatchingStatic);
     }
 
