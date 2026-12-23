@@ -391,6 +391,20 @@ public static class PakistanRegionalRouteBuilder
             Vector3 dining = forecourt - side * 4.8f + roadAxis * ((table - 1) * 3.5f);
             CreateCube(prefix + "Dining Table " + table, dining + Vector3.up * 0.92f,
                 new Vector3(2.0f, 0.14f, 1.35f), new Color(0.36f, 0.23f, 0.14f), false);
+            CreateCube(prefix + "Table Serving Mat " + table, dining + Vector3.up * 1.01f,
+                new Vector3(1.55f, 0.025f, 0.92f), new Color(0.68f, 0.57f, 0.39f), false);
+            GameObject plate = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            plate.name = prefix + "Meal Plate " + table;
+            plate.transform.position = dining + new Vector3(-0.35f, 1.12f, 0f);
+            plate.transform.localScale = new Vector3(0.38f, 0.045f, 0.38f);
+            Collider plateCollider = plate.GetComponent<Collider>();
+            if (plateCollider != null) Object.DestroyImmediate(plateCollider);
+            GameObject teaGlass = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            teaGlass.name = prefix + "Chai Glass " + table;
+            teaGlass.transform.position = dining + new Vector3(0.42f, 1.18f, 0.12f);
+            teaGlass.transform.localScale = new Vector3(0.12f, 0.16f, 0.12f);
+            Collider teaCollider = teaGlass.GetComponent<Collider>();
+            if (teaCollider != null) Object.DestroyImmediate(teaCollider);
             for (int seat = -1; seat <= 1; seat += 2)
             {
                 Vector3 chair = dining + side * (seat * 1.25f);
