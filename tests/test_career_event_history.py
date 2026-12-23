@@ -88,5 +88,13 @@ class CareerEventHistoryTests(unittest.TestCase):
         self.assertIn('"championship:" + SafeId(seriesId) + ":" + runNumber + ":event:" + Mathf.Max(0, currentEvent - 1)', controller)
         self.assertIn("finishingPosition == 1 ? 500 : finishingPosition == 2 ? 300 : 150", controller)
         self.assertIn("progression.TryAwardUniqueReward", controller)
+    def test_championship_rival_difficulty_scales_per_event(self):
+        controller = (ROOT / "Assets/Scripts/Modes/ChampionshipSeriesController.cs").read_text(encoding="utf-8")
+        hud = (ROOT / "Assets/Scripts/UI/ChampionshipHUD.cs").read_text(encoding="utf-8")
+        self.assertIn("CurrentDifficultyMultiplier", controller)
+        self.assertIn("0.92f + currentEvent * 0.06f", controller)
+        self.assertIn("race.SetAIDifficulty(championship.CurrentDifficultyMultiplier)", hud)
+        self.assertIn("race.SetAIDifficulty(1f)", hud)
+
 if __name__ == "__main__":
     unittest.main()
