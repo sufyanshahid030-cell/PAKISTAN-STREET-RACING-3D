@@ -166,6 +166,28 @@ public static class PakistanPlayerHomeBuilder
         BoxCollider zone=trigger.AddComponent<BoxCollider>();
         zone.isTrigger=true;
         zone.size=new Vector3(38f,5f,24f);
+        // Room lighting groups: warm lounge, kitchen, master suite and entertainment spaces.
+        Light[] roomLights = new Light[4];
+        string[] roomNames = { "Lounge", "Kitchen", "Master Suite", "Gaming & Gym" };
+        Vector3[] roomPositions = {
+            plot + new Vector3(-10f,5.8f,5f), plot + new Vector3(15f,5.8f,17f),
+            plot + new Vector3(-12f,19.5f,5f), plot + new Vector3(12f,19.5f,12f)
+        };
+        for (int i = 0; i < roomLights.Length; i++)
+        {
+            GameObject fixture = new GameObject("Ceiling Light - " + roomNames[i]);
+            fixture.transform.SetParent(root.transform,false);
+            fixture.transform.position = roomPositions[i];
+            Light roomLight = fixture.AddComponent<Light>();
+            roomLight.type = LightType.Point;
+            roomLight.range = 13f;
+            roomLight.intensity = 1.15f;
+            roomLight.color = new Color(1f,0.82f,0.61f);
+            roomLights[i] = roomLight;
+        }
+        PakistanPlayerHomeLifestyle lifestyle = root.AddComponent<PakistanPlayerHomeLifestyle>();
+        lifestyle.Configure(roomLights, guard.transform);
+
         trigger.AddComponent<PakistanPlayerHome>();
         GameObject label=new GameObject("PLAYER HOME - SAHIWAL NAMEPLATE");
         label.transform.position=plot+new Vector3(0f,7f,-48f);
