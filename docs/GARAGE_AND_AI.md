@@ -168,3 +168,9 @@
 - Full vehicle service is now enabled when coolant/cooling is the only outstanding maintenance fault, matching the total quote and the controller's full-service transaction.
 - The trip computer has moved to the upper-right HUD area to reduce overlap with the roadside/emergency service panel, which occupies the right-middle area.
 - Touch target and safe-area placement remain subject to Android device testing.
+
+
+## Complete workshop service receipts
+- Every paid workshop action now writes a bounded local receipt after the service succeeds: body repair, tyres, oil, radiator/coolant, battery jump-start, lighting/fuse repair, alternator/wiring repair, battery replacement and full service.
+- Receipts capture workshop name, selected vehicle ID, service category, exact charged amount and local timestamp through the existing 40-entry service ledger.
+- Failed, unavailable or unpaid service attempts do not create receipts. This ledger remains local PlayerPrefs data and is not cloud-synchronised.
