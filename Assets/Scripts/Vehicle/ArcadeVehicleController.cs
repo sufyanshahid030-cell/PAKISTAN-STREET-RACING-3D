@@ -74,6 +74,8 @@ namespace PakistanStreetRacing
             if (engine == null) engine = gameObject.AddComponent<VehicleEngineController>();
             if (GetComponent<VehicleLightingController>() == null)
                 gameObject.AddComponent<VehicleLightingController>();
+            if (GetComponent<VehicleWiperController>() == null)
+                gameObject.AddComponent<VehicleWiperController>();
             vehicleAudio = GetComponent<VehicleEngineAudio>();
             if (vehicleAudio == null) vehicleAudio = gameObject.AddComponent<VehicleEngineAudio>();
             if (GetComponent<VehicleConditionController>() == null)
