@@ -10,12 +10,14 @@ namespace PakistanStreetRacing
         private PakistanPlayerHomeLifestyle lifestyle;
         private string displayName = "Home activity";
         private string activityName = "Home activity";
+        private PakistanHomeActivityVisual activityVisual;
 
-        public void Configure(string label, string activity, PakistanPlayerHomeLifestyle controller)
+        public void Configure(string label, string activity, PakistanPlayerHomeLifestyle controller, Transform visualTarget)
         {
             displayName = string.IsNullOrEmpty(label) ? "Home activity" : label;
             activityName = string.IsNullOrEmpty(activity) ? displayName : activity;
             lifestyle = controller;
+            if (visualTarget != null) activityVisual = visualTarget.GetComponent<PakistanHomeActivityVisual>();
         }
 
         private bool IsPlayer(Collider other)
@@ -44,6 +46,7 @@ namespace PakistanStreetRacing
             GUI.Box(new Rect(x, y, width, 86f), displayName);
             if (GUI.Button(new Rect(x + 12f, y + 38f, width - 24f, 34f), "USE " + displayName.ToUpperInvariant()))
                 lifestyle.UseActivity(activityName);
+                if (activityVisual != null) activityVisual.Play();
         }
     }
 }
