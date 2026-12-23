@@ -108,8 +108,9 @@ namespace PakistanStreetRacing
                 Mathf.Clamp01(dashboardTransmission.EngineRpm / Mathf.Max(1f, dashboardTransmission.RedlineRpm));
             float fuel = fuelStatus == null ? 100f : fuelStatus.Fuel01 * 100f;
             float battery = engineStatus == null ? 100f : engineStatus.BatteryChargePercent;
-            string left = lamps != null && lamps.LeftIndicatorOn ? "<" : " ";
-            string right = lamps != null && lamps.RightIndicatorOn ? ">" : " ";
+            bool signalFlash = Mathf.Repeat(Time.time, 0.8f) < 0.4f;
+            string left = lamps != null && (lamps.LeftIndicatorOn || lamps.HazardsOn) && signalFlash ? "<" : " ";
+            string right = lamps != null && (lamps.RightIndicatorOn || lamps.HazardsOn) && signalFlash ? ">" : " ";
             string engineLabel = engineStatus == null ? "ENGINE --" : engineStatus.StatusLabel;
             string warning = engineStatus != null && !string.IsNullOrEmpty(engineStatus.ElectricalWarning)
                 ? engineStatus.ElectricalWarning : fuel < 12f ? "LOW FUEL" : battery < 18f ? "LOW BATTERY" : "";
