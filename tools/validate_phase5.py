@@ -89,7 +89,7 @@ if "junction" in sources:
         errors.append("junction exit must wait for the priority-claim window before promoting the next vehicle")
 
 if "driver" in sources:
-    signal_stop = sources["driver"].find("ScanForward(out signal, out obstacleDistance, out obstacleSteering);")
+    signal_stop = sources["driver"].find("ScanForward(out signal, out obstacleDistance, out obstacleSteering, out pedestrianAhead);")
     recovery = sources["driver"].find("if (reverseRecoveryTimer > 0f)")
     stuck_check = sources["driver"].find("if (moved < 0.08f")
     if signal_stop < 0 or recovery < 0 or stuck_check < 0 or not (signal_stop < recovery < stuck_check):
@@ -97,11 +97,14 @@ if "driver" in sources:
     for token in ("stuckTimer = 0f;", "reverseRecoveryTimer = 0f;", "lastPosition = transform.position;", "vehicle.SetBrake(1f);"):
         if token not in sources["driver"][signal_stop:recovery]:
             errors.append(f"red-light wait must clear recovery state: {token}")
-    if sources["driver"].count("private void ScanForward") != 1 or sources["driver"].count("ScanForward(out signal, out obstacleDistance, out obstacleSteering);") != 1:
+    if sources["driver"].count("private void ScanForward") != 1 or sources["driver"].count("ScanForward(out signal, out obstacleDistance, out obstacleSteering, out pedestrianAhead);") != 1:
         errors.append("expected one shared forward-sensing method")
     for token in ("QueryTriggerInteraction.Ignore", "if (hitCount >= obstacleHits.Length)",
                   "Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward",
                   "private void ScanForward(out TrafficSignalController nearestSignal", "RaycastHit[] hits = obstacleHits",
+                  "out float avoidanceSteer, out bool pedestrianAhead",
+                  "hitCollider.GetComponentInParent<PedestrianWalker>() != null",
+                  "if (pedestrianAhead)",
                   "if (hitCount >= sideHits.Length)",
                   "Physics.SphereCastAll(origin, obstacleDetectionRadius, direction",
                   "hitCollider.GetComponentInParent<TrafficSignalController>()",
