@@ -31,6 +31,7 @@ public final class PSRMediaPickerActivity extends Activity {
         Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         pick.addCategory(Intent.CATEGORY_OPENABLE);
         pick.setType(mediaKind.equals("video") ? "video/*" : "audio/*");
+        pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, mediaKind.equals("audio"));
         pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
         startActivityForResult(pick, REQUEST_MEDIA);
     }
@@ -43,41 +44,54 @@ public final class PSRMediaPickerActivity extends Activity {
         return null;
     }
 
+    private String copySelectedUri(Uri uri) throws Exception {
+        try {
+            getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (Exception ignored) { }
+        String extension = "bin";
+        String mime = getContentResolver().getType(uri);
+        if (mime != null) {
+            String mapped = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime);
+            if (mapped != null && mapped.matches("[A-Za-z0-9]{1,8}")) extension = mapped;
+        }
+        String displayName = queryDisplayName(uri);
+        if (displayName != null) {
+            int dot = displayName.lastIndexOf('.');
+            if (dot >= 0 && dot < displayName.length() - 1) {
+                String candidate = displayName.substring(dot + 1);
+                if (candidate.matches("[A-Za-z0-9]{1,8}")) extension = candidate;
+            }
+        }
+        String fileName = "psr_" + System.currentTimeMillis() + "_" + Math.abs(uri.hashCode()) + "." + extension;
+        File directory = new File(getExternalFilesDir(null), "PSRMedia");
+        if (!directory.exists() && !directory.mkdirs()) throw new Exception("media directory unavailable");
+        File target = new File(directory, fileName);
+        try (InputStream input = getContentResolver().openInputStream(uri);
+             FileOutputStream output = new FileOutputStream(target)) {
+            if (input == null) throw new Exception("cannot open selected media");
+            byte[] buffer = new byte[65536];
+            int read;
+            while ((read = input.read(buffer)) > 0) output.write(buffer, 0, read);
+        }
+        return target.getAbsolutePath();
+    }
+
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         String result = "";
-        if (requestCode == REQUEST_MEDIA && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            Uri uri = data.getData();
+        if (requestCode == REQUEST_MEDIA && resultCode == RESULT_OK && data != null) {
+            java.util.ArrayList<String> paths = new java.util.ArrayList<>();
             try {
-                getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            } catch (Exception ignored) { }
-            try {
-                String extension = "bin";
-                String mime = getContentResolver().getType(uri);
-                if (mime != null) {
-                    String mapped = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime);
-                    if (mapped != null && mapped.matches("[A-Za-z0-9]{1,8}")) extension = mapped;
-                }
-                String displayName = queryDisplayName(uri);
-                if (displayName != null) {
-                    int dot = displayName.lastIndexOf('.');
-                    if (dot >= 0 && dot < displayName.length() - 1) {
-                        String candidate = displayName.substring(dot + 1);
-                        if (candidate.matches("[A-Za-z0-9]{1,8}")) extension = candidate;
+                if (data.getClipData() != null) {
+                    android.content.ClipData clip = data.getClipData();
+                    for (int i = 0; i < clip.getItemCount(); i++) {
+                        Uri uri = clip.getItemAt(i).getUri();
+                        if (uri != null) paths.add(copySelectedUri(uri));
                     }
+                } else if (data.getData() != null) {
+                    paths.add(copySelectedUri(data.getData()));
                 }
-                String fileName = "psr_" + System.currentTimeMillis() + "." + extension;
-                File directory = new File(getExternalFilesDir(null), "PSRMedia");
-                if (!directory.exists() && !directory.mkdirs()) throw new Exception("media directory unavailable");
-                File target = new File(directory, fileName);
-                try (InputStream input = getContentResolver().openInputStream(uri);
-                     FileOutputStream output = new FileOutputStream(target)) {
-                    if (input == null) throw new Exception("cannot open selected media");
-                    byte[] buffer = new byte[65536];
-                    int read;
-                    while ((read = input.read(buffer)) > 0) output.write(buffer, 0, read);
-                }
-                result = mediaKind + "|" + target.getAbsolutePath();
+                if (!paths.isEmpty()) result = mediaKind + "|" + String.join("\\n", paths);
             } catch (Exception error) {
                 result = "";
             }
