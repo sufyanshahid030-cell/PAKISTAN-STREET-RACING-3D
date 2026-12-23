@@ -82,7 +82,12 @@ namespace PakistanStreetRacing
             }
         }
 
-        private void Start()\n        {\n            if (completeOnStart) CompleteFitting();\n        }\n\n        private void OnTriggerEnter(Collider other)
+        private void Start()
+        {
+            if (completeOnStart) CompleteFitting();
+        }
+
+        private void OnTriggerEnter(Collider other)
         {
             if (other.GetComponentInParent<PlayerVehicleExitController>() == null &&
                 other.GetComponentInParent<PlayerOnFootController>() == null &&
@@ -347,7 +352,9 @@ namespace PakistanStreetRacing
                 for (int i = 0; i < jobs.Length; i++)
                 {
                     DecorationJob job = jobs[i];
-                    MakkahAutoBusinessManager inventory = GetComponent<MakkahAutoBusinessManager>();\n                    int available = inventory != null ? inventory.GetPackageStock(i) : -1;\n                    GUI.enabled = !fitting && (inventory == null || available > 0);
+                    MakkahAutoBusinessManager inventory = GetComponent<MakkahAutoBusinessManager>();
+                    int available = inventory != null ? inventory.GetPackageStock(i) : -1;
+                    GUI.enabled = !fitting && (inventory == null || available > 0);
                     if (GUILayout.Button(job.title + " | Parts Rs " + job.parts + " + Labour Rs " + job.labour + (available >= 0 ? " | Stock " + available : ""), GUILayout.Height(34f)))
                     {
                         selectedJob = i;
@@ -370,7 +377,9 @@ namespace PakistanStreetRacing
                     ApplyNegotiation("Makkah Auto counter");
                 if (GUILayout.Button("RATE ACCEPT KARO AUR FITTING START", GUILayout.Height(40f)))
                 {
-                    MakkahAutoCustomerQueue customerQueue = GetComponent<MakkahAutoCustomerQueue>();\n                    if (customerQueue != null && customerQueue.ActiveCustomerJobs > 0) status = "Customer workshop busy hai. Pehle unki fitting complete hone dein.";\n                    else if (nearbyVehicleRoot == null) status = "Pehle apni car showroom ke andar laayein.";
+                    MakkahAutoCustomerQueue customerQueue = GetComponent<MakkahAutoCustomerQueue>();
+                    if (customerQueue != null && customerQueue.ActiveCustomerJobs > 0) status = "Customer workshop busy hai. Pehle unki fitting complete hone dein.";
+                    else if (nearbyVehicleRoot == null) status = "Pehle apni car showroom ke andar laayein.";
                     else if (!IsVehicleInFittingBay()) status = "Car ko fitting bay ke yellow floor marks ke andar park karein.";
                     else if (progression == null) status = "Player wallet nahi mila. Player ke qareeb dobara aayein.";
                     else
