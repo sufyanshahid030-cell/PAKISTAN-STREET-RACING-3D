@@ -62,6 +62,27 @@ namespace PakistanStreetRacing
             float x = (Screen.width - width) * 0.5f;
             float y = Mathf.Max(8f,(Screen.height-410f)*0.5f);
 
+            if (lifestyleMenuOpen)
+            {
+                GUI.Box(new Rect(x,y,width,350f),"HOME LIGHTS & VISITOR CONTROL");
+                if (lifestyle != null)
+                {
+                    GUI.Label(new Rect(x+16f,y+38f,width-32f,24f),"Room lights: "+(lifestyle.LightsOn?"ON":"OFF"));
+                    if (GUI.Button(new Rect(x+16f,y+68f,width-32f,32f),lifestyle.LightsOn?"TURN ALL ROOM LIGHTS OFF":"TURN ALL ROOM LIGHTS ON"))
+                        lifestyle.ToggleRoomLights();
+                    GUI.Label(new Rect(x+16f,y+110f,width-32f,44f),lifestyle.VisitorStatus);
+                    if (GUI.Button(new Rect(x+16f,y+158f,width-32f,32f),"APPROVE WAITING VISITOR"))
+                        lifestyle.ApproveVisitor();
+                    if (GUI.Button(new Rect(x+16f,y+196f,width-32f,32f),"DENY WAITING VISITOR"))
+                        lifestyle.DenyVisitor();
+                    GUI.Label(new Rect(x+16f,y+234f,width-32f,24f),"Approved: "+lifestyle.ApprovedVisitors+" | Denied: "+lifestyle.DeniedVisitors);
+                    GUI.Label(new Rect(x+16f,y+260f,width-32f,24f),"Saved home activities: "+lifestyle.ActivityCount);
+                }
+                if (GUI.Button(new Rect(x+16f,y+302f,width-32f,32f),"BACK TO HOME MENU"))
+                    lifestyleMenuOpen = false;
+                return;
+            }
+
             if (roomMenuOpen)
             {
                 GUI.Box(new Rect(x,y,width,270f),"HOUSE DIRECTORY");
@@ -98,7 +119,7 @@ namespace PakistanStreetRacing
             }
             if (homeGarage != null && GUI.Button(new Rect(x+16f,y+272f,width-32f,32f),"OPEN PRIVATE CAR COLLECTION"))
                 homeGarage.SetPanelOpen(true);
-            if (securitySystem != null && GUI.Button(new Rect(x+16f,y+272f,width-32f,32f),
+            if (securitySystem != null && GUI.Button(new Rect(x+16f,y+312f,width-32f,32f),
                 securitySystem.IsArmed ? "DISARM ESTATE SECURITY" : "ARM ESTATE SECURITY"))
             {
                 securitySystem.SetArmed(!securitySystem.IsArmed);
