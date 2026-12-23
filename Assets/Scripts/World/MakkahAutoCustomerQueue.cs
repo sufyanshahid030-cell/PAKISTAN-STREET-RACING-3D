@@ -44,6 +44,14 @@ namespace PakistanStreetRacing
             "LED / HID Light Set", "Seat Covers + Floor Mats", "Android HD Panel",
             "Ambient Cabin Lighting", "Spoiler + Exterior Trim", "Full Interior + Exterior"
         };
+        private static readonly string[] ConversationLines =
+        {
+            "ALI: Assalam-o-Alaikum! Gaari ki LED upgrade karwani hai.",
+            "MAHAD: Wa-Alaikum-Salaam! Ji, options aur fitting dono available hain.",
+            "ALI: Achha, mere budget ke mutabiq package aur rate bata dein.",
+            "MAHAD: Bilkul! Pehle package select karte hain, phir final quote banate hain.",
+            "ALI: Theek hai, quote dekh kar order confirm karta hoon."
+        };
 
         private void Start()
         {
@@ -188,7 +196,10 @@ namespace PakistanStreetRacing
             }
             else if (customerState[nearest] == 8)
             {
-                GUILayout.Label("Mechanic customer ko package aur fitting time samjha raha hai...");
+                int line = Mathf.Clamp(Mathf.FloorToInt((5.5f - customerTalkRemaining[nearest]) / 1.1f), 0, ConversationLines.Length - 1);
+                GUILayout.Label("LIVE SHOP CONVERSATION");
+                GUILayout.Label(ConversationLines[line], GUI.skin.box);
+                GUILayout.Label("Mechanic aur customer package, rate aur fitting time discuss kar rahe hain.");
             }
             else if (customerState[nearest] == 9)
             {
