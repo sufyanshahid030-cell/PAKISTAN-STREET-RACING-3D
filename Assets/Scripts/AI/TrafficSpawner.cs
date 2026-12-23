@@ -135,6 +135,13 @@ namespace PakistanStreetRacing
             return true;
         }
 
+        private static bool IsFiniteVector(Vector3 value)
+        {
+            return !float.IsNaN(value.x) && !float.IsInfinity(value.x) &&
+                !float.IsNaN(value.y) && !float.IsInfinity(value.y) &&
+                !float.IsNaN(value.z) && !float.IsInfinity(value.z);
+        }
+
         private float CalculateRouteLength()
         {
             if (route == null || route.Length < 2) return 0f;
@@ -144,8 +151,13 @@ namespace PakistanStreetRacing
             {
                 Transform from = route[i];
                 Transform to = route[(i + 1) % route.Length];
-                if (from != null && to != null)
-                    totalLength += Vector3.Distance(from.position, to.position);
+                if (from == null || to == null ||
+                    !IsFiniteVector(from.position) || !IsFiniteVector(to.position))
+                    return 0f;
+                float segmentLength = Vector3.Distance(from.position, to.position);
+                if (float.IsNaN(segmentLength) || float.IsInfinity(segmentLength)) return 0f;
+                totalLength += segmentLength;
+                if (float.IsNaN(totalLength) || float.IsInfinity(totalLength)) return 0f;
             }
             return totalLength;
         }
