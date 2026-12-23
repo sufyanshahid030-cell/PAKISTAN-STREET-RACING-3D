@@ -767,3 +767,9 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Signal stop lines have physical colliders for `WaypointAIDriver` forward SphereCast detection, while lamp meshes are visual-only. Controllers use the existing `TrafficSignalController` timing/state logic.
 - The signal builder is wired into `PakistanCityWorldBuilder.GenerateCity`, so regenerating all nine city scenes adds the signal network. This does not create realistic traffic volumes or guarantee every signal is reachable from every hand-authored traffic route; actual vehicle route authoring and Unity Play Mode inspection remain required.
 - Current city geometry remains a procedural greybox. Signal placement is aligned to the generated district-road grid, not to surveyed GIS junctions.
+
+
+### Junction-stable road-sign progress
+- Route progress projection now resolves equally close road segments by preferring the candidate chainage closest to the previous frame's route progress. This reduces sudden distance-board jumps where route segments cross or run close together.
+- Route profile validation also rejects non-finite waypoint coordinates before projection.
+- This is a deterministic continuity tie-breaker, not full map-matching: at complex multi-level interchanges or when the player teleports between parallel roads, authored route profiles and runtime validation are still required.
