@@ -93,6 +93,19 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("MAKKAH AUTO roadside pylon sign", self.makkah_builder)
         self.assertIn("Showroom exterior light pole", self.makkah_builder)
 
+
+    def test_railway_road_commercial_strip_builds_five_named_shopfronts(self):
+        self.assertIn("BuildRailwayRoadCommercialStrip(root.transform);", self.makkah_builder)
+        for name in ("RAILWAY ROAD TYRE HOUSE", "CAR AUDIO & LED CENTRE",
+                     "AUTO SPARE PARTS", "CAR ACCESSORIES", "WASH & DETAILING"):
+            self.assertIn(name, self.makkah_builder)
+        self.assertIn("Shop fascia signboard", self.makkah_builder)
+        self.assertIn("Shop roller shutter", self.makkah_builder)
+        self.assertIn("Shop glass display left", self.makkah_builder)
+        self.assertIn("Shop canopy", self.makkah_builder)
+        self.assertIn("Railway Road continuous commercial footpath", self.makkah_builder)
+        self.assertIn("Railway Road commercial kerb", self.makkah_builder)
+
     def test_all_city_scenes_run_the_visual_detail_pass(self):
         self.assertIn("PakistanCityVisualDetailBuilder.BuildCity(city);", self.city_builder)
 
