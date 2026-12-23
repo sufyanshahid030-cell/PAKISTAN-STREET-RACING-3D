@@ -162,3 +162,9 @@
 - Existing maintenance odometer values migrate into the new per-vehicle mileage key when no new key exists, preserving older saved mileage.
 - Vehicle switches establish a fresh distance baseline so switching cars does not apply another vehicle's accumulated mileage as oil wear.
 - Oil wear continues to use travelled kilometres and retains the existing save cadence. Runtime lifecycle, vehicle switching and oil-wear behaviour still need Unity/Android verification.
+
+
+## Workshop full-service coverage and trip-computer layout
+- Full vehicle service is now enabled when coolant/cooling is the only outstanding maintenance fault, matching the total quote and the controller's full-service transaction.
+- The trip computer has moved to the upper-right HUD area to reduce overlap with the roadside/emergency service panel, which occupies the right-middle area.
+- Touch target and safe-area placement remain subject to Android device testing.
