@@ -2553,7 +2553,8 @@ def test_sahiwal_makkah_auto_flagship_has_negotiation_staff_and_fitting_flow():
     assert "RATE FIX KARO" in runtime
     assert "RATE ACCEPT KARO AUR FITTING START" in runtime
     assert "TrySpendCash(agreedTotal)" in runtime
-    assert "fittingEndsAt = Time.time + 12f" in runtime
+    assert "DateTime.UtcNow.AddSeconds(12).Ticks" in runtime
+    assert "PendingFinishKey" in runtime
 
 
 def test_makkah_auto_fitting_installs_and_persists_decoration_on_the_player_car():
@@ -2576,3 +2577,13 @@ def test_makkah_auto_refuses_to_start_fitting_without_a_vehicle_and_charges_once
     assert "progression.TrySpendCash(agreedTotal)" in shop
     assert "fitting = true;" in shop
     assert "fittingVehicleRoot = nearbyVehicleRoot;" in shop
+
+
+def test_makkah_auto_paid_fitting_job_survives_app_restart_without_losing_payment():
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    for key in ("PendingJobKey", "PendingVehicleKey", "PendingFinishKey", "PendingAmountKey"):
+        assert key in shop
+    assert "DateTime.UtcNow.Ticks < fittingEndsAtUtcTicks" in shop
+    assert "CompleteFitting();" in shop
+    assert "PlayerPrefs.DeleteKey(PendingAmountKey)" in shop
+    assert "PlayerPrefs.SetInt(InstalledKey(vehicleId, job), 1)" in shop
