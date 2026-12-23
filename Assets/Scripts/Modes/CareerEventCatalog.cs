@@ -11,6 +11,8 @@ namespace PakistanStreetRacing
         public string district;
         public int cashReward;
         public int reputationReward;
+        public int entryFee => Mathf.Clamp(cashReward / 10, 100, 2500);
+        public int netCashReward => Mathf.Max(0, cashReward - entryFee);
         public float aiDifficultyMultiplier;
 
         public CareerEventDefinition(int chapter, string title, string district, int cashReward, int reputationReward)
