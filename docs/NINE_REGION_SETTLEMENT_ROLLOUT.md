@@ -828,3 +828,11 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Each route has two sidewalk-side endpoints and a walking character that traverses the road rather than remaining only on parallel sidewalk loops. Crossing walkers reuse the same lightweight single-capsule collision body and limb animation.
 - AI vehicles hard-stop when a crossing walker is detected in the forward sweep; pedestrians pause when a moving vehicle approaches nearby, allowing the vehicle to clear before continuing.
 - This is a greybox crossing behaviour layer. It does not yet model pedestrian walk/stop signal heads, kerb ramps, crossing reservations, crowd groups or surveyed real-world crossing placements. Generated scene and Android performance still require Unity testing.
+
+
+### Signal-controlled pedestrian crossing phases
+- Generated traffic signal controllers now expose a stable junction-group and approach identifier (Northbound, Southbound, Eastbound, Westbound).
+- Pedestrian crossing walkers bind to the matching vehicle approach signal for their junction. They wait while that vehicle approach is green or yellow and may enter the crossing only during its red phase.
+- City scene generation now builds the traffic signal network before pedestrian crossing walkers, so the walkers can resolve their matching signal at authoring time.
+- The existing approaching-vehicle proximity hold remains active as a second safety check while crossing.
+- This is a basic phase interlock, not a dedicated pedestrian signal head or full four-phase traffic controller. The crossing waits on the road-axis red phase; no independent pedestrian clearance interval, countdown, accessibility beeper or turn-conflict model is implemented yet. Unity timing/scene behaviour remains unverified.
