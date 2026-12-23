@@ -31,6 +31,10 @@ class PakistanRegionalRouteBuilderTests(unittest.TestCase):
         self.assertIn("BuildDestinationSign(stop, centre - axis * 5f, side, label, i)", self.source)
         self.assertIn("Settlement Label - ", self.source)
 
+    def test_road_signs_face_approaching_traffic(self):
+        self.assertIn("Quaternion.LookRotation(-roadAxis, Vector3.up)", self.source)
+        self.assertIn("label.transform.rotation = facing", self.source)
+
     def test_sahiwal_route_builder_is_called_by_city_generation(self):
         self.assertIn("PakistanRegionalRouteBuilder.BuildSahiwal(city)", self.city_source)
 
