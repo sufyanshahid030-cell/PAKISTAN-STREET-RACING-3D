@@ -6,6 +6,7 @@ using PakistanStreetRacing;
 /// <summary>Generates low-cost sidewalk pedestrians for each city greybox.</summary>
 public static class PakistanPedestrianBuilder
 {
+    private static readonly float[] RoadOffsets = { -0.23f, -0.115f, 0f, 0.115f, 0.23f };
     private static readonly Color[] Clothing =
     {
         new Color(0.12f, 0.27f, 0.55f), new Color(0.55f, 0.19f, 0.13f),
@@ -23,16 +24,25 @@ public static class PakistanPedestrianBuilder
         if (city == null) return;
         GameObject rootObject = new GameObject(city.displayName + " Sidewalk Pedestrians");
         Transform root = rootObject.transform;
-        float sidewalkOffset = city.roadWidth * 1.45f * 0.5f + 1.15f;
+        float sidewalkOffset = city.roadWidth * 0.5f + 1.6f;
         float extent = city.worldSize * 0.32f;
-        BuildSidewalkRoute(root, "North Sidewalk", new Vector3(-extent, -0.22f, sidewalkOffset),
-            new Vector3(extent, -0.22f, sidewalkOffset), 0);
-        BuildSidewalkRoute(root, "South Sidewalk", new Vector3(extent, -0.22f, -sidewalkOffset),
-            new Vector3(-extent, -0.22f, -sidewalkOffset), 1);
-        BuildSidewalkRoute(root, "East Sidewalk", new Vector3(sidewalkOffset, -0.22f, -extent),
-            new Vector3(sidewalkOffset, -0.22f, extent), 2);
-        BuildSidewalkRoute(root, "West Sidewalk", new Vector3(-sidewalkOffset, -0.22f, extent),
-            new Vector3(-sidewalkOffset, -0.22f, -extent), 3);
+        // Follow both sides of every authored district arterial.
+        for (int i = 0; i < RoadOffsets.Length; i++)
+        {
+            float road = RoadOffsets[i] * city.worldSize;
+            BuildSidewalkRoute(root, "Vertical Road " + i + " East Sidewalk",
+                new Vector3(road + sidewalkOffset, -0.22f, -extent),
+                new Vector3(road + sidewalkOffset, -0.22f, extent), i % Clothing.Length);
+            BuildSidewalkRoute(root, "Vertical Road " + i + " West Sidewalk",
+                new Vector3(road - sidewalkOffset, -0.22f, extent),
+                new Vector3(road - sidewalkOffset, -0.22f, -extent), (i + 1) % Clothing.Length);
+            BuildSidewalkRoute(root, "Horizontal Road " + i + " North Sidewalk",
+                new Vector3(-extent, -0.22f, road + sidewalkOffset),
+                new Vector3(extent, -0.22f, road + sidewalkOffset), (i + 2) % Clothing.Length);
+            BuildSidewalkRoute(root, "Horizontal Road " + i + " South Sidewalk",
+                new Vector3(extent, -0.22f, road - sidewalkOffset),
+                new Vector3(-extent, -0.22f, road - sidewalkOffset), (i + 3) % Clothing.Length);
+        }
     }
 
     private static void BuildSidewalkRoute(Transform parent, string label, Vector3 start, Vector3 end, int style)
