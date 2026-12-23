@@ -141,3 +141,10 @@
 - Each lamp follows the live vehicle subsystem state; inactive lamps stay dim and active warnings turn red.
 - Corrected the Python test quoting issue that had caused the previous instrument-cluster CI run to fail during py_compile.
 - Lamp appearance and visibility still need Unity Play Mode and Android device validation.
+
+
+## Odometer and trip meter
+- Added a per-vehicle runtime odometer and resettable trip-distance counter using planar Rigidbody movement.
+- Invalid values and implausible position jumps (scene teleports/respawns) are ignored instead of inflating mileage.
+- Cockpit gauge display shows total kilometres and current trip kilometres.
+- Mileage persistence across app restarts is not yet implemented; Unity and Android behaviour still need runtime verification.
