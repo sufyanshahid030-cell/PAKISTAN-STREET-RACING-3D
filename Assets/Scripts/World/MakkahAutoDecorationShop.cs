@@ -247,6 +247,31 @@ namespace PakistanStreetRacing
                      agreedTotal + " diya. Parts cost se kam rate nahi hoga.";
         }
 
+        private void ShowStaffDialogue(string staffRole)
+        {
+            switch (staffRole)
+            {
+                case "owner":
+                    status = "Mirza Maqsood: Assalam-o-alaikum! Pehle package aur parts check karein. Rate mein maximum 3 martaba baat ho sakti hai; fitting ke baad bill receipt milegi.";
+                    break;
+                case "son":
+                    status = "Mahad: Android HD panel, ambient cabin lights aur LED upgrade ke options compare kar lein. Aap package select karein, main compatible upgrade samjha deta hoon.";
+                    break;
+                case "worker":
+                    status = "Shop worker: LED/HID, Android panel, seat covers aur floor mats ke available parts aur package options yahan mil jayenge. Final stock aur quality game prototype data hai.";
+                    break;
+                case "hamza":
+                    status = "Hamza: Main LED/HID wiring, connections aur light alignment check karta hoon. Fitting complete hone ke baad lights ka visual upgrade car par lagega.";
+                    break;
+                case "ahmar":
+                    status = "Ahmar: Main seat-cover trim, Android panel placement aur exterior finishing sambhalta hoon. Car ko yellow marks ke andar fitting bay mein park kar dein.";
+                    break;
+                default:
+                    status = "Makkah Auto staff aapki decoration aur fitting mein madad ke liye tayyar hai.";
+                    break;
+            }
+        }
+
         private void OnGUI()
         {
             if (!playerNearby) return;
@@ -266,6 +291,10 @@ namespace PakistanStreetRacing
             else
             {
                 GUILayout.Label("Mirza Maqsood, Mahad aur staff se rate fix karein.");
+                if (GUILayout.Button("MIRZA MAQSOOD SE BAAT KAREIN", GUILayout.Height(30f)))
+                    ShowStaffDialogue("owner");
+                if (GUILayout.Button("MAHAD SE UPGRADE GUIDE LEIN", GUILayout.Height(30f)))
+                    ShowStaffDialogue("son");
                 for (int i = 0; i < jobs.Length; i++)
                 {
                     DecorationJob job = jobs[i];
@@ -291,9 +320,11 @@ namespace PakistanStreetRacing
                 if (GUILayout.Button("MAZID NEGOTIATION", GUILayout.Height(30f)))
                     ApplyNegotiation("Makkah Auto counter");
                 if (GUILayout.Button("SHOP WORKER SE PARTS KI DETAIL LO", GUILayout.Height(30f)))
-                    status = "Shop worker ne LED/HID, Android panel, seat covers aur fitting parts ki quality aur available options samjha diye.";
-                if (GUILayout.Button("HAMZA AUR AHMAR SE FITTING STATUS", GUILayout.Height(30f)))
-                    status = "Hamza wiring aur lights check karta hai; Ahmar interior trim, panel aur finishing handle karta hai.";
+                    ShowStaffDialogue("worker");
+                if (GUILayout.Button("HAMZA SE WIRING DETAIL LO", GUILayout.Height(30f)))
+                    ShowStaffDialogue("hamza");
+                if (GUILayout.Button("AHMAR SE FINISHING DETAIL LO", GUILayout.Height(30f)))
+                    ShowStaffDialogue("ahmar");
                 if (GUILayout.Button("RATE ACCEPT KARO AUR FITTING START", GUILayout.Height(40f)))
                 {
                     if (nearbyVehicleRoot == null) status = "Pehle apni car showroom ke andar laayein.";
