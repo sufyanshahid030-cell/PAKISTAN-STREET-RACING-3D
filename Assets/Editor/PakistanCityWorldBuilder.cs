@@ -24,6 +24,12 @@ public static class PakistanCityWorldBuilder
             Debug.LogError("City experience contract failed: " + string.Join(" | ", contractErrors));
             return;
         }
+        string[] routeErrors = PakistanRouteCatalog.ValidateCatalog();
+        if (routeErrors.Length > 0)
+        {
+            Debug.LogError("Pakistan route catalog failed: " + string.Join(" | ", routeErrors));
+            return;
+        }
         EnsureFolder("Assets/Scenes/Cities");
         for (int i = 0; i < PakistanCityCatalog.Cities.Length; i++)
             GenerateCity(i);
@@ -48,6 +54,12 @@ public static class PakistanCityWorldBuilder
         if (contractErrors.Length > 0)
         {
             Debug.LogError("City experience contract failed: " + string.Join(" | ", contractErrors));
+            return;
+        }
+        string[] routeErrors = PakistanRouteCatalog.ValidateCatalog();
+        if (routeErrors.Length > 0)
+        {
+            Debug.LogError("Pakistan route catalog failed: " + string.Join(" | ", routeErrors));
             return;
         }
         if (cityIndex < 0 || cityIndex >= PakistanCityCatalog.Cities.Length)
