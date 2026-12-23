@@ -29,6 +29,9 @@ namespace PakistanStreetRacing
         private PlayerProgression progression;
         private readonly HashSet<int> nearbyActorColliderIds = new HashSet<int>();
         private Transform nearbyVehicleRoot;
+        private Transform nearbyActorRoot;
+        private MakkahAutoNpcIdentity nearestNpc;
+        private const float NpcInteractionRange = 3.5f;
         private string nearbyVehicleId = "player";
         private Transform fittingVehicleRoot;
         private string fittingVehicleId = "player";
@@ -81,6 +84,14 @@ namespace PakistanStreetRacing
                 other.GetComponentInParent<PlayerOnFootController>() == null &&
                 other.GetComponentInParent<ArcadeVehicleController>() == null) return;
             nearbyActorColliderIds.Add(other.GetInstanceID());
+            PlayerOnFootController onFoot = other.GetComponentInParent<PlayerOnFootController>();
+            if (onFoot != null) nearbyActorRoot = onFoot.transform;
+            else
+            {
+                PlayerVehicleExitController exitController = other.GetComponentInParent<PlayerVehicleExitController>();
+                ArcadeVehicleController actorVehicle = other.GetComponentInParent<ArcadeVehicleController>();
+                nearbyActorRoot = exitController != null ? exitController.transform : actorVehicle != null ? actorVehicle.transform : other.transform;
+            }
             Transform vehicleRoot = null;
             ArcadeVehicleController vehicle = other.GetComponentInParent<ArcadeVehicleController>();
             if (vehicle != null) vehicleRoot = vehicle.transform;
@@ -113,6 +124,8 @@ namespace PakistanStreetRacing
                 {
                     playerNearby = false;
                     nearbyVehicleRoot = null;
+                    nearbyActorRoot = null;
+                    nearestNpc = null;
                     progression = null;
                 }
             }
@@ -128,7 +141,26 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
+            RefreshNearestNpc();
             if (fitting && DateTime.UtcNow.Ticks >= fittingEndsAtUtcTicks) CompleteFitting();
+        }
+
+        private void RefreshNearestNpc()
+        {
+            nearestNpc = null;
+            if (!playerNearby || nearbyActorRoot == null) return;
+            MakkahAutoNpcIdentity[] candidates = GetComponentsInChildren<MakkahAutoNpcIdentity>(true);
+            float bestDistance = NpcInteractionRange;
+            foreach (MakkahAutoNpcIdentity candidate in candidates)
+            {
+                if (candidate == null || !candidate.gameObject.activeInHierarchy) continue;
+                float distance = Vector3.Distance(nearbyActorRoot.position, candidate.transform.position);
+                if (distance <= bestDistance)
+                {
+                    bestDistance = distance;
+                    nearestNpc = candidate;
+                }
+            }
         }
 
         private void CompleteFitting()
@@ -290,11 +322,13 @@ namespace PakistanStreetRacing
             }
             else
             {
-                GUILayout.Label("Mirza Maqsood, Mahad aur staff se rate fix karein.");
-                if (GUILayout.Button("MIRZA MAQSOOD SE BAAT KAREIN", GUILayout.Height(30f)))
-                    ShowStaffDialogue("owner");
-                if (GUILayout.Button("MAHAD SE UPGRADE GUIDE LEIN", GUILayout.Height(30f)))
-                    ShowStaffDialogue("son");
+                GUILayout.Label("NPC ke qareeb ja kar us se direct baat karein.");
+                if (nearestNpc != null)
+                {
+                    if (GUILayout.Button(nearestNpc.displayName.ToUpperInvariant() + " SE BAAT KAREIN", GUILayout.Height(36f)))
+                        ShowStaffDialogue(nearestNpc.role);
+                }
+                else GUILayout.Label("Kisi staff member se baat ke liye us ke 3.5 metre andar aayein.");
                 for (int i = 0; i < jobs.Length; i++)
                 {
                     DecorationJob job = jobs[i];
@@ -319,12 +353,6 @@ namespace PakistanStreetRacing
                     ApplyNegotiation("Mahad");
                 if (GUILayout.Button("MAZID NEGOTIATION", GUILayout.Height(30f)))
                     ApplyNegotiation("Makkah Auto counter");
-                if (GUILayout.Button("SHOP WORKER SE PARTS KI DETAIL LO", GUILayout.Height(30f)))
-                    ShowStaffDialogue("worker");
-                if (GUILayout.Button("HAMZA SE WIRING DETAIL LO", GUILayout.Height(30f)))
-                    ShowStaffDialogue("hamza");
-                if (GUILayout.Button("AHMAR SE FINISHING DETAIL LO", GUILayout.Height(30f)))
-                    ShowStaffDialogue("ahmar");
                 if (GUILayout.Button("RATE ACCEPT KARO AUR FITTING START", GUILayout.Height(40f)))
                 {
                     if (nearbyVehicleRoot == null) status = "Pehle apni car showroom ke andar laayein.";
