@@ -42,6 +42,12 @@ namespace PakistanStreetRacing
             approachId = string.IsNullOrWhiteSpace(id) ? "unspecified" : id.Trim();
         }
 
+        public static bool HasEmergencyPriorityInGroup(string groupId)
+        {
+            return prioritySignal != null && prioritySignal.isActiveAndEnabled &&
+                prioritySignal.junctionGroupId == groupId;
+        }
+
         public static TrafficSignalController FindApproach(string groupId, string approach)
         {
             for (int i = 0; i < activeSignals.Count; i++)
