@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace PakistanStreetRacing
 {
@@ -10,6 +11,7 @@ namespace PakistanStreetRacing
         public string district;
         public int cashReward;
         public int reputationReward;
+        public float aiDifficultyMultiplier;
 
         public CareerEventDefinition(int chapter, string title, string district, int cashReward, int reputationReward)
         {
@@ -18,6 +20,7 @@ namespace PakistanStreetRacing
             this.district = district;
             this.cashReward = cashReward;
             this.reputationReward = reputationReward;
+            this.aiDifficultyMultiplier = Mathf.Clamp(0.88f + chapter * 0.035f, 0.75f, 1.16f);
         }
     }
 
@@ -70,7 +73,9 @@ namespace PakistanStreetRacing
                 CareerEventDefinition item = Events[i];
                 if (item == null || item.chapter < 1 || item.chapter > 8 ||
                     string.IsNullOrEmpty(item.title) || string.IsNullOrEmpty(item.district) ||
-                    item.cashReward < 0 || item.reputationReward < 0)
+                    item.cashReward < 0 || item.reputationReward < 0 ||
+                    float.IsNaN(item.aiDifficultyMultiplier) || float.IsInfinity(item.aiDifficultyMultiplier) ||
+                    item.aiDifficultyMultiplier < 0.75f || item.aiDifficultyMultiplier > 1.25f)
                 { error = "Career event " + (i + 1) + " has invalid event data."; return false; }
                 chaptersSeen[item.chapter] = true;
                 if (i > 0 && item.chapter < Events[i - 1].chapter)
