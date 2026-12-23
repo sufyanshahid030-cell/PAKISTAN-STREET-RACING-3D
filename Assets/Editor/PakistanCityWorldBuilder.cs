@@ -95,10 +95,11 @@ public static class PakistanCityWorldBuilder
             BuildDistrict(city, d, centre, cell * 0.72f);
         }
         PakistanCityVisualDetailBuilder.BuildCity(city);
-        PakistanPedestrianBuilder.BuildCity(city);
         PakistanRoadsideServiceBuilder.BuildCity(city);
         PakistanAmbulanceRoadNetworkBuilder.BuildCity(city);
         PakistanCityTrafficSignalBuilder.BuildCity(city);
+        // Pedestrian crossing walkers bind to these already-authored signal phases.
+        PakistanPedestrianBuilder.BuildCity(city);
         PakistanCityJunctionBuilder.BuildCity(city);
         PakistanCityCrosswalkBuilder.BuildCity(city);
         PakistanCityTrafficNetworkBuilder.BuildCity(city);
