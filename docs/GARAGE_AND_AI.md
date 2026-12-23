@@ -72,3 +72,11 @@
 - Exhaust and body-kit choices are saved under separate vehicle-ID keys and restored when switching cars.
 - Underglow strips now animate a restrained emissive pulse using shared material plus renderer property blocks; no extra point lights are spawned.
 - These are procedural preview parts, not model-specific aerodynamic kits or exhaust simulation. Verify clipping, mesh proportions, shader emission and Android GPU cost in Unity before release.
+
+
+## Interior customization and cabin detail
+- Procedural cabin now includes a dashboard, instrument cluster, centre display, steering column/wheel, gear lever/knob, front/rear seat cushions, backrests and headrests.
+- Five per-vehicle interior themes: black, tan, red sport, blue sport and cream.
+- Five per-vehicle ambient cabin-light colors: blue, cyan, purple, red and amber, applied through emissive material property blocks.
+- Switching vehicles restores each vehicle's interior and cabin-light profile. Exhaust and body-kit profiles are also now explicitly reapplied by the main selection refresh path.
+- Cabin pieces are lightweight preview geometry, not detailed rigged interiors; inspect visibility through glass, seat layout, steering-wheel orientation and shader/performance in Unity on target Android hardware.
