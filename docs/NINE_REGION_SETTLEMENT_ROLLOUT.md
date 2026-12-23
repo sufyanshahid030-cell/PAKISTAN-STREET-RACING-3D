@@ -980,3 +980,8 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 ## Player-owned luxury home — Sahiwal
 
 The starting hub receives a large player-owned estate with a two-storey mansion shell, private driveway, two-car garage frontage, walled compound, main gate, guard house, landscaped garden, fountain and swimming pool. A nearby interaction zone provides a home panel, persistent visit count and locally saved gate state. This is currently procedural greybox architecture and simple local interaction UI; furnished interiors, enterable rooms, animated gate mechanics, save-slot/cloud sync and Unity/device validation remain future work.
+
+
+### Luxury home interior greybox
+
+The Sahiwal player estate now authors open-shell ground and upper floor layouts instead of a single solid building block. Ground floor props include a lounge, TV wall, dining area and kitchen counters/island; upper floor props include a master bed/wardrobe, gaming desk, gym equipment and bathroom fixtures. The home interaction panel exposes a room directory and restores the saved main-gate state. These are procedural greybox props and room labels, not finished furnished interiors or a tested enterable first-person house; Unity scene generation, collision/navigation and device review remain outstanding.
