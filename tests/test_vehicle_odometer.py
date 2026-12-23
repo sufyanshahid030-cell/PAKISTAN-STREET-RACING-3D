@@ -1,0 +1,34 @@
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class VehicleOdometerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.vehicle = (ROOT / "Assets/Scripts/Vehicle/ArcadeVehicleController.cs").read_text(encoding="utf-8")
+        cls.visual = (ROOT / "Assets/Scripts/Garage/ProceduralCarVisual.cs").read_text(encoding="utf-8")
+
+    def test_odometer_and_trip_are_exposed_and_resettable(self):
+        for token in ("public float OdometerKm => odometerKm;",
+                      "public float TripDistanceKm => tripDistanceKm;",
+                      "public void ResetTripMeter() => tripDistanceKm = 0f;"):
+            self.assertIn(token, self.vehicle)
+
+    def test_distance_uses_planar_physics_position(self):
+        self.assertIn("Vector3.ProjectOnPlane(current - lastOdometerPosition, Vector3.up).magnitude", self.vehicle)
+        self.assertIn("odometerKm += kilometres;", self.vehicle)
+        self.assertIn("tripDistanceKm += kilometres;", self.vehicle)
+
+    def test_scene_teleports_and_invalid_values_are_ignored(self):
+        self.assertIn("float.IsNaN(distance) || float.IsInfinity(distance) || distance > maximumPlausibleStep", self.vehicle)
+        self.assertIn("lastOdometerPosition = current;", self.vehicle)
+
+    def test_cockpit_displays_both_distance_counters_in_kilometres(self):
+        self.assertIn('drivingVehicle.OdometerKm.ToString("000000.0") + " km"', self.visual)
+        self.assertIn('drivingVehicle.TripDistanceKm.ToString("0.00") + " km"', self.visual)
+
+
+if __name__ == "__main__":
+    unittest.main()
