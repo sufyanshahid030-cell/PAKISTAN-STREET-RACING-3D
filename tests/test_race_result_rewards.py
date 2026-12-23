@@ -76,3 +76,14 @@ def test_race_countdown_revving_is_connected_to_player_engine_audio():
     assert "raceLaunchRev ? 0.52f" in audio
     assert "playerEngineAudio.SetRaceLaunchRev(" in presentation
     assert "car.AddComponent<VehicleEngineAudio>();" in builder
+
+
+def test_race_position_banner_is_bound_and_only_triggers_on_position_change():
+    position = read("Assets/Scripts/UI/RacePositionHUD.cs")
+    builder = read("Assets/Editor/PrototypeSceneBuilder.cs")
+    assert "Text overtakeLabel = null" in position
+    assert "overtakeText = overtakeLabel;" in position
+    assert "position != lastKnownPosition" in position
+    assert "messageUntil = Time.unscaledTime + 2.2f" in position
+    assert 'CreateText(canvasObject.transform, "Race Position Change"' in builder
+    assert "positionHud.Configure(race, car.transform, positionText, overtakeText);" in builder
