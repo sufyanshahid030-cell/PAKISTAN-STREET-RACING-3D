@@ -1017,3 +1017,5 @@ The front facade has two ground-floor garage openings with upward-sliding shutte
 A trusted security guard NPC patrols a short route beside the gate house. The perimeter alarm explicitly whitelists the guard so the estate's own security staff do not trigger the intruder alarm. The guard is a simple procedural capsule-character patrol, not a full pathfinding, combat, visitor-checking, or dialogue AI.
 
 All four systems have source regression tests. Unity Play Mode still needs to validate elevator player carry and collider behavior, garage shutter clearance, pool trigger/session timing, guard patrol and mobile frame cost.
+
+Pool geometry was refined after source review: the basin bottom is lowered and the deck is now four perimeter strips, leaving the water surface visible rather than covering it with one solid deck slab.
