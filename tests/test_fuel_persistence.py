@@ -34,5 +34,26 @@ class FuelPersistenceTests(unittest.TestCase):
         self.assertIn('vehicle.SetFuelCutoff(!HasFuel);', self.source)
 
 
+    def test_petrol_station_has_live_mobile_fuel_purchase_panel(self):
+        station = (ROOT / "Assets/Scripts/World/PetrolStation.cs").read_text(encoding="utf-8")
+        self.assertIn('GUILayout.Button("5 L  |  Rs " + Quote(5f)', station)
+        self.assertIn('GUILayout.Button("10 L  |  Rs " + Quote(10f)', station)
+        self.assertIn('GUILayout.Button("FILL TANK  |  Rs " + QuoteToFill()', station)
+        self.assertIn('nearbyWallet.Cash', station)
+        self.assertIn('TryRefuelToFull(nearbyWallet)', station)
+
+    def test_petrol_station_keeps_vehicle_present_until_last_collider_exits(self):
+        station = (ROOT / "Assets/Scripts/World/PetrolStation.cs").read_text(encoding="utf-8")
+        self.assertIn('HashSet<int> nearbyColliderIds', station)
+        self.assertIn('nearbyColliderIds.Add(other.GetInstanceID())', station)
+        self.assertIn('if (!nearbyColliderIds.Remove(colliderId) || nearbyColliderIds.Count > 0) return;', station)
+
+    def test_petrol_station_rejects_moving_vehicle_and_missing_wallet(self):
+        station = (ROOT / "Assets/Scripts/World/PetrolStation.cs").read_text(encoding="utf-8")
+        self.assertIn('nearbyVehicle.SpeedKph <= maximumRefuelSpeedKph', station)
+        self.assertIn('if (progression == null || !CanRefuel) return false;', station)
+        self.assertIn('PLAYER WALLET NOT FOUND', station)
+
+
 if __name__ == "__main__":
     unittest.main()
