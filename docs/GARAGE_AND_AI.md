@@ -481,3 +481,9 @@
 - Bay reservations also remain held while a delivered customer car is moving through the workshop exit lane; the bay is released only after the vehicle clears the lane.
 
 - Exterior wash, premium detailing, and tyre-inspection payments are now credited to the Makkah Auto business ledger when the paid service completes. The service cost is also reflected as an operating expense; expired paid services finish after the business manager has initialized.
+
+## In-car media playback reliability
+- Saved video selections are prepared again when the player car is initialized. The audio pipeline cancels previous loading requests when the user switches media, removes a track, or stops playback, preventing an old request from unexpectedly replacing the current selection.
+- Car audio uses spatial playback settings. While a song is playing without a video, the HD infotainment LED screen displays the selected track title and a lightweight animated equalizer. Video playback takes over the screen while music visualization is hidden.
+- Audio and video that were actively playing are resumed after the app returns from Android backgrounding; user-paused media remains paused.
+- The Android picker copies user-selected files into app-private external storage. Actual supported codecs and performance still depend on the Android device's media decoders.
