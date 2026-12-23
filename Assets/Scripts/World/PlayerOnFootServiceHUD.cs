@@ -167,6 +167,20 @@ namespace PakistanStreetRacing
                     GUILayout.Label(serviceReceipt.workshopName);
                 }
             }
+            if (ShopPurchaseLedger.Count > 0)
+            {
+                GUILayout.Label("SHOP RECEIPTS: " + ShopPurchaseLedger.Count +
+                    " | Total spent Rs " + ShopPurchaseLedger.TotalSpent);
+                int purchaseRows = Mathf.Min(3, ShopPurchaseLedger.Count);
+                for (int purchaseIndex = 0; purchaseIndex < purchaseRows; purchaseIndex++)
+                {
+                    ShopPurchaseReceipt purchase = ShopPurchaseLedger.Recent(purchaseIndex);
+                    if (purchase == null) continue;
+                    GUILayout.Label("#" + purchase.receiptNumber + " " + purchase.itemName +
+                        " | Rs " + purchase.amount + " | " + purchase.purchasedAt);
+                    GUILayout.Label(purchase.shopName);
+                }
+            }
             if (shop != null)
             {
                 GUILayout.Label(shop.ShopName + " | " + shop.Category);
