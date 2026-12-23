@@ -21,6 +21,8 @@ namespace PakistanStreetRacing
         private MakkahAutoNpcIdentity identity;
         private Transform dutyProp;
         private float dutyPhase;
+        private Vector3 interactionReturnPosition;
+        private bool returningToStation;
         private const float PatrolRadius = 0.42f;
         private const float PatrolSpeed = 0.32f;
 
@@ -86,7 +88,17 @@ namespace PakistanStreetRacing
 
         public void SetInteractionFocus(Transform target)
         {
-            focus = target;
+            if (target != null)
+            {
+                if (focus == null && !returningToStation) interactionReturnPosition = transform.localPosition;
+                returningToStation = false;
+                focus = target;
+            }
+            else if (focus != null)
+            {
+                focus = null;
+                returningToStation = true;
+            }
         }
 
         private void Update()
@@ -101,7 +113,30 @@ namespace PakistanStreetRacing
                 return;
             }
             if (dutyProp != null && !dutyProp.gameObject.activeSelf) dutyProp.gameObject.SetActive(true);
-            bool moving = patrol && focus == null;
+            bool walkingToCustomer = false;
+            if (focus != null && !fitter)
+            {
+                Vector3 direction = focus.position - transform.position;
+                direction.y = 0f;
+                if (direction.magnitude > 1.35f)
+                {
+                    Vector3 targetPosition = focus.position - direction.normalized * 1.25f;
+                    targetPosition.y = transform.position.y;
+                    transform.position = Vector3.MoveTowards(transform.position, targetPosition, 1.8f * Time.deltaTime);
+                    walkingToCustomer = true;
+                }
+            }
+            else if (focus == null && returningToStation && !fitter)
+            {
+                transform.localPosition = Vector3.MoveTowards(transform.localPosition, interactionReturnPosition, 1.8f * Time.deltaTime);
+                if ((transform.localPosition - interactionReturnPosition).sqrMagnitude < 0.0025f)
+                {
+                    transform.localPosition = interactionReturnPosition;
+                    returningToStation = false;
+                }
+            }
+
+            bool moving = patrol && focus == null && !returningToStation;
             if (moving)
             {
                 Vector3 position = transform.localPosition;
@@ -113,7 +148,7 @@ namespace PakistanStreetRacing
                 }
                 transform.localPosition = position;
             }
-            float bob = moving ? Mathf.Abs(Mathf.Sin(phase * 4f)) * 0.035f : Mathf.Sin(phase * 1.7f) * 0.012f;
+            float bob = moving || walkingToCustomer ? Mathf.Abs(Mathf.Sin(phase * 4f)) * 0.035f : Mathf.Sin(phase * 1.7f) * 0.012f;
             if (head != null)
             {
                 float nod = focus != null ? Mathf.Sin(phase * 2.2f) * 2.5f : Mathf.Sin(phase * 0.9f) * 1.2f;
@@ -146,7 +181,7 @@ namespace PakistanStreetRacing
                 for (int i = 0; i < legs.Length; i++)
                 {
                     if (legs[i] == null) continue;
-                    float swing = moving ? Mathf.Sin(phase * 4f + i * Mathf.PI) * 18f : Mathf.Sin(phase * 1.3f + i) * 1.5f;
+                    float swing = moving || walkingToCustomer ? Mathf.Sin(phase * 4f + i * Mathf.PI) * 18f : Mathf.Sin(phase * 1.3f + i) * 1.5f;
                     legs[i].localRotation = legRest[i] * Quaternion.Euler(swing, 0f, 0f);
                 }
             }
