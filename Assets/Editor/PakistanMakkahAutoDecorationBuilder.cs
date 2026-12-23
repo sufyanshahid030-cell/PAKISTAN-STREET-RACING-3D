@@ -33,6 +33,52 @@ public static class PakistanMakkahAutoDecorationBuilder
         CreatePerson(root.transform, "Ahmar - average fitter - dense rocky metal beard", 25, "rocky-metal", new Vector3(7.5f, 0f, 5f), 1.0f, new Color(0.50f, 0.20f, 0.12f), false);
         AddPart(root.transform, "Fitting bay work platform", new Vector3(6f, 0.12f, 10f), new Vector3(13f, 0.24f, 8f), new Color(0.22f, 0.24f, 0.26f));
         BuildWorkshopEquipment(root.transform);
+        BuildExteriorPresentation(root.transform);
+    }
+
+    private static void BuildExteriorPresentation(Transform root)
+    {
+        Color asphalt = new Color(0.12f, 0.13f, 0.14f);
+        Color line = new Color(0.92f, 0.78f, 0.24f);
+        Color canopy = new Color(0.035f, 0.24f, 0.34f);
+        Color steel = new Color(0.16f, 0.19f, 0.22f);
+
+        AddPart(root, "Railway Road shopfront forecourt asphalt", new Vector3(0f, -0.10f, -16.8f),
+            new Vector3(36f, 0.18f, 13f), asphalt);
+        AddPart(root, "Customer entrance canopy", new Vector3(0f, 5.1f, -11.9f),
+            new Vector3(26f, 0.28f, 3.2f), canopy);
+        AddPart(root, "Canopy front fascia", new Vector3(0f, 4.85f, -13.45f),
+            new Vector3(26f, 0.32f, 0.16f), new Color(0.04f, 0.42f, 0.58f));
+        AddPart(root, "Main entrance door frame", new Vector3(0f, 2.15f, -10.32f),
+            new Vector3(3.4f, 4.1f, 0.16f), steel);
+        AddPart(root, "Main entrance door glass", new Vector3(0f, 2.1f, -10.43f),
+            new Vector3(2.9f, 3.75f, 0.08f), new Color(0.24f, 0.57f, 0.66f));
+
+        for (int bay = 0; bay < 4; bay++)
+        {
+            float x = -13.2f + bay * 8.8f;
+            AddPart(root, "Customer parking bay divider " + (bay + 1),
+                new Vector3(x, 0.012f, -18.7f), new Vector3(0.10f, 0.025f, 6.0f), line);
+            AddPart(root, "Customer parking wheel stop " + (bay + 1),
+                new Vector3(x + 4.1f, 0.12f, -21.2f), new Vector3(1.0f, 0.22f, 0.24f), steel);
+        }
+        AddPart(root, "Customer parking front boundary", new Vector3(0f, 0.012f, -22.0f),
+            new Vector3(35f, 0.025f, 0.10f), line);
+
+        for (int side = -1; side <= 1; side += 2)
+        {
+            GameObject post = new GameObject("Showroom exterior light pole");
+            post.transform.SetParent(root, false);
+            post.transform.localPosition = new Vector3(side * 17f, 0f, -13f);
+            AddPart(post.transform, "Pole", new Vector3(0f, 3.0f, 0f),
+                new Vector3(0.12f, 6.0f, 0.12f), steel);
+            AddPart(post.transform, "Lamp head", new Vector3(0f, 6.05f, -0.35f),
+                new Vector3(0.65f, 0.16f, 0.42f), new Color(0.72f, 0.88f, 1f));
+        }
+        AddPart(root, "Railway Road curb", new Vector3(0f, 0.08f, -23.0f),
+            new Vector3(36f, 0.16f, 0.32f), new Color(0.48f, 0.48f, 0.44f));
+        AddPart(root, "MAKKAH AUTO roadside pylon sign", new Vector3(17.2f, 2.2f, -20.8f),
+            new Vector3(0.35f, 4.4f, 1.0f), new Color(0.04f, 0.34f, 0.48f));
     }
 
     private static void BuildWorkshopEquipment(Transform root)
