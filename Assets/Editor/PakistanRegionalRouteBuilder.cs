@@ -222,6 +222,13 @@ public static class PakistanRegionalRouteBuilder
                 new Vector3(0.16f, 2.6f, 0.16f), new Color(0.24f, 0.26f, 0.27f), false);
         CreateCube(prefix + "Bus Shelter Bench", bus + new Vector3(0f, 0.62f, 1.65f),
             new Vector3(4.8f, 0.16f, 0.55f), new Color(0.35f, 0.25f, 0.16f), false);
+        GameObject passengerZone = new GameObject(prefix + "Passenger Boarding Zone");
+        passengerZone.transform.position = bus + Vector3.up * 1.1f;
+        BoxCollider passengerTrigger = passengerZone.AddComponent<BoxCollider>();
+        passengerTrigger.isTrigger = true;
+        passengerTrigger.size = new Vector3(13f, 3f, 10f);
+        BusPassengerStop passengerStop = passengerZone.AddComponent<BusPassengerStop>();
+        passengerStop.Configure(stop.name + " Bus Stop", 4, 8);
 
         // Functional refuelling trigger with visual pump hardware.
         GameObject fuelRoot = new GameObject(prefix + "Functional Petrol Station");
