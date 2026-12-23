@@ -117,7 +117,7 @@ namespace PakistanStreetRacing
         {
             if (string.IsNullOrEmpty(result)) { status = "FILE SELECTION CANCELLED"; return; }
             string[] parts = result.Split(new[] { '|' }, 2);
-            if (parts.Length != 2 || !File.Exists(parts[1])) { status = "UNABLE TO READ SELECTED FILE"; return; }
+            if (parts.Length != 2 || string.IsNullOrEmpty(parts[1])) { status = "UNABLE TO READ SELECTED FILE"; return; }
             string kind = parts[0];
             string[] selectedPaths = parts[1].Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
             if (kind == "audio")
