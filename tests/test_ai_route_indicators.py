@@ -12,6 +12,8 @@ class AiRouteIndicatorTests(unittest.TestCase):
     def test_ai_driver_uses_next_waypoint_geometry_for_turn_direction(self):
         source = read("Assets/Scripts/AI/WaypointAIDriver.cs")
         self.assertIn("Vector3.SignedAngle(incoming, outgoing, Vector3.up)", source)
+        self.assertIn("current.position - waypoints[targetIndex - 1].position", source)
+        self.assertIn("current.position - transform.position", source)
         self.assertIn("Mathf.Abs(turnAngle) < 24f", source)
         self.assertIn("turnAngle > 0f ? 1 : -1", source)
 
