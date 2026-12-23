@@ -377,3 +377,9 @@
 - Added a vehicle-attached temporary effects component for the paid workshop services: exterior wash uses a water-spray particle emitter, premium detailing uses a soft shine particle emitter, and tyre inspection rotates detected wheel transforms during the timed inspection.
 - Effects are attached only when the service interaction detects a supported vehicle controller; walking up to the service desk does not attach vehicle particles to the player character.
 - Particle effects are temporary and stop when the service timer ends. These are visual approximations, not a full water simulation, paint-condition system, physical wheel removal or tyre replacement. Verify particle rendering, wheel transform selection, NPC arm rig alignment, and vehicle trigger behavior in Unity/Android.
+
+
+## Repeatable Makkah Auto customer orders
+- After a customer delivery is completed, the desk now offers a NEXT CUSTOMER ORDER action instead of leaving that customer permanently finished.
+- Starting the next order rotates that customer's package choice, assigns a deterministic new quote, clears the previous visual decoration package and returns the order to the waiting state.
+- The lifetime completed-job, shop revenue and reputation counters remain intact across repeat orders. The three customer vehicles remain static display placeholders; no road departure/arrival pathfinding has been added yet.
