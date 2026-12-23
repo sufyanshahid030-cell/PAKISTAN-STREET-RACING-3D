@@ -20,6 +20,11 @@ namespace PakistanStreetRacing
         private bool returning;
         private bool waitingForWinch;
         private bool waitingForUnload;
+        private bool waitingForReturnRoute;
+        private bool completed;
+        private bool failed;
+        private float nextReturnRouteRetry;
+        private int outboundWaypointCount;
         private Vector3 bayPosition;
         private Quaternion bayRotation;
         private Transform target;
@@ -27,7 +32,27 @@ namespace PakistanStreetRacing
                 private string status = "Tow truck parked at recovery bay";
 
         public bool IsDispatching => active;
+        public bool IsComplete => completed;
+        public bool HasFailed => failed;
         public string Status => status;
+        public float Progress01
+        {
+            get
+            {
+                if (completed) return 1f;
+                if (failed) return 0f;
+                if (waitingForUnload) return 0.96f;
+                if (returning) return 0.45f + 0.45f * RouteFraction();
+                if (waitingForWinch || waitingForReturnRoute) return 0.38f;
+                return 0.35f * RouteFraction();
+            }
+        }
+
+        private float RouteFraction()
+        {
+            if (route.Count < 2) return 0f;
+            return Mathf.Clamp01((float)routeIndex / Mathf.Max(1, route.Count - 1));
+        }
 
         private void Awake()
         {
@@ -54,7 +79,11 @@ namespace PakistanStreetRacing
             bayPosition = transform.position;
             bayRotation = transform.rotation;
             routeIndex = 1;
+            outboundWaypointCount = route.Count;
             returning = false;
+            waitingForReturnRoute = false;
+            completed = false;
+            failed = false;
             active = true;
             status = "Tow truck driving to breakdown over connected roads";
             return true;
@@ -78,6 +107,23 @@ namespace PakistanStreetRacing
                 Abort("Tow dispatch cancelled - breakdown vehicle unavailable");
                 return;
             }
+            if (waitingForReturnRoute)
+            {
+                if (Time.time < nextReturnRouteRetry) return;
+                nextReturnRouteRetry = Time.time + 2f;
+                route.Clear();
+                float retryLength;
+                if (!TowTruckRoadRoutePlanner.TryBuildPath(ResolveRoadLinks(), transform.position,
+                    bayPosition, route, out retryLength) || route.Count < 2)
+                {
+                    status = "Vehicle secured - waiting for connected return road";
+                    return;
+                }
+                waitingForReturnRoute = false;
+                returning = true;
+                routeIndex = 1;
+                status = "Vehicle secured - tow truck returning to recovery bay";
+            }
             if (waitingForWinch)
             {
                 if (winch != null && winch.IsBusy) return;
@@ -93,8 +139,9 @@ namespace PakistanStreetRacing
                 if (!TowTruckRoadRoutePlanner.TryBuildPath(ResolveRoadLinks(), transform.position,
                     bayPosition, route, out returnLength) || route.Count < 2)
                 {
-                    active = false;
-                    status = "Winch finished; return route unavailable";
+                    waitingForReturnRoute = true;
+                    nextReturnRouteRetry = Time.time + 2f;
+                    status = "Vehicle secured - waiting for connected return road";
                     return;
                 }
                 routeIndex = 1;
@@ -107,6 +154,7 @@ namespace PakistanStreetRacing
                 active = false;
                 returning = false;
                 status = "Vehicle delivered and unloaded at recovery bay";
+                completed = true;
                 return;
             }
             if (routeIndex >= route.Count)
@@ -234,7 +282,9 @@ namespace PakistanStreetRacing
             returning = false;
             waitingForWinch = false;
             waitingForUnload = false;
+            waitingForReturnRoute = false;
             route.Clear();
+            failed = true;
             status = reason;
         }
 
