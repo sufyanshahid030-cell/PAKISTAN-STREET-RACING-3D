@@ -234,7 +234,7 @@ namespace PakistanStreetRacing
             dashboardReadout.fontSize = 42;
             dashboardReadout.characterSize = 0.018f;
             dashboardReadout.color = new Color(0.22f, 0.95f, 1f);
-            dashboardReadout.text = "000 km/h\\nN  0 rpm";
+            dashboardReadout.text = "000 km/h\nN  0 rpm";
             float lightY = 0.48f + cabinHeight * 0.49f - 0.045f;
             for (int side = -1; side <= 1; side += 2)
                 cabinLightParts.Add(CreateInteriorPart("Cabin Ambient Light Strip", PrimitiveType.Cube,
