@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace PakistanStreetRacing
 {
-    /// <summary>Animated local winch loading/unloading sequence for a disabled vehicle at a recovery bay.</summary>
+    /// <summary>Loads a disabled vehicle onto the tow deck, secures it during road travel, then unloads it.</summary>
     [DisallowMultipleComponent]
     public sealed class TowTruckWinchController : MonoBehaviour
     {
@@ -12,12 +12,16 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0.2f)] private float loadDuration = 2.4f;
         [SerializeField, Min(0.2f)] private float unloadDuration = 1.2f;
         private bool busy;
+        private bool secured;
         private Rigidbody activeBody;
         private ArcadeVehicleController activeController;
+        private Transform activeTarget;
+        private Transform originalParent;
         private bool previousKinematic;
         private bool previousControllerEnabled;
         public bool IsBusy => busy;
-        public bool CanAcceptVehicle => !busy && deckAnchor != null;
+        public bool HasSecuredVehicle => secured && activeTarget != null;
+        public bool CanAcceptVehicle => !busy && !secured && deckAnchor != null;
 
         public void Configure(Transform hook, Transform deck)
         {
@@ -28,15 +32,31 @@ namespace PakistanStreetRacing
         public bool BeginLoadingSequence(Transform disabledVehicle)
         {
             if (!CanAcceptVehicle || disabledVehicle == null) return false;
-            StartCoroutine(LoadAndUnload(disabledVehicle));
+            StartCoroutine(LoadVehicle(disabledVehicle, false));
             return true;
         }
 
-        private IEnumerator LoadAndUnload(Transform target)
+        public bool BeginLoadingForTransport(Transform disabledVehicle)
+        {
+            if (!CanAcceptVehicle || disabledVehicle == null) return false;
+            StartCoroutine(LoadVehicle(disabledVehicle, true));
+            return true;
+        }
+
+        public bool UnloadSecuredVehicle()
+        {
+            if (busy || !HasSecuredVehicle) return false;
+            StartCoroutine(UnloadVehicle());
+            return true;
+        }
+
+        private IEnumerator LoadVehicle(Transform target, bool secureForTransport)
         {
             busy = true;
+            activeTarget = target;
             activeBody = target.GetComponent<Rigidbody>();
             activeController = target.GetComponent<ArcadeVehicleController>();
+            originalParent = target.parent;
             previousKinematic = activeBody != null && activeBody.isKinematic;
             previousControllerEnabled = activeController != null && activeController.enabled;
             if (activeController != null)
@@ -60,19 +80,51 @@ namespace PakistanStreetRacing
             Vector3 deckPosition = deckAnchor.position;
             Quaternion deckRotation = deckAnchor.rotation;
             yield return MoveVehicle(target, groundPosition, deckPosition, groundRotation, deckRotation, loadDuration * 0.55f);
+            if (target == null)
+            {
+                RestoreVehicleState();
+                yield break;
+            }
+            target.SetParent(deckAnchor, true);
+            target.SetPositionAndRotation(deckPosition, deckRotation);
             if (winchHook != null) winchHook.position = deckPosition + Vector3.up * 0.8f;
             yield return new WaitForSeconds(0.45f);
 
+            if (secureForTransport)
+            {
+                secured = true;
+                busy = false;
+                yield break;
+            }
+
             Vector3 unloadPosition = transform.TransformPoint(new Vector3(3.4f, 0.75f, 1.2f));
             Quaternion unloadRotation = transform.rotation;
+            target.SetParent(originalParent, true);
             yield return MoveVehicle(target, deckPosition, unloadPosition, deckRotation, unloadRotation, unloadDuration);
             if (target != null) target.SetPositionAndRotation(unloadPosition, unloadRotation);
             RestoreVehicleState();
             if (winchHook != null) winchHook.position = hookStart;
         }
 
+        private IEnumerator UnloadVehicle()
+        {
+            busy = true;
+            Transform target = activeTarget;
+            Vector3 deckPosition = target.position;
+            Quaternion deckRotation = target.rotation;
+            Vector3 unloadPosition = transform.TransformPoint(new Vector3(3.4f, 0.75f, 1.2f));
+            Quaternion unloadRotation = transform.rotation;
+            target.SetParent(originalParent, true);
+            yield return MoveVehicle(target, deckPosition, unloadPosition, deckRotation, unloadRotation, unloadDuration);
+            if (target != null) target.SetPositionAndRotation(unloadPosition, unloadRotation);
+            RestoreVehicleState();
+            if (winchHook != null) winchHook.position = deckAnchor.position + Vector3.up * 0.8f;
+        }
+
         private void RestoreVehicleState()
         {
+            if (activeTarget != null && activeTarget.parent == deckAnchor)
+                activeTarget.SetParent(originalParent, true);
             if (activeBody != null)
             {
                 activeBody.velocity = Vector3.zero;
@@ -82,12 +134,14 @@ namespace PakistanStreetRacing
             if (activeController != null) activeController.enabled = previousControllerEnabled;
             activeBody = null;
             activeController = null;
+            activeTarget = null;
+            originalParent = null;
+            secured = false;
             busy = false;
         }
 
         private void OnDisable()
         {
-            // Scene unload or component shutdown must never leave the player's car frozen.
             RestoreVehicleState();
         }
 
