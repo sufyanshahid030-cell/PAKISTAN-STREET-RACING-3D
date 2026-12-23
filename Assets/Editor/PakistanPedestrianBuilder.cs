@@ -46,9 +46,45 @@ public static class PakistanPedestrianBuilder
                 new Vector3(extent, -0.22f, road - sidewalkOffset),
                 new Vector3(-extent, -0.22f, road - sidewalkOffset), (i + 3) % Clothing.Length);
         }
+        int crossingWalkers = 0;
+        for (int x = 0; x < RoadOffsets.Length; x++)
+        for (int z = 0; z < RoadOffsets.Length; z++)
+        {
+            float junctionX = RoadOffsets[x] * city.worldSize;
+            float junctionZ = RoadOffsets[z] * city.worldSize;
+            // Two controlled-by-yield crosswalk paths per junction: one across
+            // the north-south road and one across the east-west road.
+            float crossingReach = roadWidth * 0.72f + sidewalkOffset;
+            BuildCrossingRoute(root, city.displayName + " Junction " + x + "-" + z + " Vertical Crossing",
+                new Vector3(junctionX - crossingReach, -0.22f, junctionZ - roadWidth * 0.72f),
+                new Vector3(junctionX + crossingReach, -0.22f, junctionZ - roadWidth * 0.72f),
+                crossingWalkers++);
+            BuildCrossingRoute(root, city.displayName + " Junction " + x + "-" + z + " Horizontal Crossing",
+                new Vector3(junctionX - roadWidth * 0.72f, -0.22f, junctionZ - crossingReach),
+                new Vector3(junctionX - roadWidth * 0.72f, -0.22f, junctionZ + crossingReach),
+                crossingWalkers++);
+        }
+
         Debug.Log(city.displayName + " pedestrian network: " +
-            (RoadOffsets.Length * 4 * 2) + " walkers across " +
-            (RoadOffsets.Length * 4) + " district sidewalk routes.", rootObject);
+            (RoadOffsets.Length * 4 * 2) + " sidewalk walkers plus " + crossingWalkers +
+            " crosswalk walkers across " + (RoadOffsets.Length * 4) +
+            " sidewalk routes and " + (RoadOffsets.Length * RoadOffsets.Length * 2) + " crossing routes.", rootObject);
+    }
+
+    private static void BuildCrossingRoute(Transform parent, string label, Vector3 start, Vector3 end, int index)
+    {
+        GameObject routeRoot = new GameObject(label + " Waypoints");
+        routeRoot.transform.SetParent(parent, false);
+        Transform a = new GameObject(label + " A").transform;
+        Transform b = new GameObject(label + " B").transform;
+        a.SetParent(routeRoot, false);
+        b.SetParent(routeRoot, false);
+        a.position = start;
+        b.position = end;
+        Transform[] route = { a, b };
+        int style = index % Clothing.Length;
+        CreatePedestrian(parent, label + " Walker", route, 0.5f,
+            index % 2 == 0 ? 1 : -1, style);
     }
 
     private static void BuildSidewalkRoute(Transform parent, string label, Vector3 start, Vector3 end, int style)
