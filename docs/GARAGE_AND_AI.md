@@ -281,3 +281,9 @@
 - Career history exposes total and successful attempts per event while retaining its bounded 20-entry local history.
 - Failed events remain retryable and do not advance career unlock progression; career rewards are paid only by the successful event completion path.
 - This is source-level progress/history UI; validate race flow and screen layout in Unity Play Mode.
+
+
+## Career rival difficulty scaling
+- Career chapters apply a controlled rival pace multiplier: chapter 1 begins at 0.915x and chapter 8 reaches 1.16x, within the AI driver's supported 0.75–1.25 range.
+- The active career event applies its multiplier to registered rival drivers; failure, completion, cancellation, and teardown restore standard 1.0x pace.
+- Career HUD shows the active rival multiplier alongside attempts and personal-best time. Actual balance must be tuned in Unity Play Mode across vehicle classes and routes.
