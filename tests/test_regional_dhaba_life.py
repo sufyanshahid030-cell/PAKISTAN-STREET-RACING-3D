@@ -38,6 +38,12 @@ class RegionalDhabaLifeTests(unittest.TestCase):
     def test_service_area_has_dining_tables_stools_and_seated_customers(self):
         self.assertIn("Dining Table ", self.builder)
         self.assertIn("Dining Stool ", self.builder)
+        self.assertIn("Table Serving Mat ", self.builder)
+        self.assertIn("Meal Plate ", self.builder)
+        self.assertIn("Chai Glass ", self.builder)
+        self.assertIn("Dhaba Cooking Stove", self.builder)
+        self.assertIn("Cooking Pot", self.builder)
+        self.assertIn("Dhaba Serving Shelf", self.builder)
         self.assertIn("Seated Dhaba Customer ", self.builder)
         self.assertIn("AddComponent<RegionalDhabaCustomerAnimation>()", self.builder)
 
