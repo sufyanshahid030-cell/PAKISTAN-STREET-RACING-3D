@@ -2257,3 +2257,31 @@ def test_failed_tow_dispatch_refunds_fee_once_and_hud_reports_failure():
     assert "public void RefundCash(int amount)" in progression
     assert "HasRecoveryFailed" in hud
     assert "Recovery fee has been refunded" in hud
+
+
+def test_city_ambulance_and_tow_road_graph_validates_all_links_and_connectivity():
+    network = read("Assets/Scripts/World/AmbulanceRoadNetwork.cs")
+    builder = read("Assets/Editor/PakistanAmbulanceRoadNetworkBuilder.cs")
+    assert "public bool ValidateGraph(out string report" in network
+    assert "link.pointA == null || link.pointB == null" in network
+    assert "Road graph disconnected" in network
+    assert "graphConnected = reached == nodes.Count;" in network
+    assert "network.ValidateGraph(out validation)" in builder
+    assert "road graph validation failed" in builder
+
+
+def test_city_road_graph_validation_rejects_invalid_coordinates_and_zero_length_edges():
+    network = read("Assets/Scripts/World/AmbulanceRoadNetwork.cs")
+    assert "IsFinite(a)" in network and "IsFinite(b)" in network
+    assert "float.IsNaN(value)" in network
+    assert "float.IsInfinity(value)" in network
+    assert "toleranceSquared * 0.01f" in network
+    assert "invalid > 0" in network
+
+
+def test_city_road_graph_validation_reports_node_and_link_counts():
+    network = read("Assets/Scripts/World/AmbulanceRoadNetwork.cs")
+    assert "Road graph connected: " in network
+    assert "nodes.Count + \" nodes / \" + links.Length + \" links\"" in network
+    assert "ValidationReport => validationReport" in network
+    assert "IsGraphConnected => graphConnected" in network
