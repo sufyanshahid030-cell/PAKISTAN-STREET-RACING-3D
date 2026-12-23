@@ -116,10 +116,12 @@ namespace PakistanStreetRacing
                 countdownRemaining = Mathf.Max(0f, countdownRemaining - Time.deltaTime);
                 if (countdownRemaining > 0f)
                 {
+                    HoldPlayerAtGrid();
                     Status = "START IN " + Mathf.CeilToInt(countdownRemaining);
                     return;
                 }
             }
+            HoldPlayerAtGrid();
             raceStarted = true;
             for (int i = 0; i < registeredDrivers.Count; i++)
                 if (registeredDrivers[i] != null) registeredDrivers[i].enabled = true;
@@ -289,6 +291,22 @@ namespace PakistanStreetRacing
                     .Append("  CP ").Append(progress.nextGate).Append("/").Append(checkpointCount);
             }
             return summary.Length == 0 ? "NO RACE ENTRANTS" : summary.ToString();
+        }
+
+        private void HoldPlayerAtGrid()
+        {
+            if (player == null) return;
+            Rigidbody body = player.GetComponent<Rigidbody>();
+            if (body != null)
+            {
+                body.position = spawnPosition;
+                body.rotation = spawnRotation;
+                body.velocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+            else player.SetPositionAndRotation(spawnPosition, spawnRotation);
+            ArcadeVehicleController vehicle = player.GetComponent<ArcadeVehicleController>();
+            if (vehicle != null) vehicle.ClearInputs();
         }
 
         public void ResetRace()
