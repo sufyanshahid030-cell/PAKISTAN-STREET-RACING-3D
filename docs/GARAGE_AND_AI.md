@@ -453,3 +453,5 @@
 - Shop upgrades now add visible world geometry: level 1 adds a premium LED fascia and accessory rack; level 2 adds a second fitting-bay canopy and floor marking; level 3 adds a customer lounge and LED sign.
 - Financial reporting separates cash balance, gross sales revenue, cumulative expenses and net profit. Business finances remain a local game ledger and do not affect the player's racing wallet.
 - Staff duty selection currently updates persisted assignment metadata; unique task-specific NPC navigation/animations and physical staff attendance remain future work.
+
+- Customer orders reserve and decrement one package from available stock at acceptance, preventing multiple simultaneous jobs from selling the same final unit. Delivery records the sale without consuming stock twice.
