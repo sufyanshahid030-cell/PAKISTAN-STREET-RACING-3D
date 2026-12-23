@@ -2781,3 +2781,13 @@ def test_makkah_auto_nearest_npc_refresh_has_no_duplicate_local_declaration():
     shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
     method = shop.split("private void RefreshNearestNpc()", 1)[1].split("private void CompleteFitting()", 1)[0]
     assert method.count("MakkahAutoNpcIdentity[] candidates =") == 1
+
+
+def test_makkah_auto_generates_visible_customer_queue_and_customer_cars():
+    queue = read("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+    builder = read("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+    for token in ("Customer - Ali", "Customer - Bilal", "Customer - Usman",
+                  "Customer Car - Sedan", "Customer Car - Hatchback", "Customer Car - SUV",
+                  "Customer Queue Parking Bay", "WAITING", "CreateCustomerCar"):
+        assert token in queue
+    assert "AddComponent<PakistanStreetRacing.MakkahAutoCustomerQueue>()" in builder
