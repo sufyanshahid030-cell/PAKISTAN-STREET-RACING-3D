@@ -51,6 +51,7 @@ public static class PakistanRegionalRouteBuilder
         BuildCorridorInfrastructure(axis, side, start, end, width, label);
         BuildRoadSafetyInfrastructure(axis, side, start, end, width, label);
         BuildHighwaySignalStops(axis, side, route.stops, start, end, width, label);
+        BuildPedestrianCrossings(axis, side, route.stops, start, end, width, label);
         for (int i = 1; i < route.stops.Length; i++)
         {
             PakistanRouteStop stop = route.stops[i];
@@ -185,6 +186,54 @@ public static class PakistanRegionalRouteBuilder
         text.anchor = TextAnchor.MiddleCenter;
         text.alignment = TextAlignment.Center;
         text.color = new Color(0.10f, 0.16f, 0.12f);
+    }
+
+    private static void BuildPedestrianCrossings(Vector3 axis, Vector3 side, PakistanRouteStop[] stops,
+        float start, float end, float roadWidth, string route)
+    {
+        if (stops == null || stops.Length < 3) return;
+        for (int i = 1; i < stops.Length - 1; i++)
+        {
+            PakistanRouteStop stop = stops[i];
+            if (i % 2 != 0 && stop.kind != PakistanSettlementKind.Town) continue;
+            float distance = Mathf.Lerp(start, end, i / (float)(stops.Length - 1));
+            Vector3 centre = axis * distance;
+            string crossing = route + " " + stop.name + " Pedestrian Crossing ";
+            // Zebra stripes span the full carriageway; decorative meshes remain collider-free.
+            int stripes = 9;
+            for (int stripe = 0; stripe < stripes; stripe++)
+            {
+                float lateral = (stripe - (stripes - 1) * 0.5f) * 0.82f;
+                Vector3 position = centre + side * lateral + Vector3.up * 0.035f;
+                CreateCube(crossing + "Zebra Stripe " + stripe, position,
+                    axis == Vector3.right ? new Vector3(2.8f, 0.035f, 0.48f)
+                                          : new Vector3(0.48f, 0.035f, 2.8f),
+                    new Color(0.91f, 0.90f, 0.82f), false);
+            }
+            // Raised refuge island divides the crossing and gives the greybox a visible pedestrian refuge.
+            CreateCube(crossing + "Central Refuge", centre + axis * 1.9f + Vector3.up * 0.16f,
+                axis == Vector3.right ? new Vector3(1.0f, 0.32f, 2.2f)
+                                      : new Vector3(2.2f, 0.32f, 1.0f),
+                new Color(0.62f, 0.59f, 0.48f), true);
+            for (int edge = -1; edge <= 1; edge += 2)
+            {
+                Vector3 waiting = centre + side * (edge * (roadWidth * 0.78f));
+                CreateCube(crossing + "Pedestrian Waiting Pad " + edge,
+                    waiting + Vector3.down * 0.31f,
+                    axis == Vector3.right ? new Vector3(4.8f, 0.12f, 3.0f)
+                                          : new Vector3(3.0f, 0.12f, 4.8f),
+                    new Color(0.48f, 0.46f, 0.40f), true);
+                GameObject sign = new GameObject(crossing + "Pedestrian Sign " + edge);
+                sign.transform.position = waiting + side * (edge * 2.1f) + Vector3.up * 2.0f;
+                TextMesh text = sign.AddComponent<TextMesh>();
+                text.text = "PEDESTRIAN\nCROSSING";
+                text.fontSize = 30;
+                text.characterSize = 0.055f;
+                text.anchor = TextAnchor.MiddleCenter;
+                text.alignment = TextAlignment.Center;
+                text.color = new Color(0.12f, 0.15f, 0.12f);
+            }
+        }
     }
 
     private static void BuildHighwaySignalStops(Vector3 axis, Vector3 side, PakistanRouteStop[] stops,
