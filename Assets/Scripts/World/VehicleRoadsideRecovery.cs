@@ -44,11 +44,11 @@ namespace PakistanStreetRacing
         {
             get
             {
-                if (recoveryCompleted) return "TOW COMPLETE - repair the vehicle before driving";
+                if (recoveryCompleted) return "TOW TRUCK DISPATCHED - wait for roadside assistance";
                 if (safeRecoveryPoint == null) return "NO SAFE TOW DESTINATION CONFIGURED";
                 if (!IsBreakdown) return "VEHICLE IS NOT BROKEN DOWN";
                 if (vehicle != null && vehicle.SpeedKph > stoppedSpeedKph) return "STOP THE VEHICLE FIRST";
-                return "SAFE RECOVERY POINT READY";
+                return "CONNECTED ROAD TOW ROUTE READY";
             }
         }
 
@@ -105,28 +105,13 @@ namespace PakistanStreetRacing
         {
             if (!CanRequestRecovery(wallet)) return false;
             VehicleRecoveryPoint recoveryPoint = safeRecoveryPoint.GetComponent<VehicleRecoveryPoint>();
-            TowTruckWinchController winch = recoveryPoint != null
-                ? recoveryPoint.GetComponentInChildren<TowTruckWinchController>(true) : null;
-            if (winch == null || !winch.CanAcceptVehicle) return false;
-            Vector3 destination = safeRecoveryPoint.position;
-            Quaternion rotation = safeRecoveryPoint.rotation;
-            if (float.IsNaN(destination.x) || float.IsInfinity(destination.x) ||
-                float.IsNaN(destination.y) || float.IsInfinity(destination.y) ||
-                float.IsNaN(destination.z) || float.IsInfinity(destination.z)) return false;
+            TowTruckRoadDispatchController dispatch = recoveryPoint != null
+                ? recoveryPoint.GetComponentInChildren<TowTruckRoadDispatchController>(true) : null;
+            if (dispatch == null || !dispatch.CanDispatchTo(transform)) return false;
             if (!wallet.TrySpendCash(RecoveryFee)) return false;
-
             vehicle.ClearInputs();
-            if (body != null)
-            {
-                body.velocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
-                body.position = destination;
-                body.rotation = rotation;
-                body.Sleep();
-            }
-            else transform.SetPositionAndRotation(destination, rotation);
+            if (!dispatch.BeginDispatch(transform)) return false;
             recoveryCompleted = true;
-            if (!winch.BeginLoadingSequence(transform)) return false;
             return true;
         }
     }
