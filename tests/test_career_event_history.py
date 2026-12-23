@@ -66,3 +66,19 @@ class CareerEventHistoryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_career_events_charge_entry_fee_and_show_net_prize(self):
+        catalog = (ROOT / "Assets/Scripts/Modes/CareerEventCatalog.cs").read_text(encoding="utf-8")
+        self.assertIn("entryFee => Mathf.Clamp(cashReward / 10, 100, 2500)", catalog)
+        self.assertIn("netCashReward", catalog)
+        self.assertIn("progression.TrySpendCash(Current.entryFee)", self.controller)
+        self.assertIn("CurrentNetCashReward", self.controller)
+        self.assertIn("ENTRY Rs ", self.hud)
+
+    def test_championship_entry_fee_is_checked_and_charged_before_race(self):
+        controller = (ROOT / "Assets/Scripts/Modes/ChampionshipSeriesController.cs").read_text(encoding="utf-8")
+        hud = (ROOT / "Assets/Scripts/UI/ChampionshipHUD.cs").read_text(encoding="utf-8")
+        self.assertIn("eventEntryFee = 300", controller)
+        self.assertIn("CanAffordEntry", controller)
+        self.assertIn("TrySpendCash(championship.EventEntryFee)", hud)
+        self.assertIn("ENTRY Rs ", hud)
