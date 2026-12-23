@@ -83,7 +83,9 @@ namespace PakistanStreetRacing
             if (ledScreen == null || audioVisualizerRoot != null) return;
             GameObject root = new GameObject("Car LED Music Visualizer");
             root.transform.SetParent(ledScreen.transform, false);
-            root.transform.localPosition = new Vector3(0f, 0f, 0.014f);
+            Vector3 screenScale = ledScreen.transform.localScale;
+            root.transform.localScale = new Vector3(1f / Mathf.Max(0.001f, screenScale.x), 1f / Mathf.Max(0.001f, screenScale.y), 1f);
+            root.transform.localPosition = new Vector3(0f, 0f, 0.56f);
             root.transform.localRotation = Quaternion.identity;
             audioVisualizerRoot = root.transform;
 
