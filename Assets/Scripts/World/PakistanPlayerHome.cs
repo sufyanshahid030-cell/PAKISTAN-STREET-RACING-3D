@@ -47,10 +47,11 @@ namespace PakistanStreetRacing
         private void OnGUI()
         {
             if (!playerNearby) return;
+            if (homeGarage != null && homeGarage.PanelOpen) return;
             float width = Mathf.Min(390f, Screen.width - 32f);
             float x = (Screen.width - width) * 0.5f;
             float y = Screen.height * 0.16f;
-            GUI.Box(new Rect(x,y,width,300f),"YOUR LUXURY HOME - SAHIWAL");
+            GUI.Box(new Rect(x,y,width,344f),"YOUR LUXURY HOME - SAHIWAL");
             GUI.Label(new Rect(x+16f,y+34f,width-32f,24f),"Grand estate | Private garage | Garden | Swimming pool");
             GUI.Label(new Rect(x+16f,y+60f,width-32f,24f),"Home visits: "+Visits+" | Gate: "+(gateOpen?"OPEN":"CLOSED"));
             GUI.Label(new Rect(x+16f,y+88f,width-32f,36f),message);
