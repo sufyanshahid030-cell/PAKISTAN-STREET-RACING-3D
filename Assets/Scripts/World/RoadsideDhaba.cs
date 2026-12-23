@@ -24,6 +24,8 @@ namespace PakistanStreetRacing
             dhabaName = string.IsNullOrWhiteSpace(name) ? "Highway Dhaba" : name;
             teaPrice = Mathf.Max(1, tea);
             mealPrice = Mathf.Max(1, meal);
+            mealsSold = PlayerPrefs.GetInt(Key("meals"), 0);
+            teasSold = PlayerPrefs.GetInt(Key("tea"), 0);
         }
 
         private void Awake()
@@ -57,11 +59,10 @@ namespace PakistanStreetRacing
 
         private bool Buy(int price, bool meal)
         {
-            if (!panelVisible || nearbyPlayer == null || !nearbyPlayer.TrySpendCash(price))
-            {
-                status = "Not enough cash.";
-                return false;
-            }
+            if (!panelVisible || nearbyPlayer == null) return false;
+            string bagKey = meal ? "PSR_VENDOR_INVENTORY_1" : "PSR_VENDOR_INVENTORY_0";
+            if (PlayerPrefs.GetInt(bagKey, 0) >= 99) { status = "Your bag is full for this item."; return false; }
+            if (!nearbyPlayer.TrySpendCash(price)) { status = "Not enough cash."; return false; }
             if (meal)
             {
                 mealsSold++;
