@@ -102,6 +102,56 @@ public static class PakistanPlayerHomeBuilder
             GameObject cameraLens = BuildPart(cameraHousing.transform,"CCTV Camera Lens "+(i+1),cameraHousing.transform.position+new Vector3(0f,-0.2f,sz<0f?0.9f:-0.9f),new Vector3(0.42f,0.42f,0.3f),new Color(0.12f,0.52f,0.70f),PrimitiveType.Sphere);
         }
 
+        // Two animated private garage shutters at the front of the mansion.
+        for (int side = -1; side <= 1; side += 2)
+        {
+            GameObject shutter = BuildPart(root.transform,"Private Garage Door "+side,
+                plot + new Vector3(side*15f,3.2f,-13f),new Vector3(9.6f,5.8f,0.55f),
+                new Color(0.10f,0.14f,0.18f));
+            shutter.AddComponent<PakistanPlayerHomeGarageDoor>().Configure("PSR_PlayerHome_GarageDoor_"+side);
+        }
+
+        // Elevator cabin and shaft between ground and upper floor.
+        GameObject liftRoot = new GameObject("Luxury Home Elevator");
+        liftRoot.transform.SetParent(root.transform,false);
+        liftRoot.transform.position = plot + new Vector3(-18f,0f,10f);
+        BuildPart(liftRoot.transform,"Elevator Shaft Back",new Vector3(0f,10.5f,2.3f),new Vector3(4.8f,21f,0.35f),new Color(0.24f,0.28f,0.31f));
+        BuildPart(liftRoot.transform,"Elevator Shaft Left",new Vector3(-2.4f,10.5f,0f),new Vector3(0.35f,21f,4.6f),new Color(0.24f,0.28f,0.31f));
+        BuildPart(liftRoot.transform,"Elevator Shaft Right",new Vector3(2.4f,10.5f,0f),new Vector3(0.35f,21f,4.6f),new Color(0.24f,0.28f,0.31f));
+        GameObject liftCabin = new GameObject("Elevator Cabin Platform");
+        liftCabin.transform.SetParent(liftRoot.transform,false);
+        liftCabin.transform.localPosition = new Vector3(0f,0.25f,0f);
+        BuildPart(liftCabin.transform,"Lift Cabin Floor",Vector3.zero,new Vector3(4.2f,0.35f,4.2f),new Color(0.60f,0.58f,0.53f));
+        BuildPart(liftCabin.transform,"Lift Cabin Rear",new Vector3(0f,2.1f,1.95f),new Vector3(4.2f,4.2f,0.18f),new Color(0.18f,0.23f,0.27f));
+        BuildPart(liftCabin.transform,"Lift Cabin Left",new Vector3(-2.0f,2.1f,0f),new Vector3(0.18f,4.2f,4f),new Color(0.18f,0.23f,0.27f));
+        BuildPart(liftCabin.transform,"Lift Cabin Right",new Vector3(2.0f,2.1f,0f),new Vector3(0.18f,4.2f,4f),new Color(0.18f,0.23f,0.27f));
+        GameObject liftDoorLeft = BuildPart(liftCabin.transform,"Lift Door Left",new Vector3(-1.0f,2.1f,-1.95f),new Vector3(2f,4.2f,0.16f),new Color(0.40f,0.46f,0.49f));
+        GameObject liftDoorRight = BuildPart(liftCabin.transform,"Lift Door Right",new Vector3(1.0f,2.1f,-1.95f),new Vector3(2f,4.2f,0.16f),new Color(0.40f,0.46f,0.49f));
+        PakistanPlayerHomeElevator lift = liftRoot.AddComponent<PakistanPlayerHomeElevator>();
+        lift.Configure(liftCabin.transform,liftDoorLeft.transform,liftDoorRight.transform);
+
+        // Poolside interaction area and a visible ladder.
+        GameObject poolZone = new GameObject("Player Home Pool Interaction Zone");
+        poolZone.transform.SetParent(root.transform,false);
+        poolZone.transform.position = plot + new Vector3(30f,1.2f,15f);
+        BoxCollider poolTrigger = poolZone.AddComponent<BoxCollider>();
+        poolTrigger.isTrigger = true;
+        poolTrigger.size = new Vector3(20f,4f,32f);
+        poolZone.AddComponent<PakistanPlayerHomePool>();
+        BuildPart(root.transform,"Pool Ladder Left",plot+new Vector3(24f,1.2f,1.8f),new Vector3(0.16f,2.4f,0.16f),new Color(0.72f,0.74f,0.75f));
+        BuildPart(root.transform,"Pool Ladder Right",plot+new Vector3(26f,1.2f,1.8f),new Vector3(0.16f,2.4f,0.16f),new Color(0.72f,0.74f,0.75f));
+
+        // Estate guard with a short patrol route by the main entrance.
+        GameObject guard = new GameObject("Player Home Security Guard");
+        guard.transform.SetParent(root.transform,false);
+        guard.transform.position = plot + new Vector3(-43f,0.1f,-31f);
+        BuildPart(guard.transform,"Guard Body",new Vector3(0f,1.1f,0f),new Vector3(0.85f,1.35f,0.48f),new Color(0.08f,0.18f,0.28f),PrimitiveType.Capsule);
+        BuildPart(guard.transform,"Guard Head",new Vector3(0f,2.05f,0f),new Vector3(0.58f,0.62f,0.58f),new Color(0.66f,0.48f,0.36f),PrimitiveType.Sphere);
+        BuildPart(guard.transform,"Guard Cap",new Vector3(0f,2.38f,0f),new Vector3(0.68f,0.18f,0.68f),new Color(0.06f,0.10f,0.16f));
+        BuildPart(guard.transform,"Guard Belt",new Vector3(0f,0.72f,0f),new Vector3(0.9f,0.16f,0.52f),new Color(0.12f,0.12f,0.12f));
+        guard.AddComponent<PakistanHomeSecurityGuard>().Configure(
+            plot + new Vector3(-43f,0.1f,-31f),plot + new Vector3(-35f,0.1f,-31f));
+
         GameObject trigger = new GameObject("Player Home Interaction Zone");
         trigger.transform.SetParent(root.transform,false);
         trigger.transform.position = plot + new Vector3(0f,1.5f,-28f);
