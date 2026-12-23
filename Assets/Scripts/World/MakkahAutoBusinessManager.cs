@@ -76,7 +76,7 @@ namespace PakistanStreetRacing
             dailyJobs = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "DailyJobs", 0));
             dailyRevenue = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "DailyRevenue", 0));
             ProcessPayroll();
-            for (int i = 0; i < staffNames.Length; i++) staffRoles[i] = PlayerPrefs.GetString(Prefix + "Duty" + i, staffRoles[i]);
+            for (int i = 0; i < staffNames.Length; i++) { staffRoles[i] = PlayerPrefs.GetString(Prefix + "Duty" + i, staffRoles[i]); staffOnDuty[i] = PlayerPrefs.GetInt(Prefix + "OnDuty" + i, 1) == 1; }
         }
 
         private void ResetDailyIfNeeded()
@@ -151,6 +151,14 @@ namespace PakistanStreetRacing
             ApplyStaffAssignments();
         }
 
+        private void ToggleStaffShift(int index)
+        {
+            if (index < 0 || index >= staffOnDuty.Length) return;
+            staffOnDuty[index] = !staffOnDuty[index];
+            PlayerPrefs.SetInt(Prefix + "OnDuty" + index, staffOnDuty[index] ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
         private void ApplyStaffAssignments()
         {
             MakkahAutoNpcIdentity[] identities = GetComponentsInChildren<MakkahAutoNpcIdentity>(true);
@@ -162,6 +170,8 @@ namespace PakistanStreetRacing
                 if (staffIndex < 0) continue;
                 identity.assignedDuty = staffRoles[staffIndex];
                 identity.dailyWage = staffWages[staffIndex];
+                MakkahAutoNpcBehaviour behaviour = identity.GetComponent<MakkahAutoNpcBehaviour>();
+                if (behaviour != null) behaviour.RefreshDuty();
             }
         }
 
@@ -310,8 +320,9 @@ namespace PakistanStreetRacing
             {
                 GUILayout.BeginHorizontal();
                 GUILayout.Label(staffNames[i] + " | Rs " + staffWages[i].ToString("N0") + "/day", GUILayout.Width(150f));
+                if (GUILayout.Button(staffOnDuty[i] ? "ON" : "OFF", GUILayout.Width(42f))) ToggleStaffShift(i);
                 int current = Array.IndexOf(dutyChoices, staffRoles[i]);
-                int next = GUILayout.Toolbar(Mathf.Max(0, current), new[] { "Counter", "Stock", "Fitter", "Interior", "Clean" }, GUILayout.Width(width - 180f));
+                int next = GUILayout.Toolbar(Mathf.Max(0, current), new[] { "Counter", "Stock", "LED", "Interior", "Clean" }, GUILayout.Width(width - 230f));
                 if (next != current) SetStaffDuty(i, next);
                 GUILayout.EndHorizontal();
             }
