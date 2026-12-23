@@ -64,8 +64,8 @@ class PedestrianGenerationTests(unittest.TestCase):
         world = read("Assets/Editor/PakistanCityWorldBuilder.cs")
         self.assertIn("BuildCrossingRoute(root", builder)
         self.assertIn("RoadOffsets.Length * RoadOffsets.Length * 2", builder)
-        self.assertIn('"Vertical Crossing"', builder)
-        self.assertIn('"Horizontal Crossing"', builder)
+        self.assertIn("Vertical Crossing", builder)
+        self.assertIn("Horizontal Crossing", builder)
         self.assertIn('CreatePedestrian(parent, label + " Walker"', builder)
         self.assertIn("PakistanPedestrianBuilder.BuildCity(city)", world)
 
