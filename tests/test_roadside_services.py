@@ -2064,3 +2064,22 @@ def test_player_vehicle_has_recovery_component_and_onfoot_hud_exposes_tow_call()
     assert "CALL TOW TRUCK - Rs " in hud
     assert "Vector3.Distance(transform.position, playerVehicleRoot.position) <= 8f" in hud
     assert "recovery.TryRequestRecovery(wallet)" in hud
+
+
+def test_all_city_builds_generate_three_safe_authored_tow_bays():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    point = read("Assets/Scripts/World/VehicleRecoveryPoint.cs")
+    assert "BuildVehicleRecoveryPoints(city);" in builder
+    assert "float[] roadPositions = { -city.worldSize * 0.31f, 0f, city.worldSize * 0.31f };" in builder
+    assert "Roadside Recovery Bay " in builder
+    assert "point.Configure(city.id + \"-recovery-\" + (i + 1), true);" in builder
+    assert "IsSafeForVehiclePlacement" in point
+
+
+def test_vehicle_selects_nearest_safe_authored_recovery_bay_without_fabricated_target():
+    recovery = read("Assets/Scripts/World/VehicleRoadsideRecovery.cs")
+    assert "FindObjectsOfType<VehicleRecoveryPoint>()" in recovery
+    assert "points[i].IsSafeForVehiclePlacement" in recovery
+    assert "bestDistance" in recovery
+    assert "safeRecoveryPoint = points[i].transform;" in recovery
+    assert "ConfigureRecoveryPoint(Transform point)" in recovery
