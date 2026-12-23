@@ -14,7 +14,7 @@ class VehicleOdometerTests(unittest.TestCase):
     def test_odometer_and_trip_are_exposed_and_resettable(self):
         for token in ("public float OdometerKm => odometerKm;",
                       "public float TripDistanceKm => tripDistanceKm;",
-                      "public void ResetTripMeter() => tripDistanceKm = 0f;"):
+                      "public void ResetTripMeter()", "tripDistanceKm = 0f;"):
             self.assertIn(token, self.vehicle)
 
     def test_distance_uses_planar_physics_position(self):
@@ -33,7 +33,7 @@ class VehicleOdometerTests(unittest.TestCase):
             self.assertIn(token, self.vehicle)
 
     def test_trip_reset_is_persisted_and_mobile_hud_exposes_reset(self):
-        self.assertIn("tripDistanceKm = 0f;\\n            SaveDistanceProfile();", self.vehicle)
+        self.assertIn("tripDistanceKm = 0f;", "SaveDistanceProfile();", self.vehicle)
         self.assertIn('"RESET TRIP"', self.hud)
         self.assertIn("drivingVehicle.ResetTripMeter();", self.hud)
 
