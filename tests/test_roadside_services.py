@@ -2874,3 +2874,36 @@ def test_player_estate_driveway_has_opening_and_gate_collider_releases():
     assert "Boundary Wall Front Right" in builder
     assert "gateCollider.enabled = !open" in gate
     assert "slideDistance" in gate
+
+
+def test_player_home_has_owned_car_collection_display_bays_and_garage_browsing():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    garage = read("Assets/Scripts/World/PakistanPlayerHomeGarage.cs")
+    home = read("Assets/Scripts/World/PakistanPlayerHome.cs")
+    for token in ("Collection Parking Pad", "Player Collection Display Slot",
+                  "Player Home Car Collection", "homeGarage.Configure(collectionSlots)"):
+        assert token in builder
+    for token in ("GarageCatalog.VehicleCount", "garage.IsOwned(i)",
+                  "RefreshCollectionDisplay()", "ProceduralCarVisual",
+                  "OwnedVehicleCount", "PREVIOUS OWNED", "NEXT OWNED",
+                  "REFRESH 4 DISPLAY BAYS"):
+        assert token in garage
+    assert "homeGarage.SetPlayerNearby(true)" in home
+    assert "homeGarage.SetPlayerNearby(false)" in home
+
+
+def test_player_home_security_alarm_persists_and_cctv_cameras_sweep():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    home = read("Assets/Scripts/World/PakistanPlayerHome.cs")
+    security = read("Assets/Scripts/World/PakistanHomeSecuritySystem.cs")
+    camera = read("Assets/Scripts/World/PakistanHomeSecurityCamera.cs")
+    for token in ("Player Home Security Detection Zone", "Estate Security Alarm Beacon",
+                  "CCTV Camera Housing", "CCTV Camera Lens",
+                  "security.Configure(alarmLight)", "PakistanHomeSecurityCamera"):
+        assert token in builder
+    assert "PSR_PlayerHome_SecurityArmed" in security
+    assert "OnTriggerEnter(Collider other)" in security
+    assert "ALARM: PERIMETER INTRUSION DETECTED" in home
+    assert "ARM ESTATE SECURITY" in home
+    assert "Mathf.Sin(Time.time * sweepSpeed)" in camera
+    assert "estateRoot.GetComponentInChildren<PakistanHomeSecuritySystem>()" in home
