@@ -10,6 +10,7 @@ namespace PakistanStreetRacing
         private bool eventActive;
         private bool resultApplied;
         private int activeEventIndex = -1;
+        private int activeEntryFee;
 
         public string HistorySummary => CareerEventHistory.LatestSummary + "\nPASSED " + CareerEventHistory.PassedCount + " | FAILED " + CareerEventHistory.FailedCount;
 
@@ -51,6 +52,7 @@ namespace PakistanStreetRacing
         {
             if (!HasValidCatalog || Current == null || race == null || progression == null || eventActive || IsCareerComplete || race.IsRunning || !race.CareerRewardsEnabled) return false;
             if (!progression.TrySpendCash(Current.entryFee)) return false;
+            activeEntryFee = Current.entryFee;
             eventActive = true;
             resultApplied = false;
             activeEventIndex = progression.CompletedCareerEvents;
@@ -70,6 +72,7 @@ namespace PakistanStreetRacing
                 CareerEventHistory.Record(activeEventIndex, Current, race.GetRacePosition(race.PlayerTransform), race.ElapsedSeconds, false);
                 eventActive = false;
                 activeEventIndex = -1;
+                activeEntryFee = 0;
                 race.SetCareerRewardsEnabled(true);
                 race.SetAIDifficulty(1f);
                 race.SetResultLabel("CAREER FAILED - ENTRY FEE LOST Rs " + CurrentEntryFee.ToString("N0"));
@@ -77,6 +80,7 @@ namespace PakistanStreetRacing
             }
             CareerEventDefinition completed = Current;
             eventActive = false;
+            activeEntryFee = 0;
             progression.CompleteCareerEvent();
             CareerEventHistory.Record(activeEventIndex, completed, 1, race.ElapsedSeconds, true);
             activeEventIndex = -1;
@@ -90,6 +94,9 @@ namespace PakistanStreetRacing
             eventActive = false;
             resultApplied = false;
             activeEventIndex = -1;
+            if (wasActive && race != null && !race.HasStarted && !race.IsFinished && progression != null && activeEntryFee > 0)
+                progression.RefundCash(activeEntryFee);
+            activeEntryFee = 0;
             if (wasActive && race != null)
             {
                 race.SetCareerRewardsEnabled(true);
@@ -102,12 +109,15 @@ namespace PakistanStreetRacing
         {
             if (eventActive && race != null)
             {
+                if (!race.HasStarted && !race.IsFinished && progression != null && activeEntryFee > 0)
+                    progression.RefundCash(activeEntryFee);
                 race.SetCareerRewardsEnabled(true);
                 race.SetAIDifficulty(1f);
                 race.SetResultLabel("FREE RACE");
             }
             eventActive = false;
             activeEventIndex = -1;
+            activeEntryFee = 0;
         }
     }
 }
