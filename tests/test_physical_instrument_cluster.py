@@ -16,7 +16,8 @@ class PhysicalInstrumentClusterTests(unittest.TestCase):
             self.assertIn(token, self.source)
 
     def test_cluster_creates_three_distinct_dials(self):
-        for token in ('CreateInstrumentDial("Speedometer Dial"', 'CreateInstrumentDial("Tachometer Dial"',
+        for token in ('CreateInstrumentDial("Speedometer Dial"',
+                      'CreateInstrumentDial("Tachometer Dial"',
                       'CreateInstrumentDial("Temperature Dial"'):
             self.assertIn(token, self.source)
 
@@ -24,8 +25,8 @@ class PhysicalInstrumentClusterTests(unittest.TestCase):
         start = self.source.index("private Transform CreateInstrumentDial")
         end = self.source.index("private Renderer CreateInteriorPart", start)
         method = self.source[start:end]
-        for token in ("" Face"", "for (int tick = 0; tick < 9; tick++)",
-                      "" Tick " + tick", "" Needle Pivot"", "" Live Needle"",
+        for token in ('" Face"', "for (int tick = 0; tick < 9; tick++)",
+                      '" Tick " + tick', '" Needle Pivot"', '" Live Needle"',
                       "return pivot.transform;"):
             self.assertIn(token, method)
 
