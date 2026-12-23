@@ -90,39 +90,51 @@ namespace PakistanStreetRacing
             return true;
         }
 
-        public bool TryJumpStartBattery(PlayerProgression wallet)
+        public bool TryJumpStartBattery(PlayerProgression wallet) =>
+            TryJumpStartBatteryVehicle(nearbyVehicle, wallet);
+
+        public bool TryJumpStartBatteryVehicle(VehicleConditionController target, PlayerProgression wallet)
         {
-            if (!CanServiceVehicle(nearbyVehicle)) return false;
-            VehicleEngineController engine = nearbyVehicle.GetComponent<VehicleEngineController>();
+            if (!CanServiceVehicle(target)) return false;
+            VehicleEngineController engine = target.GetComponent<VehicleEngineController>();
             if (engine == null || !engine.TryJumpStart(wallet)) return false;
-            RecordService(nearbyVehicle, "Battery jump start", VehicleEngineController.JumpStartPrice);
+            RecordService(target, "Battery jump start", VehicleEngineController.JumpStartPrice);
             return true;
         }
 
-        public bool TryRepairLightingFaults(PlayerProgression wallet)
+        public bool TryRepairLightingFaults(PlayerProgression wallet) =>
+            TryRepairLightingFaultsVehicle(nearbyVehicle, wallet);
+
+        public bool TryRepairLightingFaultsVehicle(VehicleConditionController target, PlayerProgression wallet)
         {
-            if (!CanServiceVehicle(nearbyVehicle)) return false;
-            VehicleLightingFaultProfile lighting = nearbyVehicle.GetComponent<VehicleLightingFaultProfile>();
+            if (!CanServiceVehicle(target)) return false;
+            VehicleLightingFaultProfile lighting = target.GetComponent<VehicleLightingFaultProfile>();
             if (lighting == null || !lighting.TryRepair(wallet)) return false;
-            RecordService(nearbyVehicle, "Lighting and fuse repair", VehicleLightingFaultProfile.RepairPrice);
+            RecordService(target, "Lighting and fuse repair", VehicleLightingFaultProfile.RepairPrice);
             return true;
         }
 
-        public bool TryRepairElectricalSystem(PlayerProgression wallet)
+        public bool TryRepairElectricalSystem(PlayerProgression wallet) =>
+            TryRepairElectricalSystemVehicle(nearbyVehicle, wallet);
+
+        public bool TryRepairElectricalSystemVehicle(VehicleConditionController target, PlayerProgression wallet)
         {
-            if (!CanServiceVehicle(nearbyVehicle)) return false;
-            VehicleEngineController engine = nearbyVehicle.GetComponent<VehicleEngineController>();
+            if (!CanServiceVehicle(target)) return false;
+            VehicleEngineController engine = target.GetComponent<VehicleEngineController>();
             if (engine == null || !engine.TryRepairElectricalSystem(wallet)) return false;
-            RecordService(nearbyVehicle, "Alternator and wiring repair", VehicleEngineController.ElectricalRepairPrice);
+            RecordService(target, "Alternator and wiring repair", VehicleEngineController.ElectricalRepairPrice);
             return true;
         }
 
-        public bool TryReplaceBattery(PlayerProgression wallet)
+        public bool TryReplaceBattery(PlayerProgression wallet) =>
+            TryReplaceBatteryVehicle(nearbyVehicle, wallet);
+
+        public bool TryReplaceBatteryVehicle(VehicleConditionController target, PlayerProgression wallet)
         {
-            if (!CanServiceVehicle(nearbyVehicle)) return false;
-            VehicleEngineController engine = nearbyVehicle.GetComponent<VehicleEngineController>();
+            if (!CanServiceVehicle(target)) return false;
+            VehicleEngineController engine = target.GetComponent<VehicleEngineController>();
             if (engine == null || !engine.TryReplaceBattery(wallet)) return false;
-            RecordService(nearbyVehicle, "Battery replacement", VehicleEngineController.BatteryReplacementPrice);
+            RecordService(target, "Battery replacement", VehicleEngineController.BatteryReplacementPrice);
             return true;
         }
 
