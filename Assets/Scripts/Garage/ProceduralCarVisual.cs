@@ -43,6 +43,7 @@ namespace PakistanStreetRacing
         private Transform steeringWheelVisual;
         private Transform gearLeverVisual;
         private TextMesh dashboardReadout;
+        private TextMesh dashboardGaugeReadout;
         private ArcadeVehicleController drivingVehicle;
         private VehicleTransmissionController dashboardTransmission;
 
@@ -103,6 +104,8 @@ namespace PakistanStreetRacing
             int speed = Mathf.RoundToInt(drivingVehicle.SpeedKph);
             string gear = dashboardTransmission == null ? "N" : dashboardTransmission.GearLabel;
             int rpm = dashboardTransmission == null ? 0 : Mathf.RoundToInt(dashboardTransmission.EngineRpm);
+            float rpm01 = dashboardTransmission == null ? 0f :
+                Mathf.Clamp01(dashboardTransmission.EngineRpm / Mathf.Max(1f, dashboardTransmission.RedlineRpm));
             float fuel = fuelStatus == null ? 100f : fuelStatus.Fuel01 * 100f;
             float battery = engineStatus == null ? 100f : engineStatus.BatteryChargePercent;
             string left = lamps != null && lamps.LeftIndicatorOn ? "<" : " ";
@@ -110,12 +113,28 @@ namespace PakistanStreetRacing
             string engineLabel = engineStatus == null ? "ENGINE --" : engineStatus.StatusLabel;
             string warning = engineStatus != null && !string.IsNullOrEmpty(engineStatus.ElectricalWarning)
                 ? engineStatus.ElectricalWarning : fuel < 12f ? "LOW FUEL" : battery < 18f ? "LOW BATTERY" : "";
-            dashboardReadout.text = speed.ToString("000") + " km/h  " + gear + "\\n" +
-                rpm.ToString("0000") + " rpm  F:" + fuel.ToString("00") + "%\\n" +
-                "BAT:" + battery.ToString("00") + "%  " + engineLabel + "\\n" +
-                left + "  SIGNAL  " + right + (string.IsNullOrEmpty(warning) ? "" : "\\n!" + warning);
+            dashboardReadout.text = speed.ToString("000") + " km/h  " + gear + "\n" +
+                rpm.ToString("0000") + " rpm  F:" + fuel.ToString("00") + "%\n" +
+                "BAT:" + battery.ToString("00") + "%  " + engineLabel + "\n" +
+                left + "  SIGNAL  " + right + (string.IsNullOrEmpty(warning) ? "" : "\n!" + warning);
             dashboardReadout.color = string.IsNullOrEmpty(warning)
                 ? new Color(0.22f, 0.95f, 1f) : new Color(1f, 0.32f, 0.12f);
+            if (dashboardGaugeReadout != null)
+            {
+                dashboardGaugeReadout.text = "RPM " + BuildGaugeBar(rpm01, 10) +
+                    "  FUEL " + BuildGaugeBar(fuel / 100f, 5) + "\n" +
+                    "BATT " + BuildGaugeBar(battery / 100f, 5);
+                dashboardGaugeReadout.color = !string.IsNullOrEmpty(warning)
+                    ? new Color(1f, 0.34f, 0.12f)
+                    : rpm01 > 0.92f ? new Color(1f, 0.72f, 0.12f)
+                    : new Color(0.18f, 0.88f, 0.62f);
+            }
+        }
+
+        private static string BuildGaugeBar(float value, int segments)
+        {
+            int filled = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(value) * segments), 0, segments);
+            return "[" + new string('|', filled) + new string('.', segments - filled) + "]";
         }
 
         public void SetBodyKitStyle(int style)
@@ -277,6 +296,16 @@ namespace PakistanStreetRacing
             dashboardReadout.characterSize = 0.018f;
             dashboardReadout.color = new Color(0.22f, 0.95f, 1f);
             dashboardReadout.text = "000 km/h\nN  0 rpm";
+            GameObject gaugeObject = new GameObject("Live Gauge Bars");
+            gaugeObject.transform.SetParent(interiorRoot, false);
+            gaugeObject.transform.localPosition = new Vector3(0f, 0.48f, dashZ + 0.09f);
+            dashboardGaugeReadout = gaugeObject.AddComponent<TextMesh>();
+            dashboardGaugeReadout.anchor = TextAnchor.MiddleCenter;
+            dashboardGaugeReadout.alignment = TextAlignment.Center;
+            dashboardGaugeReadout.fontSize = 30;
+            dashboardGaugeReadout.characterSize = 0.012f;
+            dashboardGaugeReadout.color = new Color(0.18f, 0.88f, 0.62f);
+            dashboardGaugeReadout.text = "RPM [..........]  FUEL [.....]";
             float lightY = 0.48f + cabinHeight * 0.49f - 0.045f;
             for (int side = -1; side <= 1; side += 2)
                 cabinLightParts.Add(CreateInteriorPart("Cabin Ambient Light Strip", PrimitiveType.Cube,
