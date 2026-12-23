@@ -10,11 +10,13 @@ namespace PakistanStreetRacing
         private Vector3 closedLocalPosition;
         private Vector3 targetLocalPosition;
         private bool initialized;
+        private Collider gateCollider;
 
         private void Awake()
         {
             closedLocalPosition = transform.localPosition;
             targetLocalPosition = closedLocalPosition;
+            gateCollider = GetComponent<Collider>();
             initialized = true;
         }
 
@@ -26,6 +28,7 @@ namespace PakistanStreetRacing
                 initialized = true;
             }
             targetLocalPosition = closedLocalPosition + (open ? Vector3.right * slideDistance : Vector3.zero);
+            if (gateCollider != null) gateCollider.enabled = !open;
             if (instant) transform.localPosition = targetLocalPosition;
         }
 
