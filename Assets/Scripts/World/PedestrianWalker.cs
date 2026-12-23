@@ -22,11 +22,29 @@ namespace PakistanStreetRacing
         private readonly Collider[] nearbyVehicles = new Collider[16];
         private readonly RaycastHit[] groundHits = new RaycastHit[8];
 
+        private static float SafeRange(float value, float fallback, float minimum, float maximum)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value)
+                ? fallback : Mathf.Clamp(value, minimum, maximum);
+        }
+
+        private void Awake() { NormalizeSettings(); }
+        private void OnValidate() { NormalizeSettings(); }
+
+        private void NormalizeSettings()
+        {
+            vehicleClearHoldSeconds = SafeRange(vehicleClearHoldSeconds, 0.65f, 0f, 5f);
+            obstacleDetectionDistance = SafeRange(obstacleDetectionDistance, 2.4f, 0.1f, 15f);
+            groundCheckDistance = SafeRange(groundCheckDistance, 1.8f, 0.2f, 5f);
+        }
+
         public void Configure(Transform[] waypoints, float speed, float startAlongRoute, int travelDirection,
             Transform armLeft, Transform armRight, Transform legLeft, Transform legRight)
         {
             route = waypoints;
-            walkSpeed = Mathf.Clamp(speed, 0.4f, 2.2f);
+            walkSpeed = SafeRange(speed, 1.25f, 0.4f, 2.2f);
+            startAlongRoute = SafeRange(startAlongRoute, 0.5f, 0f, 1f);
+            vehicleClearTimer = 0f;
             direction = travelDirection >= 0 ? 1 : -1;
             leftArm = armLeft;
             rightArm = armRight;
