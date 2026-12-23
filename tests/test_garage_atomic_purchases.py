@@ -141,6 +141,28 @@ class GarageAtomicPurchaseTests(unittest.TestCase):
         self.assertIn("underglowRenderers", visual)
         self.assertNotIn('AddComponent<Light>()', visual)
 
+    def test_interior_dashboard_seats_steering_and_gear_are_generated(self):
+        visual = (ROOT / "Assets/Scripts/Garage/ProceduralCarVisual.cs").read_text(encoding="utf-8")
+        self.assertIn("CreateInteriorDetails", visual)
+        for token in ("Full Dashboard", "Front Seat Cushion", "Front Seat Backrest", "Front Headrest",
+                      "Steering Wheel Rim", "Gear Lever", "Gear Knob", "Centre Display", "Cabin Ambient Light Strip"):
+            self.assertIn(token, visual)
+        self.assertIn("SetInteriorStyle(int style)", visual)
+        self.assertIn("SetCabinLighting(Color color)", visual)
+
+    def test_interior_profiles_persist_per_vehicle_and_restore_on_selection(self):
+        self.assertIn("InteriorPrefix", self.selection)
+        self.assertIn("CabinLightPrefix", self.selection)
+        self.assertIn("SelectInteriorStyle(int index)", self.selection)
+        self.assertIn("SelectCabinLightStyle(int index)", self.selection)
+        self.assertIn("ApplyInteriorStyle();", self.selection)
+        self.assertIn("ApplyCabinLighting();", self.selection)
+        apply_selection = self.selection[self.selection.index("private void ApplySelection()"):]
+        self.assertIn("ApplyExhaustStyle();", apply_selection)
+        self.assertIn("ApplyBodyKitStyle();", apply_selection)
+        self.assertIn("ApplyInteriorStyle();", apply_selection)
+        self.assertIn("ApplyCabinLighting();", apply_selection)
+
     def test_garage_controls_are_inside_mobile_scroll_view(self):
         scene = (ROOT / "Assets/Editor/PrototypeSceneBuilder.cs").read_text(encoding="utf-8")
         self.assertIn('typeof(ScrollRect)', scene)
