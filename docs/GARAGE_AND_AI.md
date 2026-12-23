@@ -311,3 +311,5 @@
 - These are gameplay economy values, not real-money purchases. Validate wallet edge cases and HUD layout in Unity before release.
 
 - Championship race results now grant a separate idempotent podium bonus per event: Rs 500/300/150 and 20/12/6 reputation for first/second/third. The unique claim ID includes championship series, run number and event index to prevent duplicate payout after reload/retry.
+
+- Career and championship entry fees are refunded if the player cancels/disables the event before the countdown releases the car. Once the race has started, the fee is retained even on a failed attempt.
