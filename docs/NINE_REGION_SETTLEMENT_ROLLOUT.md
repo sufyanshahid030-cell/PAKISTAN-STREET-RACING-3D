@@ -869,3 +869,5 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Automated source tests cover parented active-car detection and saturated-buffer rejection. Scene density, actual overlap geometry and Android performance still need Unity Play Mode profiling.
 
 - Side-lane and forward-diagonal merge corridor scans also fail closed on a saturated 12-hit buffer by reporting zero clearance; the AI will not merge into an incompletely classified lane. No `SphereCastAll` fallback remains in these AI traffic scans.
+
+- Pedestrian vehicle-awareness overlap scans also stop and wait if their fixed collider buffer saturates; an incomplete vehicle list is never treated as proof that the crossing is clear.
