@@ -138,5 +138,21 @@ class PedestrianGenerationTests(unittest.TestCase):
         configure = walker[walker.index("public void Configure("):walker.index("private void Update()")]
         self.assertIn("ReleaseCrossingReservation();", configure)
 
+    def test_pedestrian_vehicle_and_ground_physics_queries_are_throttled(self):
+        walker = read("Assets/Scripts/World/PedestrianWalker.cs")
+        self.assertIn("vehicleScanInterval = SafeRange(vehicleScanInterval, 0.16f, 0.05f, 0.5f)", walker)
+        self.assertIn("groundAlignInterval = SafeRange(groundAlignInterval, 0.28f, 0.05f, 1f)", walker)
+        self.assertIn("vehicleScanTimer -= Time.deltaTime", walker)
+        self.assertIn("vehicleApproachingCached = IsVehicleApproaching()", walker)
+        self.assertIn("groundAlignTimer -= Time.deltaTime", walker)
+        self.assertIn("if (groundAlignTimer <= 0f)", walker)
+
+    def test_pedestrian_physics_scan_timers_are_staggered_on_configuration(self):
+        walker = read("Assets/Scripts/World/PedestrianWalker.cs")
+        configure = walker[walker.index("public void Configure("):walker.index("private void Update()")]
+        self.assertIn("Random.Range(0f, vehicleScanInterval)", configure)
+        self.assertIn("Random.Range(0f, groundAlignInterval)", configure)
+        self.assertIn("vehicleApproachingCached = false", configure)
+
 if __name__ == "__main__":
     unittest.main()
