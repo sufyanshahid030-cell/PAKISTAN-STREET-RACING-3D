@@ -23,6 +23,7 @@ class VehicleWiperTests(unittest.TestCase):
         self.assertIn("Mathf.Sin(phase) * sweepAngle", source)
         self.assertIn("wipersOn ? sweep", source)
         self.assertIn("Quaternion.Euler", source)
+        self.assertIn("GetComponent<PlayerVehicleExitController>() == null", source)
 
 
 if __name__ == "__main__":
