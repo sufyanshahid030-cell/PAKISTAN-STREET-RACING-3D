@@ -7,8 +7,8 @@ namespace PakistanStreetRacing
     {
         private const string VisitsKey = "PSR_PlayerHome_Visits";
         private bool playerNearby;
-        private bool gateOpen;
-        private string message = "Welcome home.";
+        private bool gateOpen;\n        private bool roomMenuOpen;
+        private string message = "Welcome home.";\n\n        private void Awake() { gateOpen = PlayerPrefs.GetInt("PSR_PlayerHome_GateOpen", 0) == 1; }
 
         public int Visits => PlayerPrefs.GetInt(VisitsKey, 0);
 
@@ -45,7 +45,7 @@ namespace PakistanStreetRacing
                 PlayerPrefs.Save();
                 message=gateOpen?"Main gate opened.":"Main gate closed.";
             }
-            if(GUI.Button(new Rect(x+16f,y+172f,width-32f,36f),"SAVE HOME VISIT"))
+            if(GUI.Button(new Rect(x+16f,y+172f,width-32f,36f),roomMenuOpen?"CLOSE ROOM DIRECTORY":"EXPLORE HOUSE ROOMS")) roomMenuOpen=!roomMenuOpen;\n            if(roomMenuOpen)\n            {\n                GUI.Box(new Rect(x,y+250f,width,190f),"HOUSE DIRECTORY");\n                GUI.Label(new Rect(x+16f,y+280f,width-32f,22f),"GROUND FLOOR: Grand lounge, dining hall, luxury kitchen");\n                GUI.Label(new Rect(x+16f,y+306f,width-32f,22f),"UPPER FLOOR: Master bedroom, wardrobe and bathroom");\n                GUI.Label(new Rect(x+16f,y+332f,width-32f,22f),"ENTERTAINMENT: Gaming room and private gym");\n                GUI.Label(new Rect(x+16f,y+358f,width-32f,22f),"OUTSIDE: Pool, fountain, garden and two-car garage");\n            }\n            if(GUI.Button(new Rect(x+16f,y+218f,width-32f,36f),"SAVE HOME VISIT"))
             {
                 PlayerPrefs.SetInt(VisitsKey,Visits+1);
                 PlayerPrefs.Save();
