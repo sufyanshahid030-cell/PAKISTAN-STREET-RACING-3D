@@ -167,7 +167,7 @@ namespace PakistanStreetRacing
             float bestDistance = NpcInteractionRange;
             foreach (MakkahAutoNpcIdentity candidate in candidates)
             {
-                if (candidate == null || !candidate.gameObject.activeInHierarchy) continue;
+                if (candidate == null || !candidate.isOnDuty || !candidate.gameObject.activeInHierarchy) continue;
                 float distance = Vector3.Distance(nearbyActorRoot.position, candidate.transform.position);
                 if (distance <= bestDistance)
                 {
