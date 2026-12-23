@@ -201,6 +201,17 @@ namespace PakistanStreetRacing
             return true;
         }
 
+        public bool TryUseBasicToolkit(PlayerRoadsideInventory inventory)
+        {
+            if (inventory == null || (!NeedsRepair && !NeedsTyres)) return false;
+            if (!inventory.TryRemove("basic_toolkit", 1)) return false;
+            bodyHealth = Mathf.Min(100f, bodyHealth + 15f);
+            tyreHealth = Mathf.Min(100f, tyreHealth + 10f);
+            Save();
+            ApplyHandling();
+            return true;
+        }
+
         public bool TryFullService(PlayerProgression progression)
         {
             long total = (long)RepairQuote() + TyreQuote() + OilChangeQuote() + CoolingSystemQuote();
