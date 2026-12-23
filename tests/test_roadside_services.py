@@ -2448,3 +2448,13 @@ def test_city_traffic_and_signal_builders_replace_old_generated_roots_on_regener
     for builder in (traffic, signals):
         assert "GameObject.Find(rootName)" in builder
         assert "Object.DestroyImmediate(previous)" in builder
+
+
+def test_generated_traffic_waypoints_and_crosswalks_are_aligned_to_road_surface_elevation():
+    traffic = read("Assets/Editor/PakistanCityTrafficNetworkBuilder.cs")
+    crosswalk = read("Assets/Editor/PakistanCityCrosswalkBuilder.cs")
+    assert "0.05f, z0 + laneOffset" in traffic
+    assert "0.05f, z1 + laneOffset" in traffic
+    assert "0.05f, zMid + laneOffset" in traffic
+    assert "0.12f" not in crosswalk
+    assert "0.42f" in crosswalk
