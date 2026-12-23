@@ -10,6 +10,7 @@ class VehicleOdometerTests(unittest.TestCase):
         cls.vehicle = (ROOT / "Assets/Scripts/Vehicle/ArcadeVehicleController.cs").read_text(encoding="utf-8")
         cls.visual = (ROOT / "Assets/Scripts/Garage/ProceduralCarVisual.cs").read_text(encoding="utf-8")
         cls.hud = (ROOT / "Assets/Scripts/UI/RoadsideInteractionHUD.cs").read_text(encoding="utf-8")
+        cls.condition = (ROOT / "Assets/Scripts/World/VehicleConditionController.cs").read_text(encoding="utf-8")
 
     def test_odometer_and_trip_are_exposed_and_resettable(self):
         for token in ("public float OdometerKm => odometerKm;",
@@ -31,6 +32,13 @@ class VehicleOdometerTests(unittest.TestCase):
                       "PlayerPrefs.SetFloat(OdometerKeyPrefix + odometerVehicleId", "PlayerPrefs.SetFloat(TripMeterKeyPrefix + odometerVehicleId",
                       "private void OnApplicationPause(bool paused)", "private void OnApplicationQuit()"):
             self.assertIn(token, self.vehicle)
+
+    def test_maintenance_uses_the_authoritative_vehicle_odometer(self):
+        self.assertIn('PlayerPrefs.GetFloat("PSR_VehicleOdometer_" + vehicleId, 0f)', self.vehicle)
+        self.assertIn("float authoritativeOdometer = vehicle.OdometerKm;", self.condition)
+        self.assertIn("float travelled = authoritativeOdometer - lastVehicleOdometerKm;", self.condition)
+        self.assertNotIn("vehicle.SpeedKph * Time.deltaTime / 3600f", self.condition)
+        self.assertIn("odometerBaselineReady = false;", self.condition)
 
     def test_trip_reset_is_persisted_and_mobile_hud_exposes_reset(self):
         self.assertIn("tripDistanceKm = 0f;", self.vehicle)
