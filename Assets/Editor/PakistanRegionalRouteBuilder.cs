@@ -232,6 +232,25 @@ public static class PakistanRegionalRouteBuilder
                 text.anchor = TextAnchor.MiddleCenter;
                 text.alignment = TextAlignment.Center;
                 text.color = new Color(0.12f, 0.15f, 0.12f);
+
+                if (edge == -1)
+                {
+                    GameObject pedestrian = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                    pedestrian.name = crossing + " Pedestrian AI";
+                    pedestrian.transform.position = waiting + Vector3.up * 0.9f;
+                    pedestrian.transform.localScale = new Vector3(0.42f, 0.9f, 0.42f);
+                    Collider pedestrianCollider = pedestrian.GetComponent<Collider>();
+                    if (pedestrianCollider != null) Object.DestroyImmediate(pedestrianCollider);
+                    Renderer pedestrianRenderer = pedestrian.GetComponent<Renderer>();
+                    if (pedestrianRenderer != null)
+                    {
+                        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                        if (shader == null) shader = Shader.Find("Standard");
+                        if (shader != null) pedestrianRenderer.sharedMaterial = new Material(shader) { color = new Color(0.22f, 0.34f, 0.58f) };
+                    }
+                    RegionalPedestrianCrossingAgent agent = pedestrian.AddComponent<RegionalPedestrianCrossingAgent>();
+                    agent.Configure(centre - side * (edge * (roadWidth * 0.78f)) + Vector3.up * 0.9f);
+                }
             }
         }
     }
