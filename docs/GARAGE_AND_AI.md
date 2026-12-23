@@ -370,3 +370,10 @@
 - Players on foot or in a supported vehicle can book an exterior wash (Rs 1,200), premium detailing (Rs 3,500), or tyre inspection (Rs 800). The wallet is charged through PlayerProgression before the timed service starts.
 - Active service and UTC finish time are persisted locally and restored after reopening; invalid pending records are cleared. Multiple actor colliders are tracked so one collider exiting does not immediately cancel proximity.
 - These are timed service activities and a service counter UI. The tyre option is inspection only, not a physical tyre replacement; wash/detailing currently do not change paint, dirt shaders or vehicle condition. Verify trigger overlap, wallet lookup, UI safe areas and persistence in Unity/Android.
+
+
+## Makkah Auto service visuals and fitter job integration
+- Customer fitting queue now checks active customer jobs and activates the existing Hamza/Ahmar procedural arm and hand-tool animations while any job is in the fitting state. The fitters return to their rest pose when all active jobs finish.
+- Added a vehicle-attached temporary effects component for the paid workshop services: exterior wash uses a water-spray particle emitter, premium detailing uses a soft shine particle emitter, and tyre inspection rotates detected wheel transforms during the timed inspection.
+- Effects are attached only when the service interaction detects a supported vehicle controller; walking up to the service desk does not attach vehicle particles to the player character.
+- Particle effects are temporary and stop when the service timer ends. These are visual approximations, not a full water simulation, paint-condition system, physical wheel removal or tyre replacement. Verify particle rendering, wheel transform selection, NPC arm rig alignment, and vehicle trigger behavior in Unity/Android.
