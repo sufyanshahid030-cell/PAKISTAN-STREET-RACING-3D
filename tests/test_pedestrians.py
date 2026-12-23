@@ -76,7 +76,7 @@ class PedestrianGenerationTests(unittest.TestCase):
         world = read("Assets/Editor/PakistanCityWorldBuilder.cs")
         self.assertIn("SetCrossingSignal(TrafficSignalController signal)", walker)
         self.assertIn("crossingSignal.State != TrafficSignalState.Red", walker)
-        self.assertIn("crossingSignalRequired && (crossingSignal == null", walker)
+        self.assertIn("crossingSignalRequired && !crossingReservationActive", walker)
         self.assertIn("crossingSignalRequired = true", walker)
         self.assertIn("TrafficSignalController.HasEmergencyPriorityInGroup(crossingSignal.JunctionGroupId)", walker)
         self.assertIn("HasEmergencyPriorityInGroup(string groupId)", signal)
@@ -118,7 +118,7 @@ class PedestrianGenerationTests(unittest.TestCase):
     def test_crossing_reservation_is_released_at_sidewalk_endpoint_and_on_disable(self):
         walker = read("Assets/Scripts/World/PedestrianWalker.cs")
         signal = read("Assets/Scripts/AI/TrafficSignalController.cs")
-        self.assertIn("ReleasePedestrianCrossing(this)", signal)
+        self.assertIn("ReleasePedestrianCrossing(this)", walker)
         self.assertIn("ReleaseCrossingReservation();", walker)
         self.assertIn("private void OnDisable()", walker)
         self.assertIn("owners.Count == 0", signal)
