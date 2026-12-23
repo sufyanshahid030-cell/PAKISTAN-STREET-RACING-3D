@@ -2285,3 +2285,29 @@ def test_city_road_graph_validation_reports_node_and_link_counts():
     assert "nodes.Count + \" nodes / \" + links.Length + \" links\"" in network
     assert "ValidationReport => validationReport" in network
     assert "IsGraphConnected => graphConnected" in network
+
+
+def test_ambulance_and_tow_only_select_runtime_validated_connected_road_graphs():
+    ambulance = read("Assets/Scripts/World/AmbulanceResponseController.cs")
+    tow = read("Assets/Scripts/World/TowTruckRoadDispatchController.cs")
+    for source in (ambulance, tow):
+        assert "network.ValidateGraph(out validation)" in source
+        assert "network.isActiveAndEnabled" in source
+        assert "network.Links.Length == 0" in source
+        assert "routing disabled: " in source.lower()
+
+
+def test_tow_component_disable_does_not_turn_completed_delivery_into_failure():
+    tow = read("Assets/Scripts/World/TowTruckRoadDispatchController.cs")
+    assert "if (active) Abort(\"Tow dispatch stopped\");" in tow
+    assert "completed = true;" in tow
+    assert "failed = true;" in tow
+
+
+def test_generated_city_road_graph_matches_city_district_road_grid_offsets():
+    builder = read("Assets/Editor/PakistanAmbulanceRoadNetworkBuilder.cs")
+    city_builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
+    assert "float[] offsets = { -0.23f, -0.115f, 0f, 0.115f, 0.23f };" in builder
+    assert "lane * city.worldSize * 0.115f" in city_builder
+    assert "PakistanAmbulanceRoadNetworkBuilder.BuildCity(city);" in city_builder
+    assert "network.ValidateGraph(out validation)" in builder
