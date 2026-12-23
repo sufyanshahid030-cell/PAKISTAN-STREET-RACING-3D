@@ -21,7 +21,7 @@ class VehicleWiperTests(unittest.TestCase):
     def test_wipers_sweep_and_stop(self):
         source = (ROOT / "Assets/Scripts/Vehicle/VehicleWiperController.cs").read_text(encoding="utf-8")
         self.assertIn("Mathf.Sin(phase) * sweepAngle", source)
-        self.assertIn("wipersOn ? sweep", source)
+        self.assertIn("float sweep = wipersOn ? Mathf.Sin(phase) * sweepAngle : 0f;", source)
         self.assertIn("Quaternion.Euler", source)
         self.assertIn("GetComponent<PlayerVehicleExitController>() == null", source)
 
