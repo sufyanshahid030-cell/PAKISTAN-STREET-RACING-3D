@@ -148,7 +148,13 @@ namespace PakistanStreetRacing
         private void RefreshNearestNpc()
         {
             nearestNpc = null;
-            if (!playerNearby || nearbyActorRoot == null) return;
+            MakkahAutoNpcIdentity[] candidates = GetComponentsInChildren<MakkahAutoNpcIdentity>(true);
+            if (!playerNearby || nearbyActorRoot == null)
+            {
+                foreach (MakkahAutoNpcIdentity idleNpc in candidates)
+                    if (idleNpc != null) { MakkahAutoNpcBehaviour idle = idleNpc.GetComponent<MakkahAutoNpcBehaviour>(); if (idle != null) idle.SetInteractionFocus(null); }
+                return;
+            }
             MakkahAutoNpcIdentity[] candidates = GetComponentsInChildren<MakkahAutoNpcIdentity>(true);
             float bestDistance = NpcInteractionRange;
             foreach (MakkahAutoNpcIdentity candidate in candidates)
@@ -160,6 +166,12 @@ namespace PakistanStreetRacing
                     bestDistance = distance;
                     nearestNpc = candidate;
                 }
+            }
+            foreach (MakkahAutoNpcIdentity candidate in candidates)
+            {
+                if (candidate == null) continue;
+                MakkahAutoNpcBehaviour behaviour = candidate.GetComponent<MakkahAutoNpcBehaviour>();
+                if (behaviour != null) behaviour.SetInteractionFocus(candidate == nearestNpc ? nearbyActorRoot : null);
             }
         }
 
