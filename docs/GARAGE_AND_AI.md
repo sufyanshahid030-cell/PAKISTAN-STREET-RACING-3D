@@ -241,3 +241,6 @@
 - The panel provides add song, play/pause, stop audio, add video, screen on/off and stop video controls.
 - Supported codecs depend on Unity's Android media backends and the device decoder. MP3/WAV/OGG and MP4/H.264/AAC are sensible test targets, not guaranteed for every Android device/file. 1280×720 is a target render texture, not a guarantee that every source plays at native HD.
 - Video decode smoothness, audio codec compatibility, frame pacing, texture memory and Android native-picker lifecycle must be validated on real Unity Android builds. The Android plugin and generated car scene need a full Unity rebuild before the feature appears in game.
+
+- The Android document picker now supports selecting multiple audio files in one operation. The in-car audio panel keeps a local playlist, remembers the selected track, and provides previous/next controls; video selection remains single-file to avoid large multi-video copies and excess memory use.
+- Playlist entries are copied into app-private storage and persisted as paths. The game does not recursively scan the phone's music/video folders.
