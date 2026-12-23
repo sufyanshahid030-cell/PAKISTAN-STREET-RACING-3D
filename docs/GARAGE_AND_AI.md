@@ -479,3 +479,5 @@
 - Fitter capacity is restricted to Hamza and Ahmar; assigning a sales or stock employee a fitter label cannot create a phantom mechanic. If staffing is reduced during concurrent jobs, the second job pauses until another qualified fitter returns. A completed vehicle keeps its bay reserved until the customer collects it.
 
 - Bay reservations also remain held while a delivered customer car is moving through the workshop exit lane; the bay is released only after the vehicle clears the lane.
+
+- Exterior wash, premium detailing, and tyre-inspection payments are now credited to the Makkah Auto business ledger when the paid service completes. The service cost is also reflected as an operating expense; expired paid services finish after the business manager has initialized.
