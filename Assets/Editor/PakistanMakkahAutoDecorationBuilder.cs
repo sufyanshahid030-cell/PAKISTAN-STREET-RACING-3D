@@ -35,6 +35,7 @@ public static class PakistanMakkahAutoDecorationBuilder
         BuildWorkshopEquipment(root.transform);
         BuildExteriorPresentation(root.transform);
         BuildRailwayRoadCommercialStrip(root.transform);
+        BuildRailwayRoadStreetLife(root.transform);
     }
 
     private static void BuildRailwayRoadCommercialStrip(Transform root)
@@ -104,6 +105,116 @@ public static class PakistanMakkahAutoDecorationBuilder
         AddPart(root, "Railway Road commercial kerb",
             new Vector3(47.4f, -0.45f, -11.15f), new Vector3(57f, 0.22f, 0.22f),
             new Color(0.70f, 0.68f, 0.60f));
+    }
+
+    private static void BuildRailwayRoadStreetLife(Transform root)
+    {
+        Color steel = new Color(0.17f, 0.20f, 0.22f);
+        Color rubber = new Color(0.055f, 0.06f, 0.065f);
+        Color warmLight = new Color(1.0f, 0.78f, 0.42f);
+
+        // Roadside lighting is decorative emissive geometry; no expensive point lights.
+        for (int i = 0; i < 4; i++)
+        {
+            float x = 24f + i * 15.5f;
+            GameObject lamp = new GameObject("Railway Road street lamp " + (i + 1));
+            lamp.transform.SetParent(root, false);
+            lamp.transform.localPosition = new Vector3(x, 0f, -12.1f);
+            AddPart(lamp.transform, "Galvanized lamp pole", new Vector3(0f, 3.7f, 0f),
+                new Vector3(0.14f, 7.4f, 0.14f), steel);
+            AddPart(lamp.transform, "Lamp outreach arm", new Vector3(-0.65f, 7.1f, 0f),
+                new Vector3(1.35f, 0.10f, 0.10f), steel);
+            AddPart(lamp.transform, "Warm LED lamp head", new Vector3(-1.25f, 7.0f, 0f),
+                new Vector3(0.62f, 0.18f, 0.38f), warmLight);
+        }
+
+        // Benches and litter bins are kept at the ends of the walkway, not across shop doors.
+        for (int i = 0; i < 2; i++)
+        {
+            float x = 24f + i * 47f;
+            GameObject bench = new GameObject("Railway Road public bench " + (i + 1));
+            bench.transform.SetParent(root, false);
+            bench.transform.localPosition = new Vector3(x, 0f, -9.4f);
+            AddPart(bench.transform, "Bench seat slats", new Vector3(0f, 0.62f, 0f),
+                new Vector3(2.1f, 0.14f, 0.62f), new Color(0.38f, 0.22f, 0.12f));
+            AddPart(bench.transform, "Bench back rest", new Vector3(0f, 1.12f, 0.27f),
+                new Vector3(2.1f, 0.82f, 0.12f), new Color(0.34f, 0.19f, 0.11f));
+            for (int leg = -1; leg <= 1; leg += 2)
+                AddPart(bench.transform, "Bench metal leg", new Vector3(leg * 0.78f, 0.30f, 0f),
+                    new Vector3(0.10f, 0.62f, 0.52f), steel);
+        }
+
+        for (int i = 0; i < 3; i++)
+        {
+            float x = 29f + i * 22f;
+            GameObject bin = new GameObject("Railway Road litter bin " + (i + 1));
+            bin.transform.SetParent(root, false);
+            bin.transform.localPosition = new Vector3(x, 0f, -10.3f);
+            AddPart(bin.transform, "Bin body", new Vector3(0f, 0.48f, 0f),
+                new Vector3(0.62f, 0.92f, 0.58f), new Color(0.16f, 0.30f, 0.24f));
+            AddPart(bin.transform, "Bin lid", new Vector3(0f, 0.98f, 0f),
+                new Vector3(0.72f, 0.12f, 0.68f), steel);
+        }
+
+        // Small vendor carts sit behind the shop row so the pavement and entrances remain open.
+        string[] vendorNames = { "Chai & Snacks Cart", "Cold Drinks Cart", "Fruit Cart" };
+        Color[] awnings = { new Color(0.58f, 0.12f, 0.08f), new Color(0.08f, 0.32f, 0.42f), new Color(0.20f, 0.42f, 0.18f) };
+        for (int i = 0; i < vendorNames.Length; i++)
+        {
+            float x = 30f + i * 20f;
+            GameObject cart = new GameObject("Railway Road Vendor - " + vendorNames[i]);
+            cart.transform.SetParent(root, false);
+            cart.transform.localPosition = new Vector3(x, 0f, 8.0f);
+            AddPart(cart.transform, "Vendor counter cart", new Vector3(0f, 0.92f, 0f),
+                new Vector3(2.7f, 1.1f, 1.25f), new Color(0.35f, 0.22f, 0.13f));
+            AddPart(cart.transform, "Vendor awning canopy", new Vector3(0f, 1.82f, 0f),
+                new Vector3(3.2f, 0.16f, 1.8f), awnings[i]);
+            AddPart(cart.transform, "Vendor front display lip", new Vector3(0f, 1.22f, -0.66f),
+                new Vector3(2.45f, 0.12f, 0.10f), new Color(0.76f, 0.65f, 0.42f));
+            for (int wheel = -1; wheel <= 1; wheel += 2)
+                AddPart(cart.transform, "Vendor cart wheel", new Vector3(wheel * 1.0f, 0.28f, 0.58f),
+                    new Vector3(0.42f, 0.42f, 0.16f), rubber);
+            GameObject label = new GameObject("Vendor sign");
+            label.transform.SetParent(cart.transform, false);
+            label.transform.localPosition = new Vector3(0f, 2.05f, -0.93f);
+            TextMesh text = label.AddComponent<TextMesh>();
+            text.text = vendorNames[i];
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.fontSize = 32;
+            text.characterSize = 0.055f;
+            text.color = Color.white;
+            text.fontStyle = FontStyle.Bold;
+        }
+
+        // Static display/customer vehicles are non-interactive visual placeholders.
+        BuildParkedDisplayCar(root, "Railway Road parked silver sedan", new Vector3(28f, 0f, -15.0f),
+            new Color(0.56f, 0.60f, 0.63f));
+        BuildParkedDisplayCar(root, "Railway Road parked blue hatchback", new Vector3(49f, 0f, -15.0f),
+            new Color(0.08f, 0.24f, 0.52f));
+        BuildParkedDisplayCar(root, "Railway Road parked white compact", new Vector3(69f, 0f, -15.0f),
+            new Color(0.78f, 0.77f, 0.70f));
+    }
+
+    private static void BuildParkedDisplayCar(Transform root, string name, Vector3 position, Color bodyColor)
+    {
+        GameObject car = new GameObject(name + " - static visual");
+        car.transform.SetParent(root, false);
+        car.transform.localPosition = position;
+        AddPart(car.transform, "Vehicle lower body", new Vector3(0f, 0.62f, 0f),
+            new Vector3(4.2f, 0.78f, 1.85f), bodyColor);
+        AddPart(car.transform, "Vehicle cabin", new Vector3(0.12f, 1.22f, 0.04f),
+            new Vector3(2.15f, 0.72f, 1.55f), new Color(0.12f, 0.19f, 0.23f));
+        AddPart(car.transform, "Front windscreen", new Vector3(0.72f, 1.25f, -0.75f),
+            new Vector3(0.72f, 0.56f, 0.035f), new Color(0.18f, 0.32f, 0.38f));
+        AddPart(car.transform, "Rear windscreen", new Vector3(-0.62f, 1.25f, -0.75f),
+            new Vector3(0.62f, 0.56f, 0.035f), new Color(0.18f, 0.32f, 0.38f));
+        for (int axle = -1; axle <= 1; axle += 2)
+        for (int side = -1; side <= 1; side += 2)
+            AddPart(car.transform, "Display car tyre", new Vector3(axle * 1.25f, 0.36f, side * 0.91f),
+                new Vector3(0.72f, 0.72f, 0.22f), new Color(0.045f, 0.05f, 0.055f));
+        AddPart(car.transform, "Front registration plate", new Vector3(1.94f, 0.62f, -0.02f),
+            new Vector3(0.06f, 0.22f, 0.78f), new Color(0.88f, 0.86f, 0.74f));
     }
 
     private static void BuildExteriorPresentation(Transform root)
