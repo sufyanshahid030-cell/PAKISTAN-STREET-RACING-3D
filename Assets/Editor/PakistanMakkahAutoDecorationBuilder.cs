@@ -97,11 +97,31 @@ public static class PakistanMakkahAutoDecorationBuilder
             AddPart(person.transform, "Hair", new Vector3(0f, 2.08f, 0f), new Vector3(0.40f, 0.13f, 0.38f), new Color(0.08f, 0.06f, 0.045f));
         }
         if (cap) AddPart(person.transform, "Traditional cap", new Vector3(0f, 2.12f, 0f), new Vector3(0.48f, 0.13f, 0.44f), new Color(0.12f, 0.12f, 0.13f));
+        AddNpcNameplate(person.transform, label, age);
         for (int side = -1; side <= 1; side += 2)
         {
             AddPart(person.transform, "Arm", new Vector3(side * 0.38f, 1.05f, 0f), new Vector3(0.16f, 0.78f, 0.16f), shirt);
             AddPart(person.transform, "Leg", new Vector3(side * 0.16f, 0.35f, 0f), new Vector3(0.19f, 0.70f, 0.19f), new Color(0.12f, 0.13f, 0.15f));
         }
+    }
+
+
+    private static void AddNpcNameplate(Transform parent, string label, int age)
+    {
+        string displayName = label.Split('-')[0].Trim();
+        GameObject plate = new GameObject("NPC Nameplate - " + displayName);
+        plate.transform.SetParent(parent, false);
+        plate.transform.localPosition = new Vector3(0f, 2.55f, 0f);
+        TextMesh text = plate.AddComponent<TextMesh>();
+        text.text = displayName + "\\nAge " + age;
+        text.anchor = TextAnchor.MiddleCenter;
+        text.alignment = TextAlignment.Center;
+        text.fontSize = 48;
+        text.characterSize = 0.075f;
+        text.color = Color.white;
+        text.fontStyle = FontStyle.Bold;
+        text.richText = false;
+        plate.AddComponent<PakistanStreetRacing.MakkahAutoNpcNameplate>();
     }
 
     private static void AddPart(Transform parent, string name, Vector3 localPosition, Vector3 localScale, Color color)
