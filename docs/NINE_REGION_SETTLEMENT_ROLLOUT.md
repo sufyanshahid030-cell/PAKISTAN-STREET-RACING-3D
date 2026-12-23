@@ -855,3 +855,9 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Ground alignment raycasts are sampled every 0.28 seconds instead of every movement frame.
 - Per-walker randomized initial timer offsets stagger scans so all generated pedestrians do not issue physics queries on the same frame. Both intervals are finite/range-clamped in OnValidate and Awake.
 - These are query-frequency reductions, not a measured FPS claim. Actual CPU/GPU impact, pedestrian density and collision behaviour require Unity profiling on target Android hardware.
+
+
+### AI traffic physics-buffer overflow safety
+- Forward vehicle scans use the preallocated 12-hit buffer. If it saturates, the AI applies a conservative hard stop instead of allocating a SphereCastAll result array or guessing which obstacle was omitted.
+- Rear safety scans also fail closed when their 12-hit buffer saturates, preventing reverse recovery into an unclassified occupied area.
+- This reduces allocation spikes in dense traffic at the cost of temporary cautious stops in unusually crowded scenes. Unity profiling and traffic-density tuning are still required.
