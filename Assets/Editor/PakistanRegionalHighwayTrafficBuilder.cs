@@ -21,16 +21,18 @@ public static class PakistanRegionalHighwayTrafficBuilder
         GameObject root = new GameObject(rootName);
         GameObject template = BuildVehicleTemplate(root.transform);
         GameObject busTemplate = BuildBusTemplate(root.transform);
-        BuildCorridor(root.transform, template, busTemplate, "N5 Lahore", "sahiwal", "lahore", false, city.worldSize * 0.46f);
-        BuildCorridor(root.transform, template, busTemplate, "Samundri Faisalabad", "sahiwal", "faisalabad", true, city.worldSize * 0.46f);
+        GameObject truckTemplate = BuildTruckTemplate(root.transform);
+        BuildCorridor(root.transform, template, busTemplate, truckTemplate, "N5 Lahore", "sahiwal", "lahore", false, city.worldSize * 0.46f);
+        BuildCorridor(root.transform, template, busTemplate, truckTemplate, "Samundri Faisalabad", "sahiwal", "faisalabad", true, city.worldSize * 0.46f);
         template.SetActive(false);
         busTemplate.SetActive(false);
+        truckTemplate.SetActive(false);
         Debug.Log("Sahiwal regional highway traffic: 4 directional routes, " +
-            (VehiclesPerDirection * 4) + " pooled AI cars plus 4 regional buses configured. Route geometry is illustrative.", root);
+            (VehiclesPerDirection * 4) + " pooled AI cars, 4 regional buses and 4 heavy trucks configured. Route geometry is illustrative.", root);
         EditorUtility.SetDirty(root);
     }
 
-    private static void BuildCorridor(Transform root, GameObject template, GameObject busTemplate, string label,
+    private static void BuildCorridor(Transform root, GameObject template, GameObject busTemplate, GameObject truckTemplate, string label,
         string from, string to, bool eastbound, float reach)
     {
         PakistanTravelRoute plan = PakistanRouteCatalog.GetTravelPlan(from, to);
@@ -43,6 +45,8 @@ public static class PakistanRegionalHighwayTrafficBuilder
         CreateDirection(root, template, label + " Inbound", -axis, side, -end, -start, -LaneOffset);
         CreateBusDirection(root, busTemplate, label + " Bus Outbound", axis, side, start, end, LaneOffset);
         CreateBusDirection(root, busTemplate, label + " Bus Inbound", -axis, side, -end, -start, -LaneOffset);
+        CreateBusDirection(root, truckTemplate, label + " Heavy Truck Outbound", axis, side, start, end, LaneOffset);
+        CreateBusDirection(root, truckTemplate, label + " Heavy Truck Inbound", -axis, side, -end, -start, -LaneOffset);
     }
 
     private static void CreateDirection(Transform root, GameObject template, string label,
@@ -133,6 +137,46 @@ public static class PakistanRegionalHighwayTrafficBuilder
         spawnerObject.transform.position = route[0].position;
         TrafficSpawner spawner = spawnerObject.AddComponent<TrafficSpawner>();
         spawner.Configure(template, route, 1, true);
+    }
+
+    private static GameObject BuildTruckTemplate(Transform parent)
+    {
+        GameObject truck = new GameObject("Sahiwal Regional Heavy Truck Template");
+        truck.transform.SetParent(parent, false);
+        truck.transform.position = new Vector3(0f, -160f, 0f);
+        BoxCollider collider = truck.AddComponent<BoxCollider>();
+        collider.center = new Vector3(0f, 1.25f, -0.45f);
+        collider.size = new Vector3(2.55f, 2.7f, 10.2f);
+        Rigidbody body = truck.AddComponent<Rigidbody>();
+        body.mass = 9800f;
+        body.drag = 0.2f;
+        body.angularDrag = 2.5f;
+        body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+        truck.AddComponent<TrafficVehicleProfile>();
+        truck.AddComponent<ArcadeVehicleController>();
+        truck.AddComponent<WaypointAIDriver>();
+        AddBusPart(truck.transform, "Truck Chassis", new Vector3(0f, 0.72f, -0.55f),
+            new Vector3(2.25f, 0.55f, 9.5f), new Color(0.16f, 0.17f, 0.18f));
+        AddBusPart(truck.transform, "Truck Cargo Bed", new Vector3(0f, 1.72f, -1.65f),
+            new Vector3(2.5f, 2.0f, 5.8f), new Color(0.57f, 0.22f, 0.12f));
+        AddBusPart(truck.transform, "Truck Cabin", new Vector3(0f, 1.55f, 3.15f),
+            new Vector3(2.4f, 2.25f, 2.6f), new Color(0.78f, 0.68f, 0.28f));
+        AddBusPart(truck.transform, "Truck Windscreen", new Vector3(0f, 2.15f, 4.47f),
+            new Vector3(1.85f, 0.9f, 0.06f), new Color(0.10f, 0.20f, 0.25f));
+        AddBusPart(truck.transform, "Truck Front Bumper", new Vector3(0f, 0.7f, 4.52f),
+            new Vector3(2.55f, 0.25f, 0.22f), new Color(0.25f, 0.27f, 0.28f));
+        for (int side = -1; side <= 1; side += 2)
+        foreach (float axle in new float[] { -3.7f, -1.8f, 2.9f })
+        {
+            GameObject wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            wheel.name = "Heavy Truck Tyre";
+            wheel.transform.SetParent(truck.transform, false);
+            wheel.transform.localPosition = new Vector3(side * 1.28f, 0.42f, axle);
+            wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            wheel.transform.localScale = new Vector3(0.82f, 0.22f, 0.82f);
+            RemoveCollider(wheel);
+        }
+        return truck;
     }
 
     private static GameObject BuildBusTemplate(Transform parent)
