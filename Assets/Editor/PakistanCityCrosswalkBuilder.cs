@@ -33,6 +33,9 @@ public static class PakistanCityCrosswalkBuilder
         GameObject previous = GameObject.Find(rootName);
         if (previous != null) Object.DestroyImmediate(previous);
         GameObject root = new GameObject(rootName);
+        Debug.Log(city.displayName + " zebra crossings: " +
+            (RoadOffsets.Length * RoadOffsets.Length * 4 * StripesPerCrossing) + " painted stripes across " +
+            (RoadOffsets.Length * RoadOffsets.Length) + " junctions.", root);
         Mesh mesh = new Mesh { name = city.displayName + " Batched Zebra Crossings" };
         mesh.indexFormat = vertices.Count > 65000
             ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
