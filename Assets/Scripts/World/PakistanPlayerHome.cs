@@ -57,16 +57,18 @@ namespace PakistanStreetRacing
             if (homeGarage != null && homeGarage.PanelOpen) return;
             float width = Mathf.Min(390f, Screen.width - 32f);
             float x = (Screen.width - width) * 0.5f;
-            float y = Screen.height * 0.12f;
+            float y = Mathf.Max(8f,(Screen.height-376f)*0.5f);
 
             if (roomMenuOpen)
             {
-                GUI.Box(new Rect(x,y,width,220f),"HOUSE DIRECTORY");
+                GUI.Box(new Rect(x,y,width,270f),"HOUSE DIRECTORY");
                 GUI.Label(new Rect(x+16f,y+38f,width-32f,24f),"GROUND FLOOR: Grand lounge, dining hall, luxury kitchen");
                 GUI.Label(new Rect(x+16f,y+70f,width-32f,24f),"UPPER FLOOR: Master bedroom, wardrobe and bathroom");
                 GUI.Label(new Rect(x+16f,y+102f,width-32f,24f),"ENTERTAINMENT: Gaming room and private gym");
                 GUI.Label(new Rect(x+16f,y+134f,width-32f,24f),"OUTSIDE: Pool, fountain, garden and two-car garage");
-                if (GUI.Button(new Rect(x+16f,y+174f,width-32f,32f),"BACK TO HOME MENU"))
+                GUI.Label(new Rect(x+16f,y+166f,width-32f,24f),"ACCESS: Two-floor private elevator and sliding garage shutters");
+                GUI.Label(new Rect(x+16f,y+198f,width-32f,24f),"SECURITY: Patrolling guard, CCTV and perimeter alarm");
+                if (GUI.Button(new Rect(x+16f,y+226f,width-32f,32f),"BACK TO HOME MENU"))
                     roomMenuOpen = false;
                 return;
             }
