@@ -96,27 +96,44 @@ namespace PakistanStreetRacing
                 GUILayout.Label(workshop.ServiceName + " | PARKED VEHICLE");
                 GUILayout.Label("BODY " + Mathf.RoundToInt(parkedVehicleCondition.BodyHealth) + "% | TYRES " +
                     Mathf.RoundToInt(parkedVehicleCondition.TyreHealth) + "%");
+                GUILayout.Label("OIL " + Mathf.RoundToInt(parkedVehicleCondition.OilHealth) + "% | COOLANT " +
+                    Mathf.RoundToInt(parkedVehicleCondition.CoolantHealth) + "% | TEMP " +
+                    Mathf.RoundToInt(parkedVehicleCondition.EngineTemperatureC) + " C");
                 GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) && parkedVehicleCondition.NeedsRepair;
                 if (GUILayout.Button("REPAIR BODY - Rs " + parkedVehicleCondition.RepairQuote(), GUILayout.Height(34f)))
                     feedback = workshop.TryRepairVehicle(parkedVehicleCondition, wallet) ? "Parked vehicle repaired" : "Repair failed - stop near workshop";
                 GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) && workshop.OffersTyres && parkedVehicleCondition.NeedsTyres;
                 if (GUILayout.Button("REPLACE TYRES - Rs " + parkedVehicleCondition.TyreQuote(), GUILayout.Height(34f)))
                     feedback = workshop.TryReplaceTyresVehicle(parkedVehicleCondition, wallet) ? "Parked vehicle tyres replaced" : "Tyre service failed";
+                GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) && parkedVehicleCondition.NeedsOilService;
+                if (GUILayout.Button("CHANGE ENGINE OIL - Rs " + parkedVehicleCondition.OilChangeQuote(), GUILayout.Height(34f)))
+                    feedback = workshop.TryChangeOilVehicle(parkedVehicleCondition, wallet) ? "Parked vehicle oil changed" : "Oil service failed";
+                GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) && parkedVehicleCondition.NeedsCoolingService;
+                if (GUILayout.Button("SERVICE RADIATOR / COOLANT - Rs " + parkedVehicleCondition.CoolingSystemQuote(), GUILayout.Height(34f)))
+                    feedback = workshop.TryServiceCoolingSystemVehicle(parkedVehicleCondition, wallet) ? "Parked vehicle cooling system serviced" : "Cooling service failed";
+                int fullQuote = parkedVehicleCondition.RepairQuote() + parkedVehicleCondition.TyreQuote() +
+                    parkedVehicleCondition.OilChangeQuote() + parkedVehicleCondition.CoolingSystemQuote();
                 GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) &&
-                    (parkedVehicleCondition.NeedsRepair || parkedVehicleCondition.NeedsTyres);
-                if (GUILayout.Button("FULL SERVICE - Rs " + (parkedVehicleCondition.RepairQuote() + parkedVehicleCondition.TyreQuote()), GUILayout.Height(34f)))
+                    (parkedVehicleCondition.NeedsRepair || parkedVehicleCondition.NeedsTyres ||
+                     parkedVehicleCondition.NeedsOilService || parkedVehicleCondition.NeedsCoolingService);
+                if (GUILayout.Button("FULL SERVICE - Rs " + fullQuote, GUILayout.Height(34f)))
                     feedback = workshop.TryFullServiceVehicle(parkedVehicleCondition, wallet) ? "Parked vehicle full service complete" : "Full service failed";
                 GUI.enabled = true;
             }
             if (VehicleServiceLedger.Count > 0)
             {
-                VehicleServiceReceipt latestService = VehicleServiceLedger.Latest;
                 GUILayout.Label("VEHICLE SERVICE HISTORY: " + VehicleServiceLedger.Count +
                     " receipts | Total Rs " + VehicleServiceLedger.TotalSpent);
-                if (latestService != null)
-                    GUILayout.Label("#" + latestService.receiptNumber + " " + latestService.serviceType +
-                        " | " + latestService.vehicleId + " | Rs " + latestService.amount +
-                        " | " + latestService.servicedAt);
+                int serviceRows = Mathf.Min(3, VehicleServiceLedger.Count);
+                for (int serviceIndex = 0; serviceIndex < serviceRows; serviceIndex++)
+                {
+                    VehicleServiceReceipt serviceReceipt = VehicleServiceLedger.Recent(serviceIndex);
+                    if (serviceReceipt == null) continue;
+                    GUILayout.Label("#" + serviceReceipt.receiptNumber + " " + serviceReceipt.serviceType +
+                        " | " + serviceReceipt.vehicleId + " | Rs " + serviceReceipt.amount +
+                        " | " + serviceReceipt.servicedAt);
+                    GUILayout.Label(serviceReceipt.workshopName);
+                }
             }
             if (shop != null)
             {
