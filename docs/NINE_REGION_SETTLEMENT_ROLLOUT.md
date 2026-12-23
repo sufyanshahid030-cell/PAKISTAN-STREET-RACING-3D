@@ -975,3 +975,8 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 - Accepted jobs add visible package-specific greybox decoration parts to the corresponding static customer display car. These are visual prototypes, not production vehicle meshes.
 - Delivery records local customer-service revenue, completed job count and reputation. This revenue is a separate Makkah Auto business statistic; it is not credited to the player's wallet/economy.
 - Unity compile, Play Mode, visual placement and Android performance still require validation.
+
+
+## Player-owned luxury home — Sahiwal
+
+The starting hub receives a large player-owned estate with a two-storey mansion shell, private driveway, two-car garage frontage, walled compound, main gate, guard house, landscaped garden, fountain and swimming pool. A nearby interaction zone provides a home panel, persistent visit count and locally saved gate state. This is currently procedural greybox architecture and simple local interaction UI; furnished interiors, enterable rooms, animated gate mechanics, save-slot/cloud sync and Unity/device validation remain future work.
