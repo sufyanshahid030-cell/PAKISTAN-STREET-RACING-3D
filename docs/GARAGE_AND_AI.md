@@ -431,3 +431,8 @@
 - Customer conversations now track their assigned mechanic per customer instead of sharing one global mechanic reference. A mechanic already speaking with another queued customer is skipped, avoiding one customer's conversation ending or redirecting another's attention.
 - Dialogue speaker names are generated from the spawned customer name and the selected shop NPC identity (owner, son/Mahad or worker), rather than hard-coded Ali/Mahad labels for every customer.
 - Mechanic attention is released for the correct customer when that conversation finishes. This remains a timed scripted exchange, not branching voice dialogue.
+
+
+## Makkah Auto mechanic nameplate status
+- Shop NPC nameplates now append a short "WITH CUSTOMER" status while that NPC is assigned to a customer conversation, then restore the original name-and-age label when the conversation ends.
+- The status reads the NPC's live interaction-focus state and updates only when the displayed text changes.
