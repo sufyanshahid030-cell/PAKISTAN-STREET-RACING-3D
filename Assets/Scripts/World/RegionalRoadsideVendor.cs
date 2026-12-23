@@ -16,6 +16,7 @@ namespace PakistanStreetRacing
         private PlayerProgression nearbyPlayer;
         private bool visible;
         private string status = "Welcome. Fresh stock available.";
+        private bool initialized;
         private string DateKey => DateTime.UtcNow.ToString("yyyyMMdd");
         private int StableVendorId
         {
@@ -38,9 +39,12 @@ namespace PakistanStreetRacing
         public void Configure(string name)
         {
             vendorName = string.IsNullOrWhiteSpace(name) ? "Regional Roadside Kiosk" : name;
+            if (initialized) LoadStock();
         }
 
-        private void Awake()
+        private void Awake() => LoadStock();
+
+        private void LoadStock()
         {
             string savedDay = PlayerPrefs.GetString(Key("day"), string.Empty);
             for (int i = 0; i < 3; i++)
@@ -50,6 +54,7 @@ namespace PakistanStreetRacing
                     ? Mathf.Clamp(PlayerPrefs.GetInt(Key("stock" + i), DailyStock), 0, DailyStock)
                     : DailyStock;
             }
+            initialized = true;
             if (savedDay != DateKey) SaveStock();
         }
 
