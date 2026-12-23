@@ -108,7 +108,13 @@ public static class PakistanMakkahAutoDecorationBuilder
 
     private static void AddNpcNameplate(Transform parent, string label, int age)
     {
-        string displayName = label.Split('-')[0].Trim();
+        string displayName;
+        if (label.Contains("Mirza Maqsood")) displayName = "Mirza Maqsood";
+        else if (label.Contains("Mahad")) displayName = "Mahad";
+        else if (label.Contains("Shop worker")) displayName = "Shop Worker";
+        else if (label.Contains("Hamza")) displayName = "Hamza";
+        else if (label.Contains("Ahmar")) displayName = "Ahmar";
+        else displayName = label.Split('-')[0].Trim();
         GameObject plate = new GameObject("NPC Nameplate - " + displayName);
         plate.transform.SetParent(parent, false);
         plate.transform.localPosition = new Vector3(0f, 2.55f, 0f);
