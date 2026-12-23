@@ -222,5 +222,5 @@
 - The truck follows graph waypoints, stops for detected traffic vehicles and waits at red/yellow signals rather than taking an emergency signal override.
 - On arrival it runs the configured winch sequence, waits for the winch to finish, then calculates and follows a connected return route to its bay.
 - If the road graph is absent, disconnected, or endpoints are more than 45m from authored nodes, dispatch is rejected without charging.
-- Important remaining limitation: the current winch animation loads and unloads the car beside the truck at the breakdown location; it does not yet keep the car secured on the flatbed during the return journey. The road-following truck response is implemented, but end-to-end vehicle transport to the bay still needs a secure-load/return phase.
+- The winch now parents the disabled vehicle to the flatbed anchor and keeps its Rigidbody kinematic and driving controller disabled during the return trip. At the recovery bay it unloads the vehicle and restores the previous physics/controller states. This is a scripted secure-load animation, not a physical cable or wheel-lift simulation.
 - Scene road graphs must be authored and assigned in each generated city. The current city builder does not automatically generate a complete GIS road graph.
