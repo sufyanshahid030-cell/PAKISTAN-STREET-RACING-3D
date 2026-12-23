@@ -28,6 +28,16 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(KeyPrefix + itemId, total > int.MaxValue ? int.MaxValue : (int)total);
             PlayerPrefs.Save();
         }
+
+        public bool TryRemove(string itemId, int quantity)
+        {
+            if (string.IsNullOrWhiteSpace(itemId) || quantity <= 0) return false;
+            int current = Count(itemId);
+            if (current < quantity) return false;
+            PlayerPrefs.SetInt(KeyPrefix + itemId, current - quantity);
+            PlayerPrefs.Save();
+            return true;
+        }
     }
 
     /// <summary>Place at a real shop entrance; call TryBuy from its shop UI interaction.</summary>
