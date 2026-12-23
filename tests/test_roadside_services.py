@@ -2512,3 +2512,22 @@ def test_pooled_ai_driver_resets_junction_permission_and_controls_on_disable():
     assert "stuckTimer = 0f;" in driver
     assert "reverseRecoveryTimer = 0f;" in driver
     assert "public void Configure(Transform[] route, bool shouldLoop = true)" in driver
+
+
+def test_ai_traffic_hard_stops_for_pedestrians_in_forward_vehicle_path():
+    driver = read("Assets/Scripts/AI/WaypointAIDriver.cs")
+    assert "out bool pedestrianAhead" in driver
+    assert "out pedestrianAhead);" in driver
+    assert "if (pedestrianAhead)" in driver
+    assert "vehicle.SetThrottle(0f);" in driver
+    assert "vehicle.SetBrake(1f);" in driver
+    assert "hitCollider.GetComponentInParent<PedestrianWalker>() != null" in driver
+    assert "never an obstacle to overtake or steer around" in driver
+
+
+def test_pedestrian_detection_is_checked_before_ai_obstacle_lane_change():
+    driver = read("Assets/Scripts/AI/WaypointAIDriver.cs")
+    pedestrian_check = driver.index("if (pedestrianAhead)")
+    obstacle_lane_change = driver.index("if (obstacleDistance >= 0f)")
+    assert pedestrian_check < obstacle_lane_change
+    assert "ScanForward(out signal, out obstacleDistance, out obstacleSteering, out pedestrianAhead);" in driver
