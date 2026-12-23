@@ -75,8 +75,8 @@ namespace PakistanStreetRacing
             payrollDay = PlayerPrefs.GetString(PayrollDayKey, "");
             dailyJobs = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "DailyJobs", 0));
             dailyRevenue = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "DailyRevenue", 0));
-            ProcessPayroll();
             for (int i = 0; i < staffNames.Length; i++) { staffRoles[i] = PlayerPrefs.GetString(Prefix + "Duty" + i, staffRoles[i]); staffOnDuty[i] = PlayerPrefs.GetInt(Prefix + "OnDuty" + i, 1) == 1; }
+            ProcessPayroll();
         }
 
         private void ResetDailyIfNeeded()
