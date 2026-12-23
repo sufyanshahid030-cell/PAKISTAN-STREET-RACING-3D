@@ -42,7 +42,8 @@ public static class PakistanPlayerHomeBuilder
         BuildPart(root.transform,"Boundary Wall Rear",plot+new Vector3(0f,2f,46f),new Vector3(104f,4f,1.4f),new Color(0.72f,0.69f,0.60f));
         for(int side=-1;side<=1;side+=2)
             BuildPart(root.transform,"Boundary Side Wall "+side,plot+new Vector3(side*51f,2f,0f),new Vector3(1.4f,4f,92f),new Color(0.72f,0.69f,0.60f));
-        BuildPart(root.transform,"Estate Main Gate",plot+new Vector3(0f,2.2f,-46f),new Vector3(16f,4.4f,0.7f),new Color(0.10f,0.13f,0.16f));
+        GameObject mainGate = BuildPart(root.transform,"Estate Main Gate",plot+new Vector3(0f,2.2f,-46f),new Vector3(16f,4.4f,0.7f),new Color(0.10f,0.13f,0.16f));
+        mainGate.AddComponent<PakistanPlayerHomeGate>();
         BuildPart(root.transform,"Estate Gate Sign",plot+new Vector3(0f,5.5f,-46f),new Vector3(20f,1.2f,0.6f),new Color(0.06f,0.08f,0.10f));
         BuildPart(root.transform,"Guard House",plot+new Vector3(-43f,2.2f,-39f),new Vector3(8f,4.4f,7f),new Color(0.68f,0.65f,0.57f));
         for(int i=0;i<10;i++)
@@ -166,7 +167,7 @@ public static class PakistanPlayerHomeBuilder
         mesh.color=new Color(0.95f,0.83f,0.48f);
     }
 
-    private static void BuildPart(Transform parent,string name,Vector3 position,Vector3 scale,Color color,PrimitiveType type=PrimitiveType.Cube)
+    private static GameObject BuildPart(Transform parent,string name,Vector3 position,Vector3 scale,Color color,PrimitiveType type=PrimitiveType.Cube)
     {
         GameObject part=GameObject.CreatePrimitive(type);
         part.name=name;
