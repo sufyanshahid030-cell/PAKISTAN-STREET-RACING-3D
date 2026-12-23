@@ -390,3 +390,9 @@
 - On reaching the bay, the order enters the existing timed fitting state, applies its decoration package and activates Hamza/Ahmar fitter animations.
 - Delivery confirmation now starts a four-waypoint exit route: cars leave the bay, pass back through the entrance, return to the forecourt and continue outward onto the Railway Road side. Reputation, shop revenue and completed-job count are credited only after the car completes this exit route.
 - Cars use kinematic Transform movement without Rigidbody/traffic integration. Route progress is restarted from the initial entry or bay exit position if the game is reopened mid-route; it is not yet waypoint-persisted. The shop shell and road collision interaction, NPC passenger behavior, turn indicators, brake lights and route traffic integration require Unity testing.
+
+
+## Makkah Auto customer vehicle lights and fitter staging
+- Procedural customer cars now have front headlamp details, rear tail/brake lamps, front/rear amber indicators and reverse lamps. During waypoint movement, turn indicators respond to lateral steering direction; reverse lamps respond to movement opposite the car's facing direction; brake lamps brighten near stops and while stationary. During fitting, all four amber indicators flash as hazard lights.
+- Hamza and Ahmar are temporarily staged on opposite sides of the fitting-bay vehicle while a customer order is in the fitting state, then returned to their authored workshop positions after fitting. This is transform-based staging, not navigation or collision-aware mechanic movement.
+- Light effects are visual material-color changes on procedural meshes; they are not real light sources and do not illuminate the road. Vehicle movement remains transform-based greybox motion without physics or live traffic integration.
