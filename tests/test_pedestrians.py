@@ -129,5 +129,14 @@ class PedestrianGenerationTests(unittest.TestCase):
         self.assertLess(signal.index("HasPedestrianReservation(junctionGroupId)"),
                         signal.index("prioritySignal != null &&"))
 
+    def test_emergency_priority_request_is_rejected_while_pedestrian_reservation_exists(self):
+        signal = read("Assets/Scripts/AI/TrafficSignalController.cs")
+        self.assertIn("owner == null || HasPedestrianReservation(junctionGroupId)", signal)
+
+    def test_reconfiguring_walker_releases_previous_crossing_reservation(self):
+        walker = read("Assets/Scripts/World/PedestrianWalker.cs")
+        configure = walker[walker.index("public void Configure("):walker.index("private void Update()")]
+        self.assertIn("ReleaseCrossingReservation();", configure)
+
 if __name__ == "__main__":
     unittest.main()
