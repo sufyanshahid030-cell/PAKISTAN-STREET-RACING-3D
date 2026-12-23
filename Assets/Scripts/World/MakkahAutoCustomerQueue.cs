@@ -19,6 +19,8 @@ namespace PakistanStreetRacing
         private int reputation;
         private int shopRevenue;
         private readonly TextMesh[] customerLabels = new TextMesh[3];
+        private MakkahAutoFitterAnimation[] fitters;
+        private bool fittersWorking;
         private const string SavePrefix = "PSR_MakkahAuto_Customer_";
         private static readonly string[] PackageNames =
         {
@@ -30,6 +32,7 @@ namespace PakistanStreetRacing
         {
             reputation = PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerReputation", 0);
             shopRevenue = PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerRevenue", 0);
+            fitters = FindObjectsOfType<MakkahAutoFitterAnimation>();
             if (queueRoot != null) return;
             GameObject root = new GameObject("Makkah Auto Customer Queue - Railway Road");
             queueRoot = root.transform;
@@ -44,6 +47,7 @@ namespace PakistanStreetRacing
                 CreateQueueMarker(i, x, -1.0f);
                 RestoreCustomer(i);
             }
+            RefreshFitterActivity();
         }
 
         private void Update()
@@ -59,6 +63,20 @@ namespace PakistanStreetRacing
                     SaveCustomer(i);
                 }
             }
+            RefreshFitterActivity();
+        }
+
+        private void RefreshFitterActivity()
+        {
+            bool shouldWork = false;
+            for (int i = 0; i < customerState.Length; i++)
+                if (customerState[i] == 2) { shouldWork = true; break; }
+            if (fittersWorking == shouldWork) return;
+            fittersWorking = shouldWork;
+            if (fitters == null || fitters.Length == 0)
+                fitters = FindObjectsOfType<MakkahAutoFitterAnimation>();
+            for (int i = 0; i < fitters.Length; i++)
+                if (fitters[i] != null) fitters[i].SetWorking(fittersWorking);
         }
 
         private void OnGUI()
