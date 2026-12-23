@@ -45,6 +45,14 @@ class PakistanRegionalHighwayTrafficTests(unittest.TestCase):
         self.assertIn('string group = route.Replace(" ", "-") + "-signal-" + i;', regional)
         self.assertIn("direction * 3.2f", regional)
 
+    def test_regional_signal_approaches_include_zebra_crossings_and_refuges(self):
+        regional = (ROOT / "Assets/Editor/PakistanRegionalRouteBuilder.cs").read_text(encoding="utf-8")
+        self.assertIn("BuildPedestrianCrossings(axis, side, route.stops", regional)
+        self.assertIn('"Zebra Stripe " + stripe', regional)
+        self.assertIn('"Central Refuge"', regional)
+        self.assertIn('"Pedestrian Waiting Pad " + edge', regional)
+        self.assertIn('"PEDESTRIAN\\\\nCROSSING"', regional)
+
     def test_route_positions_are_explicitly_illustrative(self):
         self.assertIn("not surveyed road coordinates", self.source)
         docs = (ROOT / "docs/SAHIWAL_REGIONAL_ROADS.md").read_text(encoding="utf-8")
