@@ -2023,3 +2023,44 @@ def test_basic_toolkit_field_repair_is_available_beside_stopped_car_without_work
     assert "Vector3.Distance(transform.position, playerVehicleRoot.position) <= 5f" in hud
     assert "GetComponent<VehicleConditionController>(), transform);" in exit_controller
     assert "ROADSIDE FIELD REPAIR" in hud
+
+
+def test_vehicle_breakdown_detects_fuel_engine_battery_tyres_body_and_overheat():
+    recovery = read("Assets/Scripts/World/VehicleRoadsideRecovery.cs")
+    for token in ['"OUT OF FUEL"', '"ENGINE STALLED"', '"BATTERY DEAD"',
+                  '"TYRE FAILURE"', '"CRITICAL BODY DAMAGE"', '"ENGINE OVERHEATED"']:
+        assert token in recovery
+    assert "fuel.HasFuel" in recovery
+    assert "engine.State == VehicleEngineState.Stalled" in recovery
+    assert "condition.HasPuncture" in recovery
+    assert "condition.EngineTemperatureC >= 120f" in recovery
+
+
+def test_tow_recovery_requires_scene_authored_safe_point_and_stopped_broken_vehicle():
+    recovery = read("Assets/Scripts/World/VehicleRoadsideRecovery.cs")
+    assert "safeRecoveryPoint == null" in recovery
+    assert "IsBreakdown" in recovery
+    assert "vehicle.SpeedKph <= Mathf.Max(0f, stoppedSpeedKph)" in recovery
+    assert "ConfigureRecoveryPoint(Transform point)" in recovery
+    assert "NO SAFE TOW DESTINATION CONFIGURED" in recovery
+
+
+def test_tow_recovery_charges_only_on_success_and_resets_vehicle_motion():
+    recovery = read("Assets/Scripts/World/VehicleRoadsideRecovery.cs")
+    assert "DefaultRecoveryFee = 2500" in recovery
+    assert "if (!CanRequestRecovery(wallet)) return false;" in recovery
+    assert "if (!wallet.TrySpendCash(RecoveryFee)) return false;" in recovery
+    assert "body.velocity = Vector3.zero;" in recovery
+    assert "body.angularVelocity = Vector3.zero;" in recovery
+    assert "body.position = destination;" in recovery
+    assert "recoveryCompleted = true;" in recovery
+
+
+def test_player_vehicle_has_recovery_component_and_onfoot_hud_exposes_tow_call():
+    vehicle = read("Assets/Scripts/Vehicle/ArcadeVehicleController.cs")
+    hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert "AddComponent<VehicleRoadsideRecovery>()" in vehicle
+    assert "GetComponent<VehicleRoadsideRecovery>()" in hud
+    assert "CALL TOW TRUCK - Rs " in hud
+    assert "Vector3.Distance(transform.position, playerVehicleRoot.position) <= 8f" in hud
+    assert "recovery.TryRequestRecovery(wallet)" in hud
