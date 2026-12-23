@@ -3,6 +3,8 @@ package com.psr.media;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.provider.OpenableColumns;
+import android.webkit.MimeTypeMap;
 import android.os.Bundle;
 import com.unity3d.player.UnityPlayer;
 import java.io.File;
@@ -33,6 +35,14 @@ public final class PSRMediaPickerActivity extends Activity {
         startActivityForResult(pick, REQUEST_MEDIA);
     }
 
+    private String queryDisplayName(Uri uri) {
+        try (android.database.Cursor cursor = getContentResolver().query(uri,
+                new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) return cursor.getString(0);
+        } catch (Exception ignored) { }
+        return null;
+    }
+
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         String result = "";
@@ -42,10 +52,24 @@ public final class PSRMediaPickerActivity extends Activity {
                 getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
             } catch (Exception ignored) { }
             try {
-                String displayName = "psr_" + System.currentTimeMillis() + (mediaKind.equals("video") ? ".mp4" : ".audio");
+                String extension = "bin";
+                String mime = getContentResolver().getType(uri);
+                if (mime != null) {
+                    String mapped = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime);
+                    if (mapped != null && mapped.matches("[A-Za-z0-9]{1,8}")) extension = mapped;
+                }
+                String displayName = queryDisplayName(uri);
+                if (displayName != null) {
+                    int dot = displayName.lastIndexOf('.');
+                    if (dot >= 0 && dot < displayName.length() - 1) {
+                        String candidate = displayName.substring(dot + 1);
+                        if (candidate.matches("[A-Za-z0-9]{1,8}")) extension = candidate;
+                    }
+                }
+                String fileName = "psr_" + System.currentTimeMillis() + "." + extension;
                 File directory = new File(getExternalFilesDir(null), "PSRMedia");
                 if (!directory.exists() && !directory.mkdirs()) throw new Exception("media directory unavailable");
-                File target = new File(directory, displayName);
+                File target = new File(directory, fileName);
                 try (InputStream input = getContentResolver().openInputStream(uri);
                      FileOutputStream output = new FileOutputStream(target)) {
                     if (input == null) throw new Exception("cannot open selected media");
