@@ -1,0 +1,97 @@
+using System;
+using UnityEngine;
+
+namespace PakistanStreetRacing
+{
+    /// <summary>Small roadside kiosk with finite stock, daily restock and persistent sales ledger.</summary>
+    [RequireComponent(typeof(Collider))]
+    public sealed class RegionalRoadsideVendor : MonoBehaviour
+    {
+        private const int DailyStock = 12;
+        [SerializeField] private string vendorName = "Regional Roadside Kiosk";
+        [SerializeField] private string[] itemNames = { "Cold Water", "Snack Pack", "Fruit Cup" };
+        [SerializeField] private int[] prices = { 80, 100, 150 };
+        private readonly int[] stock = new int[3];
+        private readonly int[] sold = new int[3];
+        private PlayerProgression nearbyPlayer;
+        private bool visible;
+        private string status = "Welcome. Fresh stock available.";
+        private string DateKey => DateTime.UtcNow.ToString("yyyyMMdd");
+        private string Key(string suffix) => "PSR_VENDOR_" + Mathf.Abs(vendorName.GetHashCode()) + "_" + suffix;
+
+        public void Configure(string name)
+        {
+            vendorName = string.IsNullOrWhiteSpace(name) ? "Regional Roadside Kiosk" : name;
+        }
+
+        private void Awake()
+        {
+            string savedDay = PlayerPrefs.GetString(Key("day"), string.Empty);
+            for (int i = 0; i < 3; i++)
+            {
+                sold[i] = Mathf.Max(0, PlayerPrefs.GetInt(Key("sold" + i), 0));
+                stock[i] = savedDay == DateKey
+                    ? Mathf.Clamp(PlayerPrefs.GetInt(Key("stock" + i), DailyStock), 0, DailyStock)
+                    : DailyStock;
+            }
+            if (savedDay != DateKey) SaveStock();
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            PlayerProgression player = other.GetComponentInParent<PlayerProgression>();
+            if (player == null) return;
+            nearbyPlayer = player;
+            visible = true;
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            PlayerProgression player = other.GetComponentInParent<PlayerProgression>();
+            if (player == null || player != nearbyPlayer) return;
+            nearbyPlayer = null;
+            visible = false;
+        }
+
+        private void Buy(int index)
+        {
+            if (!visible || nearbyPlayer == null || index < 0 || index >= 3) return;
+            if (stock[index] <= 0) { status = itemNames[index] + " is sold out. Come back tomorrow."; return; }
+            if (!nearbyPlayer.TrySpendCash(prices[index])) { status = "Not enough cash."; return; }
+            stock[index]--;
+            sold[index]++;
+            SaveStock();
+            PlayerPrefs.SetInt(Key("sold" + index), sold[index]);
+            PlayerPrefs.Save();
+            status = itemNames[index] + " purchased. Thank you!";
+        }
+
+        private void SaveStock()
+        {
+            PlayerPrefs.SetString(Key("day"), DateKey);
+            for (int i = 0; i < 3; i++) PlayerPrefs.SetInt(Key("stock" + i), stock[i]);
+            PlayerPrefs.Save();
+        }
+
+        private void OnGUI()
+        {
+            if (!visible || nearbyPlayer == null) return;
+            float width = Mathf.Min(360f, Screen.width - 24f);
+            Rect panel = new Rect((Screen.width - width) * 0.5f, Screen.height - 235f, width, 215f);
+            GUI.Box(panel, vendorName);
+            GUILayout.BeginArea(new Rect(panel.x + 10f, panel.y + 28f, panel.width - 20f, panel.height - 36f));
+            GUILayout.Label("CASH: Rs " + nearbyPlayer.Cash + " | STOCK RESTOCKS DAILY");
+            for (int i = 0; i < 3; i++)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(itemNames[i] + " | Rs " + prices[i] + " | Qty " + stock[i]);
+                GUI.enabled = stock[i] > 0;
+                if (GUILayout.Button("BUY", GUILayout.Width(64f))) Buy(i);
+                GUI.enabled = true;
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.Label(status);
+            GUILayout.EndArea();
+        }
+    }
+}
