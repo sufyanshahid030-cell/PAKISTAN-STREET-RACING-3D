@@ -2387,7 +2387,8 @@ def test_city_traffic_loop_spawns_mid_block_and_reverses_all_waypoints_safely():
     assert "float zMid = (z0 + z1) * 0.5f;" in builder
     assert "new Vector3(xMid + laneOffset, 0.72f, z0 + laneOffset)" in builder
     assert "Transform[] reverseOrder = new Transform[reverseRoute.Length];" in builder
-    assert "reverseRoute[reverseRoute.Length - 1 - i]" in builder
+    assert "reverseOrder[0] = reverseRoute[0];" in builder
+    assert "reverseRoute[reverseRoute.Length - i]" in builder
 
 
 def test_ambient_traffic_skips_player_only_vehicle_systems_and_odometer_persistence():
