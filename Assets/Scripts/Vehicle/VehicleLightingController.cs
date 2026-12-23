@@ -258,6 +258,21 @@ namespace PakistanStreetRacing
             return clip;
         }
 
+        public void SetAIIndicator(int direction)
+        {
+            // AI route guidance: -1 left, +1 right, 0 off. Keep this idempotent
+            // so FixedUpdate calls do not repeatedly restart the indicator timer.
+            direction = Mathf.Clamp(direction, -1, 1);
+            bool nextLeft = direction < 0;
+            bool nextRight = direction > 0;
+            if (leftOn == nextLeft && rightOn == nextRight && !hazardsOn) return;
+            hazardsOn = false;
+            leftOn = nextLeft;
+            rightOn = nextRight;
+            if (leftOn || rightOn) BeginIndicatorTurn();
+            ApplyLights();
+        }
+
         public void ToggleHeadlights() { headlightsOn = !headlightsOn; ApplyLights(); }
         public void ToggleHighBeam() { highBeamOn = !highBeamOn; ApplyLights(); }
         public void ToggleFogLights() { fogLightsOn = !fogLightsOn; ApplyLights(); }
