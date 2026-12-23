@@ -5,6 +5,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 DHABA = ROOT / "Assets/Scripts/World/RoadsideDhaba.cs"
 CUSTOMER = ROOT / "Assets/Scripts/World/RegionalDhabaCustomerAnimation.cs"
 WORKER = ROOT / "Assets/Scripts/World/RegionalDhabaWorkerAnimation.cs"
+TABLE_SERVICE = ROOT / "Assets/Scripts/World/RegionalDhabaTableService.cs"
 BUILDER = ROOT / "Assets/Editor/PakistanRegionalRouteBuilder.cs"
 
 
@@ -14,6 +15,7 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         cls.dhaba = DHABA.read_text(encoding="utf-8")
         cls.customer = CUSTOMER.read_text(encoding="utf-8")
         cls.worker = WORKER.read_text(encoding="utf-8")
+        cls.table_service = TABLE_SERVICE.read_text(encoding="utf-8")
         cls.builder = BUILDER.read_text(encoding="utf-8")
 
     def test_dhaba_orders_add_to_shared_player_consumable_bag(self):
@@ -66,6 +68,27 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn('servingTray.name = "Serving Tray"', self.builder)
         self.assertIn("RegionalDhabaWorkerAnimation", self.builder)
         self.assertIn("workerRoutine.Configure(workerCounter, servingPoints)", self.builder)
+
+
+    def test_player_can_order_chai_or_meal_at_each_table(self):
+        self.assertIn("RegionalDhabaTableService", self.builder)
+        self.assertIn("Table Service Zone ", self.builder)
+        self.assertIn("tableService.Configure(stop.name + \" Dhaba Table \"", self.builder)
+        self.assertIn('GUILayout.Button("CHAI Rs " + chaiPrice', self.table_service)
+        self.assertIn('GUILayout.Button("MEAL Rs " + mealPrice', self.table_service)
+
+    def test_table_order_charges_once_and_delivers_to_shared_bag(self):
+        self.assertIn("if (orderPending) return", self.table_service)
+        self.assertIn("player.TrySpendCash(price)", self.table_service)
+        self.assertIn("StartCoroutine(DeliverAfterDelay(meal, key))", self.table_service)
+        self.assertIn("WaitForSeconds(deliverySeconds)", self.table_service)
+        self.assertIn("PlayerPrefs.SetInt(inventoryKey", self.table_service)
+        self.assertIn("Your bag is full.", self.table_service)
+
+    def test_table_service_tracks_multiple_player_colliders(self):
+        self.assertIn("overlapCount++", self.table_service)
+        self.assertIn("overlapCount = Mathf.Max(0, overlapCount - 1)", self.table_service)
+        self.assertIn("if (overlapCount > 0) return", self.table_service)
 
     def test_dhaba_counter_has_animated_worker(self):
         self.assertIn("Dhaba Counter Worker", self.builder)
