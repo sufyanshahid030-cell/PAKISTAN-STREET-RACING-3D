@@ -487,6 +487,22 @@ public static class PakistanRegionalRouteBuilder
         servingTray.transform.SetParent(dhabaWorker.transform, true);
         servingTray.transform.localPosition = new Vector3(0.42f, 0.25f, 0.12f);
         servingTray.transform.localScale = new Vector3(0.72f, 0.06f, 0.48f);
+        GameObject trayChai = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        trayChai.name = "Tray Chai Glass";
+        trayChai.transform.SetParent(servingTray.transform, false);
+        trayChai.transform.localPosition = new Vector3(-0.16f, 0.16f, 0f);
+        trayChai.transform.localScale = new Vector3(0.11f, 0.16f, 0.11f);
+        Collider trayChaiCollider = trayChai.GetComponent<Collider>();
+        if (trayChaiCollider != null) Object.DestroyImmediate(trayChaiCollider);
+        GameObject trayMeal = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        trayMeal.name = "Tray Meal Plate";
+        trayMeal.transform.SetParent(servingTray.transform, false);
+        trayMeal.transform.localPosition = new Vector3(0.14f, 0.09f, 0f);
+        trayMeal.transform.localScale = new Vector3(0.26f, 0.035f, 0.26f);
+        Collider trayMealCollider = trayMeal.GetComponent<Collider>();
+        if (trayMealCollider != null) Object.DestroyImmediate(trayMealCollider);
+        trayChai.SetActive(false);
+        trayMeal.SetActive(false);
         RegionalDhabaWorkerAnimation workerRoutine = dhabaWorker.AddComponent<RegionalDhabaWorkerAnimation>();
         Vector3[] servingPoints = new Vector3[3];
         for (int tableIndex = 0; tableIndex < servingPoints.Length; tableIndex++)
