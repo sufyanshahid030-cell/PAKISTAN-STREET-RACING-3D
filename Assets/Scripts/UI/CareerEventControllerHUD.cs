@@ -44,6 +44,10 @@ namespace PakistanStreetRacing
                     eventLabel.text = "CAREER " + career.Current.chapter + " | " +
                         career.Current.title + " - " + career.Current.district + "\n" +
                         "REWARD Rs " + career.Current.cashReward.ToString("N0") +
+" | REP " + career.Current.reputationReward + "\n" +
+"ATTEMPTS " + career.CurrentAttempts + " | BEST " + (career.CurrentBestTime > 0f ? RaceSessionManager.FormatTime(career.CurrentBestTime) : "--:--.--") + "\n" +
+career.ProgressSummary + "\n" +
+career.Status + "\nRECENT: " + career.HistorySummary;
                         " | REP " + career.Current.reputationReward + "\n" +
                         career.Status + "\nRECENT: " + career.HistorySummary;
                 }
