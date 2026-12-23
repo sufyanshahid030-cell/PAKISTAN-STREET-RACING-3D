@@ -30,6 +30,10 @@ class TrafficSpawnerSafetyTests(unittest.TestCase):
         self.assertIn('// Spawned traffic is parented under this spawner', self.source)
         self.assertIn('if (vehicle != null && vehicle.gameObject.activeInHierarchy) return false;', self.source)
 
+    def test_saturated_spawn_overlap_buffer_rejects_ambiguous_spawn(self):
+        self.assertIn("if (count >= spawnOverlaps.Length) return false;", self.source)
+        self.assertIn("A full fixed buffer may have truncated an active vehicle", self.source)
+
     def test_spawn_clearance_radius_is_normalized(self):
         self.assertIn("spawnVehicleClearanceRadius", self.source)
         self.assertIn("Mathf.Clamp(spawnVehicleClearanceRadius, 0.5f, 15f)", self.source)
