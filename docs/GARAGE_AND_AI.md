@@ -194,3 +194,6 @@
 - Recovery is deliberately locked until a scene author assigns a safe recovery-point Transform with `ConfigureRecoveryPoint` or the serialized field. The system does not invent a destination or teleport to an arbitrary location.
 - A successful request charges once, clears vehicle inputs and rigidbody velocity, then moves the vehicle to the configured anchor. It does not silently repair the underlying fault; the player must refuel or service the vehicle before driving again.
 - Important integration gate: generated city scenes do not yet author and assign recovery anchors automatically. Until each scene has a validated safe anchor, the HUD reports that no safe tow destination is configured and the request remains disabled. Unity Play Mode and Android testing are still required.
+
+- The shared city builder now creates three marked roadside recovery bays per generated city (27 across nine generated city scenes). Each bay is represented by a `VehicleRecoveryPoint` marker and the vehicle selects the nearest active marker marked safe for vehicle placement.
+- This removes the manual per-vehicle anchor assignment requirement for newly generated city scenes. Existing saved scenes must be regenerated with the Unity editor builder to receive the new bays. Bay placement is procedural and still requires visual/collision review in Unity before release.
