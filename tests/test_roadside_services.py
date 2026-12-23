@@ -2823,3 +2823,16 @@ def test_sahiwal_has_large_persistent_player_owned_luxury_home():
     assert "PakistanPlayerHome" in runtime
     assert "PSR_PlayerHome_Visits" in runtime
     assert 'if (city.id == \"sahiwal\") PakistanPlayerHomeBuilder.BuildSahiwal();' in city_builder
+
+
+def test_player_luxury_home_has_furnished_ground_and_upper_floor_rooms():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    runtime = read("Assets/Scripts/World/PakistanPlayerHome.cs")
+    for feature in ("BuildHouseWalls", "BuildLuxuryInteriors", "Lounge Sofa",
+                    "Lounge Television", "Dining Table", "Kitchen Island",
+                    "Master Bedroom Bed Base", "Gaming Desk", "Gym Treadmill",
+                    "Home Bathroom Shower", "Swimming Pool", "Garage Bay"):
+        assert feature in builder
+    assert "EXPLORE HOUSE ROOMS" in runtime
+    assert "HOUSE DIRECTORY" in runtime
+    assert "private bool roomMenuOpen" in runtime
