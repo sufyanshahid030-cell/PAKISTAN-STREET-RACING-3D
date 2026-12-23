@@ -452,7 +452,10 @@ public static class PakistanRegionalRouteBuilder
                 arm.transform.localScale = new Vector3(0.15f, 0.37f, 0.15f);
                 Collider armCollider = arm.GetComponent<Collider>();
                 if (armCollider != null) Object.DestroyImmediate(armCollider);
-                customer.AddComponent<RegionalDhabaCustomerAnimation>();
+                RegionalDhabaCustomerAnimation customerRoutine = customer.AddComponent<RegionalDhabaCustomerAnimation>();
+                Vector3 seatPosition = chair + Vector3.up * 0.95f - side * (seat * 0.08f);
+                Vector3 entryPosition = forecourt - side * 8.5f + roadAxis * ((table - 1) * 3.5f) + Vector3.up * 0.95f;
+                customerRoutine.Configure(entryPosition, seatPosition, 0.85f + table * 0.12f, 14f + table * 4f);
             }
         }
 
