@@ -746,3 +746,10 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 
 
 - Field toolkit repair is also available outside workshop trigger zones: the player must be on foot, within 5 metres of their own vehicle, and the vehicle must be stopped at 2 km/h or below. Workshop-only UI is not required for this limited repair.
+
+
+### Connected city road graph validation
+- Each generated city now runs a graph validation pass after the ambulance/tow road links and hospital access spurs are authored.
+- The validator checks missing endpoints, non-finite coordinates, zero-length links and connected-component coverage using a configurable endpoint tolerance.
+- A connected graph reports its node/link totals in the Unity Console; invalid or disconnected graphs emit an error tied to the generated network object.
+- This validation proves only the authored waypoint graph is connected. It does not prove that every link is physically aligned with a drivable road, that GIS settlement coverage is complete, or that road routing has passed Unity/device testing.
