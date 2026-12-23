@@ -58,22 +58,18 @@ class PedestrianGenerationTests(unittest.TestCase):
         self.assertIn("Object.DestroyImmediate(previous)", crosswalk)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
-
-    def test_every_generated_junction_has_two_pedestrian_crossing_routes():
+    def test_every_generated_junction_has_two_pedestrian_crossing_routes(self):
         builder = read("Assets/Editor/PakistanPedestrianBuilder.cs")
         world = read("Assets/Editor/PakistanCityWorldBuilder.cs")
         self.assertIn("BuildCrossingRoute(root", builder)
         self.assertIn("RoadOffsets.Length * RoadOffsets.Length * 2", builder)
         self.assertIn('"Vertical Crossing"', builder)
         self.assertIn('"Horizontal Crossing"', builder)
-        self.assertIn("CreatePedestrian(parent, label + " Walker"", builder)
+        self.assertIn('CreatePedestrian(parent, label + " Walker"', builder)
         self.assertIn("PakistanPedestrianBuilder.BuildCity(city)", world)
 
-
-    def test_crossing_walkers_use_two_endpoints_across_both_road_axes():
+    def test_crossing_walkers_use_two_endpoints_across_both_road_axes(self):
         builder = read("Assets/Editor/PakistanPedestrianBuilder.cs")
         self.assertIn("junctionX - crossingReach", builder)
         self.assertIn("junctionX + crossingReach", builder)
@@ -81,3 +77,7 @@ if __name__ == "__main__":
         self.assertIn("junctionZ + crossingReach", builder)
         self.assertIn("Transform[] route = { a, b };", builder)
         self.assertIn("index % 2 == 0 ? 1 : -1", builder)
+
+
+if __name__ == "__main__":
+    unittest.main()
