@@ -2337,3 +2337,19 @@ def test_generated_traffic_signal_stop_lines_have_physical_colliders_and_nonbloc
     assert "stopLine.AddComponent<TrafficSignalController>()" in builder
     assert "Object.DestroyImmediate(collider);" in builder
     assert "StaticEditorFlags.BatchingStatic" in builder
+
+
+def test_route_progress_projection_uses_previous_chainage_to_resolve_junction_ties():
+    tracker = read("Assets/Scripts/World/PakistanRouteProgressTracker.cs")
+    assert "float candidateKm = Mathf.Lerp(cumulativeRoadKm[i], cumulativeRoadKm[i + 1], t);" in tracker
+    assert "bool nearTie = Mathf.Abs(sqr - bestSqr) <= 0.25f;" in tracker
+    assert "bool moreContinuous = Mathf.Abs(candidateKm - routeProgressKm)" in tracker
+    assert "clearlyCloser || (nearTie && moreContinuous)" in tracker
+
+
+def test_route_progress_rejects_non_finite_waypoint_coordinates():
+    tracker = read("Assets/Scripts/World/PakistanRouteProgressTracker.cs")
+    assert "private static bool IsFinite(float value)" in tracker
+    assert "!IsFinite(waypoints[i].position.x)" in tracker
+    assert "!IsFinite(waypoints[i].position.y)" in tracker
+    assert "!IsFinite(waypoints[i].position.z)" in tracker
