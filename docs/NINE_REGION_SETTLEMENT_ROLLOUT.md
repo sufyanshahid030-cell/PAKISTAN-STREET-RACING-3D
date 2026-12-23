@@ -720,3 +720,10 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Every successful shop purchase records the shop name, item ID/name, amount, timestamp, and receipt number in a bounded 50-entry local PlayerPrefs ledger.
 - The on-foot shop panel shows the latest three receipts and total recorded spending. Failed purchases do not create receipts.
 - Inventory and stock remain local-device save data; this is not an online shared economy.
+
+
+## Shop consumables and player needs
+- Player hunger and thirst decrease slowly during play and persist locally.
+- Water bottles restore thirst by 45 points; snack packs restore hunger by 35 points.
+- Using a consumable removes exactly one owned item. The on-foot HUD displays need levels and enables use buttons only when the player owns the item and has room to benefit.
+- This is a lightweight gameplay needs system; no health penalty is currently applied at zero hunger/thirst.
