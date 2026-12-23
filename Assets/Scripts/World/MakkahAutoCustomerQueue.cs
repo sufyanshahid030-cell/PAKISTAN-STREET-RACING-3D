@@ -17,6 +17,9 @@ namespace PakistanStreetRacing
         private readonly float[] serviceRemaining = new float[3];
         private Vector2 serviceScroll;
         private int reputation;
+        private int shopRevenue;
+        private readonly TextMesh[] customerLabels = new TextMesh[3];
+        private const string SavePrefix = "PSR_MakkahAuto_Customer_";
         private static readonly string[] PackageNames =
         {
             "LED / HID Light Set", "Seat Covers + Floor Mats", "Android HD Panel",
@@ -26,6 +29,7 @@ namespace PakistanStreetRacing
         private void Start()
         {
             reputation = PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerReputation", 0);
+            shopRevenue = PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerRevenue", 0);
             if (queueRoot != null) return;
             GameObject root = new GameObject("Makkah Auto Customer Queue - Railway Road");
             queueRoot = root.transform;
@@ -38,6 +42,7 @@ namespace PakistanStreetRacing
                 CreateCustomer(i, x);
                 CreateCustomerCar(i, x, -3.4f);
                 CreateQueueMarker(i, x, -1.0f);
+                RestoreCustomer(i);
             }
         }
 
@@ -51,6 +56,7 @@ namespace PakistanStreetRacing
                 {
                     serviceRemaining[i] = 0f;
                     customerState[i] = 3;
+                    SaveCustomer(i);
                 }
             }
         }
@@ -73,20 +79,30 @@ namespace PakistanStreetRacing
             GUILayout.Label(Names[nearest].Replace("Customer - ", "") + " | " + StateLabel(customerState[nearest]));
             GUILayout.Label("Package: " + PackageNames[customerPackage[nearest]]);
             GUILayout.Label("Customer offer: Rs " + customerQuote[nearest]);
-            GUILayout.Label("Shop reputation: " + reputation + " stars");
+            GUILayout.Label("Shop reputation: " + reputation + " reviews");
+            GUILayout.Label("Customer service revenue: Rs " + shopRevenue);
             if (customerState[nearest] == 0)
             {
                 GUILayout.Label("Customer apni gaari ki decoration karwana chahta hai.");
-                if (GUILayout.Button("ORDER DISCUSS / QUOTE ACCEPT")) customerState[nearest] = 1;
+                if (GUILayout.Button("ORDER DISCUSS / QUOTE ACCEPT"))
+                {
+                    customerState[nearest] = 1;
+                    SaveCustomer(nearest);
+                }
             }
             else if (customerState[nearest] == 1)
             {
                 if (GUILayout.Button("NEGOTIATE RATE (-Rs 500)"))
+                {
                     customerQuote[nearest] = Mathf.Max(5000, customerQuote[nearest] - 500);
+                    SaveCustomer(nearest);
+                }
                 if (GUILayout.Button("ACCEPT ORDER & START FITTING"))
                 {
                     customerState[nearest] = 2;
                     serviceRemaining[nearest] = 18f + customerPackage[nearest] * 2f;
+                    ApplyCustomerDecoration(nearest);
+                    SaveCustomer(nearest);
                 }
             }
             else if (customerState[nearest] == 2)
@@ -101,7 +117,9 @@ namespace PakistanStreetRacing
                 {
                     customerState[nearest] = 4;
                     reputation = Mathf.Min(100, reputation + 1);
+                    shopRevenue = Mathf.Min(2000000000, shopRevenue + customerQuote[nearest]);
                     PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerReputation", reputation);
+                    PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerRevenue", shopRevenue);
                     PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerJobs", PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerJobs", 0) + 1);
                     PlayerPrefs.Save();
                 }
@@ -110,6 +128,71 @@ namespace PakistanStreetRacing
             GUILayout.Label("Completed customer jobs: " + PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerJobs", 0));
             GUILayout.EndScrollView();
             GUILayout.EndArea();
+        }
+
+        private void SaveCustomer(int index)
+        {
+            string key = SavePrefix + index + "_";
+            PlayerPrefs.SetInt(key + "State", customerState[index]);
+            PlayerPrefs.SetInt(key + "Package", customerPackage[index]);
+            PlayerPrefs.SetInt(key + "Quote", customerQuote[index]);
+            long finish = customerState[index] == 2 ? DateTime.UtcNow.AddSeconds(Mathf.Max(0f, serviceRemaining[index])).Ticks : 0L;
+            PlayerPrefs.SetString(key + "FinishUtc", finish.ToString());
+            if (customerLabels[index] != null)
+                customerLabels[index].text = Names[index].Replace("Customer - ", "") + "\n" + StateLabel(customerState[index]);
+            PlayerPrefs.Save();
+        }
+
+        private void RestoreCustomer(int index)
+        {
+            string key = SavePrefix + index + "_";
+            customerState[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "State", 0), 0, 4);
+            customerPackage[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "Package", customerPackage[index]), 0, PackageNames.Length - 1);
+            customerQuote[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "Quote", customerQuote[index]), 5000, 1000000);
+            if (customerState[index] == 2)
+            {
+                long ticks = 0L;
+                long.TryParse(PlayerPrefs.GetString(key + "FinishUtc", "0"), out ticks);
+                if (ticks > DateTime.MinValue.Ticks && ticks <= DateTime.MaxValue.Ticks)
+                {
+                    serviceRemaining[index] = Mathf.Max(0f, (float)(new DateTime(ticks, DateTimeKind.Utc) - DateTime.UtcNow).TotalSeconds);
+                    if (serviceRemaining[index] <= 0f) customerState[index] = 3;
+                }
+                else customerState[index] = 1;
+            }
+            if (customerState[index] >= 2) ApplyCustomerDecoration(index);
+            if (customerLabels[index] != null)
+                customerLabels[index].text = Names[index].Replace("Customer - ", "") + "\n" + StateLabel(customerState[index]);
+            SaveCustomer(index);
+        }
+
+        private void ApplyCustomerDecoration(int index)
+        {
+            if (queueRoot == null) return;
+            Transform car = queueRoot.Find(Cars[index]);
+            if (car == null) return;
+            string itemName = "Customer Decoration Package " + customerPackage[index];
+            if (car.Find(itemName) != null) return;
+            GameObject item = new GameObject(itemName);
+            item.transform.SetParent(car, false);
+            Color led = new Color(0.12f, 0.82f, 1f);
+            int package = customerPackage[index];
+            if (package == 0 || package == 5)
+            {
+                AddCarPart(item.transform, "Front LED", new Vector3(0f, 0.43f, 1.94f), new Vector3(1.2f, 0.07f, 0.06f), led);
+                AddCarPart(item.transform, "Rear LED", new Vector3(0f, 0.42f, -1.94f), new Vector3(1.2f, 0.07f, 0.06f), led);
+            }
+            if (package == 1 || package == 5)
+                AddCarPart(item.transform, "Seat Cover Accent", new Vector3(0f, 0.9f, 0f), new Vector3(1.1f, 0.08f, 0.7f), new Color(0.65f, 0.12f, 0.16f));
+            if (package == 2 || package == 5)
+                AddCarPart(item.transform, "HD Panel", new Vector3(0f, 0.92f, 0.2f), new Vector3(0.48f, 0.22f, 0.035f), led);
+            if (package == 3 || package == 5)
+            {
+                AddCarPart(item.transform, "Ambient Left", new Vector3(-0.78f, 0.48f, 0f), new Vector3(0.04f, 0.04f, 1.1f), led);
+                AddCarPart(item.transform, "Ambient Right", new Vector3(0.78f, 0.48f, 0f), new Vector3(0.04f, 0.04f, 1.1f), led);
+            }
+            if (package == 4 || package == 5)
+                AddCarPart(item.transform, "Sport Spoiler", new Vector3(0f, 0.95f, -1.55f), new Vector3(1.35f, 0.09f, 0.28f), new Color(0.08f, 0.09f, 0.1f));
         }
 
         private static string StateLabel(int state)
@@ -168,6 +251,7 @@ namespace PakistanStreetRacing
             text.characterSize = 0.065f;
             text.color = Color.white;
             text.fontStyle = FontStyle.Bold;
+            customerLabels[index] = text;
             label.AddComponent<MakkahAutoNpcNameplate>();
         }
 
