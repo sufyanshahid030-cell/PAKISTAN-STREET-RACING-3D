@@ -370,7 +370,7 @@ namespace PakistanStreetRacing
                     ApplyNegotiation("Makkah Auto counter");
                 if (GUILayout.Button("RATE ACCEPT KARO AUR FITTING START", GUILayout.Height(40f)))
                 {
-                    if (nearbyVehicleRoot == null) status = "Pehle apni car showroom ke andar laayein.";
+                    MakkahAutoCustomerQueue customerQueue = GetComponent<MakkahAutoCustomerQueue>();\n                    if (customerQueue != null && customerQueue.ActiveCustomerJobs > 0) status = "Customer workshop busy hai. Pehle unki fitting complete hone dein.";\n                    else if (nearbyVehicleRoot == null) status = "Pehle apni car showroom ke andar laayein.";
                     else if (!IsVehicleInFittingBay()) status = "Car ko fitting bay ke yellow floor marks ke andar park karein.";
                     else if (progression == null) status = "Player wallet nahi mila. Player ke qareeb dobara aayein.";
                     else
