@@ -2638,3 +2638,12 @@ def test_makkah_auto_flagship_workshop_has_tooling_and_customer_service_details(
     assert "HAMZA AUR AHMAR SE FITTING STATUS" in runtime
     assert "private void ApplyNegotiation(string negotiator)" in runtime
     assert "agreedTotal = Mathf.Max(chosen.parts, chosen.parts + chosen.labour - discount);" in runtime
+
+
+def test_makkah_auto_trigger_tracks_all_actor_colliders_before_closing_shop_ui():
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert "HashSet<int> nearbyActorColliderIds" in shop
+    assert "nearbyActorColliderIds.Add(other.GetInstanceID());" in shop
+    assert "nearbyActorColliderIds.Remove(other.GetInstanceID());" in shop
+    assert "if (nearbyActorColliderIds.Count == 0)" in shop
+    assert "progression = null;" in shop
