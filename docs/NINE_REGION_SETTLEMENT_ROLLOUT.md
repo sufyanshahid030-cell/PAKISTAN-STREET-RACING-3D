@@ -1019,3 +1019,8 @@ A trusted security guard NPC patrols a short route beside the gate house. The pe
 All four systems have source regression tests. Unity Play Mode still needs to validate elevator player carry and collider behavior, garage shutter clearance, pool trigger/session timing, guard patrol and mobile frame cost.
 
 Pool geometry was refined after source review: the basin bottom is lowered and the deck is now four perimeter strips, leaving the water surface visible rather than covering it with one solid deck slab.
+
+
+### Mansion room lighting and guarded visitor decisions
+
+Four warm point-light groups have been added for the lounge, kitchen, master suite and gaming/gym area. The home menu exposes a separate lifestyle panel to switch all room lights together; the selected state is stored locally. A simple visitor event is raised at the main gate on a 75-second gameplay interval while the home scene is active. The player can approve or deny the waiting visitor; approval opens the estate gate through the existing gate controller, while denial leaves it closed. Visitor decisions and basic home activity counts are saved locally. This is a lightweight gameplay placeholder: there are no named visitor NPCs, visitor vehicles, identity checks, pathfinding, or persistent online visitor schedules. Lighting intensity/performance and the menu layout need Unity Play Mode and Android checks.
