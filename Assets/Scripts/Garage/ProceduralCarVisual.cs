@@ -46,6 +46,9 @@ namespace PakistanStreetRacing
         private TextMesh dashboardGaugeReadout;
         private TextMesh dashboardTemperatureReadout;
         private TextMesh dashboardWarningReadout;
+        private Transform speedometerNeedle;
+        private Transform tachometerNeedle;
+        private Transform temperatureNeedle;
         private ArcadeVehicleController drivingVehicle;
         private VehicleTransmissionController dashboardTransmission;
 
@@ -140,6 +143,12 @@ namespace PakistanStreetRacing
                     : rpm01 > 0.92f ? new Color(1f, 0.72f, 0.12f)
                     : new Color(0.18f, 0.88f, 0.62f);
             }
+            if (speedometerNeedle != null)
+                speedometerNeedle.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Lerp(-130f, 130f, Mathf.Clamp01(speed / 240f)));
+            if (tachometerNeedle != null)
+                tachometerNeedle.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Lerp(-130f, 130f, rpm01));
+            if (temperatureNeedle != null)
+                temperatureNeedle.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Lerp(-130f, 130f, Mathf.InverseLerp(50f, 125f, temperature)));
             if (dashboardTemperatureReadout != null)
             {
                 dashboardTemperatureReadout.text = "ENGINE TEMP  " + Mathf.RoundToInt(temperature) + " C";
@@ -304,6 +313,12 @@ namespace PakistanStreetRacing
                 new Vector3(0f, 0.37f, cabinZ + 0.08f), new Vector3(width * 0.20f, 0.13f, 0.52f), Color.black, false, true));
             interiorTrimParts.Add(CreateInteriorPart("Instrument Cluster", PrimitiveType.Cube,
                 new Vector3(-width * 0.22f, 0.59f, dashZ + 0.055f), new Vector3(0.30f, 0.055f, 0.035f), new Color(0.015f, 0.025f, 0.035f), false, true));
+            float clusterX = -width * 0.22f;
+            float clusterY = 0.59f;
+            float clusterZ = dashZ + 0.085f;
+            speedometerNeedle = CreateInstrumentDial("Speedometer Dial", new Vector3(clusterX - 0.105f, clusterY, clusterZ), 0.105f, new Color(0.10f, 0.82f, 0.95f));
+            tachometerNeedle = CreateInstrumentDial("Tachometer Dial", new Vector3(clusterX + 0.035f, clusterY, clusterZ), 0.105f, new Color(0.18f, 0.92f, 0.62f));
+            temperatureNeedle = CreateInstrumentDial("Temperature Dial", new Vector3(clusterX + 0.145f, clusterY, clusterZ), 0.075f, new Color(1f, 0.55f, 0.12f));
             CreateInteriorPart("Steering Column", PrimitiveType.Cylinder,
                 new Vector3(-width * 0.23f, 0.55f, dashZ - 0.03f), new Vector3(0.055f, 0.12f, 0.055f), new Color(0.10f, 0.11f, 0.12f), false, true).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             steeringWheelVisual = CreateInteriorPart("Steering Wheel Rim", PrimitiveType.Cylinder,
@@ -361,6 +376,43 @@ namespace PakistanStreetRacing
                     new Color(0.08f, 0.42f, 0.95f), false, false));
             SetInteriorStyle(0);
             SetCabinLighting(new Color(0.08f, 0.42f, 0.95f));
+        }
+
+        private Transform CreateInstrumentDial(string label, Vector3 position, float radius, Color needleColor)
+        {
+            CreateInteriorPart(label + " Face", PrimitiveType.Cylinder, position,
+                new Vector3(radius * 2f, 0.012f, radius * 2f), new Color(0.012f, 0.022f, 0.032f), false, true)
+                .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            for (int tick = 0; tick < 9; tick++)
+            {
+                float angle = Mathf.Lerp(-130f, 130f, tick / 8f) * Mathf.Deg2Rad;
+                Vector3 tickPosition = position + new Vector3(Mathf.Sin(angle) * radius * 0.76f,
+                    Mathf.Cos(angle) * radius * 0.76f, 0.012f);
+                CreateInteriorPart(label + " Tick " + tick, PrimitiveType.Cube, tickPosition,
+                    new Vector3(0.008f, 0.018f, 0.008f), tick == 8 ? new Color(1f, 0.22f, 0.10f) : new Color(0.72f, 0.82f, 0.88f), false, true);
+            }
+            GameObject pivot = new GameObject(label + " Needle Pivot");
+            pivot.transform.SetParent(interiorRoot, false);
+            pivot.transform.localPosition = position + new Vector3(0f, 0f, 0.025f);
+            GameObject needle = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            needle.name = label + " Live Needle";
+            needle.transform.SetParent(pivot.transform, false);
+            needle.transform.localPosition = new Vector3(0f, radius * 0.30f, 0f);
+            needle.transform.localScale = new Vector3(0.012f, radius * 0.62f, 0.008f);
+            Renderer needleRenderer = needle.GetComponent<Renderer>();
+            if (needleRenderer != null) SetRendererColor(needleRenderer, needleColor);
+            Collider needleCollider = needle.GetComponent<Collider>();
+            if (needleCollider != null) DestroyObject(needleCollider);
+            GameObject hub = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            hub.name = label + " Needle Hub";
+            hub.transform.SetParent(interiorRoot, false);
+            hub.transform.localPosition = position + new Vector3(0f, 0f, 0.035f);
+            hub.transform.localScale = Vector3.one * 0.025f;
+            Renderer hubRenderer = hub.GetComponent<Renderer>();
+            if (hubRenderer != null) SetRendererColor(hubRenderer, new Color(0.82f, 0.86f, 0.90f));
+            Collider hubCollider = hub.GetComponent<Collider>();
+            if (hubCollider != null) DestroyObject(hubCollider);
+            return pivot.transform;
         }
 
         private Renderer CreateInteriorPart(string label, PrimitiveType type, Vector3 position, Vector3 scale,
