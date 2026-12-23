@@ -135,7 +135,7 @@ namespace PakistanStreetRacing
             int paid = Mathf.Min(businessCash, due);
             businessCash -= paid;
             payrollPayable = Mathf.Min(2000000000, payrollPayable + due - paid);
-            expenses = Mathf.Min(2000000000, expenses + paid);
+            expenses = Mathf.Min(2000000000, expenses + due);
             payrollDay = today;
             PlayerPrefs.SetString(PayrollDayKey, payrollDay);
             PlayerPrefs.SetInt(PayrollPayableKey, payrollPayable);
@@ -235,7 +235,7 @@ namespace PakistanStreetRacing
             int salaryPayment = Mathf.Min(businessCash, payrollPayable);
             businessCash -= salaryPayment;
             payrollPayable -= salaryPayment;
-            expenses = Mathf.Min(2000000000, expenses + salaryPayment);
+            // Payroll expense is recognized when accrued, not again when arrears are paid.
             dailyJobs++;
             dailyRevenue += saleAmount;
             SaveAll();
