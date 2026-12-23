@@ -200,3 +200,10 @@
 
 - Each generated recovery bay includes a procedural roadside-assistance truck with cab, windscreen, chassis, flatbed, wheel-lift beam, winch mast/arm, cable, hook, wheels and alternating amber warning beacons. Beacon updates use a shared `MaterialPropertyBlock`.
 - Paid recovery now triggers a local winch loading/unloading animation at the nearest safe authored bay: the disabled vehicle is frozen, moved smoothly to the truck deck anchor, then unloaded beside the truck; its prior Rigidbody kinematic state and vehicle-controller enabled state are restored. This is a recovery-bay loading sequence, not a tow truck driving across the road network. There is no physical cable joint or road-following tow-truck dispatch yet.
+
+
+### Tow recovery safety gate
+- A recovery request verifies that the selected safe bay contains an available winch and configured loading deck before deducting the recovery fee.
+- If the winch is missing or already busy, the request fails without charging the player.
+- Winch shutdown restores the vehicle Rigidbody kinematic state and vehicle-controller enabled state, preventing a frozen player car after scene unload or component shutdown.
+- Current limitation remains: recovery relocates the disabled vehicle to the nearest authored safe bay before the local winch animation. The tow truck does not yet drive to the breakdown over the road graph; this is not represented as a completed road-dispatch feature.
