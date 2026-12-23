@@ -180,7 +180,7 @@ namespace PakistanStreetRacing
             }
         }
 
-        private static void SetWarningLamp(Renderer lamp, bool active)
+        private void SetWarningLamp(Renderer lamp, bool active)
         {
             if (lamp == null) return;
             Color color = active ? new Color(1f, 0.12f, 0.035f) : new Color(0.045f, 0.055f, 0.065f);
