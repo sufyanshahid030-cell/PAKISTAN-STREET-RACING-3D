@@ -43,6 +43,7 @@ namespace PakistanStreetRacing
         private const string PendingAmountKey = "PSR_MakkahAuto_PendingAmount";
         private string status = "Owner se decoration package select karein.";
         private bool fitting;
+        private Vector2 uiScrollPosition;
 
         public string Status => status;
         public bool IsFitting => fitting;
@@ -115,6 +116,14 @@ namespace PakistanStreetRacing
                     progression = null;
                 }
             }
+        }
+
+        private bool IsVehicleInFittingBay()
+        {
+            if (nearbyVehicleRoot == null) return false;
+            Vector3 localPosition = transform.InverseTransformPoint(nearbyVehicleRoot.position);
+            return localPosition.x >= -0.5f && localPosition.x <= 12.5f &&
+                   localPosition.z >= 6f && localPosition.z <= 14f;
         }
 
         private void Update()
@@ -225,11 +234,12 @@ namespace PakistanStreetRacing
         {
             if (!playerNearby) return;
             float width = Mathf.Min(390f, Screen.width * 0.46f);
-            float height = 470f;
+            float height = Mathf.Min(470f, Screen.height * 0.82f);
             float x = Screen.width - width - 18f;
             float y = Screen.height * 0.24f;
             GUI.Box(new Rect(x, y, width, height), "MAKKAH AUTO - RAILWAY ROAD");
             GUILayout.BeginArea(new Rect(x + 12f, y + 28f, width - 24f, height - 40f));
+            uiScrollPosition = GUILayout.BeginScrollView(uiScrollPosition);
             if (fitting)
             {
                 GUILayout.Label("Hamza aur Ahmar fitting kar rahe hain...");
@@ -269,7 +279,8 @@ namespace PakistanStreetRacing
                     status = "Hamza wiring aur lights check karta hai; Ahmar interior trim, panel aur finishing handle karta hai.";
                 if (GUILayout.Button("RATE ACCEPT KARO AUR FITTING START", GUILayout.Height(40f)))
                 {
-                    if (nearbyVehicleRoot == null) status = "Pehle apni car showroom fitting bay ke qareeb le kar aayein.";
+                    if (nearbyVehicleRoot == null) status = "Pehle apni car showroom ke andar laayein.";
+                    else if (!IsVehicleInFittingBay()) status = "Car ko fitting bay ke yellow floor marks ke andar park karein.";
                     else if (progression == null) status = "Player wallet nahi mila. Player ke qareeb dobara aayein.";
                     else if (!progression.TrySpendCash(agreedTotal)) status = "Cash transaction fail. Balance check karein.";
                     else
@@ -293,6 +304,7 @@ namespace PakistanStreetRacing
             if (lastReceipt != null && lastReceipt.shopName == "Makkah Auto - Railway Road")
                 GUILayout.Label("LAST BILL #" + lastReceipt.receiptNumber + " | " + lastReceipt.itemName + " | Rs " + lastReceipt.amount);
             GUILayout.Label("Makkah Auto bills saved: " + ShopPurchaseLedger.CountForShop("Makkah Auto - Railway Road"));
+            GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
     }
