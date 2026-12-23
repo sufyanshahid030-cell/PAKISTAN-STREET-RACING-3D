@@ -55,7 +55,7 @@ public static class PakistanRegionalRouteBuilder
             float distance = Mathf.Lerp(start, end, i / (float)(route.stops.Length - 1));
             Vector3 centre = axis * distance;
             if (i < route.stops.Length - 1)
-                BuildRoadsideSettlement(stop, centre, side, label, i);
+                BuildRoadsideSettlement(stop, centre, side, axis, label, i);
             if (i < route.stops.Length - 1 && (i % 2 == 0 || stop.kind == PakistanSettlementKind.Town))
                 BuildRoadsideServiceStop(stop, centre, side, axis, label, i);
             BuildDestinationSign(stop, centre - axis * 5f, side, axis, label, i);
@@ -162,7 +162,7 @@ public static class PakistanRegionalRouteBuilder
         text.color = new Color(0.96f, 0.92f, 0.77f);
     }
 
-    private static void BuildRoadsideSettlement(PakistanRouteStop stop, Vector3 centre, Vector3 side, string route, int index)
+    private static void BuildRoadsideSettlement(PakistanRouteStop stop, Vector3 centre, Vector3 side, Vector3 axis, string route, int index)
     {
         Vector3 plot = centre + side * 17f;
         if (stop.kind == PakistanSettlementKind.VillageBelt)
