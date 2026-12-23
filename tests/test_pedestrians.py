@@ -154,5 +154,11 @@ class PedestrianGenerationTests(unittest.TestCase):
         self.assertIn("Random.Range(0f, groundAlignInterval)", configure)
         self.assertIn("vehicleApproachingCached = false", configure)
 
+    def test_saturated_pedestrian_vehicle_overlap_buffer_fails_safe(self):
+        walker = read("Assets/Scripts/World/PedestrianWalker.cs")
+        approach = walker[walker.index("private bool IsVehicleApproaching"):walker.index("private void AlignToGround")]
+        self.assertIn("if (count >= nearbyVehicles.Length) return true", approach)
+        self.assertIn("Physics.OverlapSphereNonAlloc", approach)
+
 if __name__ == "__main__":
     unittest.main()
