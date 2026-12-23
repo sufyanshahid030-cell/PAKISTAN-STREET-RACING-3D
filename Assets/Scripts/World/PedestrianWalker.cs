@@ -16,6 +16,7 @@ namespace PakistanStreetRacing
         private float animationPhase;
         [SerializeField, Min(0f)] private float vehicleClearHoldSeconds = 0.65f;
         private float vehicleClearTimer;
+        private TrafficSignalController crossingSignal;
         [SerializeField, Min(0.1f)] private float obstacleDetectionDistance = 2.4f;
         
         [SerializeField, Min(0f)] private float groundCheckDistance = 1.8f;
@@ -37,6 +38,8 @@ namespace PakistanStreetRacing
             obstacleDetectionDistance = SafeRange(obstacleDetectionDistance, 2.4f, 0.1f, 15f);
             groundCheckDistance = SafeRange(groundCheckDistance, 1.8f, 0.2f, 5f);
         }
+
+        public void SetCrossingSignal(TrafficSignalController signal) { crossingSignal = signal; }
 
         public void Configure(Transform[] waypoints, float speed, float startAlongRoute, int travelDirection,
             Transform armLeft, Transform armRight, Transform legLeft, Transform legRight)
@@ -70,6 +73,12 @@ namespace PakistanStreetRacing
             }
 
             Vector3 directionVector = delta.normalized;
+            if (crossingSignal != null && crossingSignal.State != TrafficSignalState.Red)
+            {
+                vehicleClearTimer = 0f;
+                AnimateWalkCycle(false);
+                return;
+            }
             if (IsVehicleApproaching()) vehicleClearTimer = vehicleClearHoldSeconds;
             else vehicleClearTimer = Mathf.Max(0f, vehicleClearTimer - Time.deltaTime);
             if (vehicleClearTimer > 0f)
