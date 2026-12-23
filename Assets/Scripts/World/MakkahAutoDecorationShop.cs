@@ -250,10 +250,20 @@ namespace PakistanStreetRacing
                 agreedTotal = Mathf.Max(chosen.parts, chosen.parts + chosen.labour - discount);
                 GUILayout.Label("Initial quote: Rs " + (chosen.parts + chosen.labour));
                 GUILayout.Label("Negotiated quote: Rs " + agreedTotal);
-                if (GUILayout.Button("RATE FIX KARO - MAZID BAAT ( " + (3 - negotiationStep) + " )", GUILayout.Height(34f)))
+                if (GUILayout.Button("OWNER (DARI WALE UNCLE) SE RATE KARO", GUILayout.Height(32f)))
                 {
                     if (negotiationStep < 3) negotiationStep++;
-                    status = "Naya rate Rs " + agreedTotal + " par offer hua.";
+                    status = "Owner ne parts aur labour dekh kar Rs " + agreedTotal + " ka naya rate diya.";
+                }
+                if (GUILayout.Button("OWNER KE BETE SE RATE KARO", GUILayout.Height(32f)))
+                {
+                    if (negotiationStep < 3) negotiationStep++;
+                    status = "Owner ke bete ne discount check karke Rs " + agreedTotal + " offer kiya.";
+                }
+                if (GUILayout.Button("MAZID NEGOTIATION", GUILayout.Height(30f)))
+                {
+                    if (negotiationStep < 3) negotiationStep++;
+                    status = "Makkah Auto ka final negotiated rate Rs " + agreedTotal + " hai.";
                 }
                 if (GUILayout.Button("RATE ACCEPT KARO AUR FITTING START", GUILayout.Height(40f)))
                 {
