@@ -41,10 +41,18 @@ namespace PakistanStreetRacing
                 float t = Mathf.Clamp01(Vector3.Dot(point - a, segment) / lengthSqr);
                 Vector3 nearest = a + segment * t;
                 float sqr = (point - nearest).sqrMagnitude;
-                if (sqr < bestSqr)
+                float candidateKm = Mathf.Lerp(cumulativeRoadKm[i], cumulativeRoadKm[i + 1], t);
+                // At crossings or parallel carriageways, several segments can be equally
+                // close. Prefer the candidate continuous with the previous route chainage.
+                // This prevents kilometre boards jumping to a distant branch at a junction.
+                bool clearlyCloser = sqr < bestSqr - 0.25f;
+                bool nearTie = Mathf.Abs(sqr - bestSqr) <= 0.25f;
+                bool moreContinuous = Mathf.Abs(candidateKm - routeProgressKm) <
+                    Mathf.Abs(bestKm - routeProgressKm);
+                if (clearlyCloser || (nearTie && moreContinuous))
                 {
                     bestSqr = sqr;
-                    bestKm = Mathf.Lerp(cumulativeRoadKm[i], cumulativeRoadKm[i + 1], t);
+                    bestKm = candidateKm;
                 }
             }
 
@@ -54,14 +62,20 @@ namespace PakistanStreetRacing
             offRouteDistanceMeters = Mathf.Sqrt(bestSqr);
         }
 
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
         public static bool IsProfileValid(Transform[] waypoints, float[] chainageKm)
         {
             if (waypoints == null || chainageKm == null || waypoints.Length < 2 ||
                 waypoints.Length != chainageKm.Length) return false;
             for (int i = 0; i < waypoints.Length; i++)
             {
-                if (waypoints[i] == null || float.IsNaN(chainageKm[i]) ||
-                    float.IsInfinity(chainageKm[i]) || chainageKm[i] < 0f ||
+                if (waypoints[i] == null || !IsFinite(waypoints[i].position.x) ||
+                    !IsFinite(waypoints[i].position.y) || !IsFinite(waypoints[i].position.z) ||
+                    float.IsNaN(chainageKm[i]) || float.IsInfinity(chainageKm[i]) || chainageKm[i] < 0f ||
                     (i == 0 && chainageKm[i] != 0f) ||
                     (i > 0 && chainageKm[i] <= chainageKm[i - 1])) return false;
             }
