@@ -1,0 +1,67 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def source(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def test_makkah_auto_customer_jobs_reserve_two_distinct_bays():
+    queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+    builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+    assert "FittingBayX = { 2.5f, 9.5f }" in queue
+    assert "FindFreeFittingBay" in queue
+    assert "fittingBayIndex[nearest] = freeBay" in queue
+    assert "FITTING BAY 1" in builder
+    assert "FITTING BAY 2" in builder
+
+
+def test_makkah_auto_limits_orders_to_available_fitters_and_shared_bays():
+    queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+    shop = source("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert "public int ActiveCustomerJobs" in queue
+    assert "business.ActiveFitterCount" in queue
+    assert "playerShop.IsFitting" in queue
+    assert "customerQueue.ActiveCustomerJobs > 0" in shop
+
+
+def test_off_shift_staff_are_not_assigned_customer_conversations_or_fitting():
+    queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+    fitter = source("Assets/Scripts/World/MakkahAutoFitterAnimation.cs")
+    identity = source("Assets/Scripts/World/MakkahAutoNpcIdentity.cs")
+    assert "!identity.isOnDuty" in queue
+    assert "public bool IsOnDuty" in fitter
+    assert "working = value && IsOnDuty" in fitter
+    assert "public bool isOnDuty = true" in identity
+
+
+def test_player_decoration_orders_reserve_stock_refund_failed_payment_and_post_sale():
+    shop = source("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+    assert "business.TryReservePackage(selectedJob)" in shop
+    assert "business.TryReleasePackageReservation(selectedJob)" in shop
+    assert "business.RecordCustomerSale(selectedJob, agreedTotal" in shop
+    assert "GetPackageStock(i)" in shop
+    assert "TryReleasePackageReservation(int packageIndex)" in manager
+
+
+def test_player_decoration_completion_waits_until_business_manager_initializes():
+    shop = source("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert "if (!fitting) completeOnStart = true" in shop
+    assert "if (completeOnStart) CompleteFitting()" in shop
+    assert "PendingBusinessSaleKey" in shop
+
+
+def test_customer_vehicle_and_assigned_bay_are_restored_after_reload():
+    queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+    assert 'PlayerPrefs.GetInt(key + "Bay", 0)' in queue
+    assert "customerState[index] == 2 || customerState[index] == 3" in queue
+    assert "FittingBayX[Mathf.Clamp(fittingBayIndex[index], 0, 1)]" in queue
+
+
+def test_makkah_auto_builds_physical_bay_lines_and_numbered_labels():
+    builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+    assert "Bay 1 left safety line" in builder
+    assert "Bay 2 right safety line" in builder
+    assert "AddBayNumber" in builder
