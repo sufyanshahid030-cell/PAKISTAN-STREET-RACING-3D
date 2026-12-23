@@ -3052,3 +3052,17 @@ def test_player_home_appliances_and_bathroom_water_controls_are_interactive_and_
     assert "if (activityVisual != null) activityVisual.Play();" in furniture
     assert "lifestyle.UseActivity(activityName);" in furniture
     assert "            {\n                lifestyle.UseActivity(activityName);" in furniture
+
+
+def test_player_home_pool_has_actual_swim_and_dive_movement():
+    pool = read("Assets/Scripts/World/PakistanPlayerHomePool.cs")
+    player = read("Assets/Scripts/World/PlayerOnFootController.cs")
+    assert "Dictionary<int,PlayerOnFootController> swimmers" in pool
+    assert "swimmer.SetSwimming(true,WaterSurfaceY)" in pool
+    assert "swimmer.SetSwimming(false,WaterSurfaceY)" in pool
+    assert "public void SetSwimming(bool active, float surfaceY)" in player
+    assert "public void SetDive(bool active)" in player
+    assert "controller.Move((swimVelocity + verticalCorrection) * Time.deltaTime);" in player
+    assert "diving ? -0.42f : 0.08f" in player
+    assert 'diving ? "UNDERWATER - DIVE MODE" : "SWIMMING - SURFACE MODE"' in player
+    assert 'diving ? "SURFACE" : "DIVE"' in player
