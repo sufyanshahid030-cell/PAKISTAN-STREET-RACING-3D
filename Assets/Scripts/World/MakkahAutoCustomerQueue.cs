@@ -325,8 +325,7 @@ namespace PakistanStreetRacing
                 }
             }
             if (customerLabels[index] != null)
-                customerLabels[index].text = Names[index].Replace("Customer - ", "") + "
-" + StateLabel(customerState[index]);
+                customerLabels[index].text = Names[index].Replace("Customer - ", "") + "\n" + StateLabel(customerState[index]);
             SaveCustomer(index);
         }
 
