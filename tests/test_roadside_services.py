@@ -1888,3 +1888,32 @@ def test_workshop_receipts_capture_vehicle_workshop_service_name_and_paid_amount
     assert "int amount = target.RepairQuote() + target.TyreQuote()" in workshop
     assert "VehicleEngineController.BatteryReplacementPrice" in workshop
     assert "VehicleLightingFaultProfile.RepairPrice" in workshop
+
+
+
+def test_onfoot_parked_vehicle_supports_oil_and_cooling_services():
+    foot = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
+    assert "TryChangeOilVehicle(parkedVehicleCondition, wallet)" in foot
+    assert "TryServiceCoolingSystemVehicle(parkedVehicleCondition, wallet)" in foot
+    assert "parkedVehicleCondition.NeedsOilService" in foot
+    assert "parkedVehicleCondition.NeedsCoolingService" in foot
+    assert "public bool TryChangeOilVehicle(VehicleConditionController target" in workshop
+    assert "public bool TryServiceCoolingSystemVehicle(VehicleConditionController target" in workshop
+
+
+def test_onfoot_full_service_quote_and_eligibility_include_all_maintenance():
+    foot = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert "parkedVehicleCondition.OilChangeQuote() + parkedVehicleCondition.CoolingSystemQuote()" in foot
+    assert "parkedVehicleCondition.NeedsOilService || parkedVehicleCondition.NeedsCoolingService" in foot
+    assert "TryFullServiceVehicle(parkedVehicleCondition, wallet)" in foot
+
+
+def test_service_history_shows_three_latest_receipts_and_workshop_names_in_both_huds():
+    for path in ["Assets/Scripts/UI/RoadsideInteractionHUD.cs",
+                 "Assets/Scripts/World/PlayerOnFootServiceHUD.cs"]:
+        hud = read(path)
+        assert "Mathf.Min(3, VehicleServiceLedger.Count)" in hud
+        assert "VehicleServiceLedger.Recent(serviceIndex)" in hud
+        assert "serviceReceipt.workshopName" in hud
+        assert "serviceReceipt.serviceType" in hud
