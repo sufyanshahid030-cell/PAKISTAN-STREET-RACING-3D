@@ -836,3 +836,6 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - City scene generation now builds the traffic signal network before pedestrian crossing walkers, so the walkers can resolve their matching signal at authoring time.
 - The existing approaching-vehicle proximity hold remains active as a second safety check while crossing.
 - This is a basic phase interlock, not a dedicated pedestrian signal head or full four-phase traffic controller. The crossing waits on the road-axis red phase; no independent pedestrian clearance interval, countdown, accessibility beeper or turn-conflict model is implemented yet. Unity timing/scene behaviour remains unverified.
+
+- Crossing walkers now fail closed: if the matching signal controller cannot be resolved, they remain stopped rather than entering an uncontrolled crossing. Ordinary sidewalk walkers are not signal-gated.
+- Emergency-priority activation blocks pedestrian entry for the entire junction group, even if the particular vehicle approach signal used by the walker would otherwise report red.
