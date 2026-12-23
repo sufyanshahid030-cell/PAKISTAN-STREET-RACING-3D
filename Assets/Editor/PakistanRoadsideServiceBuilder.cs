@@ -80,7 +80,13 @@ public static class PakistanRoadsideServiceBuilder
         CreateTowPart(truck.transform, "Tow Truck Winch Mast", new Vector3(0f, 2.35f, 3.85f), new Vector3(0.25f, 1.8f, 0.25f), new Color(0.12f, 0.14f, 0.16f));
         CreateTowPart(truck.transform, "Tow Truck Winch Arm", new Vector3(0f, 3.15f, 4.15f), new Vector3(0.22f, 0.22f, 1.3f), new Color(0.12f, 0.14f, 0.16f));
         CreateTowPart(truck.transform, "Tow Truck Cable", new Vector3(0f, 2.0f, 4.85f), new Vector3(0.045f, 1.9f, 0.045f), new Color(0.04f, 0.04f, 0.04f));
-        CreateTowPart(truck.transform, "Tow Truck Hook", new Vector3(0f, 1.0f, 4.85f), new Vector3(0.28f, 0.12f, 0.35f), new Color(0.65f, 0.66f, 0.67f));
+        Transform hook = CreateTowPart(truck.transform, "Tow Truck Hook", new Vector3(0f, 1.0f, 4.85f), new Vector3(0.28f, 0.12f, 0.35f), new Color(0.65f, 0.66f, 0.67f));
+        GameObject deck = new GameObject("Tow Truck Vehicle Loading Anchor");
+        deck.transform.SetParent(truck.transform, false);
+        deck.transform.localPosition = new Vector3(0f, 1.95f, 2.05f);
+        deck.transform.localRotation = Quaternion.identity;
+        TowTruckWinchController winch = truck.AddComponent<TowTruckWinchController>();
+        winch.Configure(hook, deck.transform);
 
         for (int side = -1; side <= 1; side += 2)
         {
@@ -114,7 +120,7 @@ public static class PakistanRoadsideServiceBuilder
         CreateLabel("Tow Truck Identification", truck.transform.position + Vector3.up * 3.8f, "ROAD ASSISTANCE");
     }
 
-    private static void CreateTowPart(Transform parent, string name, Vector3 localPosition, Vector3 localScale, Color color)
+    private static Transform CreateTowPart(Transform parent, string name, Vector3 localPosition, Vector3 localScale, Color color)
     {
         GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
         part.name = name;
@@ -124,6 +130,7 @@ public static class PakistanRoadsideServiceBuilder
         SetColor(part, color);
         Collider collider = part.GetComponent<Collider>();
         if (collider != null) Object.DestroyImmediate(collider);
+        return part.transform;
     }
 
     private static void BuildShops(PakistanCityDefinition city)
