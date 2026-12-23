@@ -12,7 +12,12 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0.2f)] private float loadDuration = 2.4f;
         [SerializeField, Min(0.2f)] private float unloadDuration = 1.2f;
         private bool busy;
+        private Rigidbody activeBody;
+        private ArcadeVehicleController activeController;
+        private bool previousKinematic;
+        private bool previousControllerEnabled;
         public bool IsBusy => busy;
+        public bool CanAcceptVehicle => !busy && deckAnchor != null;
 
         public void Configure(Transform hook, Transform deck)
         {
@@ -22,7 +27,7 @@ namespace PakistanStreetRacing
 
         public bool BeginLoadingSequence(Transform disabledVehicle)
         {
-            if (busy || disabledVehicle == null || deckAnchor == null) return false;
+            if (!CanAcceptVehicle || disabledVehicle == null) return false;
             StartCoroutine(LoadAndUnload(disabledVehicle));
             return true;
         }
@@ -30,20 +35,20 @@ namespace PakistanStreetRacing
         private IEnumerator LoadAndUnload(Transform target)
         {
             busy = true;
-            Rigidbody targetBody = target.GetComponent<Rigidbody>();
-            ArcadeVehicleController controller = target.GetComponent<ArcadeVehicleController>();
-            bool wasKinematic = targetBody != null && targetBody.isKinematic;
-            bool wasControllerEnabled = controller != null && controller.enabled;
-            if (controller != null)
+            activeBody = target.GetComponent<Rigidbody>();
+            activeController = target.GetComponent<ArcadeVehicleController>();
+            previousKinematic = activeBody != null && activeBody.isKinematic;
+            previousControllerEnabled = activeController != null && activeController.enabled;
+            if (activeController != null)
             {
-                controller.ClearInputs();
-                controller.enabled = false;
+                activeController.ClearInputs();
+                activeController.enabled = false;
             }
-            if (targetBody != null)
+            if (activeBody != null)
             {
-                targetBody.velocity = Vector3.zero;
-                targetBody.angularVelocity = Vector3.zero;
-                targetBody.isKinematic = true;
+                activeBody.velocity = Vector3.zero;
+                activeBody.angularVelocity = Vector3.zero;
+                activeBody.isKinematic = true;
             }
 
             Vector3 groundPosition = target.position;
@@ -61,17 +66,29 @@ namespace PakistanStreetRacing
             Vector3 unloadPosition = transform.TransformPoint(new Vector3(3.4f, 0.75f, 1.2f));
             Quaternion unloadRotation = transform.rotation;
             yield return MoveVehicle(target, deckPosition, unloadPosition, deckRotation, unloadRotation, unloadDuration);
-            if (targetBody != null)
-            {
-                targetBody.position = unloadPosition;
-                targetBody.rotation = unloadRotation;
-                targetBody.velocity = Vector3.zero;
-                targetBody.angularVelocity = Vector3.zero;
-                targetBody.isKinematic = wasKinematic;
-            }
-            if (controller != null) controller.enabled = wasControllerEnabled;
+            if (target != null) target.SetPositionAndRotation(unloadPosition, unloadRotation);
+            RestoreVehicleState();
             if (winchHook != null) winchHook.position = hookStart;
+        }
+
+        private void RestoreVehicleState()
+        {
+            if (activeBody != null)
+            {
+                activeBody.velocity = Vector3.zero;
+                activeBody.angularVelocity = Vector3.zero;
+                activeBody.isKinematic = previousKinematic;
+            }
+            if (activeController != null) activeController.enabled = previousControllerEnabled;
+            activeBody = null;
+            activeController = null;
             busy = false;
+        }
+
+        private void OnDisable()
+        {
+            // Scene unload or component shutdown must never leave the player's car frozen.
+            RestoreVehicleState();
         }
 
         private IEnumerator AnimateHook(Vector3 from, Vector3 to, float duration)
