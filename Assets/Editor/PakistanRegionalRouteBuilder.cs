@@ -137,18 +137,22 @@ public static class PakistanRegionalRouteBuilder
             new Vector3(roadWidth * 0.35f, 0.35f, 1.8f), new Color(0.72f, 0.68f, 0.54f), false);
     }
 
-    private static void BuildVillageEntryGateway(string villageName, Vector3 centre, Vector3 side, string route, int index)
+    private static void BuildVillageEntryGateway(string villageName, Vector3 centre, Vector3 side, Vector3 roadAxis, string route, int index)
     {
         Vector3 gate = centre + side * 25f;
-        CreateCube(route + " " + villageName + " Entry Gate Left", gate + new Vector3(-4.8f, 2.2f, 0f),
+        Quaternion facing = Quaternion.LookRotation(-roadAxis, Vector3.up);
+        GameObject left = CreateCube(route + " " + villageName + " Entry Gate Left", gate - side * 4.8f + Vector3.up * 2.2f,
             new Vector3(0.55f, 4.4f, 0.55f), new Color(0.72f, 0.68f, 0.56f), true);
-        CreateCube(route + " " + villageName + " Entry Gate Right", gate + new Vector3(4.8f, 2.2f, 0f),
+        GameObject right = CreateCube(route + " " + villageName + " Entry Gate Right", gate + side * 4.8f + Vector3.up * 2.2f,
             new Vector3(0.55f, 4.4f, 0.55f), new Color(0.72f, 0.68f, 0.56f), true);
-        CreateCube(route + " " + villageName + " Entry Gate Header", gate + Vector3.up * 4.35f,
+        GameObject header = CreateCube(route + " " + villageName + " Entry Gate Header", gate + Vector3.up * 4.35f,
             new Vector3(10.2f, 0.65f, 0.7f), new Color(0.08f, 0.22f, 0.16f), false);
+        left.transform.rotation = facing;
+        right.transform.rotation = facing;
+        header.transform.rotation = facing;
         GameObject textObject = new GameObject(route + " " + villageName + " Village Entry Sign");
-        textObject.transform.position = gate + Vector3.up * 4.4f - Vector3.forward * 0.38f;
-        textObject.transform.rotation = Quaternion.identity;
+        textObject.transform.position = gate + Vector3.up * 4.4f + roadAxis * 0.38f;
+        textObject.transform.rotation = facing;
         TextMesh text = textObject.AddComponent<TextMesh>();
         text.text = villageName;
         text.fontSize = 48;
@@ -162,7 +166,7 @@ public static class PakistanRegionalRouteBuilder
     {
         Vector3 plot = centre + side * 17f;
         if (stop.kind == PakistanSettlementKind.VillageBelt)
-            BuildVillageEntryGateway(stop.name, centre, side, route, index);
+            BuildVillageEntryGateway(stop.name, centre, side, axis, route, index);
         int count = stop.kind == PakistanSettlementKind.VillageBelt ? 3 : 5;
         for (int i = 0; i < count; i++)
         {
@@ -218,6 +222,36 @@ public static class PakistanRegionalRouteBuilder
                 new Vector3(0.16f, 2.6f, 0.16f), new Color(0.24f, 0.26f, 0.27f), false);
         CreateCube(prefix + "Bus Shelter Bench", bus + new Vector3(0f, 0.62f, 1.65f),
             new Vector3(4.8f, 0.16f, 0.55f), new Color(0.35f, 0.25f, 0.16f), false);
+
+        // Functional refuelling trigger with visual pump hardware.
+        GameObject fuelRoot = new GameObject(prefix + "Functional Petrol Station");
+        fuelRoot.transform.position = forecourt - side * 7f;
+        PetrolStation station = fuelRoot.AddComponent<PetrolStation>();
+        station.Configure(stop.name + " Highway Fuel", 280);
+        BoxCollider fuelZone = fuelRoot.AddComponent<BoxCollider>();
+        fuelZone.isTrigger = true;
+        fuelZone.size = new Vector3(15f, 3f, 13f);
+        CreateCube(prefix + "Fuel Canopy", fuelRoot.transform.position + Vector3.up * 4.1f,
+            new Vector3(15f, 0.35f, 13f), new Color(0.78f, 0.78f, 0.72f), false);
+        for (int pump = -1; pump <= 1; pump++)
+        {
+            Vector3 pumpPosition = fuelRoot.transform.position + new Vector3(pump * 4.4f, 0.85f, 0f);
+            CreateCube(prefix + "Fuel Dispenser " + pump, pumpPosition,
+                new Vector3(1.15f, 1.7f, 0.9f), new Color(0.82f, 0.83f, 0.78f), false);
+            CreateCube(prefix + "Fuel Dispenser Screen " + pump, pumpPosition + Vector3.up * 0.35f + Vector3.forward * 0.47f,
+                new Vector3(0.68f, 0.34f, 0.035f), new Color(0.06f, 0.12f, 0.15f), false);
+            CreateCube(prefix + "Fuel Hose " + pump, pumpPosition + Vector3.right * 0.72f + Vector3.up * 0.05f,
+                new Vector3(0.08f, 1.15f, 0.08f), new Color(0.08f, 0.08f, 0.08f), false);
+        }
+
+        // Runtime food counter: trigger is separate from the solid building shell.
+        RoadsideDhaba dhabaService = dhaba.AddComponent<RoadsideDhaba>();
+        GameObject dhabaZone = new GameObject(prefix + "Dhaba Customer Trigger");
+        dhabaZone.transform.position = dhaba.transform.position + roadAxis * 5.2f + Vector3.up * 1.1f;
+        dhabaZone.transform.SetParent(dhaba.transform, true);
+        BoxCollider dhabaTrigger = dhabaZone.AddComponent<BoxCollider>();
+        dhabaTrigger.isTrigger = true;
+        dhabaTrigger.size = new Vector3(12f, 3f, 5f);
 
         GameObject sign = new GameObject(prefix + "Sign");
         sign.transform.position = bus + Vector3.up * 4.2f - roadAxis * 2.8f;
