@@ -108,6 +108,7 @@ public static class PakistanCityWorldBuilder
         }
         PakistanCityVisualDetailBuilder.BuildCity(city);
         PakistanRegionalRouteBuilder.BuildSahiwal(city);
+        PakistanRegionalHighwayTrafficBuilder.BuildSahiwal(city);
         PakistanRoadsideServiceBuilder.BuildCity(city);
         PakistanAmbulanceRoadNetworkBuilder.BuildCity(city);
         PakistanCityTrafficSignalBuilder.BuildCity(city);
