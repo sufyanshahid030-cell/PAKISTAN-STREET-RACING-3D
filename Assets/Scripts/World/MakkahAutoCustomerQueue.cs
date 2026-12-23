@@ -321,7 +321,10 @@ namespace PakistanStreetRacing
                 case 1: return "NEGOTIATING";
                 case 2: return "FITTING";
                 case 3: return "READY FOR DELIVERY";
-                default: return "DELIVERED";
+                case 4: return "DELIVERED";
+                case 5: return "DRIVING INTO WORKSHOP";
+                case 6: return "EXITING TO RAILWAY ROAD";
+                default: return "UNKNOWN";
             }
         }
 
