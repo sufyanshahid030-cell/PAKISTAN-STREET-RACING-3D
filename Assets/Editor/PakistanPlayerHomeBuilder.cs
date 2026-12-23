@@ -313,6 +313,17 @@ public static class PakistanPlayerHomeBuilder
         BuildPart(root,"Kitchen Counter Rear",plot+new Vector3(15f,1.2f,18f),new Vector3(8f,1.5f,2f),new Color(0.35f,0.37f,0.39f));
         BuildPart(root,"Kitchen Island",plot+new Vector3(14f,1.2f,10f),new Vector3(6f,1.5f,3f),new Color(0.72f,0.70f,0.65f));
         BuildPart(root,"Kitchen Fridge",plot+new Vector3(18f,2.3f,17f),new Vector3(2f,4f,2f),new Color(0.72f,0.75f,0.77f));
+        BuildPart(root,"Kitchen Cooker",plot+new Vector3(10f,1.8f,17f),new Vector3(2.2f,0.9f,1.8f),new Color(0.18f,0.20f,0.22f));
+        BuildPart(root,"Kitchen Microwave",plot+new Vector3(14f,2.8f,17f),new Vector3(1.8f,1.1f,1.2f),new Color(0.22f,0.25f,0.28f));
+        BuildPart(root,"Kitchen Sink",plot+new Vector3(15f,2.15f,18f),new Vector3(1.3f,0.18f,0.9f),new Color(0.55f,0.63f,0.66f));
+        BuildPart(root,"Bathroom Sink Tap",plot+new Vector3(-5f,16.5f,18.2f),new Vector3(0.18f,0.55f,0.18f),new Color(0.68f,0.72f,0.75f));
+        BuildPart(root,"Bathroom Shower Head",plot+new Vector3(2f,18.1f,19f),new Vector3(0.65f,0.18f,0.65f),new Color(0.68f,0.72f,0.75f));
+        CreateHomeControlZone(root,plot,"Fridge",plot+new Vector3(18f,1.4f,14f),"PSR_Home_Fridge");
+        CreateHomeControlZone(root,plot,"Cooker",plot+new Vector3(10f,1.3f,14f),"PSR_Home_Cooker");
+        CreateHomeControlZone(root,plot,"Microwave",plot+new Vector3(14f,1.4f,14f),"PSR_Home_Microwave");
+        CreateHomeControlZone(root,plot,"Kitchen Sink",plot+new Vector3(15f,1.3f,14f),"PSR_Home_KitchenSink",true);
+        CreateHomeControlZone(root,plot,"Bathroom Sink",plot+new Vector3(-5f,15.5f,15f),"PSR_Home_BathroomSink",true);
+        CreateHomeControlZone(root,plot,"Shower",plot+new Vector3(2f,15.5f,15f),"PSR_Home_Shower",true);
         // Open staircase connects both floors; the upper slab and ground ceiling leave matching stairwell clearance.
         BuildStaircase(root, plot);
         // Upper floor: master bedroom, gaming room and gym zones.
@@ -330,6 +341,40 @@ public static class PakistanPlayerHomeBuilder
         // Room plaques make the layout readable in the greybox pass.
         CreateRoomLabel(root,"GROUND FLOOR - LOUNGE / DINING / KITCHEN",plot+new Vector3(0f,5.8f,-5.8f));
         CreateRoomLabel(root,"UPPER FLOOR - MASTER / GAMING / GYM",plot+new Vector3(0f,19.6f,-4.8f));
+    }
+
+
+    private static void CreateHomeControlZone(Transform root, Vector3 plot, string label, Vector3 position, string saveKey, bool waterMode = false)
+    {
+        GameObject zone = new GameObject("Home Control - " + label);
+        zone.transform.SetParent(root,false);
+        zone.transform.position = position;
+        BoxCollider trigger = zone.AddComponent<BoxCollider>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector3(3.8f,3.2f,3.8f);
+        GameObject indicator = new GameObject(label + " Status Light");
+        indicator.transform.SetParent(zone.transform,false);
+        indicator.transform.localPosition = new Vector3(0f,1.55f,0f);
+        Light light = indicator.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.range = 3.5f;
+        light.intensity = 1.1f;
+        light.color = waterMode ? new Color(0.12f,0.65f,1f) : new Color(1f,0.68f,0.25f);
+        GameObject flow = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        flow.name = label + (waterMode ? " Water Flow" : " Active Indicator");
+        flow.transform.SetParent(zone.transform,false);
+        flow.transform.localPosition = new Vector3(0f,-0.45f,0f);
+        flow.transform.localScale = waterMode ? new Vector3(0.10f,0.55f,0.10f) : new Vector3(0.30f,0.08f,0.30f);
+        Renderer renderer = flow.GetComponent<Renderer>();
+        if(renderer != null)
+        {
+            Material material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            if(material.shader == null) material = new Material(Shader.Find("Standard"));
+            material.color = waterMode ? new Color(0.12f,0.62f,0.95f,0.75f) : new Color(1f,0.55f,0.12f);
+            renderer.sharedMaterial = material;
+        }
+        flow.SetActive(false);
+        zone.AddComponent<PakistanHomeApplianceInteraction>().Configure(label,saveKey,light,flow);
     }
 
     private static void BuildStaircase(Transform root, Vector3 plot)
