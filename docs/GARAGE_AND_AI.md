@@ -455,3 +455,9 @@
 - Staff duty selection currently updates persisted assignment metadata; unique task-specific NPC navigation/animations and physical staff attendance remain future work.
 
 - Customer orders reserve and decrement one package from available stock at acceptance, preventing multiple simultaneous jobs from selling the same final unit. Delivery records the sale without consuming stock twice.
+
+
+## Makkah Auto staff duty behaviour and shifts
+- Employee duty changes now refresh their NPC task presentation. Inventory/customer-help duty shows a handheld stock clipboard; cleaning/display duty shows a cleaning tool; both use different idle arm-motion patterns. Counter duty uses a light sales/attention gesture, while fitters retain their separate tool animation when working on a car.
+- The business office now persists each employee's ON/OFF shift state. Daily payroll includes only employees marked ON when the daily payroll run is processed.
+- Duty and shift controls are local to the Makkah Auto business office. The current duty props/animations are lightweight visual behaviours, not full navigation, cleaning simulation, or stock-carrying interactions.
