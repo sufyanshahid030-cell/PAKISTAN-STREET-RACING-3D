@@ -159,7 +159,6 @@ namespace PakistanStreetRacing
             claimedRewards += safeId + "|";
             Cash = UnlimitedMoneyEnabled ? UnlimitedCashDisplay : AddNonNegative(Cash, cashReward);
             Reputation = AddNonNegative(Reputation, reputationReward);
-            Wins = AddNonNegative(Wins, 1);
             Save();
             return true;
         }
