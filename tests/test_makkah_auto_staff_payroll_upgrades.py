@@ -37,3 +37,12 @@ def test_makkah_business_financial_ledger_separates_cash_revenue_and_expenses():
 def test_makkah_business_daily_sales_are_loaded_before_payroll_save():
     source = read("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
     assert source.index('dailyRevenue = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "DailyRevenue", 0));') < source.index("ProcessPayroll();")
+
+
+def test_customer_order_reserves_stock_once_before_workshop_delivery():
+    manager = read("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+    queue = read("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+    assert "public bool TryReservePackage(int packageIndex)" in manager
+    assert "business.TryReservePackage(customerPackage[nearest])" in queue
+    sale_method = manager[manager.index("public bool RecordCustomerSale"):manager.index("private void Restock")]
+    assert "stock[packageIndex]--" not in sale_method
