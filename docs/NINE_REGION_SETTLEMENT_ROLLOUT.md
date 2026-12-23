@@ -846,3 +846,5 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - While any walker owns a reservation, every vehicle approach in that junction group reports red. This prevents the timed vehicle phase turning green while a pedestrian is still traversing the road.
 - The walker releases its reservation after reaching the opposite sidewalk endpoint and also releases it when disabled. Multiple walkers are tracked independently; normal signal phases resume only after the last reservation clears.
 - Emergency priority cannot override an active pedestrian reservation; it must wait for the crossing to clear. This is a source-level interlock and still needs Unity Play Mode timing, multi-walker, and emergency dispatch testing.
+
+- Emergency-priority requests are rejected while a pedestrian reservation is active (rather than merely being visually masked by the red state). A walker also releases any previous reservation before it is reconfigured, preventing stale ownership when pooled/reused.
