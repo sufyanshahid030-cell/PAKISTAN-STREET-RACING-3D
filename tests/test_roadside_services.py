@@ -2458,3 +2458,35 @@ def test_generated_traffic_waypoints_and_crosswalks_are_aligned_to_road_surface_
     assert "0.05f, zMid + laneOffset" in traffic
     assert "0.12f" not in crosswalk
     assert "0.42f" in crosswalk
+
+
+def test_all_city_junctions_generate_ai_right_of_way_conflict_zones():
+    builder = read("Assets/Editor/PakistanCityJunctionBuilder.cs")
+    city_builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
+    assert "PakistanCityJunctionBuilder.BuildCity(city);" in city_builder
+    assert "RoadOffsets = { -0.23f, -0.115f, 0f, 0.115f, 0.23f }" in builder
+    assert "for (int x = 0; x < RoadOffsets.Length; x++)" in builder
+    assert "for (int z = 0; z < RoadOffsets.Length; z++)" in builder
+    assert "BoxCollider volume = zone.AddComponent<BoxCollider>();" in builder
+    assert "volume.isTrigger = true;" in builder
+    assert "zone.AddComponent<TrafficJunctionController>()" in builder
+    assert "Object.DestroyImmediate(previous)" in builder
+
+
+def test_junction_arbitration_releases_disabled_vehicles_and_ages_waiting_priority():
+    junction = read("Assets/Scripts/AI/TrafficJunctionController.cs")
+    assert "driver.SetJunctionPermission(false);" in junction
+    assert "activeVehicle.SetJunctionPermission(true);" in junction
+    assert "priorityAgingPerSecond" in junction
+    assert "candidate.JunctionPriority +" in junction
+    assert "overlapCounts.Remove" in junction
+    assert "private void OnDisable()" in junction
+
+
+def test_pedestrians_yield_to_approaching_vehicle_and_ignore_their_own_visual_colliders():
+    pedestrian = read("Assets/Scripts/World/PedestrianWalker.cs")
+    assert "Physics.OverlapSphereNonAlloc" in pedestrian
+    assert "vehicle.SpeedKph < 4f" in pedestrian
+    assert "Vector3.Dot(velocity.normalized, toPedestrian.normalized)" in pedestrian
+    assert "private void AlignToGround()" in pedestrian
+    assert "GetComponentInParent<ArcadeVehicleController>() != null" in pedestrian
