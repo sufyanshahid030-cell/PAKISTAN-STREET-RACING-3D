@@ -10,6 +10,9 @@ namespace PakistanStreetRacing
         private Quaternion leftRest;
         private Quaternion rightRest;
         private GameObject[] handTools = new GameObject[2];
+        private Quaternion[] toolRest = new Quaternion[2];
+        private Transform upperBody;
+        private Quaternion bodyRest;
         private bool working;
         private float phase;
 
@@ -17,6 +20,14 @@ namespace PakistanStreetRacing
         {
             Transform[] parts = GetComponentsInChildren<Transform>(true);
             int armIndex = 0;
+            foreach (Transform part in parts)
+            {
+                if (part.name == "Body" && upperBody == null)
+                {
+                    upperBody = part;
+                    bodyRest = part.localRotation;
+                }
+            }
             foreach (Transform part in parts)
             {
                 if (part.name == "Arm")
@@ -39,6 +50,8 @@ namespace PakistanStreetRacing
                         handTools[toolIndex] = part.gameObject;
                 }
             }
+            for (int i = 0; i < handTools.Length; i++)
+                if (handTools[i] != null) toolRest[i] = handTools[i].transform.localRotation;
             SetWorking(false);
         }
 
@@ -51,6 +64,9 @@ namespace PakistanStreetRacing
             {
                 if (leftArm != null) leftArm.localRotation = leftRest;
                 if (rightArm != null) rightArm.localRotation = rightRest;
+                if (upperBody != null) upperBody.localRotation = bodyRest;
+                for (int i = 0; i < handTools.Length; i++)
+                    if (handTools[i] != null) handTools[i].transform.localRotation = toolRest[i];
             }
         }
 
@@ -61,6 +77,13 @@ namespace PakistanStreetRacing
             float swing = Mathf.Sin(phase) * 28f;
             if (leftArm != null) leftArm.localRotation = leftRest * Quaternion.Euler(swing, 0f, -12f);
             if (rightArm != null) rightArm.localRotation = rightRest * Quaternion.Euler(-swing, 0f, 12f);
+            if (upperBody != null) upperBody.localRotation = bodyRest * Quaternion.Euler(5f + Mathf.Sin(phase * 0.5f) * 3f, 0f, Mathf.Sin(phase * 0.35f) * 2f);
+            for (int i = 0; i < handTools.Length; i++)
+            {
+                if (handTools[i] == null) continue;
+                float toolTwist = Mathf.Sin(phase * (i == 0 ? 1.8f : 2.4f)) * (i == 0 ? 32f : 48f);
+                handTools[i].transform.localRotation = toolRest[i] * Quaternion.Euler(toolTwist, 0f, Mathf.Cos(phase) * 8f);
+            }
         }
     }
 }
