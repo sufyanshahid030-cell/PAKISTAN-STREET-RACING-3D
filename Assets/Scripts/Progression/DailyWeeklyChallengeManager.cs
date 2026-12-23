@@ -337,7 +337,8 @@ namespace PakistanStreetRacing
                 + "\nWin 3 races: " + Mathf.Min(3, weekly.wins) + "/3  " + (IsClaimed(weekly, "wins") ? "CLAIMED" : "Rs 2,000")
                 + "\nSTATS  RACES " + stats.totalRaces + " | WINS " + stats.wins + " | PODIUMS " + stats.podiums + " | PB " + FormatTime(stats.bestTime)
                 + "\nPROFILE  " + GetProfileRank() + " | STREAK " + stats.currentWinStreak + " | BEST " + stats.bestWinStreak
-                + "\n" + GetTrophyRoomText()\n                + "\nLOCAL TOP 10";
+                + "\n" + GetTrophyRoomText()
+                + "\nLOCAL TOP 10";
             for (int i = 0; i < board.records.Count; i++)
                 text += "\n" + (i + 1) + ". " + FormatTime(board.records[i].seconds) + "  " + board.records[i].recordedUtc;
             boardText.text = text;
