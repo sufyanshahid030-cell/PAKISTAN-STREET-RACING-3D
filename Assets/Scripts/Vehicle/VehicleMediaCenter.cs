@@ -33,6 +33,9 @@ namespace PakistanStreetRacing
         private bool resumeAudioAfterAppPause;
         private bool resumeVideoAfterAppPause;
         private MaterialPropertyBlock propertyBlock;
+        private Transform audioVisualizerRoot;
+        private TextMesh audioVisualizerTitle;
+        private readonly Transform[] audioVisualizerBars = new Transform[9];
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
         public string Status => status;
@@ -71,6 +74,81 @@ namespace PakistanStreetRacing
         {
             ledScreen = screen;
             ApplyScreenTexture();
+            CreateAudioVisualizer();
+        }
+
+
+        private void CreateAudioVisualizer()
+        {
+            if (ledScreen == null || audioVisualizerRoot != null) return;
+            GameObject root = new GameObject("Car LED Music Visualizer");
+            root.transform.SetParent(ledScreen.transform, false);
+            root.transform.localPosition = new Vector3(0f, 0f, 0.014f);
+            root.transform.localRotation = Quaternion.identity;
+            audioVisualizerRoot = root.transform;
+
+            GameObject titleObject = new GameObject("Now Playing Title");
+            titleObject.transform.SetParent(audioVisualizerRoot, false);
+            titleObject.transform.localPosition = new Vector3(0f, 0.055f, 0f);
+            audioVisualizerTitle = titleObject.AddComponent<TextMesh>();
+            audioVisualizerTitle.anchor = TextAnchor.MiddleCenter;
+            audioVisualizerTitle.alignment = TextAlignment.Center;
+            audioVisualizerTitle.fontSize = 42;
+            audioVisualizerTitle.characterSize = 0.0032f;
+            audioVisualizerTitle.color = new Color(0.28f, 0.9f, 1f);
+            audioVisualizerTitle.text = "NOW PLAYING";
+
+            for (int i = 0; i < audioVisualizerBars.Length; i++)
+            {
+                GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                bar.name = "Music Equalizer Bar " + i;
+                bar.transform.SetParent(audioVisualizerRoot, false);
+                bar.transform.localPosition = new Vector3((i - 4) * 0.026f, -0.035f, 0f);
+                bar.transform.localScale = new Vector3(0.012f, 0.025f, 0.006f);
+                Collider collider = bar.GetComponent<Collider>();
+                if (collider != null) Destroy(collider);
+                Renderer renderer = bar.GetComponent<Renderer>();
+                if (renderer != null)
+                {
+                    Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                    if (shader == null) shader = Shader.Find("Standard");
+                    if (shader != null)
+                    {
+                        Material material = new Material(shader);
+                        material.color = new Color(0.12f, 0.78f, 1f);
+                        renderer.sharedMaterial = material;
+                    }
+                }
+                audioVisualizerBars[i] = bar.transform;
+            }
+            root.SetActive(false);
+        }
+
+        private void UpdateAudioVisualizer()
+        {
+            if (audioVisualizerRoot == null) return;
+            bool visible = screenOn && audioSource != null && audioSource.isPlaying &&
+                           (videoPlayer == null || !videoPlayer.isPlaying);
+            if (audioVisualizerRoot.gameObject.activeSelf != visible)
+                audioVisualizerRoot.gameObject.SetActive(visible);
+            if (!visible) return;
+            if (audioVisualizerTitle != null)
+            {
+                string title = Path.GetFileNameWithoutExtension(audioPath);
+                if (title.Length > 19) title = title.Substring(0, 18) + "…";
+                audioVisualizerTitle.text = title.ToUpperInvariant();
+            }
+            for (int i = 0; i < audioVisualizerBars.Length; i++)
+            {
+                Transform bar = audioVisualizerBars[i];
+                if (bar == null) continue;
+                float wave = Mathf.Abs(Mathf.Sin(Time.time * (4.2f + i * 0.31f) + i * 1.17f));
+                float height = 0.012f + wave * 0.042f;
+                bar.localScale = new Vector3(0.012f, height, 0.006f);
+                Vector3 position = bar.localPosition;
+                position.y = -0.035f + height * 0.5f;
+                bar.localPosition = position;
+            }
         }
 
         private void CreateScreenTexture()
@@ -104,6 +182,7 @@ namespace PakistanStreetRacing
         {
             if (videoPlayer != null && videoPlayer.isPlaying && !screenOn) videoPlayer.Pause();
             else if (videoPlayer != null && screenOn && videoPlayer.isPaused) videoPlayer.Play();
+            UpdateAudioVisualizer();
             if (!audioLoading && !audioPaused && !audioStopped && audioSource != null &&
                 audioSource.clip != null && !audioSource.isPlaying && audioSource.time >= audioSource.clip.length - 0.2f)
             {
