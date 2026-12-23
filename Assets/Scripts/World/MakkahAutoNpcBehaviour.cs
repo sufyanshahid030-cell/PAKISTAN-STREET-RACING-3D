@@ -23,6 +23,7 @@ namespace PakistanStreetRacing
         private float dutyPhase;
         private Vector3 interactionReturnPosition;
         private bool returningToStation;
+        private bool customerConversationLocked;
         private const float PatrolRadius = 0.42f;
         private const float PatrolSpeed = 0.32f;
 
@@ -87,6 +88,18 @@ namespace PakistanStreetRacing
         }
 
         public void SetInteractionFocus(Transform target)
+        {
+            if (customerConversationLocked) return;
+            ApplyInteractionFocus(target);
+        }
+
+        public void SetCustomerConversationFocus(Transform target)
+        {
+            customerConversationLocked = target != null;
+            ApplyInteractionFocus(target);
+        }
+
+        private void ApplyInteractionFocus(Transform target)
         {
             if (target != null)
             {
