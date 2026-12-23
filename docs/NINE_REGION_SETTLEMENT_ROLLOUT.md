@@ -773,3 +773,10 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Route progress projection now resolves equally close road segments by preferring the candidate chainage closest to the previous frame's route progress. This reduces sudden distance-board jumps where route segments cross or run close together.
 - Route profile validation also rejects non-finite waypoint coordinates before projection.
 - This is a deterministic continuity tie-breaker, not full map-matching: at complex multi-level interchanges or when the player teleports between parallel roads, authored route profiles and runtime validation are still required.
+
+
+### Generated two-way AI city traffic
+- Every generated city now creates 16 rectangular traffic loops from the 5×5 district-road grid and two opposing lane paths per loop: 32 TrafficSpawner instances with one vehicle each (32 AI traffic vehicles configured per city).
+- Each route waypoint is placed along the same normalized district-road axes used by the city road slabs. Opposing loops use opposite lane offsets so traffic is not authored on the same centreline.
+- A lightweight procedural traffic car template includes Rigidbody, ArcadeVehicleController, WaypointAIDriver, body, cabin, windscreens and tyres. Existing AI logic handles red/yellow signals, forward obstacle detection, lane avoidance and safe stuck recovery.
+- Scene generation only authors the traffic network. Actual Unity runtime spawning, driving stability, collision tuning, traffic density and Android frame cost have not been tested here; regenerate city scenes and validate in Play Mode before release.
