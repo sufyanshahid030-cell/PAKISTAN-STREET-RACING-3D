@@ -990,3 +990,6 @@ The Sahiwal player estate now authors open-shell ground and upper floor layouts 
 ### Mansion circulation and collision pass
 
 The Sahiwal mansion greybox now includes a 14-step grand staircase with side balusters, handrails and an upper landing. Matching openings are left in the ground-floor ceiling and upper-floor slab so the stairwell is not capped by solid geometry. Interior partition walls are segmented around broad doorway gaps, and generated house primitives retain their colliders so floors, stairs, walls and furniture participate in physical collision. This is still a procedural greybox: stair slope, player capsule clearance, doorway widths, furniture obstruction and camera clipping must be checked in Unity Play Mode before calling the interior fully walkable.
+
+
+The main estate gate is now a runtime-controlled sliding panel. Its saved open/closed state is restored when the home scene loads, and the panel moves smoothly to its target position when the player uses the home interaction UI. The gate is still a single greybox panel rather than a detailed two-leaf gate with motor/audio/obstruction sensing.
