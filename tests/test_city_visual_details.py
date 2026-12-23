@@ -195,6 +195,15 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("new Vector3(8.0f, fitterRestPositions[1].y, 9.1f)", self.customer_queue)
         self.assertIn("RestoreFitterPositions()", self.customer_queue)
 
+
+    def test_makkah_auto_fitters_animate_body_and_hand_tools(self):
+        self.assertIn('part.name == "Body"', self.fitter_animation)
+        self.assertIn("upperBody.localRotation", self.fitter_animation)
+        self.assertIn("toolRest[i]", self.fitter_animation)
+        self.assertIn("toolTwist", self.fitter_animation)
+        self.assertIn("toolRest[i] = handTools[i].transform.localRotation", self.fitter_animation)
+        self.assertIn("upperBody.localRotation = bodyRest", self.fitter_animation)
+
     def test_all_city_scenes_run_the_visual_detail_pass(self):
         self.assertIn("PakistanCityVisualDetailBuilder.BuildCity(city);", self.city_builder)
 
