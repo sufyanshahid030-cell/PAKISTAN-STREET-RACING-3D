@@ -14,16 +14,18 @@ class PedestrianGenerationTests(unittest.TestCase):
         world = read("Assets/Editor/PakistanCityWorldBuilder.cs")
         builder = read("Assets/Editor/PakistanPedestrianBuilder.cs")
         self.assertIn("PakistanPedestrianBuilder.BuildCity(city)", world)
-        self.assertIn("BuildSidewalkRoute(root, \"North Sidewalk\"", builder)
-        self.assertIn("BuildSidewalkRoute(root, \"South Sidewalk\"", builder)
-        self.assertIn("BuildSidewalkRoute(root, \"East Sidewalk\"", builder)
-        self.assertIn("BuildSidewalkRoute(root, \"West Sidewalk\"", builder)
+        self.assertIn("for (int i = 0; i < RoadOffsets.Length; i++)", builder)
+        self.assertIn('BuildSidewalkRoute(root, "Vertical Road " + i + " East Sidewalk"', builder)
+        self.assertIn('BuildSidewalkRoute(root, "Vertical Road " + i + " West Sidewalk"', builder)
+        self.assertIn('BuildSidewalkRoute(root, "Horizontal Road " + i + " North Sidewalk"', builder)
+        self.assertIn('BuildSidewalkRoute(root, "Horizontal Road " + i + " South Sidewalk"', builder)
 
-    def test_city_gets_eight_walking_characters_and_shared_materials(self):
+    def test_city_gets_forty_walking_characters_and_shared_materials(self):
         builder = read("Assets/Editor/PakistanPedestrianBuilder.cs")
         self.assertIn('CreatePedestrian(parent, label + " Pedestrian A"', builder)
         self.assertIn('CreatePedestrian(parent, label + " Pedestrian B"', builder)
         self.assertIn("MaterialCache.TryGetValue(key, out cached)", builder)
+        self.assertIn("RoadOffsets.Length = { -0.23f, -0.115f, 0f, 0.115f, 0.23f }", builder)
         self.assertIn("MaterialCache[key] = material", builder)
 
     def test_pedestrian_walks_between_sidewalk_waypoints_and_animates_limbs(self):
