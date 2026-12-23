@@ -936,3 +936,9 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 - Added separate interaction buttons and role-specific dialogue for all five shop NPCs: Mirza Maqsood explains the quote/receipt process, Mahad guides upgrade choices, the shop worker explains parts, Hamza covers wiring/light alignment, and Ahmar explains trim/panel/exterior finishing.
 - Dialogue is surfaced in the existing customer status panel and does not grant discounts, stock, warranty claims or gameplay rewards by itself. Package prices and stock remain prototype game data.
 - Source regression tests verify each role, response and interaction button. Unity UI layout, NPC proximity targeting and device interaction still require Play Mode validation.
+
+
+### Makkah Auto fitter hand tools and animation initialization fix
+- Hamza and Ahmar now receive a procedural spanner and screwdriver attached to their respective arm transforms. Tool objects are hidden while idle and shown only during an active fitting job.
+- Fitter animation is attached only after both arms and both tool hierarchies have been created. This fixes the earlier Awake-order issue where the component could cache no arms because it was added before the arm objects existed.
+- The animation restores arm rest rotations and hides both tools when the fitting job completes. Tool meshes remain low-poly greybox props; hand grip, wrist alignment and animation quality require Unity Play Mode review.
