@@ -9,7 +9,7 @@ class CockpitTemperatureWarningTests(unittest.TestCase):
         source = (ROOT / "Assets/Scripts/Garage/ProceduralCarVisual.cs").read_text(encoding="utf-8")
         method = source[source.index("private void UpdateDashboardReadout()"):source.index("private static string BuildGaugeBar")]
         for token in ("condition.EngineTemperatureC", "condition.OilHealth", "condition.CoolantHealth",
-                      "condition.IsOverheating", '"ENGINE TEMP  "', '"TEMP " + BuildGaugeBar'):
+                      "condition.IsOverheating", '"ENGINE TEMP  "', '"  TEMP " + BuildGaugeBar'):
             self.assertIn(token, method)
 
     def test_warning_telltales_cover_thermal_oil_coolant_electrical_and_fuel(self):
