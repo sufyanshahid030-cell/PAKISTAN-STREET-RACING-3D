@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using UnityEngine;
 using UnityEditor;
+using PakistanStreetRacing;
 
 /// <summary>Builds the player's permanent luxury estate in the Sahiwal starting hub.</summary>
 public static class PakistanPlayerHomeBuilder
