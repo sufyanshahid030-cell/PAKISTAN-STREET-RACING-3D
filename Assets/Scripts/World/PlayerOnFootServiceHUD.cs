@@ -12,6 +12,7 @@ namespace PakistanStreetRacing
         private VehicleConditionController parkedVehicleCondition;
         private PlayerProgression wallet;
         private PlayerRoadsideInventory inventory;
+        private PlayerNeedsController needs;
         private PlayerMedicalProfile medical;
         private string feedback = "";
         private Vector2 serviceScroll;
@@ -25,6 +26,8 @@ namespace PakistanStreetRacing
             medical = profile;
             inventory = GetComponent<PlayerRoadsideInventory>();
             if (inventory == null) inventory = gameObject.AddComponent<PlayerRoadsideInventory>();
+            needs = GetComponent<PlayerNeedsController>();
+            if (needs == null) needs = gameObject.AddComponent<PlayerNeedsController>();
             hospital = nearbyHospital;
             policeStation = nearbyPoliceStation;
             shop = nearbyShop;
@@ -180,6 +183,19 @@ namespace PakistanStreetRacing
                         " | Rs " + purchase.amount + " | " + purchase.purchasedAt);
                     GUILayout.Label(purchase.shopName);
                 }
+            }
+            if (needs != null)
+            {
+                GUILayout.Label("PLAYER NEEDS | HUNGER " + Mathf.RoundToInt(needs.Hunger) +
+                    "% | THIRST " + Mathf.RoundToInt(needs.Thirst) + "%");
+                GUILayout.Label(needs.Condition);
+                GUI.enabled = inventory != null && inventory.Count("water_bottle") > 0 && needs.Thirst < 99.5f;
+                if (GUILayout.Button("DRINK WATER (" + (inventory != null ? inventory.Count("water_bottle") : 0) + ")", GUILayout.Height(34f)))
+                    feedback = needs.TryDrinkWater(inventory) ? "Water used - thirst restored" : "Cannot use water right now";
+                GUI.enabled = inventory != null && inventory.Count("snack_pack") > 0 && needs.Hunger < 99.5f;
+                if (GUILayout.Button("EAT SNACK (" + (inventory != null ? inventory.Count("snack_pack") : 0) + ")", GUILayout.Height(34f)))
+                    feedback = needs.TryEatSnack(inventory) ? "Snack used - hunger restored" : "Cannot eat right now";
+                GUI.enabled = true;
             }
             if (shop != null)
             {
