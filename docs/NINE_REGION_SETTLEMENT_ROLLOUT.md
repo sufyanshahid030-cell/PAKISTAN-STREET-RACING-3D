@@ -985,3 +985,8 @@ The starting hub receives a large player-owned estate with a two-storey mansion 
 ### Luxury home interior greybox
 
 The Sahiwal player estate now authors open-shell ground and upper floor layouts instead of a single solid building block. Ground floor props include a lounge, TV wall, dining area and kitchen counters/island; upper floor props include a master bed/wardrobe, gaming desk, gym equipment and bathroom fixtures. The home interaction panel exposes a room directory and restores the saved main-gate state. These are procedural greybox props and room labels, not finished furnished interiors or a tested enterable first-person house; Unity scene generation, collision/navigation and device review remain outstanding.
+
+
+### Mansion circulation and collision pass
+
+The Sahiwal mansion greybox now includes a 14-step grand staircase with side balusters, handrails and an upper landing. Matching openings are left in the ground-floor ceiling and upper-floor slab so the stairwell is not capped by solid geometry. Interior partition walls are segmented around broad doorway gaps, and generated house primitives retain their colliders so floors, stairs, walls and furniture participate in physical collision. This is still a procedural greybox: stair slope, player capsule clearance, doorway widths, furniture obstruction and camera clipping must be checked in Unity Play Mode before calling the interior fully walkable.
