@@ -871,3 +871,5 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Side-lane and forward-diagonal merge corridor scans also fail closed on a saturated 12-hit buffer by reporting zero clearance; the AI will not merge into an incompletely classified lane. No `SphereCastAll` fallback remains in these AI traffic scans.
 
 - Pedestrian vehicle-awareness overlap scans also stop and wait if their fixed collider buffer saturates; an incomplete vehicle list is never treated as proof that the crossing is clear.
+
+- Ambient traffic route-length calculation now rejects null waypoint references and non-finite coordinates/segment totals before spawn capacity or spawn poses are calculated; malformed route geometry results in no traffic spawn rather than NaN positions.
