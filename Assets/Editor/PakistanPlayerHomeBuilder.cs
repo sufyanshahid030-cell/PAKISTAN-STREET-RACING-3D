@@ -37,8 +37,13 @@ public static class PakistanPlayerHomeBuilder
         BuildPart(root.transform,"Grand Driveway",plot+new Vector3(0f,-0.42f,-35f),new Vector3(34f,0.18f,42f),new Color(0.25f,0.27f,0.28f));
         BuildPart(root.transform,"Circular Fountain Base",plot+new Vector3(0f,-0.35f,-42f),new Vector3(12f,0.35f,12f),new Color(0.63f,0.67f,0.68f),PrimitiveType.Cylinder);
         BuildPart(root.transform,"Fountain Water",plot+new Vector3(0f,0.05f,-42f),new Vector3(8f,0.12f,8f),new Color(0.10f,0.48f,0.65f),PrimitiveType.Cylinder);
-        BuildPart(root.transform,"Swimming Pool",plot+new Vector3(30f,-0.35f,15f),new Vector3(15f,0.45f,27f),new Color(0.05f,0.39f,0.58f));
-        BuildPart(root.transform,"Pool Deck",plot+new Vector3(30f,-0.52f,15f),new Vector3(20f,0.22f,32f),new Color(0.68f,0.65f,0.57f));
+        BuildPart(root.transform,"Pool Basin Bottom",plot+new Vector3(30f,-1.15f,15f),new Vector3(15f,0.45f,27f),new Color(0.22f,0.35f,0.39f));
+        GameObject poolWater = BuildPart(root.transform,"Swimming Pool",plot+new Vector3(30f,-0.60f,15f),new Vector3(14.5f,0.10f,26.5f),new Color(0.05f,0.39f,0.58f));
+        // Four deck borders leave the water visible below deck height.
+        BuildPart(root.transform,"Pool Deck Left",plot+new Vector3(20.5f,-0.52f,15f),new Vector3(2f,0.22f,32f),new Color(0.68f,0.65f,0.57f));
+        BuildPart(root.transform,"Pool Deck Right",plot+new Vector3(39.5f,-0.52f,15f),new Vector3(2f,0.22f,32f),new Color(0.68f,0.65f,0.57f));
+        BuildPart(root.transform,"Pool Deck Front",plot+new Vector3(30f,-0.52f,0.5f),new Vector3(20f,0.22f,3f),new Color(0.68f,0.65f,0.57f));
+        BuildPart(root.transform,"Pool Deck Rear",plot+new Vector3(30f,-0.52f,29.5f),new Vector3(20f,0.22f,3f),new Color(0.68f,0.65f,0.57f));
         BuildPart(root.transform,"Boundary Wall Front Left",plot+new Vector3(-30.5f,2f,-46f),new Vector3(43f,4f,1.4f),new Color(0.72f,0.69f,0.60f));
         BuildPart(root.transform,"Boundary Wall Front Right",plot+new Vector3(30.5f,2f,-46f),new Vector3(43f,4f,1.4f),new Color(0.72f,0.69f,0.60f));
         BuildPart(root.transform,"Boundary Wall Rear",plot+new Vector3(0f,2f,46f),new Vector3(104f,4f,1.4f),new Color(0.72f,0.69f,0.60f));
