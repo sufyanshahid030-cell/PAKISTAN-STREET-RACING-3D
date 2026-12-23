@@ -104,6 +104,14 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn("tableService.BindWaiter(workerRoutine, tableIndex)", self.builder)
         self.assertIn("CancelWaiterDelivery()", self.table_service)
 
+    def test_waiter_tray_shows_the_ordered_chai_or_meal_prop(self):
+        self.assertIn('tray.Find("Tray Chai Glass")', self.worker)
+        self.assertIn('tray.Find("Tray Meal Plate")', self.worker)
+        self.assertIn("chaiVisual.gameObject.SetActive(!meal)", self.worker)
+        self.assertIn("mealVisual.gameObject.SetActive(meal)", self.worker)
+        self.assertIn('trayChai.name = "Tray Chai Glass"', self.builder)
+        self.assertIn('trayMeal.name = "Tray Meal Plate"', self.builder)
+
 
 if __name__ == "__main__":
     unittest.main()
