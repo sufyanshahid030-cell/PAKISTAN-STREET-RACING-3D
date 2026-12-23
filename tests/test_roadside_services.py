@@ -2554,3 +2554,25 @@ def test_sahiwal_makkah_auto_flagship_has_negotiation_staff_and_fitting_flow():
     assert "RATE ACCEPT KARO AUR FITTING START" in runtime
     assert "TrySpendCash(agreedTotal)" in runtime
     assert "fittingEndsAt = Time.time + 12f" in runtime
+
+
+def test_makkah_auto_fitting_installs_and_persists_decoration_on_the_player_car():
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert "nearbyVehicleRoot" in shop
+    assert "ApplyDecoration(fittingVehicleRoot, fittingVehicleId, selectedJob)" in shop
+    assert "PSR_MakkahAuto_Installed_" in shop
+    assert "RestoreInstalledDecoration(vehicleRoot, nearbyVehicleId)" in shop
+    assert "Makkah Auto Installed Decoration " in shop
+    for token in ("Front LED Accent", "Seat Cover Accent Left", "HD Infotainment Display",
+                  "Cabin Ambient Left Strip", "Sport Rear Spoiler"):
+        assert token in shop
+    assert 'ShopPurchaseLedger.Record("Makkah Auto - Railway Road"' in shop
+    assert "ShopPurchaseLedger.Recent(0)" in shop
+
+
+def test_makkah_auto_refuses_to_start_fitting_without_a_vehicle_and_charges_once():
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert 'if (nearbyVehicleRoot == null) status = "Pehle apni car' in shop
+    assert "progression.TrySpendCash(agreedTotal)" in shop
+    assert "fitting = true;" in shop
+    assert "fittingVehicleRoot = nearbyVehicleRoot;" in shop
