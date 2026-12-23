@@ -49,6 +49,19 @@ class VehicleMediaCenterTests(unittest.TestCase):
         self.assertIn('android:exported="false"', self.manifest)
         self.assertIn("ACTION_OPEN_DOCUMENT", self.java)
 
+    def test_phone_picker_supports_multi_song_selection_and_returns_playlist_paths(self):
+        self.assertIn("Intent.EXTRA_ALLOW_MULTIPLE", self.java)
+        self.assertIn("data.getClipData()", self.java)
+        self.assertIn("String.join", self.java)
+        self.assertIn("audioPlaylist.AddRange", self.media)
+        self.assertIn("SaveAudioPlaylist()", self.media)
+
+    def test_in_car_media_controls_include_previous_and_next_track(self):
+        self.assertIn("public void NextSong()", self.media)
+        self.assertIn("public void PreviousSong()", self.media)
+        self.assertIn('"NEXT SONG"', self.media)
+        self.assertIn('"PREVIOUS"', self.media)
+
 
 if __name__ == "__main__":
     unittest.main()
