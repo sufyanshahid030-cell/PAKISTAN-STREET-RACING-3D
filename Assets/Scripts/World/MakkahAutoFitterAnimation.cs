@@ -15,9 +15,12 @@ namespace PakistanStreetRacing
         private Quaternion bodyRest;
         private bool working;
         private float phase;
+        private MakkahAutoNpcIdentity identity;
+        public bool IsOnDuty { get { return identity == null || identity.isOnDuty; } }
 
         private void Awake()
         {
+            identity = GetComponent<MakkahAutoNpcIdentity>();
             Transform[] parts = GetComponentsInChildren<Transform>(true);
             int armIndex = 0;
             foreach (Transform part in parts)
@@ -57,7 +60,7 @@ namespace PakistanStreetRacing
 
         public void SetWorking(bool value)
         {
-            working = value;
+            working = value && IsOnDuty;
             for (int i = 0; i < handTools.Length; i++)
                 if (handTools[i] != null) handTools[i].SetActive(working);
             if (!working)
