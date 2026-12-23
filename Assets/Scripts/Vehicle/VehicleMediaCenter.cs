@@ -177,7 +177,8 @@ namespace PakistanStreetRacing
 
         private void Start()
         {
-            if (!string.IsNullOrEmpty(videoPath) && File.Exists(videoPath)) PrepareVideo(videoPath);\n            else if (!string.IsNullOrEmpty(videoPath)) status = "SAVED VIDEO FILE IS MISSING";
+            if (!string.IsNullOrEmpty(videoPath) && File.Exists(videoPath)) PrepareVideo(videoPath);
+            else if (!string.IsNullOrEmpty(videoPath)) status = "SAVED VIDEO FILE IS MISSING";
         }
 
         private void Update()
