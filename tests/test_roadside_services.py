@@ -2013,3 +2013,13 @@ def test_basic_toolkit_is_consumed_only_for_successful_parked_vehicle_repair():
     assert "tyreHealth = Mathf.Min(100f, tyreHealth + 10f);" in condition
     assert "workshop.CanServiceVehicle(parkedVehicleCondition)" in hud
     assert "USE BASIC TOOLKIT - BODY +15 / TYRES +10" in hud
+
+
+def test_basic_toolkit_field_repair_is_available_beside_stopped_car_without_workshop():
+    hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    exit_controller = read("Assets/Scripts/World/PlayerVehicleExitController.cs")
+    assert "Transform playerVehicleRoot" in hud
+    assert "nearbyVehicle.SpeedKph <= 2f" in hud
+    assert "Vector3.Distance(transform.position, playerVehicleRoot.position) <= 5f" in hud
+    assert "GetComponent<VehicleConditionController>(), transform);" in exit_controller
+    assert "ROADSIDE FIELD REPAIR" in hud
