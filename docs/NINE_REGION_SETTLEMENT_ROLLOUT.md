@@ -821,3 +821,10 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - AI traffic forward scans now classify `PedestrianWalker` colliders separately from ordinary obstacles. If a pedestrian is in the projected forward vehicle path, the AI clears steering/throttle, applies full brake, and suppresses stuck/reverse recovery for that physics step.
 - This check runs before lane-change/overtake logic. AI cars therefore do not treat a pedestrian as a vehicle to pass around. The existing pedestrian-side proximity check also pauses walkers when a moving car approaches.
 - This is a conservative collision-avoidance layer, not a full pedestrian crossing simulator: pedestrian routes remain sidewalk segments, and crossing signal phases, crowd navigation, kerb ramps and measured crosswalk approach points still need authoring and Unity testing.
+
+
+### Pedestrian zebra-crossing routes
+- Every generated district-grid junction now receives two pedestrian route segments aligned to its zebra crossings: one crossing the north-south road and one crossing the east-west road.
+- Each route has two sidewalk-side endpoints and a walking character that traverses the road rather than remaining only on parallel sidewalk loops. Crossing walkers reuse the same lightweight single-capsule collision body and limb animation.
+- AI vehicles hard-stop when a crossing walker is detected in the forward sweep; pedestrians pause when a moving vehicle approaches nearby, allowing the vehicle to clear before continuing.
+- This is a greybox crossing behaviour layer. It does not yet model pedestrian walk/stop signal heads, kerb ramps, crossing reservations, crowd groups or surveyed real-world crossing placements. Generated scene and Android performance still require Unity testing.
