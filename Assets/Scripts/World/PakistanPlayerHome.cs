@@ -9,7 +9,7 @@ namespace PakistanStreetRacing
         private const string VisitsKey = "PSR_PlayerHome_Visits";
         private bool playerNearby;
         private bool gateOpen;
-        private bool roomMenuOpen;
+        private bool roomMenuOpen;\n        private bool lifestyleMenuOpen;\n        private PakistanPlayerHomeLifestyle lifestyle;
         private string message = "Welcome home.";
         private PakistanPlayerHomeGate gateController;
         private PakistanPlayerHomeGarage homeGarage;
@@ -24,7 +24,7 @@ namespace PakistanStreetRacing
             gateController = estateRoot.GetComponentInChildren<PakistanPlayerHomeGate>();
             homeGarage = estateRoot.GetComponentInChildren<PakistanPlayerHomeGarage>();
             securitySystem = estateRoot.GetComponentInChildren<PakistanHomeSecuritySystem>();
-            garageDoors = estateRoot.GetComponentsInChildren<PakistanPlayerHomeGarageDoor>();
+            garageDoors = estateRoot.GetComponentsInChildren<PakistanPlayerHomeGarageDoor>();\n            lifestyle = estateRoot.GetComponent<PakistanPlayerHomeLifestyle>();
             if (gateController != null) gateController.SetOpen(gateOpen, true);
         }
 
@@ -47,7 +47,7 @@ namespace PakistanStreetRacing
                 other.GetComponentInParent<ArcadeVehicleController>() == null) return;
             playerColliderIds.Remove(other.GetInstanceID());
             playerNearby = playerColliderIds.Count > 0;
-            if (!playerNearby) roomMenuOpen = false;
+            if (!playerNearby) { roomMenuOpen = false; lifestyleMenuOpen = false; }
             if (homeGarage != null) homeGarage.SetPlayerNearby(playerNearby);
         }
 
@@ -57,7 +57,7 @@ namespace PakistanStreetRacing
             if (homeGarage != null && homeGarage.PanelOpen) return;
             float width = Mathf.Min(390f, Screen.width - 32f);
             float x = (Screen.width - width) * 0.5f;
-            float y = Mathf.Max(8f,(Screen.height-376f)*0.5f);
+            float y = Mathf.Max(8f,(Screen.height-410f)*0.5f);
 
             if (roomMenuOpen)
             {
@@ -87,13 +87,13 @@ namespace PakistanStreetRacing
             }
             if (GUI.Button(new Rect(x+16f,y+152f,width-32f,32f),"EXPLORE HOUSE ROOMS"))
                 roomMenuOpen = true;
-            if (GUI.Button(new Rect(x+16f,y+192f,width-32f,32f),"SAVE HOME VISIT"))
+            if (GUI.Button(new Rect(x+16f,y+232f,width-32f,32f),"SAVE HOME VISIT"))
             {
                 PlayerPrefs.SetInt(VisitsKey,Visits+1);
                 PlayerPrefs.Save();
                 message = "Home visit saved successfully.";
             }
-            if (homeGarage != null && GUI.Button(new Rect(x+16f,y+232f,width-32f,32f),"OPEN PRIVATE CAR COLLECTION"))
+            if (homeGarage != null && GUI.Button(new Rect(x+16f,y+272f,width-32f,32f),"OPEN PRIVATE CAR COLLECTION"))
                 homeGarage.SetPanelOpen(true);
             if (securitySystem != null && GUI.Button(new Rect(x+16f,y+272f,width-32f,32f),
                 securitySystem.IsArmed ? "DISARM ESTATE SECURITY" : "ARM ESTATE SECURITY"))
@@ -101,7 +101,7 @@ namespace PakistanStreetRacing
                 securitySystem.SetArmed(!securitySystem.IsArmed);
                 message = securitySystem.IsArmed ? "Security armed. Perimeter monitoring active." : "Security disarmed.";
             }
-            if (garageDoors != null && garageDoors.Length > 0 && GUI.Button(new Rect(x+16f,y+312f,width-32f,32f),"OPEN / CLOSE BOTH GARAGE DOORS"))
+            if (garageDoors != null && garageDoors.Length > 0 && GUI.Button(new Rect(x+16f,y+352f,width-32f,32f),"OPEN / CLOSE BOTH GARAGE DOORS"))
             {
                 bool shouldOpen = false;
                 foreach (PakistanPlayerHomeGarageDoor door in garageDoors)
