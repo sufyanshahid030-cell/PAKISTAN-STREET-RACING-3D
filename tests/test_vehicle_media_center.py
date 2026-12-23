@@ -68,6 +68,29 @@ class VehicleMediaCenterTests(unittest.TestCase):
         self.assertIn("audioPaused", self.media)
         self.assertIn("audioStopped", self.media)
 
+
+    def test_saved_video_restores_and_plays_on_the_car_led_screen(self):
+        self.assertIn("private void Start()", self.media)
+        self.assertIn("File.Exists(videoPath)", self.media)
+        self.assertIn("PrepareVideo(videoPath)", self.media)
+
+    def test_audio_loading_is_cancelled_when_switching_media_or_stopping(self):
+        self.assertIn("private void CancelAudioLoad()", self.media)
+        self.assertIn("StopCoroutine(audioLoadRoutine)", self.media)
+        self.assertIn("CancelAudioLoad();", self.media)
+        self.assertIn("audioLoadRoutine = StartCoroutine", self.media)
+
+    def test_music_uses_car_speakers_and_shows_track_visualizer_on_led_screen(self):
+        self.assertIn("audioSource.spatialBlend = 0.38f", self.media)
+        self.assertIn("CreateAudioVisualizer()", self.media)
+        self.assertIn("UpdateAudioVisualizer()", self.media)
+        self.assertIn("Car LED Music Visualizer", self.media)
+        self.assertIn("audioVisualizerTitle.text", self.media)
+
+    def test_media_playback_resumes_only_if_it_was_playing_before_app_pause(self):
+        self.assertIn("resumeAudioAfterAppPause", self.media)
+        self.assertIn("resumeVideoAfterAppPause", self.media)
+
     def test_playlist_can_remove_current_song_and_clear_saved_playlist(self):
         self.assertIn("public void RemoveCurrentSong()", self.media)
         self.assertIn("public void ClearPlaylist()", self.media)
