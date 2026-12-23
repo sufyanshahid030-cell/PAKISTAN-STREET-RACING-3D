@@ -14,6 +14,7 @@ namespace PakistanStreetRacing
         private PakistanPlayerHomeGate gateController;
         private PakistanPlayerHomeGarage homeGarage;
         private PakistanHomeSecuritySystem securitySystem;
+        private PakistanPlayerHomeGarageDoor[] garageDoors;
         private readonly HashSet<int> playerColliderIds = new HashSet<int>();
 
         private void Awake()
@@ -23,6 +24,7 @@ namespace PakistanStreetRacing
             gateController = estateRoot.GetComponentInChildren<PakistanPlayerHomeGate>();
             homeGarage = estateRoot.GetComponentInChildren<PakistanPlayerHomeGarage>();
             securitySystem = estateRoot.GetComponentInChildren<PakistanHomeSecuritySystem>();
+            garageDoors = estateRoot.GetComponentsInChildren<PakistanPlayerHomeGarageDoor>();
             if (gateController != null) gateController.SetOpen(gateOpen, true);
         }
 
@@ -69,7 +71,7 @@ namespace PakistanStreetRacing
                 return;
             }
 
-            GUI.Box(new Rect(x,y,width,336f),"YOUR LUXURY HOME - SAHIWAL");
+            GUI.Box(new Rect(x,y,width,376f),"YOUR LUXURY HOME - SAHIWAL");
             GUI.Label(new Rect(x+16f,y+32f,width-32f,24f),"Grand estate | Private garage | Garden | Swimming pool");
             GUI.Label(new Rect(x+16f,y+58f,width-32f,24f),"Home visits: "+Visits+" | Gate: "+(gateOpen?"OPEN":"CLOSED"));
             GUI.Label(new Rect(x+16f,y+84f,width-32f,24f),message);
@@ -97,8 +99,17 @@ namespace PakistanStreetRacing
                 securitySystem.SetArmed(!securitySystem.IsArmed);
                 message = securitySystem.IsArmed ? "Security armed. Perimeter monitoring active." : "Security disarmed.";
             }
+            if (garageDoors != null && garageDoors.Length > 0 && GUI.Button(new Rect(x+16f,y+312f,width-32f,32f),"OPEN / CLOSE BOTH GARAGE DOORS"))
+            {
+                bool shouldOpen = false;
+                foreach (PakistanPlayerHomeGarageDoor door in garageDoors)
+                    if (door != null && !door.IsOpen) shouldOpen = true;
+                foreach (PakistanPlayerHomeGarageDoor door in garageDoors)
+                    if (door != null && door.IsOpen != shouldOpen) door.Toggle();
+                message = shouldOpen ? "Garage shutters opening." : "Garage shutters closing.";
+            }
             if (securitySystem != null && securitySystem.AlarmActive)
-                GUI.Label(new Rect(x+16f,y+306f,width-32f,24f),"ALARM: PERIMETER INTRUSION DETECTED");
+                GUI.Label(new Rect(x+16f,y+350f,width-32f,24f),"ALARM: PERIMETER INTRUSION DETECTED");
         }
     }
 }
