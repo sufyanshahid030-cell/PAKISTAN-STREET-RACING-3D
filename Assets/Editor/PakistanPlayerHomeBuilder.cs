@@ -27,7 +27,7 @@ public static class PakistanPlayerHomeBuilder
             BuildPart(root.transform,"Grand Pillar "+side,plot+new Vector3(side*8f,5f,-14.5f),new Vector3(1.2f,10f,1.2f),new Color(0.91f,0.87f,0.76f));
             BuildPart(root.transform,"Balcony Wing "+side,plot+new Vector3(side*13f,12f,0f),new Vector3(8f,1f,12f),new Color(0.60f,0.63f,0.62f));
             BuildPart(root.transform,"Balcony Glass "+side,plot+new Vector3(side*13f,13.3f,0f),new Vector3(7.5f,1.5f,0.12f),new Color(0.18f,0.48f,0.57f));
-            BuildPart(root.transform,"Garage Bay "+side,plot+new Vector3(side*15f,3.2f,-13f),new Vector3(10f,6.4f,0.4f),new Color(0.12f,0.15f,0.18f));
+
         }
         for(int i=-1;i<=1;i++)
         {
@@ -106,7 +106,7 @@ public static class PakistanPlayerHomeBuilder
         for (int side = -1; side <= 1; side += 2)
         {
             GameObject shutter = BuildPart(root.transform,"Private Garage Door "+side,
-                plot + new Vector3(side*15f,3.2f,-13f),new Vector3(9.6f,5.8f,0.55f),
+                plot + new Vector3(side*15f,3.2f,-6.5f),new Vector3(9.6f,5.8f,0.55f),
                 new Color(0.10f,0.14f,0.18f));
             shutter.AddComponent<PakistanPlayerHomeGarageDoor>().Configure("PSR_PlayerHome_GarageDoor_"+side);
         }
@@ -180,9 +180,23 @@ public static class PakistanPlayerHomeBuilder
         BuildPart(root,level+" Left Exterior Wall",plot+new Vector3(-20.5f,floorY+3.5f,8f),new Vector3(1f,7f,30f),wall);
         BuildPart(root,level+" Right Exterior Wall",plot+new Vector3(20.5f,floorY+3.5f,8f),new Vector3(1f,7f,30f),wall);
         BuildPart(root,level+" Rear Exterior Wall",plot+new Vector3(0f,floorY+3.5f,22.5f),new Vector3(42f,7f,1f),wall);
-        BuildPart(root,level+" Front Left Wall",plot+new Vector3(-15f,floorY+3.5f,-6.5f),new Vector3(12f,7f,1f),wall);
-        BuildPart(root,level+" Front Right Wall",plot+new Vector3(15f,floorY+3.5f,-6.5f),new Vector3(12f,7f,1f),wall);
-        BuildPart(root,level+" Front Header",plot+new Vector3(0f,floorY+6.6f,-6.5f),new Vector3(18f,0.8f,1f),wall);
+        if (floorY == 0f)
+        {
+            // Two wide ground-floor garage openings and the central entrance remain clear.
+            BuildPart(root,level+" Front Left Outer Pier",plot+new Vector3(-20.5f,floorY+3.5f,-6.5f),new Vector3(1f,7f,1f),wall);
+            BuildPart(root,level+" Front Left Inner Pier",plot+new Vector3(-9.5f,floorY+3.5f,-6.5f),new Vector3(1f,7f,1f),wall);
+            BuildPart(root,level+" Front Right Inner Pier",plot+new Vector3(9.5f,floorY+3.5f,-6.5f),new Vector3(1f,7f,1f),wall);
+            BuildPart(root,level+" Front Right Outer Pier",plot+new Vector3(20.5f,floorY+3.5f,-6.5f),new Vector3(1f,7f,1f),wall);
+            BuildPart(root,level+" Left Garage Header",plot+new Vector3(-15f,floorY+6.6f,-6.5f),new Vector3(10f,0.8f,1f),wall);
+            BuildPart(root,level+" Right Garage Header",plot+new Vector3(15f,floorY+6.6f,-6.5f),new Vector3(10f,0.8f,1f),wall);
+            BuildPart(root,level+" Front Header",plot+new Vector3(0f,floorY+6.6f,-6.5f),new Vector3(18f,0.8f,1f),wall);
+        }
+        else
+        {
+            BuildPart(root,level+" Front Left Wall",plot+new Vector3(-15f,floorY+3.5f,-6.5f),new Vector3(12f,7f,1f),wall);
+            BuildPart(root,level+" Front Right Wall",plot+new Vector3(15f,floorY+3.5f,-6.5f),new Vector3(12f,7f,1f),wall);
+            BuildPart(root,level+" Front Header",plot+new Vector3(0f,floorY+6.6f,-6.5f),new Vector3(18f,0.8f,1f),wall);
+        }
         if (floorY == 0f)
         {
             // Leave a clear stairwell opening above the staircase.
