@@ -316,9 +316,9 @@ namespace PakistanStreetRacing
             float clusterX = -width * 0.22f;
             float clusterY = 0.59f;
             float clusterZ = dashZ + 0.085f;
-            speedometerNeedle = CreateInstrumentDial("Speedometer Dial", new Vector3(clusterX - 0.105f, clusterY, clusterZ), 0.105f, new Color(0.10f, 0.82f, 0.95f));
-            tachometerNeedle = CreateInstrumentDial("Tachometer Dial", new Vector3(clusterX + 0.035f, clusterY, clusterZ), 0.105f, new Color(0.18f, 0.92f, 0.62f));
-            temperatureNeedle = CreateInstrumentDial("Temperature Dial", new Vector3(clusterX + 0.145f, clusterY, clusterZ), 0.075f, new Color(1f, 0.55f, 0.12f));
+            speedometerNeedle = CreateInstrumentDial("Speedometer Dial", new Vector3(clusterX - 0.075f, clusterY, clusterZ), 0.060f, new Color(0.10f, 0.82f, 0.95f));
+            tachometerNeedle = CreateInstrumentDial("Tachometer Dial", new Vector3(clusterX, clusterY, clusterZ), 0.060f, new Color(0.18f, 0.92f, 0.62f));
+            temperatureNeedle = CreateInstrumentDial("Temperature Dial", new Vector3(clusterX + 0.075f, clusterY, clusterZ), 0.045f, new Color(1f, 0.55f, 0.12f));
             CreateInteriorPart("Steering Column", PrimitiveType.Cylinder,
                 new Vector3(-width * 0.23f, 0.55f, dashZ - 0.03f), new Vector3(0.055f, 0.12f, 0.055f), new Color(0.10f, 0.11f, 0.12f), false, true).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             steeringWheelVisual = CreateInteriorPart("Steering Wheel Rim", PrimitiveType.Cylinder,
