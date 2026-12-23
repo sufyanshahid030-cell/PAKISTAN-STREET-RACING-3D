@@ -420,3 +420,8 @@
 - The selected shop NPC now raises and moves both arms with a gentle conversational gesture while attending to a customer. When not interacting, the arms return to a subtle idle movement.
 - Fitter arm animation is explicitly kept separate so customer conversation gestures do not override Hamza/Ahmar's tool-work animation.
 - This is procedural transform motion on the existing greybox NPC models; it does not add dialogue audio, skeletal retargeting or collision-aware gestures.
+
+
+## Makkah Auto timed shop dialogue
+- The customer desk now displays a short timed Roman Urdu exchange between Ali and Mahad while the customer and selected shop NPC perform their conversation gestures.
+- The exchange covers greeting, available upgrades, budget, package selection and quote preparation. It is a scripted presentation sequence; it does not yet change branching dialogue choices or generate a dynamic price from spoken input.
