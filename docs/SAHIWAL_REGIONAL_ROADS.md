@@ -39,3 +39,8 @@ The waiter tray now has separate lightweight chai-glass and meal-plate props. Du
 ## Dhaba cooking visual pass
 
 The generated cooking stove now has a lightweight pulsing emissive flame, rising steam particles, and subtle pot simmer motion. These are visual-only effects: no ingredient inventory, cooking timer, recipe logic, food-state progression, or audio is implemented yet. Particle appearance and mobile performance need Unity/Android validation.
+
+
+## Order-driven kitchen preparation
+
+Table orders now enter the waiter queue, wait for the dhaba kitchen to prepare the selected item, and only then proceed to the table. Chai preparation uses a 5-second cooking phase; meals use 9 seconds. Steam emission and flame/pot animation intensify during preparation. This is a timed gameplay simulation with simple visual props, not ingredient-specific cooking, realistic food meshes, or a full recipe inventory.
