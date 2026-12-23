@@ -43,7 +43,7 @@ public static class PakistanMakkahAutoDecorationBuilder
         Color canopy = new Color(0.035f, 0.24f, 0.34f);
         Color steel = new Color(0.16f, 0.19f, 0.22f);
 
-        AddPart(root, "Railway Road shopfront forecourt asphalt", new Vector3(0f, -0.10f, -16.8f),
+        AddPart(root, "Railway Road shopfront forecourt asphalt", new Vector3(0f, -0.56f, -16.8f),
             new Vector3(36f, 0.18f, 13f), asphalt);
         AddPart(root, "Customer entrance canopy", new Vector3(0f, 5.1f, -11.9f),
             new Vector3(26f, 0.28f, 3.2f), canopy);
@@ -58,11 +58,11 @@ public static class PakistanMakkahAutoDecorationBuilder
         {
             float x = -13.2f + bay * 8.8f;
             AddPart(root, "Customer parking bay divider " + (bay + 1),
-                new Vector3(x, 0.012f, -18.7f), new Vector3(0.10f, 0.025f, 6.0f), line);
+                new Vector3(x, -0.455f, -18.7f), new Vector3(0.10f, 0.025f, 6.0f), line);
             AddPart(root, "Customer parking wheel stop " + (bay + 1),
-                new Vector3(x + 4.1f, 0.12f, -21.2f), new Vector3(1.0f, 0.22f, 0.24f), steel);
+                new Vector3(x + 4.1f, -0.35f, -21.2f), new Vector3(1.0f, 0.22f, 0.24f), steel);
         }
-        AddPart(root, "Customer parking front boundary", new Vector3(0f, 0.012f, -22.0f),
+        AddPart(root, "Customer parking front boundary", new Vector3(0f, -0.455f, -22.0f),
             new Vector3(35f, 0.025f, 0.10f), line);
 
         for (int side = -1; side <= 1; side += 2)
@@ -75,7 +75,7 @@ public static class PakistanMakkahAutoDecorationBuilder
             AddPart(post.transform, "Lamp head", new Vector3(0f, 6.05f, -0.35f),
                 new Vector3(0.65f, 0.16f, 0.42f), new Color(0.72f, 0.88f, 1f));
         }
-        AddPart(root, "Railway Road curb", new Vector3(0f, 0.08f, -23.0f),
+        AddPart(root, "Railway Road curb", new Vector3(0f, -0.48f, -23.0f),
             new Vector3(36f, 0.16f, 0.32f), new Color(0.48f, 0.48f, 0.44f));
         AddPart(root, "MAKKAH AUTO roadside pylon sign", new Vector3(17.2f, 2.2f, -20.8f),
             new Vector3(0.35f, 4.4f, 1.0f), new Color(0.04f, 0.34f, 0.48f));
