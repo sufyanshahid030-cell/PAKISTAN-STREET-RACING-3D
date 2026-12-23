@@ -462,6 +462,7 @@ public static class PakistanRegionalRouteBuilder
         vendor.name = prefix + "Kiosk Shopkeeper Greybox";
         vendor.transform.position = kioskPosition + new Vector3(0f, 1.05f, 0.8f);
         vendor.transform.localScale = new Vector3(0.48f, 0.95f, 0.48f);
+        vendor.AddComponent<RegionalVendorIdleAnimation>();
         Collider vendorCollider = vendor.GetComponent<Collider>();
         if (vendorCollider != null) Object.DestroyImmediate(vendorCollider);
         Renderer vendorRenderer = vendor.GetComponent<Renderer>();
