@@ -260,6 +260,37 @@ namespace PakistanStreetRacing
             return position;
         }
 
+        public string GetStandingsSummary(int maximumRows = 6)
+        {
+            List<Transform> ordered = new List<Transform>();
+            foreach (KeyValuePair<Transform, CompetitorProgress> item in competitors)
+                if (item.Key != null) ordered.Add(item.Key);
+            ordered.Sort((a, b) =>
+            {
+                int rank = GetRacePosition(a).CompareTo(GetRacePosition(b));
+                if (rank != 0) return rank;
+                CompetitorProgress pa = competitors[a];
+                CompetitorProgress pb = competitors[b];
+                if (pa.finished && pb.finished) return pa.finishTime.CompareTo(pb.finishTime);
+                if (pa.lastCheckpointTime > 0f && pb.lastCheckpointTime > 0f)
+                    return pa.lastCheckpointTime.CompareTo(pb.lastCheckpointTime);
+                return string.Compare(a.name, b.name, System.StringComparison.Ordinal);
+            });
+            int limit = Mathf.Clamp(maximumRows, 1, 20);
+            System.Text.StringBuilder summary = new System.Text.StringBuilder(160);
+            for (int i = 0; i < ordered.Count && i < limit; i++)
+            {
+                Transform entrant = ordered[i];
+                CompetitorProgress progress = competitors[entrant];
+                if (i > 0) summary.Append("\n");
+                summary.Append(GetRacePosition(entrant)).Append(". ").Append(entrant == player ? "YOU" : entrant.name);
+                if (progress.finished) summary.Append("  FINISHED  ").Append(FormatTime(progress.finishTime));
+                else summary.Append("  LAP ").Append(progress.lap).Append("/").Append(totalLaps)
+                    .Append("  CP ").Append(progress.nextGate).Append("/").Append(checkpointCount);
+            }
+            return summary.Length == 0 ? "NO RACE ENTRANTS" : summary.ToString();
+        }
+
         public void ResetRace()
         {
             elapsed = 0f;
