@@ -18,6 +18,9 @@ class VehicleMediaCenterTests(unittest.TestCase):
         self.assertIn("audio/*", self.java)
         self.assertIn("video/*", self.java)
         self.assertIn("takePersistableUriPermission", self.java)
+        self.assertIn("getType(uri)", self.java)
+        self.assertIn("queryDisplayName(uri)", self.java)
+        self.assertIn("MimeTypeMap", self.java)
 
     def test_selected_media_is_copied_to_app_private_external_storage(self):
         self.assertIn("getExternalFilesDir(null)", self.java)
