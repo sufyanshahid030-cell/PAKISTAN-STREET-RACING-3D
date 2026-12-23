@@ -39,6 +39,7 @@ public static class PakistanCityVisualDetailBuilder
         BuildIntersectionMarkings(city, roadHalf);
         BuildTrafficSignals(city, roadHalf);
         BuildStreetFurniture(city, half, roadHalf);
+        BuildDistrictWayfindingSigns(city, roadHalf);
         BuildPerimeterGreenery(city, half);
         BuildBuildingFacadeDetails(city);
     }
@@ -221,6 +222,51 @@ public static class PakistanCityVisualDetailBuilder
         if (renderer != null) renderer.sharedMaterial = material;
         PrepareDecorative(lamp);
         return lamp;
+    }
+
+    private static void BuildDistrictWayfindingSigns(PakistanStreetRacing.PakistanCityDefinition city, float roadHalf)
+    {
+        if (city.districts == null || city.districts.Length == 0) return;
+        float offset = roadHalf + 6.8f;
+        float half = city.worldSize * 0.5f;
+        for (int i = 0; i < 4; i++)
+        {
+            string district = city.districts[i % city.districts.Length];
+            Vector3 position = i == 0 ? new Vector3(-offset, 0f, -offset) :
+                i == 1 ? new Vector3(offset, 0f, -offset) :
+                i == 2 ? new Vector3(-offset, 0f, offset) : new Vector3(offset, 0f, offset);
+            position.x = Mathf.Clamp(position.x, -half + 8f, half - 8f);
+            position.z = Mathf.Clamp(position.z, -half + 8f, half - 8f);
+            BuildWayfindingSign(city.displayName + " | " + district, position, i);
+        }
+    }
+
+    private static void BuildWayfindingSign(string label, Vector3 position, int index)
+    {
+        GameObject root = new GameObject("District Wayfinding Sign - " + index);
+        root.transform.position = position;
+        Material post = MakeMaterial("PSR Wayfinding Sign Post", new Color(0.12f, 0.14f, 0.15f), 0.68f);
+        Material board = MakeMaterial("PSR Wayfinding Sign Board", new Color(0.035f, 0.19f, 0.24f), 0.32f);
+        Material border = MakeMaterial("PSR Wayfinding Sign Border", new Color(0.86f, 0.78f, 0.49f), 0.25f);
+        Cylinder(root.transform, "Sign Support Left", new Vector3(-1.55f, 1.8f, 0f), new Vector3(0.10f, 1.8f, 0.10f), post);
+        Cylinder(root.transform, "Sign Support Right", new Vector3(1.55f, 1.8f, 0f), new Vector3(0.10f, 1.8f, 0.10f), post);
+        CubeChild(root.transform, "Sign Board Back", new Vector3(0f, 3.35f, 0f), new Vector3(3.45f, 1.05f, 0.16f), board);
+        CubeChild(root.transform, "Sign Board Top Border", new Vector3(0f, 3.90f, -0.09f), new Vector3(3.55f, 0.07f, 0.035f), border);
+        CubeChild(root.transform, "Sign Board Bottom Border", new Vector3(0f, 2.80f, -0.09f), new Vector3(3.55f, 0.07f, 0.035f), border);
+        GameObject textObject = new GameObject("District Sign Text");
+        textObject.transform.SetParent(root.transform, false);
+        textObject.transform.localPosition = new Vector3(0f, 3.32f, -0.095f);
+        TextMesh text = textObject.AddComponent<TextMesh>();
+        text.text = label.ToUpperInvariant();
+        text.anchor = TextAnchor.MiddleCenter;
+        text.alignment = TextAlignment.Center;
+        text.fontSize = 42;
+        text.characterSize = 0.075f;
+        text.color = new Color(0.96f, 0.91f, 0.72f);
+        text.fontStyle = FontStyle.Bold;
+        MeshRenderer renderer = textObject.GetComponent<MeshRenderer>();
+        if (renderer != null) renderer.sharedMaterial = MakeMaterial("PSR Wayfinding Sign Lettering", Color.white, 0f);
+        GameObjectUtility.SetStaticEditorFlags(root, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
     }
 
     private static void BuildStreetFurniture(PakistanStreetRacing.PakistanCityDefinition city, float half, float roadHalf)
