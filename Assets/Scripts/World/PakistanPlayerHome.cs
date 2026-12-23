@@ -37,11 +37,12 @@ namespace PakistanStreetRacing
 
         private void OnTriggerExit(Collider other)
         {
-            if (other.GetComponentInParent<PlayerVehicleExitController>() != null ||
-                other.GetComponentInParent<PlayerOnFootController>() != null ||
-                other.GetComponentInParent<ArcadeVehicleController>() != null)
-                playerNearby = false;
-                if (homeGarage != null) homeGarage.SetPlayerNearby(false);
+            if (other.GetComponentInParent<PlayerVehicleExitController>() == null &&
+                other.GetComponentInParent<PlayerOnFootController>() == null &&
+                other.GetComponentInParent<ArcadeVehicleController>() == null) return;
+            playerNearby = false;
+            roomMenuOpen = false;
+            if (homeGarage != null) homeGarage.SetPlayerNearby(false);
         }
 
         private void OnGUI()
@@ -50,34 +51,50 @@ namespace PakistanStreetRacing
             if (homeGarage != null && homeGarage.PanelOpen) return;
             float width = Mathf.Min(390f, Screen.width - 32f);
             float x = (Screen.width - width) * 0.5f;
-            float y = Screen.height * 0.16f;
-            GUI.Box(new Rect(x,y,width,344f),"YOUR LUXURY HOME - SAHIWAL");
-            GUI.Label(new Rect(x+16f,y+34f,width-32f,24f),"Grand estate | Private garage | Garden | Swimming pool");
-            GUI.Label(new Rect(x+16f,y+60f,width-32f,24f),"Home visits: "+Visits+" | Gate: "+(gateOpen?"OPEN":"CLOSED"));
-            GUI.Label(new Rect(x+16f,y+88f,width-32f,36f),message);
-            if(GUI.Button(new Rect(x+16f,y+128f,width-32f,36f),gateOpen?"CLOSE MAIN GATE":"OPEN MAIN GATE"))
+            float y = Screen.height * 0.12f;
+
+            if (roomMenuOpen)
             {
-                gateOpen=!gateOpen;
+                GUI.Box(new Rect(x,y,width,220f),"HOUSE DIRECTORY");
+                GUI.Label(new Rect(x+16f,y+38f,width-32f,24f),"GROUND FLOOR: Grand lounge, dining hall, luxury kitchen");
+                GUI.Label(new Rect(x+16f,y+70f,width-32f,24f),"UPPER FLOOR: Master bedroom, wardrobe and bathroom");
+                GUI.Label(new Rect(x+16f,y+102f,width-32f,24f),"ENTERTAINMENT: Gaming room and private gym");
+                GUI.Label(new Rect(x+16f,y+134f,width-32f,24f),"OUTSIDE: Pool, fountain, garden and two-car garage");
+                if (GUI.Button(new Rect(x+16f,y+174f,width-32f,32f),"BACK TO HOME MENU"))
+                    roomMenuOpen = false;
+                return;
+            }
+
+            GUI.Box(new Rect(x,y,width,316f),"YOUR LUXURY HOME - SAHIWAL");
+            GUI.Label(new Rect(x+16f,y+32f,width-32f,24f),"Grand estate | Private garage | Garden | Swimming pool");
+            GUI.Label(new Rect(x+16f,y+58f,width-32f,24f),"Home visits: "+Visits+" | Gate: "+(gateOpen?"OPEN":"CLOSED"));
+            GUI.Label(new Rect(x+16f,y+84f,width-32f,24f),message);
+            if (GUI.Button(new Rect(x+16f,y+112f,width-32f,32f),gateOpen?"CLOSE MAIN GATE":"OPEN MAIN GATE"))
+            {
+                gateOpen = !gateOpen;
                 PlayerPrefs.SetInt("PSR_PlayerHome_GateOpen",gateOpen?1:0);
                 if (gateController != null) gateController.SetOpen(gateOpen);
                 PlayerPrefs.Save();
-                message=gateOpen?"Main gate opened.":"Main gate closed.";
+                message = gateOpen ? "Main gate opened." : "Main gate closed.";
             }
-            if(GUI.Button(new Rect(x+16f,y+172f,width-32f,36f),roomMenuOpen?"CLOSE ROOM DIRECTORY":"EXPLORE HOUSE ROOMS")) roomMenuOpen=!roomMenuOpen;
-            if(roomMenuOpen)
-            {
-                GUI.Box(new Rect(x,y+250f,width,190f),"HOUSE DIRECTORY");
-                GUI.Label(new Rect(x+16f,y+280f,width-32f,22f),"GROUND FLOOR: Grand lounge, dining hall, luxury kitchen");
-                GUI.Label(new Rect(x+16f,y+306f,width-32f,22f),"UPPER FLOOR: Master bedroom, wardrobe and bathroom");
-                GUI.Label(new Rect(x+16f,y+332f,width-32f,22f),"ENTERTAINMENT: Gaming room and private gym");
-                GUI.Label(new Rect(x+16f,y+358f,width-32f,22f),"OUTSIDE: Pool, fountain, garden and two-car garage");
-            }
-            if(GUI.Button(new Rect(x+16f,y+218f,width-32f,36f),"SAVE HOME VISIT"))
+            if (GUI.Button(new Rect(x+16f,y+152f,width-32f,32f),"EXPLORE HOUSE ROOMS"))
+                roomMenuOpen = true;
+            if (GUI.Button(new Rect(x+16f,y+192f,width-32f,32f),"SAVE HOME VISIT"))
             {
                 PlayerPrefs.SetInt(VisitsKey,Visits+1);
                 PlayerPrefs.Save();
-                message="Home visit saved successfully.";
+                message = "Home visit saved successfully.";
             }
+            if (homeGarage != null && GUI.Button(new Rect(x+16f,y+232f,width-32f,32f),"OPEN PRIVATE CAR COLLECTION"))
+                homeGarage.SetPanelOpen(true);
+            if (securitySystem != null && GUI.Button(new Rect(x+16f,y+272f,width-32f,32f),
+                securitySystem.IsArmed ? "DISARM ESTATE SECURITY" : "ARM ESTATE SECURITY"))
+            {
+                securitySystem.SetArmed(!securitySystem.IsArmed);
+                message = securitySystem.IsArmed ? "Security armed. Perimeter monitoring active." : "Security disarmed.";
+            }
+            if (securitySystem != null && securitySystem.AlarmActive)
+                GUI.Label(new Rect(x+16f,y+306f,width-32f,24f),"ALARM: PERIMETER INTRUSION DETECTED");
         }
     }
 }
