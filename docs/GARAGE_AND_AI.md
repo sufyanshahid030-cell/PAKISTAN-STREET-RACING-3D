@@ -461,3 +461,7 @@
 - Employee duty changes now refresh their NPC task presentation. Inventory/customer-help duty shows a handheld stock clipboard; cleaning/display duty shows a cleaning tool; both use different idle arm-motion patterns. Counter duty uses a light sales/attention gesture, while fitters retain their separate tool animation when working on a car.
 - The business office now persists each employee's ON/OFF shift state. Daily payroll includes only employees marked ON when the daily payroll run is processed.
 - Duty and shift controls are local to the Makkah Auto business office. The current duty props/animations are lightweight visual behaviours, not full navigation, cleaning simulation, or stock-carrying interactions.
+
+
+- Fitting duration now responds to employee shifts and shop upgrades. Two on-duty fitters use normal service time; one fitter increases time by 30%; no active fitters increases it by 80%. Shop upgrade levels reduce service time by 8%, 18%, and 28% respectively. This is applied to new customer fitting jobs; already-running jobs retain their saved timer.
+- Saved staff duty/shift settings are loaded before payroll is calculated, so the previous shift selection is honoured after a game restart.
