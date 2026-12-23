@@ -17,6 +17,7 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float vehicleClearHoldSeconds = 0.65f;
         private float vehicleClearTimer;
         private TrafficSignalController crossingSignal;
+        private bool crossingSignalRequired;
         [SerializeField, Min(0.1f)] private float obstacleDetectionDistance = 2.4f;
         
         [SerializeField, Min(0f)] private float groundCheckDistance = 1.8f;
@@ -39,7 +40,11 @@ namespace PakistanStreetRacing
             groundCheckDistance = SafeRange(groundCheckDistance, 1.8f, 0.2f, 5f);
         }
 
-        public void SetCrossingSignal(TrafficSignalController signal) { crossingSignal = signal; }
+        public void SetCrossingSignal(TrafficSignalController signal)
+        {
+            crossingSignal = signal;
+            crossingSignalRequired = true;
+        }
 
         public void Configure(Transform[] waypoints, float speed, float startAlongRoute, int travelDirection,
             Transform armLeft, Transform armRight, Transform legLeft, Transform legRight)
@@ -73,7 +78,7 @@ namespace PakistanStreetRacing
             }
 
             Vector3 directionVector = delta.normalized;
-            if (crossingSignal != null && (crossingSignal.State != TrafficSignalState.Red ||
+            if (crossingSignalRequired && (crossingSignal == null || crossingSignal.State != TrafficSignalState.Red ||
                 TrafficSignalController.HasEmergencyPriorityInGroup(crossingSignal.JunctionGroupId)))
             {
                 vehicleClearTimer = 0f;
