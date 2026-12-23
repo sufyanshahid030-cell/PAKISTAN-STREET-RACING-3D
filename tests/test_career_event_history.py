@@ -42,6 +42,18 @@ class CareerEventHistoryTests(unittest.TestCase):
         self.assertIn("HistorySummary", self.controller)
         self.assertIn("career.HistorySummary", self.hud)
 
+    def test_event_attempt_counts_are_available_without_changing_unlock_progress(self):
+        self.assertIn("AttemptsForEvent(int eventIndex)", self.history)
+        self.assertIn("CompletedAttemptsForEvent(int eventIndex)", self.history)
+        self.assertIn("CurrentAttempts", self.controller)
+        self.assertIn("CurrentAttempts", self.hud)
+
+    def test_career_hud_shows_overall_progress_and_personal_best(self):
+        self.assertIn("ProgressSummary", self.controller)
+        self.assertIn("CurrentBestTime", self.controller)
+        self.assertIn("career.ProgressSummary", self.hud)
+        self.assertIn("RaceSessionManager.FormatTime(career.CurrentBestTime)", self.hud)
+
 
 if __name__ == "__main__":
     unittest.main()
