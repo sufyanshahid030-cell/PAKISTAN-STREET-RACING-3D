@@ -34,12 +34,30 @@ namespace PakistanStreetRacing
         private int selectedJob;
         private int negotiationStep;
         private int agreedTotal;
-        private float fittingEndsAt;
+        private long fittingEndsAtUtcTicks;
+        private const string PendingJobKey = "PSR_MakkahAuto_PendingJob";
+        private const string PendingVehicleKey = "PSR_MakkahAuto_PendingVehicle";
+        private const string PendingFinishKey = "PSR_MakkahAuto_PendingFinishUtc";
         private string status = "Owner se decoration package select karein.";
         private bool fitting;
 
         public string Status => status;
         public bool IsFitting => fitting;
+
+        private void Awake()
+        {
+            int pendingJob = PlayerPrefs.GetInt(PendingJobKey, -1);
+            long finishTicks = long.TryParse(PlayerPrefs.GetString(PendingFinishKey, "0"), out long parsed) ? parsed : 0L;
+            if (pendingJob >= 0 && pendingJob < jobs.Length && finishTicks > 0)
+            {
+                selectedJob = pendingJob;
+                fittingVehicleId = PlayerPrefs.GetString(PendingVehicleKey, "player");
+                fittingEndsAtUtcTicks = finishTicks;
+                fitting = DateTime.UtcNow.Ticks < fittingEndsAtUtcTicks;
+                if (!fitting) CompleteFitting();
+                else status = "Pehle se paid fitting job restore ho gaya hai.";
+            }
+        }
 
         private void OnTriggerEnter(Collider other)
         {
@@ -80,17 +98,22 @@ namespace PakistanStreetRacing
 
         private void Update()
         {
-            if (fitting && Time.time >= fittingEndsAt)
-            {
-                fitting = false;
-                ApplyDecoration(fittingVehicleRoot, fittingVehicleId, selectedJob);
-                string key = "PSR_MakkahAuto_Completed_" + selectedJob;
-                PlayerPrefs.SetInt(key, PlayerPrefs.GetInt(key, 0) + 1);
-                ShopPurchaseLedger.Record("Makkah Auto - Railway Road", "makkah_decoration_" + selectedJob,
-                    jobs[selectedJob].title, agreedTotal);
-                PlayerPrefs.Save();
-                status = jobs[selectedJob].title + " fitting complete. Decoration car par install ho gayi.";
-            }
+            if (fitting && DateTime.UtcNow.Ticks >= fittingEndsAtUtcTicks) CompleteFitting();
+        }
+
+        private void CompleteFitting()
+        {
+            fitting = false;
+            ApplyDecoration(fittingVehicleRoot, fittingVehicleId, selectedJob);
+            string key = "PSR_MakkahAuto_Completed_" + selectedJob;
+            PlayerPrefs.SetInt(key, PlayerPrefs.GetInt(key, 0) + 1);
+            ShopPurchaseLedger.Record("Makkah Auto - Railway Road", "makkah_decoration_" + selectedJob,
+                jobs[selectedJob].title, agreedTotal);
+            PlayerPrefs.DeleteKey(PendingJobKey);
+            PlayerPrefs.DeleteKey(PendingVehicleKey);
+            PlayerPrefs.DeleteKey(PendingFinishKey);
+            PlayerPrefs.Save();
+            status = jobs[selectedJob].title + " fitting complete. Decoration car par install ho gayi.";
         }
 
         private static void RestoreInstalledDecoration(Transform vehicleRoot, string vehicleId)
@@ -108,7 +131,10 @@ namespace PakistanStreetRacing
 
         private static void ApplyDecoration(Transform vehicleRoot, string vehicleId, int job)
         {
-            if (vehicleRoot == null || job < 0 || job >= 6) return;
+            if (job < 0 || job >= 6) return;
+            PlayerPrefs.SetInt(InstalledKey(vehicleId, job), 1);
+            PlayerPrefs.Save();
+            if (vehicleRoot == null) return;
             string rootName = "Makkah Auto Installed Decoration " + job;
             if (vehicleRoot.Find(rootName) == null)
             {
@@ -139,8 +165,6 @@ namespace PakistanStreetRacing
                 if (job == 4 || job == 5)
                     AddVisualPart(root.transform, "Sport Rear Spoiler", new Vector3(0f, 0.95f, -1.55f), new Vector3(1.35f, 0.09f, 0.28f), accent);
             }
-            PlayerPrefs.SetInt(InstalledKey(vehicleId, job), 1);
-            PlayerPrefs.Save();
         }
 
         private static void AddVisualPart(Transform parent, string name, Vector3 position, Vector3 scale, Color color)
@@ -181,6 +205,7 @@ namespace PakistanStreetRacing
             {
                 GUILayout.Label("Hamza aur Ahmar fitting kar rahe hain...");
                 float remaining = Mathf.Max(0f, fittingEndsAt - Time.time);
+                float remaining = Mathf.Max(0f, (float)(new DateTime(fittingEndsAtUtcTicks, DateTimeKind.Utc) - DateTime.UtcNow).TotalSeconds);
                 GUILayout.Label("WORK IN PROGRESS: " + remaining.ToString("0") + " sec");
             }
             else
@@ -218,8 +243,14 @@ namespace PakistanStreetRacing
                     {
                         fittingVehicleRoot = nearbyVehicleRoot;
                         fittingVehicleId = nearbyVehicleId;
+                        fittingVehicleRoot = nearbyVehicleRoot;
+                        fittingVehicleId = nearbyVehicleId;
+                        fittingEndsAtUtcTicks = DateTime.UtcNow.AddSeconds(12).Ticks;
+                        PlayerPrefs.SetInt(PendingJobKey, selectedJob);
+                        PlayerPrefs.SetString(PendingVehicleKey, fittingVehicleId);
+                        PlayerPrefs.SetString(PendingFinishKey, fittingEndsAtUtcTicks.ToString());
+                        PlayerPrefs.Save();
                         fitting = true;
-                        fittingEndsAt = Time.time + 12f;
                         status = "Rate fix. Staff ne fitting start kar di.";
                     }
                 }
