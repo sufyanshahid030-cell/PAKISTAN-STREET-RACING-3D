@@ -74,6 +74,9 @@ public static class PrototypeSceneBuilder
         GameObject raceObject = new GameObject("Race Session");
         RaceSessionManager race = raceObject.AddComponent<RaceSessionManager>();
         race.Configure(3, car.transform, 1);
+        Text challengeText = CreateText(canvasObject.transform, "Daily Weekly Challenges", "DAILY / WEEKLY CHALLENGES", new Vector2(0f, 1f), new Vector2(330f, -245f), new Vector2(620f, 220f), 14, TextAnchor.UpperLeft);
+        DailyWeeklyChallengeManager challengeManager = raceObject.AddComponent<DailyWeeklyChallengeManager>();
+        challengeManager.Configure(race, progression, challengeText);
         CreateRaceGate("Checkpoint 1", 0, new Vector3(0f, 1.5f, 8f), race);
         CreateRaceGate("Checkpoint 2", 1, new Vector3(0f, 1.5f, 27f), race);
         CreateRaceGate("Finish Line", 2, new Vector3(0f, 1.5f, 45f), race);
