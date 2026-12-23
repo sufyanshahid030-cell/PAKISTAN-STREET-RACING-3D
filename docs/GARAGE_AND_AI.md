@@ -301,3 +301,5 @@
 - The system uses generated audio/particles rather than licensed sound or art. Verify mobile UI safe areas, physics release, audio mixing, and particle performance in Unity on device.
 
 - The prototype boulevard now has a non-colliding three-lamp start gantry (red/amber/green) and a black-and-white chequered finish arch; countdown presentation controls the lamp sequence.
+
+- Player vehicle engine audio now adds a controlled procedural rev pulse during the starting countdown and returns to normal load response at GO or when the presentation component is destroyed.
