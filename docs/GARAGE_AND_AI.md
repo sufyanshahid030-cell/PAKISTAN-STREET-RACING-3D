@@ -321,3 +321,10 @@
 - Challenge periods use the device-independent UTC calendar date and ISO-style Monday week key. Progress and claimed markers are stored locally in PlayerPrefs; there is no server validation or cross-device synchronization.
 - Player profile statistics track total completed races, wins, podiums, top-five finishes, personal-best race time and win streaks. A local top-10 leaderboard sorts recorded player race times; it is not an online or multiplayer leaderboard.
 - Challenge rewards use PlayerProgression's unique reward IDs so replaying or reopening the same period cannot intentionally pay the same challenge twice. The local records currently count completed races in the prototype race session only; other modes are not yet connected. Verify rollover, reward persistence and mobile HUD placement in Unity Play Mode and on Android.
+
+
+## Player profile rank and trophy room
+- The local profile board now derives a Rookie/Rising/Pro/Elite/Legend level from completed race activity and displays current/best win streaks.
+- Six locally persisted trophies cover first race, first win, ten podiums, 25 races, ten wins and a sub-90-second personal best. Each trophy grants a one-time in-game cash/reputation reward through unique claim IDs.
+- Bonus reward claims no longer increment the actual race-win counter; only race-result logic records wins. Trophy progress is tied to completed prototype races and local PlayerPrefs, not cloud accounts or online competition.
+- Trophy unlock persistence, reward idempotency and the longer mobile board layout still need Unity Play Mode and Android device validation.
