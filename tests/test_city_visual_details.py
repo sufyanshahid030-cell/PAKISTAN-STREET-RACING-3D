@@ -166,6 +166,21 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("Destroy(oldPackage.gameObject)", self.customer_queue)
         self.assertIn("customerQuote[index] = 7500 + customerPackage[index] * 2400 + index * 1300", self.customer_queue)
 
+
+    def test_makkah_auto_customer_cars_drive_into_bays_and_exit_railway_road(self):
+        self.assertIn("VehicleDriveSpeed = 4.2f", self.customer_queue)
+        self.assertIn("customerState[nearest] = 5", self.customer_queue)
+        self.assertIn("customerState[nearest] = 6", self.customer_queue)
+        self.assertIn("UpdateCustomerVehicleRoute(i)", self.customer_queue)
+        self.assertIn("DRIVING INTO WORKSHOP", self.customer_queue)
+        self.assertIn("EXITING TO RAILWAY ROAD", self.customer_queue)
+        self.assertIn("new Vector3(6f, 0.52f, 23.4f)", self.customer_queue)
+        self.assertIn("new Vector3(CustomerSpawnX[index], 0.52f, -15.4f)", self.customer_queue)
+        self.assertIn("customerState[index] = 2", self.customer_queue)
+        self.assertIn("customerState[index] = 4", self.customer_queue)
+        self.assertIn("PSR_MakkahAuto_CustomerRevenue", self.customer_queue)
+        self.assertIn("customerState[index] == 6", self.customer_queue)
+
     def test_all_city_scenes_run_the_visual_detail_pass(self):
         self.assertIn("PakistanCityVisualDetailBuilder.BuildCity(city);", self.city_builder)
 
