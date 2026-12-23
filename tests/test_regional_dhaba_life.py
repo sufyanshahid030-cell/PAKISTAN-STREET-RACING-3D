@@ -1,0 +1,51 @@
+import pathlib
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+DHABA = ROOT / "Assets/Scripts/World/RoadsideDhaba.cs"
+CUSTOMER = ROOT / "Assets/Scripts/World/RegionalDhabaCustomerAnimation.cs"
+BUILDER = ROOT / "Assets/Editor/PakistanRegionalRouteBuilder.cs"
+
+
+class RegionalDhabaLifeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.dhaba = DHABA.read_text(encoding="utf-8")
+        cls.customer = CUSTOMER.read_text(encoding="utf-8")
+        cls.builder = BUILDER.read_text(encoding="utf-8")
+
+    def test_dhaba_orders_add_to_shared_player_consumable_bag(self):
+        self.assertIn('"PSR_VENDOR_INVENTORY_0"', self.dhaba)
+        self.assertIn('"PSR_VENDOR_INVENTORY_1"', self.dhaba)
+        self.assertIn("PlayerPrefs.SetInt(\"PSR_VENDOR_INVENTORY_1\"", self.dhaba)
+        self.assertIn("PlayerPrefs.SetInt(\"PSR_VENDOR_INVENTORY_0\"", self.dhaba)
+
+    def test_dhaba_supports_drinking_and_eating_to_restore_needs(self):
+        self.assertIn("playerNeeds.ConsumeWater()", self.dhaba)
+        self.assertIn("playerNeeds.ConsumeSnack()", self.dhaba)
+        self.assertIn('GUILayout.Button("DRINK")', self.dhaba)
+        self.assertIn('GUILayout.Button("EAT MEAL")', self.dhaba)
+
+    def test_multi_collider_player_presence_does_not_close_early(self):
+        self.assertIn("colliderCount++", self.dhaba)
+        self.assertIn("if (colliderCount > 0) return", self.dhaba)
+
+    def test_service_area_has_dining_tables_stools_and_seated_customers(self):
+        self.assertIn("Dining Table ", self.builder)
+        self.assertIn("Dining Stool ", self.builder)
+        self.assertIn("Seated Dhaba Customer ", self.builder)
+        self.assertIn("AddComponent<RegionalDhabaCustomerAnimation>()", self.builder)
+
+    def test_seated_customers_have_idle_and_eating_gestures(self):
+        self.assertIn('transform.Find("Eating Arm")', self.customer)
+        self.assertIn('transform.Find("Head")', self.customer)
+        self.assertIn("Mathf.Sin(t)", self.customer)
+        self.assertIn("Mathf.Max(0f, Mathf.Sin(t))", self.customer)
+
+    def test_dhaba_counter_has_animated_worker(self):
+        self.assertIn("Dhaba Counter Worker", self.builder)
+        self.assertIn("AddComponent<RegionalVendorIdleAnimation>()", self.builder)
+
+
+if __name__ == "__main__":
+    unittest.main()
