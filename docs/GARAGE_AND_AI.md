@@ -80,3 +80,11 @@
 - Five per-vehicle ambient cabin-light colors: blue, cyan, purple, red and amber, applied through emissive material property blocks.
 - Switching vehicles restores each vehicle's interior and cabin-light profile. Exhaust and body-kit profiles are also now explicitly reapplied by the main selection refresh path.
 - Cabin pieces are lightweight preview geometry, not detailed rigged interiors; inspect visibility through glass, seat layout, steering-wheel orientation and shader/performance in Unity on target Android hardware.
+
+ 
+## Hinged vehicle panels and entry/exit integration
+- Added a procedural vehicle access-panel controller with four hinged doors, a bonnet, boot lid and four sliding window panes.
+- Door, bonnet and boot panels interpolate smoothly toward open/closed rotations; window panes slide down/up through a lightweight local-position animation.
+- The existing on-foot transition opens the selected side door before switching to the walkable character, then closes all doors when the player re-enters the vehicle.
+- Generated panel colliders are removed to avoid adding unintended collision blockers to the driving body. The controller is auto-added to the player vehicle if no component is assigned.
+- These are generic prototype panel meshes aligned to the shared procedural-car envelope; they are not yet fitted to each individual vehicle silhouette, and no hand/door-handle rig animation is claimed. Verify panel alignment, window transparency, entry clearance and mobile performance in Unity/Android.
