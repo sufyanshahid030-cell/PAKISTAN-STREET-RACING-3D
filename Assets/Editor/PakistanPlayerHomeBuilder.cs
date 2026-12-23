@@ -19,7 +19,8 @@ public static class PakistanPlayerHomeBuilder
         BuildPart(root.transform, "Upper Floor Front Landing Slab", plot + new Vector3(0f,14.2f,-1f), new Vector3(34f,0.5f,6f), new Color(0.62f,0.59f,0.53f));
         BuildPart(root.transform, "Upper Floor Rear Slab", plot + new Vector3(0f,14.2f,16f), new Vector3(34f,0.5f,8f), new Color(0.62f,0.59f,0.53f));
         BuildHouseWalls(root.transform, plot, 14f, "Upper Floor");
-        BuildLuxuryInteriors(root.transform, plot);\n        BuildInteriorDoors(root.transform, plot);
+        BuildLuxuryInteriors(root.transform, plot);
+        BuildInteriorDoors(root.transform, plot);
         BuildPart(root.transform, "Front Entrance Portico", plot + new Vector3(0f,5f,-10f), new Vector3(18f,10f,8f), new Color(0.68f,0.62f,0.52f));
         BuildPart(root.transform, "Main Roof", plot + new Vector3(0f,21.8f,8f), new Vector3(44f,1.2f,32f), new Color(0.16f,0.19f,0.22f));
         for(int side=-1;side<=1;side+=2)
@@ -186,7 +187,8 @@ public static class PakistanPlayerHomeBuilder
             roomLights[i] = roomLight;
         }
         PakistanPlayerHomeLifestyle lifestyle = root.AddComponent<PakistanPlayerHomeLifestyle>();
-        lifestyle.Configure(roomLights, guard.transform, mainGate.GetComponent<PakistanPlayerHomeGate>());\n        BuildFurnitureZones(root.transform, plot, lifestyle);
+        lifestyle.Configure(roomLights, guard.transform, mainGate.GetComponent<PakistanPlayerHomeGate>());
+        BuildFurnitureZones(root.transform, plot, lifestyle);
 
         trigger.AddComponent<PakistanPlayerHome>();
         GameObject label=new GameObject("PLAYER HOME - SAHIWAL NAMEPLATE");
@@ -244,7 +246,8 @@ public static class PakistanPlayerHomeBuilder
         trigger.size = new Vector3(4.5f, 3.5f, 4.5f);
         zone.AddComponent<PakistanHomeFurnitureInteraction>().Configure(label, activity, lifestyle);
     }
-\n    private static void BuildHouseWalls(Transform root, Vector3 plot, float floorY, string level)
+
+    private static void BuildHouseWalls(Transform root, Vector3 plot, float floorY, string level)
     {
         Color wall = new Color(0.82f,0.79f,0.71f);
         BuildPart(root,level+" Left Exterior Wall",plot+new Vector3(-20.5f,floorY+3.5f,8f),new Vector3(1f,7f,30f),wall);
