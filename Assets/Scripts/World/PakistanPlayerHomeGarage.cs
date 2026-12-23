@@ -10,6 +10,8 @@ namespace PakistanStreetRacing
         private GarageSelection garage;
         private int browseIndex;
         private bool playerNearby;
+        private bool panelOpen;
+        public bool PanelOpen => panelOpen;
 
         public void Configure(Transform[] slots)
         {
@@ -24,7 +26,8 @@ namespace PakistanStreetRacing
             RefreshCollectionDisplay();
         }
 
-        public void SetPlayerNearby(bool nearby) => playerNearby = nearby;
+        public void SetPlayerNearby(bool nearby) { playerNearby = nearby; if (!nearby) panelOpen = false; }
+        public void SetPanelOpen(bool open) => panelOpen = playerNearby && open;
 
         public int OwnedVehicleCount
         {
@@ -83,12 +86,12 @@ namespace PakistanStreetRacing
 
         private void OnGUI()
         {
-            if (!playerNearby) return;
+            if (!playerNearby || !panelOpen) return;
             if (garage == null) garage = FindFirstObjectByType<GarageSelection>();
             if (garage == null) return;
             float width = Mathf.Min(390f, Screen.width - 32f);
             float x = (Screen.width - width) * 0.5f;
-            float y = Screen.height * 0.62f;
+            float y = Mathf.Max(10f, (Screen.height - 166f) * 0.5f);
             GUI.Box(new Rect(x,y,width,166f),"PRIVATE CAR COLLECTION");
             VehicleDefinition selected = garage.SelectedVehicle;
             GUI.Label(new Rect(x+14f,y+28f,width-28f,22f),"Owned cars: "+OwnedVehicleCount+" / "+GarageCatalog.VehicleCount);
@@ -105,6 +108,8 @@ namespace PakistanStreetRacing
             }
             if (GUI.Button(new Rect(x+14f,y+120f,width-28f,32f),"REFRESH 4 DISPLAY BAYS"))
                 RefreshCollectionDisplay();
+            if (GUI.Button(new Rect(x+14f,y+148f,width-28f,26f),"CLOSE COLLECTION"))
+                panelOpen = false;
         }
     }
 }
