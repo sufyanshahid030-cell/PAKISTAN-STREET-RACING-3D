@@ -49,6 +49,19 @@ class MakkahAutoStaffDutyBehaviourTests(unittest.TestCase):
         self.assertIn("Vector3.MoveTowards(transform.localPosition, interactionReturnPosition", behaviour)
         self.assertIn("walkingToCustomer", behaviour)
 
+
+    def test_customer_conversation_focus_cannot_be_overridden_by_player_proximity(self):
+        behaviour = read("Assets/Scripts/World/MakkahAutoNpcBehaviour.cs")
+        queue = read("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+        self.assertIn("customerConversationLocked", behaviour)
+        self.assertIn("if (customerConversationLocked) return", behaviour)
+        self.assertIn("SetCustomerConversationFocus(customer)", queue)
+        self.assertIn("SetCustomerConversationFocus(null)", queue)
+
+    def test_off_shift_staff_are_excluded_from_direct_player_interactions(self):
+        shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+        self.assertIn("!candidate.isOnDuty", shop)
+
     def test_saved_staff_duties_and_shift_states_load_before_payroll(self):
         manager = read("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
         duty_load = manager.index('staffRoles[i] = PlayerPrefs.GetString(Prefix + "Duty" + i')
