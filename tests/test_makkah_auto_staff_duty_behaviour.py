@@ -40,6 +40,15 @@ class MakkahAutoStaffDutyBehaviourTests(unittest.TestCase):
         self.assertIn("staffing * upgradeBonus", manager)
         self.assertIn("business.GetFittingDuration(baseDuration)", queue)
 
+
+    def test_sales_staff_walk_to_customer_and_return_to_saved_work_station(self):
+        behaviour = read("Assets/Scripts/World/MakkahAutoNpcBehaviour.cs")
+        self.assertIn("interactionReturnPosition = transform.localPosition", behaviour)
+        self.assertIn("Vector3.MoveTowards(transform.position, targetPosition, 1.8f * Time.deltaTime)", behaviour)
+        self.assertIn("returningToStation = true", behaviour)
+        self.assertIn("Vector3.MoveTowards(transform.localPosition, interactionReturnPosition", behaviour)
+        self.assertIn("walkingToCustomer", behaviour)
+
     def test_saved_staff_duties_and_shift_states_load_before_payroll(self):
         manager = read("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
         duty_load = manager.index('staffRoles[i] = PlayerPrefs.GetString(Prefix + "Duty" + i')
