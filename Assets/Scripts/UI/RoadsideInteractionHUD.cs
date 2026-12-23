@@ -191,13 +191,18 @@ namespace PakistanStreetRacing
             }
             if (VehicleServiceLedger.Count > 0)
             {
-                VehicleServiceReceipt latestService = VehicleServiceLedger.Latest;
                 GUILayout.Label("VEHICLE SERVICE HISTORY: " + VehicleServiceLedger.Count +
                     " receipts | Total Rs " + VehicleServiceLedger.TotalSpent);
-                if (latestService != null)
-                    GUILayout.Label("#" + latestService.receiptNumber + " " + latestService.serviceType +
-                        " | " + latestService.vehicleId + " | Rs " + latestService.amount +
-                        " | " + latestService.servicedAt);
+                int serviceRows = Mathf.Min(3, VehicleServiceLedger.Count);
+                for (int serviceIndex = 0; serviceIndex < serviceRows; serviceIndex++)
+                {
+                    VehicleServiceReceipt serviceReceipt = VehicleServiceLedger.Recent(serviceIndex);
+                    if (serviceReceipt == null) continue;
+                    GUILayout.Label("#" + serviceReceipt.receiptNumber + " " + serviceReceipt.serviceType +
+                        " | " + serviceReceipt.vehicleId + " | Rs " + serviceReceipt.amount +
+                        " | " + serviceReceipt.servicedAt);
+                    GUILayout.Label(serviceReceipt.workshopName);
+                }
             }
             if (nearbyHospital != null)
             {
