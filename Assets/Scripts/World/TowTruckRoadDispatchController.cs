@@ -299,7 +299,7 @@ namespace PakistanStreetRacing
 
         private void OnDisable()
         {
-            Abort("Tow dispatch stopped");
+            if (active) Abort("Tow dispatch stopped");
         }
     }
 }
