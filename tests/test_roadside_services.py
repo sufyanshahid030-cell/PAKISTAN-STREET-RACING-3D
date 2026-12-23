@@ -3034,3 +3034,21 @@ def test_player_home_furniture_activities_trigger_distinct_visual_feedback():
     assert "LightType.Point" in visual
     assert "ActivityKind.Gym" in visual and "ActivityKind.Rest" in visual
     assert "activeUntil = Time.time" in visual
+
+
+def test_player_home_appliances_and_bathroom_water_controls_are_interactive_and_saved():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    controls = read("Assets/Scripts/World/PakistanHomeApplianceInteraction.cs")
+    furniture = read("Assets/Scripts/World/PakistanHomeFurnitureInteraction.cs")
+    for item in ("Kitchen Cooker", "Kitchen Microwave", "Kitchen Sink",
+                 "Bathroom Sink Tap", "Bathroom Shower Head", "CreateHomeControlZone",
+                 '"Fridge"', '"Cooker"', '"Microwave"', '"Kitchen Sink"',
+                 '"Bathroom Sink"', '"Shower"'):
+        assert item in builder
+    for token in ("OnTriggerEnter(Collider other)", "OnTriggerExit(Collider other)",
+                  "PlayerPrefs.SetInt(saveKey,isOn ? 1 : 0)", "PlayerPrefs.Save()",
+                  "flowVisual.SetActive(isOn)", "TURN ON ", "TURN OFF "):
+        assert token in controls
+    assert "if (activityVisual != null) activityVisual.Play();" in furniture
+    assert "lifestyle.UseActivity(activityName);" in furniture
+    assert "            {\n                lifestyle.UseActivity(activityName);" in furniture
