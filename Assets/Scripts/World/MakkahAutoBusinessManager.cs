@@ -21,6 +21,7 @@ namespace PakistanStreetRacing
         private const string Prefix = "PSR_MakkahBusiness_";
         private const string CashKey = Prefix + "Cash";
         private const string ExpenseKey = Prefix + "Expenses";
+        private const string RevenueKey = Prefix + "Revenue";
         private const string JobsKey = Prefix + "Jobs";
         private const string ReviewsKey = Prefix + "Reviews";
         private const string RatingKey = Prefix + "RatingTotal";
@@ -30,6 +31,7 @@ namespace PakistanStreetRacing
         private const string PayrollPayableKey = Prefix + "PayrollPayable";
         private int businessCash;
         private int expenses;
+        private int grossRevenue;
         private int jobs;
         private int reviews;
         private int ratingTotal;
@@ -58,6 +60,7 @@ namespace PakistanStreetRacing
         {
             businessCash = Mathf.Max(0, PlayerPrefs.GetInt(CashKey, 0));
             expenses = Mathf.Max(0, PlayerPrefs.GetInt(ExpenseKey, 0));
+            grossRevenue = Mathf.Max(0, PlayerPrefs.GetInt(RevenueKey, 0));
             jobs = Mathf.Max(0, PlayerPrefs.GetInt(JobsKey, 0));
             reviews = Mathf.Max(0, PlayerPrefs.GetInt(ReviewsKey, 0));
             ratingTotal = Mathf.Max(0, PlayerPrefs.GetInt(RatingKey, 0));
@@ -216,11 +219,16 @@ namespace PakistanStreetRacing
             int cost = Wholesale[packageIndex];
             stock[packageIndex]--;
             sold[packageIndex]++;
-            businessCash = Mathf.Min(2000000000, businessCash + Mathf.Max(0, saleAmount - cost));
+            businessCash = Mathf.Min(2000000000, businessCash + saleAmount);
+            grossRevenue = Mathf.Min(2000000000, grossRevenue + saleAmount);
             expenses = Mathf.Min(2000000000, expenses + cost + 350);
             jobs++;
             reviews++;
             ratingTotal += Mathf.Clamp(starRating, 1, 5);
+            int salaryPayment = Mathf.Min(businessCash, payrollPayable);
+            businessCash -= salaryPayment;
+            payrollPayable -= salaryPayment;
+            expenses = Mathf.Min(2000000000, expenses + salaryPayment);
             dailyJobs++;
             dailyRevenue += saleAmount;
             SaveAll();
@@ -253,6 +261,7 @@ namespace PakistanStreetRacing
         {
             PlayerPrefs.SetInt(CashKey, businessCash);
             PlayerPrefs.SetInt(ExpenseKey, expenses);
+            PlayerPrefs.SetInt(RevenueKey, grossRevenue);
             PlayerPrefs.SetInt(JobsKey, jobs);
             PlayerPrefs.SetInt(ReviewsKey, reviews);
             PlayerPrefs.SetInt(RatingKey, ratingTotal);
@@ -279,9 +288,10 @@ namespace PakistanStreetRacing
             GUI.Box(new Rect(x, y, width, height), "MAKKAH AUTO - BUSINESS OFFICE");
             GUILayout.BeginArea(new Rect(x + 10f, y + 28f, width - 20f, height - 38f));
             scroll = GUILayout.BeginScrollView(scroll);
-            GUILayout.Label("BUSINESS PROFIT: Rs " + businessCash.ToString("N0"));
-            GUILayout.Label("Wholesale + operating expenses: Rs " + expenses.ToString("N0"));
-            GUILayout.Label("Net business position: Rs " + (businessCash - expenses).ToString("N0"));
+            GUILayout.Label("BUSINESS CASH BALANCE: Rs " + businessCash.ToString("N0"));
+            GUILayout.Label("Total sales revenue: Rs " + grossRevenue.ToString("N0"));
+            GUILayout.Label("Wholesale, wages & operating expenses: Rs " + expenses.ToString("N0"));
+            GUILayout.Label("NET PROFIT: Rs " + (grossRevenue - expenses).ToString("N0"));
             GUILayout.Label("Completed customer jobs: " + jobs + " | Daily: " + dailyJobs);
             GUILayout.Label("Today's sales: Rs " + dailyRevenue.ToString("N0"));
             GUILayout.Label("Customer reviews: " + reviews + " | Average: " + (reviews == 0 ? "N/A" : ((float)ratingTotal / reviews).ToString("0.0") + "/5"));
