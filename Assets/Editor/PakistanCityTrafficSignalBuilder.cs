@@ -12,7 +12,10 @@ public static class PakistanCityTrafficSignalBuilder
     public static void BuildCity(PakistanCityDefinition city)
     {
         if (city == null) return;
-        GameObject root = new GameObject(city.displayName + " Traffic Signal Network");
+        string rootName = city.displayName + " Traffic Signal Network";
+        GameObject previous = GameObject.Find(rootName);
+        if (previous != null) Object.DestroyImmediate(previous);
+        GameObject root = new GameObject(rootName);
         int built = 0;
         for (int x = 0; x < RoadOffsets.Length; x++)
         for (int z = 0; z < RoadOffsets.Length; z++)
