@@ -2625,6 +2625,10 @@ def test_makkah_auto_allows_rate_negotiation_with_owner_or_son():
     assert 'ApplyNegotiation("Mahad")' in shop
     assert "MAZID NEGOTIATION" in shop
     assert "negotiationStep < 3" in shop
+    assert "private void ApplyNegotiation(string negotiator)" in shop
+    assert "negotiationStep >= 3" in shop
+    assert "agreedTotal = Mathf.Max(chosen.parts, chosen.parts + chosen.labour - discount);" in shop
+    assert "Parts cost se kam rate nahi hoga." in shop
 
 
 def test_makkah_auto_receipt_count_is_shop_specific_not_global():
