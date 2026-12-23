@@ -928,5 +928,5 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 - Mirza Maqsood is authored as a 50-year-old owner with a mature, slightly salt-and-pepper full Dari.
 - Mahad is authored as the 22-year-old owner's son who also works at the shop.
 - The additional shop worker is 25 years old and retains the slightly heavier body build.
-- Hamza is a slim fitter with a normal, natural-looking Dari; Ahmar is an average-build fitter with a much denser, rugged dark "rocky-metal" beard style.
+- Hamza is a slim fitter with a normal, natural-looking Dari; Ahmar is an average-build fitter with a much denser, rugged dark "rocky-metal" beard style. Their ages remain unspecified because no ages were provided.
 - Character ages are included in generated NPC object labels for debugging/content checks. Beard geometry is currently procedural low-poly greybox styling, not realistic hair grooming or a photorealistic character asset. Regenerate the Sahiwal scene and inspect the models in Unity before release.
