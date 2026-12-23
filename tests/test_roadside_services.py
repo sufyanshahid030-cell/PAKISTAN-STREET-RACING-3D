@@ -1850,3 +1850,41 @@ def test_mobile_lighting_controls_keep_rear_fog_button_inside_screen_bounds():
     assert 'new Rect(204f, Screen.height - 124f, 92f, 30f), lighting.FogLightsOn' in hud
     assert 'new Rect(204f, Screen.height - 88f, 92f, 30f), lighting.AutomaticHeadlightsOn' in hud
     assert 'new Rect(204f, Screen.height - 52f, 92f, 30f), lighting.RearFogLightOn' in hud
+
+
+
+def test_all_paid_workshop_services_write_receipts_only_after_success():
+    workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
+    expected = {
+        "TryRepairVehicle": "Body repair",
+        "TryReplaceTyresVehicle": "Tyre replacement",
+        "TryChangeOil": "Engine oil change",
+        "TryServiceCoolingSystem": "Radiator / coolant service",
+        "TryJumpStartBattery": "Battery jump start",
+        "TryRepairLightingFaults": "Lighting and fuse repair",
+        "TryRepairElectricalSystem": "Alternator and wiring repair",
+        "TryReplaceBattery": "Battery replacement",
+        "TryFullServiceVehicle": "Full vehicle service",
+    }
+    for method, receipt in expected.items():
+        start = workshop.index("public bool " + method)
+        end = workshop.find("\n        public ", start + 12)
+        if end < 0:
+            end = workshop.find("\n        private ", start + 12)
+        if end < 0:
+            end = workshop.index("\n    }", start)
+        body = workshop[start:end]
+        assert receipt in body
+        assert "RecordService(" in body
+        assert "if (!" in body
+        assert body.index("if (!") < body.index("RecordService(")
+    assert "VehicleServiceLedger.Record(serviceName, target.VehicleId, service, amount)" in workshop
+
+
+def test_workshop_receipts_capture_vehicle_workshop_service_name_and_paid_amount():
+    workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
+    assert "RecordService(VehicleConditionController target, string service, int amount)" in workshop
+    assert "VehicleServiceLedger.Record(serviceName, target.VehicleId, service, amount)" in workshop
+    assert "int amount = target.RepairQuote() + target.TyreQuote()" in workshop
+    assert "VehicleEngineController.BatteryReplacementPrice" in workshop
+    assert "VehicleLightingFaultProfile.RepairPrice" in workshop
