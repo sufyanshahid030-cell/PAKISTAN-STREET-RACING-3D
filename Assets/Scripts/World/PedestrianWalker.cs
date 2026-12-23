@@ -73,7 +73,8 @@ namespace PakistanStreetRacing
             }
 
             Vector3 directionVector = delta.normalized;
-            if (crossingSignal != null && crossingSignal.State != TrafficSignalState.Red)
+            if (crossingSignal != null && (crossingSignal.State != TrafficSignalState.Red ||
+                TrafficSignalController.HasEmergencyPriorityInGroup(crossingSignal.JunctionGroupId)))
             {
                 vehicleClearTimer = 0f;
                 AnimateWalkCycle(false);
