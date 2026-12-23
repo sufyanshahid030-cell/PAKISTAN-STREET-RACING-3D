@@ -25,11 +25,11 @@ public static class PakistanMakkahAutoDecorationBuilder
         root.AddComponent<PakistanStreetRacing.MakkahAutoDecorationShop>();
 
         // Fictionalized, non-photorealistic shop NPCs based on the user's requested roles.
-        CreatePerson(root.transform, "Owner - Mirza Maqsood (Dari wale uncle)", new Vector3(-5f, 0f, 0f), true, 1.0f, new Color(0.22f, 0.25f, 0.28f), true);
-        CreatePerson(root.transform, "Owner ka beta - Mahad", new Vector3(-2.8f, 0f, 0f), false, 0.96f, new Color(0.08f, 0.28f, 0.52f), false);
-        CreatePerson(root.transform, "Shop worker - thora heavy", new Vector3(-0.5f, 0f, 1f), false, 1.08f, new Color(0.30f, 0.36f, 0.22f), false);
-        CreatePerson(root.transform, "Hamza - slim fitter", new Vector3(5f, 0f, 5f), false, 0.92f, new Color(0.10f, 0.32f, 0.42f), false);
-        CreatePerson(root.transform, "Ahmar - average fitter", new Vector3(7.5f, 0f, 5f), false, 1.0f, new Color(0.50f, 0.20f, 0.12f), false);
+        CreatePerson(root.transform, "Owner - Mirza Maqsood (Dari wale uncle)", 50, "owner-dari", new Vector3(-5f, 0f, 0f), 1.0f, new Color(0.22f, 0.25f, 0.28f), true);
+        CreatePerson(root.transform, "Owner ka beta - Mahad", 22, "none", new Vector3(-2.8f, 0f, 0f), 0.96f, new Color(0.08f, 0.28f, 0.52f), false);
+        CreatePerson(root.transform, "Shop worker - age 25 - thora heavy", 25, "none", new Vector3(-0.5f, 0f, 1f), 1.08f, new Color(0.30f, 0.36f, 0.22f), false);
+        CreatePerson(root.transform, "Hamza - slim fitter - normal beard", 25, "normal", new Vector3(5f, 0f, 5f), 0.92f, new Color(0.10f, 0.32f, 0.42f), false);
+        CreatePerson(root.transform, "Ahmar - average fitter - dense rocky metal beard", 25, "rocky-metal", new Vector3(7.5f, 0f, 5f), 1.0f, new Color(0.50f, 0.20f, 0.12f), false);
         AddPart(root.transform, "Fitting bay work platform", new Vector3(6f, 0.12f, 10f), new Vector3(13f, 0.24f, 8f), new Color(0.22f, 0.24f, 0.26f));
         BuildWorkshopEquipment(root.transform);
     }
@@ -64,16 +64,38 @@ public static class PakistanMakkahAutoDecorationBuilder
         AddPart(root, "PARK CAR HERE bay sign", new Vector3(6f, 2.9f, 5.9f), new Vector3(4.8f, 0.55f, 0.12f), safety);
     }
 
-    private static void CreatePerson(Transform parent, string label, Vector3 position, bool beard, float scale, Color shirt, bool cap)
+    private static void CreatePerson(Transform parent, string label, int age, string beardStyle, Vector3 position, float scale, Color shirt, bool cap)
     {
-        GameObject person = new GameObject(label);
+        GameObject person = new GameObject(label + " - Age " + age);
         person.transform.SetParent(parent, false);
         person.transform.localPosition = position;
         person.transform.localScale = Vector3.one * scale;
         if (label.Contains("fitter")) person.AddComponent<PakistanStreetRacing.MakkahAutoFitterAnimation>();
         AddPart(person.transform, "Body", new Vector3(0f, 1.0f, 0f), new Vector3(0.58f, 1.0f, 0.32f), shirt);
         AddPart(person.transform, "Head", new Vector3(0f, 1.85f, 0f), new Vector3(0.42f, 0.48f, 0.40f), new Color(0.62f, 0.42f, 0.30f));
-        AddPart(person.transform, beard ? "Full beard" : "Hair", new Vector3(0f, 1.68f, -0.12f), new Vector3(0.36f, 0.25f, 0.25f), new Color(0.08f, 0.06f, 0.045f));
+        if (beardStyle == "owner-dari")
+        {
+            Color saltPepper = new Color(0.20f, 0.19f, 0.17f);
+            AddPart(person.transform, "Mirza Maqsood - mature full Dari", new Vector3(0f, 1.62f, -0.13f), new Vector3(0.38f, 0.38f, 0.28f), saltPepper);
+            AddPart(person.transform, "Grey beard streak", new Vector3(-0.12f, 1.68f, -0.285f), new Vector3(0.07f, 0.20f, 0.025f), new Color(0.48f, 0.46f, 0.42f));
+            AddPart(person.transform, "Grey beard streak", new Vector3(0.12f, 1.68f, -0.285f), new Vector3(0.07f, 0.20f, 0.025f), new Color(0.48f, 0.46f, 0.42f));
+        }
+        else if (beardStyle == "normal")
+        {
+            AddPart(person.transform, "Hamza - normal natural Dari", new Vector3(0f, 1.66f, -0.13f), new Vector3(0.34f, 0.22f, 0.24f), new Color(0.08f, 0.06f, 0.045f));
+        }
+        else if (beardStyle == "rocky-metal")
+        {
+            Color darkMetal = new Color(0.12f, 0.13f, 0.14f);
+            AddPart(person.transform, "Ahmar - dense rocky metal Dari", new Vector3(0f, 1.61f, -0.14f), new Vector3(0.42f, 0.38f, 0.30f), darkMetal);
+            AddPart(person.transform, "Rocky beard texture left", new Vector3(-0.17f, 1.68f, -0.29f), new Vector3(0.13f, 0.22f, 0.08f), new Color(0.20f, 0.21f, 0.22f));
+            AddPart(person.transform, "Rocky beard texture right", new Vector3(0.17f, 1.68f, -0.29f), new Vector3(0.13f, 0.22f, 0.08f), new Color(0.20f, 0.21f, 0.22f));
+            AddPart(person.transform, "Rocky beard chin", new Vector3(0f, 1.43f, -0.25f), new Vector3(0.22f, 0.20f, 0.12f), darkMetal);
+        }
+        else
+        {
+            AddPart(person.transform, "Hair", new Vector3(0f, 2.08f, 0f), new Vector3(0.40f, 0.13f, 0.38f), new Color(0.08f, 0.06f, 0.045f));
+        }
         if (cap) AddPart(person.transform, "Traditional cap", new Vector3(0f, 2.12f, 0f), new Vector3(0.48f, 0.13f, 0.44f), new Color(0.12f, 0.12f, 0.13f));
         for (int side = -1; side <= 1; side += 2)
         {
