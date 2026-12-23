@@ -812,3 +812,6 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 
 
 - Pedestrian walker speed, vehicle-clear hold time, obstacle radius and ground-probe distance now normalize NaN/infinite/out-of-range runtime or Inspector values. Route start progress is clamped and each configure call clears any stale vehicle-yield timer.
+
+
+- Pooled AI drivers now restore junction permission and clear steering/throttle/brake inputs on disable and before reconfiguration, preventing a recycled vehicle from inheriting a stale junction stop or reverse-recovery state.
