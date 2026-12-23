@@ -4,6 +4,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 VENDOR = ROOT / "Assets/Scripts/World/RegionalRoadsideVendor.cs"
 NEEDS = ROOT / "Assets/Scripts/World/RegionalPlayerNeeds.cs"
+VENDOR_ANIM = ROOT / "Assets/Scripts/World/RegionalVendorIdleAnimation.cs"
 BUILDER = ROOT / "Assets/Editor/PakistanRegionalRouteBuilder.cs"
 
 
@@ -12,6 +13,7 @@ class RegionalRoadsideVendorTests(unittest.TestCase):
     def setUpClass(cls):
         cls.vendor = VENDOR.read_text(encoding="utf-8")
         cls.needs = NEEDS.read_text(encoding="utf-8")
+        cls.vendor_anim = VENDOR_ANIM.read_text(encoding="utf-8")
         cls.builder = BUILDER.read_text(encoding="utf-8")
 
     def test_vendor_has_three_stocked_products_and_prices(self):
@@ -48,6 +50,10 @@ class RegionalRoadsideVendorTests(unittest.TestCase):
         self.assertIn("public void ConsumeWater()", self.needs)
         self.assertIn("public void ConsumeSnack()", self.needs)
         self.assertIn("public void ConsumeFruit()", self.needs)
+
+    def test_shopkeeper_idle_animation_is_lightweight(self):
+        self.assertIn("Mathf.Sin(t)", self.vendor_anim)
+        self.assertIn("baseRotation", self.vendor_anim)
 
     def test_regional_service_area_builds_kiosk_and_interaction_zone(self):
         self.assertIn("Kiosk Shopkeeper Greybox", self.builder)
