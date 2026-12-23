@@ -512,7 +512,7 @@ public static class PakistanRegionalRouteBuilder
             Vector3 diningPoint = forecourt - side * 4.8f + roadAxis * ((tableIndex - 1) * 3.5f);
             servingPoints[tableIndex] = diningPoint + side * 2.0f + Vector3.up * 0.95f;
         }
-        workerRoutine.Configure(workerCounter, servingPoints);
+        workerRoutine.Configure(workerCounter, servingPoints);\n        workerRoutine.BindKitchen(cookingVisuals);
         for (int tableIndex = 0; tableIndex < servingPoints.Length; tableIndex++)
         {
             GameObject tableZone = GameObject.Find(prefix + "Table Service Zone " + tableIndex);
