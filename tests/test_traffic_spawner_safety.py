@@ -34,6 +34,12 @@ class TrafficSpawnerSafetyTests(unittest.TestCase):
         self.assertIn("if (count >= spawnOverlaps.Length) return false;", self.source)
         self.assertIn("A full fixed buffer may have truncated an active vehicle", self.source)
 
+    def test_route_length_rejects_non_finite_waypoint_positions(self):
+        self.assertIn("private static bool IsFiniteVector(Vector3 value)", self.source)
+        self.assertIn("!IsFiniteVector(from.position) || !IsFiniteVector(to.position)", self.source)
+        self.assertIn("float.IsNaN(segmentLength) || float.IsInfinity(segmentLength)", self.source)
+        self.assertIn("float.IsNaN(totalLength) || float.IsInfinity(totalLength)", self.source)
+
     def test_spawn_clearance_radius_is_normalized(self):
         self.assertIn("spawnVehicleClearanceRadius", self.source)
         self.assertIn("Mathf.Clamp(spawnVehicleClearanceRadius, 0.5f, 15f)", self.source)
