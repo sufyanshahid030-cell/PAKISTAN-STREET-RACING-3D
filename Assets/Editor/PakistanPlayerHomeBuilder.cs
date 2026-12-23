@@ -97,7 +97,8 @@ public static class PakistanPlayerHomeBuilder
         {
             float sx = (i % 2 == 0 ? -1f : 1f) * 47f;
             float sz = (i < 2 ? -1f : 1f) * 40f;
-            BuildPart(root.transform,"CCTV Camera Housing "+(i+1),plot+new Vector3(sx,6f,sz),new Vector3(1.2f,0.7f,1.8f),new Color(0.08f,0.10f,0.12f));
+            GameObject cameraHousing = BuildPart(root.transform,"CCTV Camera Housing "+(i+1),plot+new Vector3(sx,6f,sz),new Vector3(1.2f,0.7f,1.8f),new Color(0.08f,0.10f,0.12f));
+            cameraHousing.AddComponent<PakistanHomeSecurityCamera>();
             BuildPart(root.transform,"CCTV Camera Lens "+(i+1),plot+new Vector3(sx,5.8f,sz+(sz<0f?0.9f:-0.9f)),new Vector3(0.42f,0.42f,0.3f),new Color(0.12f,0.52f,0.70f),PrimitiveType.Sphere);
         }
 
