@@ -15,6 +15,8 @@ namespace PakistanStreetRacing
         private const string GlowPrefix = "PSR_Garage_Underglow_";
         private const string ExhaustPrefix = "PSR_Garage_Exhaust_";
         private const string BodyKitPrefix = "PSR_Garage_BodyKit_";
+        private const string InteriorPrefix = "PSR_Garage_Interior_";
+        private const string CabinLightPrefix = "PSR_Garage_CabinLight_";
         private const string OwnedPrefix = "PSR_Garage_Owned_";
         [SerializeField] private ArcadeVehicleController vehicleController;
         [SerializeField] private Renderer[] paintRenderers;
@@ -30,6 +32,8 @@ namespace PakistanStreetRacing
         [SerializeField] private int selectedUnderglowIndex;
         [SerializeField] private int selectedExhaustStyle;
         [SerializeField] private int selectedBodyKitStyle;
+        [SerializeField] private int selectedInteriorStyle;
+        [SerializeField] private int selectedCabinLightStyle;
         private MaterialPropertyBlock paintBlock;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
@@ -43,6 +47,8 @@ namespace PakistanStreetRacing
         public int SelectedUnderglowIndex => selectedUnderglowIndex;
         public int SelectedExhaustStyle => selectedExhaustStyle;
         public int SelectedBodyKitStyle => selectedBodyKitStyle;
+        public int SelectedInteriorStyle => selectedInteriorStyle;
+        public int SelectedCabinLightStyle => selectedCabinLightStyle;
         public int SelectedVehicleIndex => selectedVehicleIndex;
         public bool SelectedVehicleOwned => IsOwned(selectedVehicleIndex);
         public int Cash => progression != null ? progression.Cash : 0;
@@ -187,8 +193,24 @@ public void SelectSpoilerStyle(int index)
             PlayerPrefs.SetInt(GlowPrefix + SelectedVehicle.id, selectedUnderglowIndex);
             PlayerPrefs.Save();
             ApplyUnderglow();
-            ApplyExhaustStyle();
-            ApplyBodyKitStyle();
+            SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
+        public void SelectInteriorStyle(int index)
+        {
+            selectedInteriorStyle = (index % 5 + 5) % 5;
+            PlayerPrefs.SetInt(InteriorPrefix + SelectedVehicle.id, selectedInteriorStyle);
+            PlayerPrefs.Save();
+            ApplyInteriorStyle();
+            SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
+        }
+
+        public void SelectCabinLightStyle(int index)
+        {
+            selectedCabinLightStyle = (index % 5 + 5) % 5;
+            PlayerPrefs.SetInt(CabinLightPrefix + SelectedVehicle.id, selectedCabinLightStyle);
+            PlayerPrefs.Save();
+            ApplyCabinLighting();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
         }
 
@@ -252,6 +274,8 @@ private void LoadCosmeticsForSelectedVehicle()
             selectedUnderglowIndex = Mathf.Clamp(PlayerPrefs.GetInt(GlowPrefix + id, 0), 0, GarageCatalog.UnderglowColors.Length - 1);
             selectedExhaustStyle = Mathf.Clamp(PlayerPrefs.GetInt(ExhaustPrefix + id, 0), 0, 4);
             selectedBodyKitStyle = Mathf.Clamp(PlayerPrefs.GetInt(BodyKitPrefix + id, 0), 0, 4);
+            selectedInteriorStyle = Mathf.Clamp(PlayerPrefs.GetInt(InteriorPrefix + id, 0), 0, 4);
+            selectedCabinLightStyle = Mathf.Clamp(PlayerPrefs.GetInt(CabinLightPrefix + id, 0), 0, 4);
             PlayerPrefs.SetString(PlatePrefix + id, selectedPlateText);
             PlayerPrefs.Save();
         }
@@ -285,12 +309,32 @@ private void LoadCosmeticsForSelectedVehicle()
             ApplyPlateText();
             ApplyWindowTint();
             ApplyUnderglow();
+            ApplyExhaustStyle();
+            ApplyBodyKitStyle();
+            ApplyInteriorStyle();
+            ApplyCabinLighting();
             SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
         }
 
 private void ApplyWindowTint()
         {
             if (carVisual != null) carVisual.SetWindowTint(GarageCatalog.WindowTints[selectedWindowTintIndex]);
+        }
+
+        private void ApplyInteriorStyle()
+        {
+            if (carVisual != null) carVisual.SetInteriorStyle(selectedInteriorStyle);
+        }
+
+        private void ApplyCabinLighting()
+        {
+            Color[] lights =
+            {
+                new Color(0.08f, 0.42f, 0.95f), new Color(0.05f, 0.85f, 0.95f),
+                new Color(0.58f, 0.12f, 0.95f), new Color(0.95f, 0.12f, 0.08f),
+                new Color(0.95f, 0.55f, 0.12f)
+            };
+            if (carVisual != null) carVisual.SetCabinLighting(lights[selectedCabinLightStyle]);
         }
 
         private void ApplyExhaustStyle()
