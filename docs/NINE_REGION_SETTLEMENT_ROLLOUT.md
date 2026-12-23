@@ -916,3 +916,9 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 ### Fitting-bay visual parking guides
 - Added four yellow boundary markings, two wheel stops and a PARK CAR HERE sign around the measured fitting area so the player has a clear visual parking target.
 - The runtime parking check uses matching local-space bounds; scene alignment still needs Unity verification.
+
+
+### Confirmed Makkah Auto NPC names
+- The owner NPC is named **Mirza Maqsood** (Dari wale uncle).
+- His son NPC is named **Mahad**.
+- Builder labels, bargaining buttons, and negotiation status messages use these user-confirmed game character names. These are game NPC representations, not claims about real people's appearance or conduct.
