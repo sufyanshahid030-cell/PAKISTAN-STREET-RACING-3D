@@ -10,6 +10,8 @@ namespace PakistanStreetRacing
         [SerializeField, Min(1)] private int teaPrice = 120;
         [SerializeField, Min(1)] private int mealPrice = 350;
         private PlayerProgression nearbyPlayer;
+        private RegionalPlayerNeeds playerNeeds;
+        private int colliderCount;
         private bool panelVisible;
         private string status = "Welcome. Select an item.";
         private int mealsSold;
@@ -36,7 +38,8 @@ namespace PakistanStreetRacing
         {
             PlayerProgression player = other.GetComponentInParent<PlayerProgression>();
             if (player == null) return;
-            nearbyPlayer = player;
+            if (nearbyPlayer != player) { nearbyPlayer = player; colliderCount = 0; playerNeeds = player.GetComponent<RegionalPlayerNeeds>(); if (playerNeeds == null) playerNeeds = player.gameObject.AddComponent<RegionalPlayerNeeds>(); }
+            colliderCount++;
             panelVisible = true;
             status = "Welcome. Select an item.";
         }
@@ -45,7 +48,10 @@ namespace PakistanStreetRacing
         {
             PlayerProgression player = other.GetComponentInParent<PlayerProgression>();
             if (player == null || player != nearbyPlayer) return;
+            colliderCount = Mathf.Max(0, colliderCount - 1);
+            if (colliderCount > 0) return;
             nearbyPlayer = null;
+            playerNeeds = null;
             panelVisible = false;
         }
 
@@ -60,17 +66,21 @@ namespace PakistanStreetRacing
             {
                 mealsSold++;
                 PlayerPrefs.SetInt(Key("meals"), mealsSold);
-                status = "Meal purchased. Enjoy your food!";
+                PlayerPrefs.SetInt("PSR_VENDOR_INVENTORY_1", Mathf.Min(99, PlayerPrefs.GetInt("PSR_VENDOR_INVENTORY_1", 0) + 1));
+                status = "Meal added to your bag.";
             }
             else
             {
                 teasSold++;
                 PlayerPrefs.SetInt(Key("tea"), teasSold);
-                status = "Tea purchased. Enjoy!";
+                PlayerPrefs.SetInt("PSR_VENDOR_INVENTORY_0", Mathf.Min(99, PlayerPrefs.GetInt("PSR_VENDOR_INVENTORY_0", 0) + 1));
+                status = "Drink added to your bag.";
             }
             PlayerPrefs.Save();
             return true;
         }
+
+        private void UseItem(bool drink) { if (playerNeeds == null) return; string key = drink ? "PSR_VENDOR_INVENTORY_0" : "PSR_VENDOR_INVENTORY_1"; int count = PlayerPrefs.GetInt(key, 0); if (count <= 0) { status = "No item available."; return; } if (drink) playerNeeds.ConsumeWater(); else playerNeeds.ConsumeSnack(); PlayerPrefs.SetInt(key, count - 1); PlayerPrefs.Save(); status = drink ? "Drink used. Thirst restored." : "Meal eaten. Hunger restored."; }
 
         private void OnGUI()
         {
@@ -79,10 +89,16 @@ namespace PakistanStreetRacing
             Rect panel = new Rect((Screen.width - width) * 0.5f, Screen.height - 190f, width, 170f);
             GUI.Box(panel, dhabaName);
             GUILayout.BeginArea(new Rect(panel.x + 10f, panel.y + 28f, panel.width - 20f, panel.height - 36f));
-            GUILayout.Label("CASH: Rs " + nearbyPlayer.Cash);
+            GUILayout.Label("CASH Rs " + nearbyPlayer.Cash + " | DRINK " + PlayerPrefs.GetInt("PSR_VENDOR_INVENTORY_0", 0) + " | MEAL " + PlayerPrefs.GetInt("PSR_VENDOR_INVENTORY_1", 0));
+            if (playerNeeds != null) GUILayout.Label("HUNGER " + Mathf.RoundToInt(playerNeeds.Hunger) + "% | THIRST " + Mathf.RoundToInt(playerNeeds.Thirst) + "%");
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("CHAI  Rs " + teaPrice, GUILayout.Height(36f))) Buy(teaPrice, false);
             if (GUILayout.Button("MEAL  Rs " + mealPrice, GUILayout.Height(36f))) Buy(mealPrice, true);
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            GUI.enabled = PlayerPrefs.GetInt("PSR_VENDOR_INVENTORY_0", 0) > 0; if (GUILayout.Button("DRINK")) UseItem(true);
+            GUI.enabled = PlayerPrefs.GetInt("PSR_VENDOR_INVENTORY_1", 0) > 0; if (GUILayout.Button("EAT MEAL")) UseItem(false);
+            GUI.enabled = true;
             GUILayout.EndHorizontal();
             GUILayout.Label(status);
             GUILayout.EndArea();
