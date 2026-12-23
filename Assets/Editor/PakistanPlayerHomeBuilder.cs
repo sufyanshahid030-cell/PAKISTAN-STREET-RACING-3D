@@ -54,6 +54,53 @@ public static class PakistanPlayerHomeBuilder
             BuildPart(root.transform,"Garden Tree Trunk "+i,plot+new Vector3(x,2f,32f),new Vector3(0.8f,4f,0.8f),new Color(0.30f,0.18f,0.09f),PrimitiveType.Cylinder);
             BuildPart(root.transform,"Garden Tree Crown "+i,plot+new Vector3(x,5f,32f),new Vector3(4f,4f,4f),new Color(0.12f,0.34f,0.16f),PrimitiveType.Sphere);
         }
+        // Four private collection display bays sit inside the gated driveway.
+        Transform[] collectionSlots = new Transform[4];
+        for (int i = 0; i < collectionSlots.Length; i++)
+        {
+            int row = i / 2;
+            int column = i % 2;
+            float x = column == 0 ? -10f : 10f;
+            float z = -18f - row * 11f;
+            BuildPart(root.transform,"Collection Parking Pad "+(i+1),plot+new Vector3(x,-0.30f,z),new Vector3(7f,0.16f,9f),new Color(0.16f,0.18f,0.20f));
+            GameObject slot = new GameObject("Player Collection Display Slot "+(i+1));
+            slot.transform.SetParent(root.transform,false);
+            slot.transform.position = plot + new Vector3(x,0.05f,z);
+            collectionSlots[i] = slot.transform;
+            CreateRoomLabel(root.transform,"COLLECTION BAY "+(i+1),plot+new Vector3(x,1.1f,z-4.2f));
+        }
+        GameObject collection = new GameObject("Player Home Car Collection");
+        collection.transform.SetParent(root.transform,false);
+        PakistanPlayerHomeGarage homeGarage = collection.AddComponent<PakistanPlayerHomeGarage>();
+        homeGarage.Configure(collectionSlots);
+
+        // Perimeter security trigger stays inside the compound walls.
+        GameObject securityZone = new GameObject("Player Home Security Detection Zone");
+        securityZone.transform.SetParent(root.transform,false);
+        securityZone.transform.position = plot + new Vector3(0f,3f,0f);
+        BoxCollider securityCollider = securityZone.AddComponent<BoxCollider>();
+        securityCollider.isTrigger = true;
+        securityCollider.size = new Vector3(96f,7f,86f);
+        GameObject beacon = new GameObject("Estate Security Alarm Beacon");
+        beacon.transform.SetParent(root.transform,false);
+        beacon.transform.position = plot + new Vector3(-44f,5f,-34f);
+        Light alarmLight = beacon.AddComponent<Light>();
+        alarmLight.type = LightType.Point;
+        alarmLight.range = 16f;
+        alarmLight.intensity = 0f;
+        alarmLight.color = new Color(1f,0.08f,0.04f);
+        PakistanHomeSecuritySystem security = securityZone.AddComponent<PakistanHomeSecuritySystem>();
+        security.Configure(alarmLight);
+
+        // Four visible CCTV housings on the estate corners.
+        for (int i = 0; i < 4; i++)
+        {
+            float sx = (i % 2 == 0 ? -1f : 1f) * 47f;
+            float sz = (i < 2 ? -1f : 1f) * 40f;
+            BuildPart(root.transform,"CCTV Camera Housing "+(i+1),plot+new Vector3(sx,6f,sz),new Vector3(1.2f,0.7f,1.8f),new Color(0.08f,0.10f,0.12f));
+            BuildPart(root.transform,"CCTV Camera Lens "+(i+1),plot+new Vector3(sx,5.8f,sz+(sz<0f?0.9f:-0.9f)),new Vector3(0.42f,0.42f,0.3f),new Color(0.12f,0.52f,0.70f),PrimitiveType.Sphere);
+        }
+
         GameObject trigger = new GameObject("Player Home Interaction Zone");
         trigger.transform.SetParent(root.transform,false);
         trigger.transform.position = plot + new Vector3(0f,1.5f,-28f);
