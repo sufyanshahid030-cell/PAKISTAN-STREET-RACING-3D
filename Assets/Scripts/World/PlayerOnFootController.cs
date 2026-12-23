@@ -17,10 +17,24 @@ namespace PakistanStreetRacing
         private float yaw, walkPhase;
         private bool custodyLocked;
         private bool hospitalizedLocked;
+        private bool swimming;
+        private bool diving;
+        private float swimSurfaceY;
         private PlayerMedicalProfile medical;
         private string message = "Walk to a showroom and choose a car";
         private Vector2 mobileMove;
         public bool IsMoving { get; private set; }
+
+        public void SetSwimming(bool active, float surfaceY)
+        {
+            swimming = active;
+            swimSurfaceY = surfaceY;
+            diving = false;
+            if (active) message = "SWIMMING - use MOVE controls; tap DIVE to go underwater";
+            else if (!custodyLocked && !hospitalizedLocked) message = "You are out of the swimming pool";
+        }
+
+        public void SetDive(bool active) { if (swimming) diving = active; }
 
         public void SetCustodyLocked(bool locked)
         {
@@ -88,7 +102,15 @@ namespace PakistanStreetRacing
             IsMoving = move.sqrMagnitude > 0.01f;
             if (IsMoving)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(move), Time.deltaTime * turnSpeed);
-            controller.SimpleMove(move * moveSpeed);
+            if (swimming)
+            {
+                float targetY = swimSurfaceY - (diving ? 1.45f : 0.78f);
+                Vector3 swimVelocity = move * (moveSpeed * 0.62f);
+                Vector3 verticalCorrection = Vector3.up * Mathf.Clamp((targetY - transform.position.y) * 2.8f,-2.2f,2.2f);
+                controller.Move((swimVelocity + verticalCorrection) * Time.deltaTime);
+                IsMoving = IsMoving || Mathf.Abs(targetY-transform.position.y) > 0.08f;
+            }
+            else controller.SimpleMove(move * moveSpeed);
             AnimateCharacter(IsMoving ? input.magnitude : 0f);
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (Input.GetKeyDown(KeyCode.E) && vehicleOwner != null && Vector3.Distance(transform.position, vehicleOwner.transform.position) < 4f)
@@ -99,7 +121,8 @@ namespace PakistanStreetRacing
         {
             if (movement > 0.05f) walkPhase += Time.deltaTime * 9f * movement;
             else walkPhase = Mathf.Lerp(walkPhase, 0f, Time.deltaTime * 7f);
-            float swing = Mathf.Sin(walkPhase) * 32f * movement;
+            float swing = Mathf.Sin(walkPhase) * (swimming ? 48f : 32f) * movement;
+            if (swimming) { walkPhase += Time.deltaTime * 5f; swing = Mathf.Sin(walkPhase) * 48f; }
             SetSwing(leftArm, swing); SetSwing(rightArm, -swing);
             SetSwing(leftLeg, -swing); SetSwing(rightLeg, swing);
             if (head != null)
@@ -123,7 +146,9 @@ namespace PakistanStreetRacing
                 if (GUI.RepeatButton(new Rect(x + 5f, y + 51f, size, size), "◀")) mobileMove.x = -1f;
                 if (GUI.RepeatButton(new Rect(x + 99f, y + 51f, size, size), "▶")) mobileMove.x = 1f;
             }
-            GUI.Label(new Rect(28f, Screen.height - 135f, width - 24f, 25f), message);
+            GUI.Label(new Rect(28f, Screen.height - 135f, width - 24f, 25f), swimming ? (diving ? "UNDERWATER - DIVE MODE" : "SWIMMING - SURFACE MODE") : message);
+            if (swimming && GUI.Button(new Rect(Screen.width - 142f, Screen.height - 225f, 120f, 48f), diving ? "SURFACE" : "DIVE"))
+                SetDive(!diving);
             if (nearbyShowroom != null && garage != null)
             {
                 GUI.Label(new Rect(28f, Screen.height - 110f, width - 24f, 22f), nearbyShowroom.ShowroomName);
