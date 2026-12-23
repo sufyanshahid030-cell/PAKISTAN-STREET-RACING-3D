@@ -61,7 +61,7 @@ if hud_path.is_file():
     source = hud_path.read_text(encoding="utf-8")
     for token in ("UpgradeEngine", "UpgradeHandling", "UpgradeBrakes", "GetUpgradeLevel",
                   "NextVehicle", "PreviousVehicle", "NextPaint", "BuySelected", "SelectionChanged",
-                  "BindUpgradeButtons", "NextWheelFinish", "BindWheelFinishText", "NextSpoilerStyle", "BindSpoilerText", "BindPlateInput", "NextWindowTint", "NextUnderglow", "NextExhaust", "NextBodyKit", "BindExhaustText", "BindBodyKitText", "BindWindowTintText", "BindUnderglowText", "if (isActiveAndEnabled && garage != null) garage.SelectionChanged -= OnSelectionChanged", "if (isActiveAndEnabled && garage != null) garage.SelectionChanged += OnSelectionChanged", "RefreshUpgradeButton", "button.interactable = owned && cost > 0 && garage.Cash >= cost"):
+                  "BindUpgradeButtons", "NextWheelFinish", "BindWheelFinishText", "NextSpoilerStyle", "BindSpoilerText", "BindPlateInput", "NextWindowTint", "NextUnderglow", "NextExhaust", "NextBodyKit", "NextInteriorStyle", "NextCabinLight", "BindInteriorText", "BindCabinLightText", "BindExhaustText", "BindBodyKitText", "BindWindowTintText", "BindUnderglowText", "if (isActiveAndEnabled && garage != null) garage.SelectionChanged -= OnSelectionChanged", "if (isActiveAndEnabled && garage != null) garage.SelectionChanged += OnSelectionChanged", "RefreshUpgradeButton", "button.interactable = owned && cost > 0 && garage.Cash >= cost"):
         if token not in source:
             errors.append(f"garage HUD action missing: {token}")
 
@@ -69,13 +69,13 @@ if builder_path.is_file():
     source = builder_path.read_text(encoding="utf-8")
     for token in ("ENGINE UPGRADE", "HANDLING UPGRADE", "BRAKES UPGRADE",
                   "garageHud.UpgradeEngine", "garageHud.UpgradeHandling", "garageHud.UpgradeBrakes",
-                  "garageHud.BindUpgradeButtons(engineUpgradeButton.GetComponent<Button>(), handlingUpgradeButton.GetComponent<Button>(), brakesUpgradeButton.GetComponent<Button>())", "NEXT RIM FINISH", "garageHud.NextWheelFinish", "NEXT SPOILER", "garageHud.NextSpoilerStyle", "CreateInputField", "garageHud.BindPlateInput(plateInput)", "typeof(ScrollRect)", "typeof(Mask)", "scroll.viewport = viewportRect", "scroll.content = contentRect", "scroll.vertical = true", "NEXT WINDOW TINT", "NEXT UNDERGLOW", "NEXT EXHAUST", "NEXT BODY KIT", "garageHud.NextWindowTint", "garageHud.NextUnderglow", "garageHud.NextExhaust", "garageHud.NextBodyKit"):
+                  "garageHud.BindUpgradeButtons(engineUpgradeButton.GetComponent<Button>(), handlingUpgradeButton.GetComponent<Button>(), brakesUpgradeButton.GetComponent<Button>())", "NEXT RIM FINISH", "garageHud.NextWheelFinish", "NEXT SPOILER", "garageHud.NextSpoilerStyle", "CreateInputField", "garageHud.BindPlateInput(plateInput)", "typeof(ScrollRect)", "typeof(Mask)", "scroll.viewport = viewportRect", "scroll.content = contentRect", "scroll.vertical = true", "NEXT WINDOW TINT", "NEXT UNDERGLOW", "NEXT EXHAUST", "NEXT BODY KIT", "NEXT INTERIOR", "NEXT CABIN LIGHT", "garageHud.NextInteriorStyle", "garageHud.NextCabinLight", "garageHud.NextWindowTint", "garageHud.NextUnderglow", "garageHud.NextExhaust", "garageHud.NextBodyKit"):
         if token not in source:
             errors.append(f"prototype garage HUD wiring missing: {token}")
 
 if visual_path.is_file():
     source = visual_path.read_text(encoding="utf-8")
-    for token in ("ApplyDefinition", "CreateWheel", "SetWheelFinish(Color finish)", "wheelFinishParts", "SetSpoilerStyle(int style)", "CreatePlateText", "SetWindowTint(Color tint)", "SetUnderglow(Color glow)", "SetExhaustStyle(int style)", "SetBodyKitStyle(int style)", "neonPulsePhase", "glassParts", "EmissionColorId", "Front Windshield", "Front Bonnet", "Rear Deck", "Roof Panel", "Door Handle", "Fog Lamp", "Grille Slat", "Front Number Plate", "Roof Rail Left", "Pickup Bed"):
+    for token in ("ApplyDefinition", "CreateWheel", "SetWheelFinish(Color finish)", "wheelFinishParts", "SetSpoilerStyle(int style)", "CreatePlateText", "SetWindowTint(Color tint)", "SetUnderglow(Color glow)", "SetExhaustStyle(int style)", "SetBodyKitStyle(int style)", "SetInteriorStyle(int style)", "SetCabinLighting(Color color)", "CreateInteriorDetails", "Steering Wheel Rim", "Full Dashboard", "neonPulsePhase", "glassParts", "EmissionColorId", "Front Windshield", "Front Bonnet", "Rear Deck", "Roof Panel", "Door Handle", "Fog Lamp", "Grille Slat", "Front Number Plate", "Roof Rail Left", "Pickup Bed"):
         if token not in source:
             errors.append(f"procedural vehicle visual feature missing: {token}")
     if "MaterialPropertyBlock" not in source or "renderer.SetPropertyBlock(colorBlock)" not in source:
