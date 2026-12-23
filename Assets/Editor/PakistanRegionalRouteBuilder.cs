@@ -49,6 +49,7 @@ public static class PakistanRegionalRouteBuilder
         }
 
         BuildCorridorInfrastructure(axis, side, start, end, width, label);
+        BuildRoadSafetyInfrastructure(axis, side, start, end, width, label);
         for (int i = 1; i < route.stops.Length; i++)
         {
             PakistanRouteStop stop = route.stops[i];
@@ -119,6 +120,70 @@ public static class PakistanRegionalRouteBuilder
         // Small junction/turn-in pads at corridor ends; they are visual road geometry.
         BuildRoadJunction(route + " Sahiwal Exit Junction", axis * start, axis, side, roadWidth);
         BuildRoadJunction(route + " Outer Corridor Junction", axis * end, axis, side, roadWidth);
+    }
+
+    private static void BuildRoadSafetyInfrastructure(Vector3 axis, Vector3 side, float start, float end, float roadWidth, string route)
+    {
+        // Repeated low-poly metal guardrails, reflector posts and emergency pull-off bays.
+        int segments = Mathf.Clamp(Mathf.CeilToInt((end - start) / 18f), 3, 48);
+        for (int i = 0; i < segments; i++)
+        {
+            float a = Mathf.Lerp(start + 4f, end - 4f, i / (float)segments);
+            float b = Mathf.Lerp(start + 4f, end - 4f, (i + 1f) / segments);
+            float mid = (a + b) * 0.5f;
+            for (int edge = -1; edge <= 1; edge += 2)
+            {
+                Vector3 rail = axis * mid + side * (edge * (roadWidth * 0.72f));
+                Vector3 railScale = axis == Vector3.right
+                    ? new Vector3(b - a + 0.2f, 0.18f, 0.16f)
+                    : new Vector3(0.16f, 0.18f, b - a + 0.2f);
+                CreateCube(route + " Metal Guardrail " + i + " " + edge,
+                    rail + Vector3.up * 0.82f, railScale, new Color(0.43f, 0.46f, 0.47f), false);
+                if (i % 2 == 0)
+                {
+                    Vector3 post = axis * a + side * (edge * (roadWidth * 0.72f));
+                    CreateCube(route + " Guardrail Support " + i + " " + edge,
+                        post + Vector3.up * 0.42f, new Vector3(0.12f, 0.84f, 0.12f),
+                        new Color(0.30f, 0.32f, 0.33f), false);
+                }
+            }
+        }
+
+        int delineators = Mathf.Clamp(Mathf.RoundToInt((end - start) / 11f), 4, 64);
+        for (int i = 0; i <= delineators; i++)
+        {
+            float distance = Mathf.Lerp(start + 2f, end - 2f, i / (float)Mathf.Max(1, delineators));
+            for (int edge = -1; edge <= 1; edge += 2)
+            {
+                Vector3 basePosition = axis * distance + side * (edge * (roadWidth * 0.88f));
+                CreateCube(route + " Reflective Delineator Post " + i + " " + edge,
+                    basePosition + Vector3.up * 0.58f, new Vector3(0.13f, 1.16f, 0.13f),
+                    new Color(0.88f, 0.82f, 0.62f), false);
+                CreateCube(route + " Red White Reflector " + i + " " + edge,
+                    basePosition + Vector3.up * 0.82f,
+                    new Vector3(0.16f, 0.22f, 0.16f), i % 2 == 0
+                        ? new Color(0.78f, 0.12f, 0.08f) : new Color(0.92f, 0.91f, 0.78f), false);
+            }
+        }
+
+        // Clearly marked emergency lay-by on the outer shoulder, not a playable service station.
+        float laybyDistance = Mathf.Lerp(start, end, 0.58f);
+        Vector3 layby = axis * laybyDistance + side * (roadWidth * 1.9f);
+        CreateCube(route + " Emergency Layby Asphalt", layby + Vector3.down * 0.38f,
+            axis == Vector3.right ? new Vector3(22f, 0.14f, 9f) : new Vector3(9f, 0.14f, 22f),
+            new Color(0.17f, 0.18f, 0.18f), true);
+        CreateCube(route + " Emergency Layby Border", layby + Vector3.up * 0.04f,
+            axis == Vector3.right ? new Vector3(22f, 0.06f, 0.18f) : new Vector3(0.18f, 0.06f, 22f),
+            new Color(0.91f, 0.86f, 0.66f), false);
+        GameObject sign = new GameObject(route + " Emergency Layby Sign");
+        sign.transform.position = layby + side * 5.5f + Vector3.up * 2.2f;
+        TextMesh text = sign.AddComponent<TextMesh>();
+        text.text = "EMERGENCY\nSTOPPING BAY";
+        text.fontSize = 36;
+        text.characterSize = 0.07f;
+        text.anchor = TextAnchor.MiddleCenter;
+        text.alignment = TextAlignment.Center;
+        text.color = new Color(0.10f, 0.16f, 0.12f);
     }
 
     private static void BuildRoadJunction(string name, Vector3 centre, Vector3 axis, Vector3 side, float roadWidth)
