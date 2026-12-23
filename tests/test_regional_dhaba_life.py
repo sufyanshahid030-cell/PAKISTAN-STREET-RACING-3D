@@ -97,3 +97,13 @@ class RegionalDhabaLifeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_player_orders_are_queued_for_waiter_and_delivered_at_their_table(self):
+        self.assertIn("waiter.EnqueueOrder(this, tableIndex, meal)", self.table_service)
+        self.assertIn("BindWaiter(RegionalDhabaWorkerAnimation worker, int index)", self.table_service)
+        self.assertIn("EnqueueOrder(this, tableIndex, meal)", self.table_service)
+        self.assertIn("order.table.CompleteDelivery(order.meal)", self.worker)
+        self.assertIn("WalkTo(tables[order.tableIndex])", self.worker)
+        self.assertIn("WalkTo(counterPosition)", self.worker)
+        self.assertIn("tableService.BindWaiter(workerRoutine, tableIndex)", self.builder)
+        self.assertIn("CancelWaiterDelivery()", self.table_service)
