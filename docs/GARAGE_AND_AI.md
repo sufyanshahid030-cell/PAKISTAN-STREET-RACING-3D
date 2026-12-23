@@ -117,3 +117,6 @@
 - Left/right turn-signal state is reflected on the display; low-fuel, low-battery and electrical-system warnings switch the display to a warning color.
 - Fixed the previous cockpit update path so steering-wheel animation, gear-lever movement and dashboard telemetry are evaluated even when the vehicle has no underglow parts.
 - These are shared prototype TextMesh instruments, not a fully authored per-car gauge cluster. Text legibility, camera visibility and all warning states require Unity and Android visual verification.
+
+- Follow-up cockpit gauge pass: live RPM, fuel and battery bar gauges now fill from the vehicle telemetry; high RPM and active warnings use distinct display colors. Left/right indicators and hazard telltales blink in sync on the dashboard.
+- Corrected a stale wiper regression assertion: the implementation uses an explicit zero-angle branch when wipers are off, so the test now checks that actual behavior instead of an outdated conditional expression.
