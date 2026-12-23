@@ -34,3 +34,8 @@ Player orders placed at any of the three dining tables are now queued to the gen
 
 
 The waiter tray now has separate lightweight chai-glass and meal-plate props. During delivery, the visible prop switches to match the player's queued order; these are simple primitive visuals and do not represent detailed food meshes.
+
+
+## Dhaba cooking visual pass
+
+The generated cooking stove now has a lightweight pulsing emissive flame, rising steam particles, and subtle pot simmer motion. These are visual-only effects: no ingredient inventory, cooking timer, recipe logic, food-state progression, or audio is implemented yet. Particle appearance and mobile performance need Unity/Android validation.
