@@ -96,7 +96,7 @@ namespace PakistanStreetRacing
             audioVisualizerTitle.anchor = TextAnchor.MiddleCenter;
             audioVisualizerTitle.alignment = TextAlignment.Center;
             audioVisualizerTitle.fontSize = 42;
-            audioVisualizerTitle.characterSize = 0.0032f;
+            audioVisualizerTitle.characterSize = 0.012f;
             audioVisualizerTitle.color = new Color(0.28f, 0.9f, 1f);
             audioVisualizerTitle.text = "NOW PLAYING";
 
@@ -177,7 +177,7 @@ namespace PakistanStreetRacing
 
         private void Start()
         {
-            if (!string.IsNullOrEmpty(videoPath) && File.Exists(videoPath)) PrepareVideo(videoPath);
+            if (!string.IsNullOrEmpty(videoPath) && File.Exists(videoPath)) PrepareVideo(videoPath);\n            else if (!string.IsNullOrEmpty(videoPath)) status = "SAVED VIDEO FILE IS MISSING";
         }
 
         private void Update()
