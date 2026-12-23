@@ -11,6 +11,7 @@ class VehicleOdometerTests(unittest.TestCase):
         cls.visual = (ROOT / "Assets/Scripts/Garage/ProceduralCarVisual.cs").read_text(encoding="utf-8")
         cls.hud = (ROOT / "Assets/Scripts/UI/RoadsideInteractionHUD.cs").read_text(encoding="utf-8")
         cls.condition = (ROOT / "Assets/Scripts/World/VehicleConditionController.cs").read_text(encoding="utf-8")
+        cls.workshop_hud = (ROOT / "Assets/Scripts/UI/RoadsideInteractionHUD.cs").read_text(encoding="utf-8")
 
     def test_odometer_and_trip_are_exposed_and_resettable(self):
         for token in ("public float OdometerKm => odometerKm;",
@@ -45,6 +46,15 @@ class VehicleOdometerTests(unittest.TestCase):
         self.assertIn("SaveDistanceProfile();", self.vehicle)
         self.assertIn('"RESET TRIP"', self.hud)
         self.assertIn("drivingVehicle.ResetTripMeter();", self.hud)
+
+    def test_full_service_includes_cooling_only_faults(self):
+        self.assertIn("vehicleCondition.NeedsCoolingService);", self.workshop_hud)
+        self.assertIn("vehicleCondition.NeedsOilService || vehicleCondition.NeedsCoolingService);", self.workshop_hud)
+        self.assertIn("vehicleCondition.CoolingSystemQuote()", self.workshop_hud)
+
+    def test_trip_computer_is_placed_above_roadside_service_panel(self):
+        self.assertIn("float panelY = 12f;", self.workshop_hud)
+        self.assertIn("float y = Screen.height * 0.34f;", self.workshop_hud)
 
     def test_cockpit_displays_both_distance_counters_in_kilometres(self):
         self.assertIn('drivingVehicle.OdometerKm.ToString("000000.0") + " km"', self.visual)
