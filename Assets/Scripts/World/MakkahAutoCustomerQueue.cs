@@ -289,8 +289,7 @@ namespace PakistanStreetRacing
             long finish = customerState[index] == 2 ? DateTime.UtcNow.AddSeconds(Mathf.Max(0f, serviceRemaining[index])).Ticks : 0L;
             PlayerPrefs.SetString(key + "FinishUtc", finish.ToString());
             if (customerLabels[index] != null)
-                customerLabels[index].text = Names[index].Replace("Customer - ", "") + "
-" + StateLabel(customerState[index]);
+                customerLabels[index].text = Names[index].Replace("Customer - ", "") + "\n" + StateLabel(customerState[index]);
             PlayerPrefs.Save();
         }
 
@@ -601,6 +600,8 @@ namespace PakistanStreetRacing
                 if (firstJob < 0) firstJob = i;
                 else if (secondJob < 0) secondJob = i;
             }
+            for (int i = 0; i < fitters.Length && i < 2; i++)
+                if (fitters[i] != null && !fitters[i].IsOnDuty) fitters[i].transform.localPosition = fitterRestPositions[i];
             int firstFitter = -1;
             int secondFitter = -1;
             for (int i = 0; i < fitters.Length; i++)
@@ -725,8 +726,7 @@ namespace PakistanStreetRacing
             label.transform.SetParent(person.transform, false);
             label.transform.localPosition = new Vector3(0f, 1.15f, 0f);
             TextMesh text = label.AddComponent<TextMesh>();
-            text.text = Names[index].Replace("Customer - ", "") + "\
-WAITING";
+            text.text = Names[index].Replace("Customer - ", "") + "\nWAITING";
             text.anchor = TextAnchor.MiddleCenter;
             text.alignment = TextAlignment.Center;
             text.fontSize = 40;
