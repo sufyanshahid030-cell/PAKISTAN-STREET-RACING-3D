@@ -62,7 +62,8 @@ namespace PakistanStreetRacing
                     + "\nCASH  Rs " + (progression != null ? progression.Cash.ToString("N0") : "0")
                     + "\nWINS  " + (progression != null ? progression.Wins.ToString() : "0")
                     + "\nREPUTATION  " + (progression != null ? progression.Reputation.ToString() : "0")
-                    + "\nCHAPTER  " + (progression != null ? progression.UnlockedChapter.ToString() : "1") + " / 8";
+                    + "\nCHAPTER  " + (progression != null ? progression.UnlockedChapter.ToString() : "1") + " / 8"
+                    + "\n\nFINAL STANDINGS\n" + race.GetStandingsSummary(8);
             }
         }
 
