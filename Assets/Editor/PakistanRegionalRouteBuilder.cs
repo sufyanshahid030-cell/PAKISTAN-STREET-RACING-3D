@@ -228,7 +228,8 @@ public static class PakistanRegionalRouteBuilder
         fuelRoot.transform.position = forecourt - side * 7f;
         PetrolStation station = fuelRoot.AddComponent<PetrolStation>();
         station.Configure(stop.name + " Highway Fuel", 280);
-        BoxCollider fuelZone = fuelRoot.AddComponent<BoxCollider>();
+        BoxCollider fuelZone = fuelRoot.GetComponent<BoxCollider>();
+        if (fuelZone == null) fuelZone = fuelRoot.AddComponent<BoxCollider>();
         fuelZone.isTrigger = true;
         fuelZone.size = new Vector3(15f, 3f, 13f);
         CreateCube(prefix + "Fuel Canopy", fuelRoot.transform.position + Vector3.up * 4.1f,
