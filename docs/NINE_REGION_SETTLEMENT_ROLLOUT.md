@@ -873,3 +873,10 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Pedestrian vehicle-awareness overlap scans also stop and wait if their fixed collider buffer saturates; an incomplete vehicle list is never treated as proof that the crossing is clear.
 
 - Ambient traffic route-length calculation now rejects null waypoint references and non-finite coordinates/segment totals before spawn capacity or spawn poses are calculated; malformed route geometry results in no traffic spawn rather than NaN positions.
+
+
+## Sahiwal Railway Road flagship car-decoration shop
+
+The Sahiwal scene builder now adds a dedicated large **MAKKAH AUTO** decoration centre on the Railway Road in-game corridor. It is separate from the generic roadside shops and has a showroom frontage, customer negotiation counter, accessory display walls and a fitting bay. Five fictionalized procedural NPC roles are included: the bearded older owner, his young adult son, a slightly heavier shop worker, and two fitters named Hamza (slim) and Ahmar (average build).
+
+The interaction prototype lets the player choose decoration packages (lights, seat covers/mats, Android HD panel, ambient lighting, exterior trim or a combined package), negotiate the quote through up to three offers, accept the final rate, pay from player cash and start a timed fitting job. The price list is game-balance placeholder data, not a verified real-world Makkah Auto rate card. The NPCs are static greybox figures, not rigged or animated. The generated shop must be regenerated in Unity; Unity compile, Play Mode, collision/proximity and Android touch verification remain outstanding. The actual shop's public listings confirm a Railway Road Sahiwal presence, but do not independently verify staff identities or appearances.
