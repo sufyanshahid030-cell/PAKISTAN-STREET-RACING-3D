@@ -287,3 +287,9 @@
 - Career chapters apply a controlled rival pace multiplier: chapter 1 begins at 0.915x and chapter 8 reaches 1.16x, within the AI driver's supported 0.75–1.25 range.
 - The active career event applies its multiplier to registered rival drivers; failure, completion, cancellation, and teardown restore standard 1.0x pace.
 - Career HUD shows the active rival multiplier alongside attempts and personal-best time. Actual balance must be tuned in Unity Play Mode across vehicle classes and routes.
+
+
+## Race standings and overtake feedback
+- Race result screen lists up to eight entrants ordered by live race rank, including final time for finishers and lap/checkpoint progress for unfinished rivals.
+- Position HUD detects rank changes and briefly announces an overtake or lost position.
+- Standings use registered race entrants only; ambient traffic is not included. Verify text fit and sorting in Unity with different entrant counts.
