@@ -2388,3 +2388,18 @@ def test_city_traffic_loop_spawns_mid_block_and_reverses_all_waypoints_safely():
     assert "new Vector3(xMid + laneOffset, 0.72f, z0 + laneOffset)" in builder
     assert "Transform[] reverseOrder = new Transform[reverseRoute.Length];" in builder
     assert "reverseRoute[reverseRoute.Length - 1 - i]" in builder
+
+
+def test_ambient_traffic_skips_player_only_vehicle_systems_and_odometer_persistence():
+    controller = read("Assets/Scripts/Vehicle/ArcadeVehicleController.cs")
+    builder = read("Assets/Editor/PakistanCityTrafficNetworkBuilder.cs")
+    assert "bool ambientTraffic = GetComponent<TrafficVehicleProfile>() != null;" in controller
+    assert "if (!ambientTraffic)" in controller
+    assert "if (GetComponent<TrafficVehicleProfile>() != null) return;" in controller
+    assert "car.AddComponent<TrafficVehicleProfile>();" in builder
+    for player_only in (
+        "VehicleLightingController", "VehicleWiperController", "VehicleMirrorController",
+        "VehicleEngineAudio", "VehicleConditionController", "VehicleRoadsideRecovery",
+        "VehicleSuspensionController"
+    ):
+        assert "GetComponent<" + player_only + ">()" in controller
