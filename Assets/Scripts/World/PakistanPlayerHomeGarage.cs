@@ -91,8 +91,8 @@ namespace PakistanStreetRacing
             if (garage == null) return;
             float width = Mathf.Min(390f, Screen.width - 32f);
             float x = (Screen.width - width) * 0.5f;
-            float y = Mathf.Max(10f, (Screen.height - 166f) * 0.5f);
-            GUI.Box(new Rect(x,y,width,166f),"PRIVATE CAR COLLECTION");
+            float y = Mathf.Max(10f, (Screen.height - 182f) * 0.5f);
+            GUI.Box(new Rect(x,y,width,182f),"PRIVATE CAR COLLECTION");
             VehicleDefinition selected = garage.SelectedVehicle;
             GUI.Label(new Rect(x+14f,y+28f,width-28f,22f),"Owned cars: "+OwnedVehicleCount+" / "+GarageCatalog.VehicleCount);
             GUI.Label(new Rect(x+14f,y+52f,width-28f,24f),"Selected: "+selected.displayName+" | "+(garage.SelectedVehicleOwned?"OWNED":"LOCKED"));
