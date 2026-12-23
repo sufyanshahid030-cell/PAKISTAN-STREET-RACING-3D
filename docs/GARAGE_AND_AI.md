@@ -425,3 +425,9 @@
 ## Makkah Auto timed shop dialogue
 - The customer desk now displays a short timed Roman Urdu exchange between Ali and Mahad while the customer and selected shop NPC perform their conversation gestures.
 - The exchange covers greeting, available upgrades, budget, package selection and quote preparation. It is a scripted presentation sequence; it does not yet change branching dialogue choices or generate a dynamic price from spoken input.
+
+
+## Makkah Auto independent customer conversations
+- Customer conversations now track their assigned mechanic per customer instead of sharing one global mechanic reference. A mechanic already speaking with another queued customer is skipped, avoiding one customer's conversation ending or redirecting another's attention.
+- Dialogue speaker names are generated from the spawned customer name and the selected shop NPC identity (owner, son/Mahad or worker), rather than hard-coded Ali/Mahad labels for every customer.
+- Mechanic attention is released for the correct customer when that conversation finishes. This remains a timed scripted exchange, not branching voice dialogue.
