@@ -955,3 +955,9 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 - Added a lightweight procedural NPC behaviour to all five staff figures. Owner, son and shop worker make a short bounded side-to-side patrol with subtle idle/body/head motion; Hamza and Ahmar remain at the fitting bay with subtle idle motion so their tool-work animation remains in control of their arms.
 - When the player approaches one NPC, that NPC turns toward the player and gives a small attentive head motion; other staff return to idle/rest attention.
 - Movement is deliberately limited to a short 0.42 m patrol radius to keep the greybox characters near their assigned counters/work areas. Scene collision, foot-grounding and animation appearance need Unity Play Mode tuning.
+
+
+### Makkah Auto Railway Road customer forecourt
+- Added a separate customer waiting forecourt outside the shop interaction trigger, with three fictional customer NPCs (Ali, Bilal and Usman), visible WAITING nameplates, three greybox customer vehicles (sedan, hatchback and SUV), and marked parking bays.
+- Customer display cars are static scenery and are not player-drivable, do not enter the player's fitting workflow, and do not create paid orders or rewards. A live customer-service queue, order negotiation, delivery and review gameplay are not implemented in this batch.
+- The models are procedural primitive greybox placeholders. Scene placement, visual quality and Android performance still require Unity editor/Play Mode validation.
