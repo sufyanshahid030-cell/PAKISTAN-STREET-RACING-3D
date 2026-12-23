@@ -2000,3 +2000,16 @@ def test_first_aid_kit_is_stocked_and_consumed_for_player_injury():
     assert "injurySeverity = Mathf.Max(0, injurySeverity - 15)" in medical
     assert "medical.TryUseFirstAidKit(inventory)" in hud
     assert "!medical.IsHospitalized" in medical
+
+
+def test_basic_toolkit_is_consumed_only_for_successful_parked_vehicle_repair():
+    inventory = read("Assets/Scripts/World/RoadsideShop.cs")
+    condition = read("Assets/Scripts/World/VehicleConditionController.cs")
+    hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert "public bool TryRemove(string itemId, int quantity)" in inventory
+    assert "if (current < quantity) return false;" in inventory
+    assert 'inventory.TryRemove("basic_toolkit", 1)' in condition
+    assert "bodyHealth = Mathf.Min(100f, bodyHealth + 15f);" in condition
+    assert "tyreHealth = Mathf.Min(100f, tyreHealth + 10f);" in condition
+    assert "workshop.CanServiceVehicle(parkedVehicleCondition)" in hud
+    assert "USE BASIC TOOLKIT - BODY +15 / TYRES +10" in hud
