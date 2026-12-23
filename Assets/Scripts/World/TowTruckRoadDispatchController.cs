@@ -93,9 +93,18 @@ namespace PakistanStreetRacing
         {
             AmbulanceRoadNetwork[] networks = FindObjectsOfType<AmbulanceRoadNetwork>();
             for (int i = 0; i < networks.Length; i++)
-                if (networks[i] != null && networks[i].isActiveAndEnabled &&
-                    networks[i].Links != null && networks[i].Links.Length > 0)
-                    return networks[i].Links;
+            {
+                AmbulanceRoadNetwork network = networks[i];
+                if (network == null || !network.isActiveAndEnabled || network.Links == null ||
+                    network.Links.Length == 0) continue;
+                string validation;
+                if (!network.ValidateGraph(out validation))
+                {
+                    Debug.LogError("Tow routing disabled: " + validation, network);
+                    continue;
+                }
+                return network.Links;
+            }
             return null;
         }
 
