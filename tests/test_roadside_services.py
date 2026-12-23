@@ -2502,3 +2502,13 @@ def test_pedestrian_walker_clamps_non_finite_movement_and_detection_settings():
     assert "groundCheckDistance = SafeRange" in pedestrian
     assert "walkSpeed = SafeRange(speed, 1.25f, 0.4f, 2.2f);" in pedestrian
     assert "startAlongRoute = SafeRange(startAlongRoute, 0.5f, 0f, 1f);" in pedestrian
+
+
+def test_pooled_ai_driver_resets_junction_permission_and_controls_on_disable():
+    driver = read("Assets/Scripts/AI/WaypointAIDriver.cs")
+    assert "private void OnDisable()" in driver
+    assert "junctionAllowed = true;" in driver
+    assert "if (vehicle != null) vehicle.ClearInputs();" in driver
+    assert "stuckTimer = 0f;" in driver
+    assert "reverseRecoveryTimer = 0f;" in driver
+    assert "public void Configure(Transform[] route, bool shouldLoop = true)" in driver
