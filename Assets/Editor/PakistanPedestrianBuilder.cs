@@ -56,11 +56,11 @@ public static class PakistanPedestrianBuilder
             // Two controlled-by-yield crosswalk paths per junction: one across
             // the north-south road and one across the east-west road.
             float crossingReach = roadWidth * 0.72f + sidewalkOffset;
-            BuildCrossingRoute(root, city.displayName + " Junction " + x + "-" + z + " Vertical Crossing",
+            BuildCrossingRoute(root, city.id, city.displayName + " Junction " + x + "-" + z + " Vertical Crossing",
                 new Vector3(junctionX - crossingReach, -0.22f, junctionZ - roadWidth * 0.72f),
                 new Vector3(junctionX + crossingReach, -0.22f, junctionZ - roadWidth * 0.72f),
                 crossingWalkers++);
-            BuildCrossingRoute(root, city.displayName + " Junction " + x + "-" + z + " Horizontal Crossing",
+            BuildCrossingRoute(root, city.id, city.displayName + " Junction " + x + "-" + z + " Horizontal Crossing",
                 new Vector3(junctionX - roadWidth * 0.72f, -0.22f, junctionZ - crossingReach),
                 new Vector3(junctionX - roadWidth * 0.72f, -0.22f, junctionZ + crossingReach),
                 crossingWalkers++);
@@ -72,7 +72,7 @@ public static class PakistanPedestrianBuilder
             " sidewalk routes and " + (RoadOffsets.Length * RoadOffsets.Length * 2) + " crossing routes.", rootObject);
     }
 
-    private static void BuildCrossingRoute(Transform parent, string label, Vector3 start, Vector3 end, int index)
+    private static void BuildCrossingRoute(Transform parent, string cityId, string label, Vector3 start, Vector3 end, int index)
     {
         GameObject routeRoot = new GameObject(label + " Waypoints");
         routeRoot.transform.SetParent(parent, false);
@@ -87,7 +87,7 @@ public static class PakistanPedestrianBuilder
         float startProgress = index % 2 == 0 ? 0.05f : 0.95f;
         CreatePedestrian(parent, label + " Walker", route, startProgress,
             index % 2 == 0 ? 1 : -1, style);
-        string group = parent.name.Replace(" Sidewalk Pedestrians", "") + "-junction-" +
+        string group = cityId + "-junction-" +
             label.Substring(label.LastIndexOf("Junction ") + 9).Split(' ')[0];
         string approach = label.Contains("Vertical Crossing") ? "Northbound" : "Eastbound";
         TrafficSignalController signal = TrafficSignalController.FindApproach(group, approach);
