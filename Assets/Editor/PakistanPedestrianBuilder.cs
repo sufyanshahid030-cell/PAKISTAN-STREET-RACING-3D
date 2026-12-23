@@ -22,7 +22,10 @@ public static class PakistanPedestrianBuilder
     public static void BuildCity(PakistanCityDefinition city)
     {
         if (city == null) return;
-        GameObject rootObject = new GameObject(city.displayName + " Sidewalk Pedestrians");
+        string rootName = city.displayName + " Sidewalk Pedestrians";
+        GameObject previous = GameObject.Find(rootName);
+        if (previous != null) Object.DestroyImmediate(previous);
+        GameObject rootObject = new GameObject(rootName);
         Transform root = rootObject.transform;
         float sidewalkOffset = city.roadWidth * 0.5f + 1.6f;
         float extent = city.worldSize * 0.32f;
