@@ -34,6 +34,82 @@ public static class PakistanMakkahAutoDecorationBuilder
         AddPart(root.transform, "Fitting bay work platform", new Vector3(6f, 0.12f, 10f), new Vector3(13f, 0.24f, 8f), new Color(0.22f, 0.24f, 0.26f));
         BuildWorkshopEquipment(root.transform);
         BuildExteriorPresentation(root.transform);
+        BuildRailwayRoadCommercialStrip(root.transform);
+    }
+
+    private static void BuildRailwayRoadCommercialStrip(Transform root)
+    {
+        string[] shopNames =
+        {
+            "RAILWAY ROAD TYRE HOUSE",
+            "CAR AUDIO & LED CENTRE",
+            "AUTO SPARE PARTS",
+            "CAR ACCESSORIES",
+            "WASH & DETAILING"
+        };
+        Color[] shopColors =
+        {
+            new Color(0.20f, 0.25f, 0.28f),
+            new Color(0.08f, 0.28f, 0.38f),
+            new Color(0.34f, 0.25f, 0.16f),
+            new Color(0.18f, 0.31f, 0.25f),
+            new Color(0.28f, 0.23f, 0.32f)
+        };
+        MaterialCacheNotAvailable();
+        for (int i = 0; i < shopNames.Length; i++)
+        {
+            float x = 25f + i * 11.2f;
+            float width = 9.8f;
+            GameObject shop = new GameObject("Railway Road Commercial Shop - " + shopNames[i]);
+            shop.transform.SetParent(root, false);
+            shop.transform.localPosition = new Vector3(x, 0f, -1.0f);
+
+            AddPart(shop.transform, "Shop building shell", new Vector3(0f, 2.85f, 0f),
+                new Vector3(width, 5.7f, 12f), shopColors[i]);
+            AddPart(shop.transform, "Shop fascia signboard", new Vector3(0f, 5.35f, -6.12f),
+                new Vector3(width - 0.35f, 0.82f, 0.18f), new Color(0.035f, 0.12f, 0.17f));
+            AddPart(shop.transform, "Shop glass display left", new Vector3(-2.25f, 2.35f, -6.12f),
+                new Vector3(3.8f, 2.8f, 0.12f), new Color(0.15f, 0.39f, 0.49f));
+            AddPart(shop.transform, "Shop glass display right", new Vector3(2.25f, 2.35f, -6.12f),
+                new Vector3(3.8f, 2.8f, 0.12f), new Color(0.15f, 0.39f, 0.49f));
+            AddPart(shop.transform, "Shop roller shutter", new Vector3(0f, 1.55f, -6.23f),
+                new Vector3(2.1f, 2.85f, 0.14f), new Color(0.48f, 0.51f, 0.52f));
+            AddPart(shop.transform, "Shop entrance step", new Vector3(0f, 0.12f, -6.55f),
+                new Vector3(4.6f, 0.24f, 0.9f), new Color(0.48f, 0.47f, 0.43f));
+            AddPart(shop.transform, "Shop canopy", new Vector3(0f, 4.45f, -7.0f),
+                new Vector3(width + 0.5f, 0.18f, 1.8f), new Color(0.05f, 0.38f, 0.48f));
+
+            GameObject sign = new GameObject("Shop Name Text");
+            sign.transform.SetParent(shop.transform, false);
+            sign.transform.localPosition = new Vector3(0f, 5.34f, -6.24f);
+            TextMesh text = sign.AddComponent<TextMesh>();
+            text.text = shopNames[i];
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.fontSize = 34;
+            text.characterSize = 0.052f;
+            text.color = new Color(0.96f, 0.91f, 0.76f);
+            text.fontStyle = FontStyle.Bold;
+
+            AddPart(shop.transform, "Shopfront sidewalk", new Vector3(0f, -0.36f, -7.7f),
+                new Vector3(width + 1.2f, 0.18f, 2.2f), new Color(0.47f, 0.46f, 0.42f));
+            for (int step = 0; step < 3; step++)
+                AddPart(shop.transform, "Sidewalk tactile paving tile " + step,
+                    new Vector3(-3.4f + step * 3.4f, -0.255f, -8.45f),
+                    new Vector3(1.0f, 0.035f, 0.55f), new Color(0.78f, 0.68f, 0.48f));
+        }
+
+        AddPart(root, "Railway Road continuous commercial footpath",
+            new Vector3(47.4f, -0.39f, -9.8f), new Vector3(57f, 0.16f, 2.4f),
+            new Color(0.43f, 0.43f, 0.40f));
+        AddPart(root, "Railway Road commercial kerb",
+            new Vector3(47.4f, -0.45f, -11.15f), new Vector3(57f, 0.22f, 0.22f),
+            new Color(0.70f, 0.68f, 0.60f));
+    }
+
+    private static void MaterialCacheNotAvailable()
+    {
+        // Intentional no-op: this builder uses per-part materials through AddPart.
     }
 
     private static void BuildExteriorPresentation(Transform root)
