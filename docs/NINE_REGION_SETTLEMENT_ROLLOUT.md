@@ -783,3 +783,6 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 
 
 - Traffic loop spawn anchors are now placed at mid-block route points rather than shared junction corners, and reverse routes reverse the complete waypoint array. This reduces initial spawn overlap and preserves the full route order in both directions.
+
+
+- Ambient traffic cars carry a dedicated `TrafficVehicleProfile` marker. `ArcadeVehicleController` keeps the shared driving physics and transmission but skips player-only lighting, wipers, mirrors, engine audio, condition wear, roadside recovery and suspension components; traffic cars also skip player odometer persistence. This reduces per-car runtime overhead and prevents all AI cars from writing to the same default player mileage key.
