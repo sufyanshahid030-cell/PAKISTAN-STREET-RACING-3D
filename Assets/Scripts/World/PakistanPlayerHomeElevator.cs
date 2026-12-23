@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PakistanStreetRacing
@@ -16,6 +17,8 @@ namespace PakistanStreetRacing
         private int currentFloor;
         private int targetFloor;
         private float doorTimer;
+        private readonly HashSet<Transform> nearbyPlayers = new HashSet<Transform>();
+        private readonly List<Transform> ridingPlayers = new List<Transform>();
         private const float FloorHeight = 14f;
 
         public void Configure(Transform cabinTransform, Transform left, Transform right)
@@ -32,12 +35,21 @@ namespace PakistanStreetRacing
 
         private void OnTriggerEnter(Collider other)
         {
-            if (IsPlayer(other)) playerNearby = true;
+            if (IsPlayer(other))
+            {
+                playerNearby = true;
+                Transform playerRoot = other.transform.root;
+                nearbyPlayers.Add(playerRoot);
+            }
         }
 
         private void OnTriggerExit(Collider other)
         {
-            if (IsPlayer(other)) playerNearby = false;
+            if (IsPlayer(other))
+            {
+                nearbyPlayers.Remove(other.transform.root);
+                playerNearby = nearbyPlayers.Count > 0;
+            }
         }
 
         private static bool IsPlayer(Collider other)
@@ -51,6 +63,17 @@ namespace PakistanStreetRacing
         {
             if (cabin == null || moving) return;
             targetFloor = Mathf.Clamp(floor,0,1);
+            ridingPlayers.Clear();
+            foreach (Transform player in nearbyPlayers)
+            {
+                if (player == null) continue;
+                Vector3 local = cabin.InverseTransformPoint(player.position);
+                if (Mathf.Abs(local.x) <= 2.15f && Mathf.Abs(local.z) <= 2.15f && local.y >= 0f && local.y <= 4.8f)
+                {
+                    player.SetParent(cabin,true);
+                    ridingPlayers.Add(player);
+                }
+            }
             doorsOpen = false;
             doorTimer = 0f;
             moving = true;
@@ -67,6 +90,9 @@ namespace PakistanStreetRacing
                     cabin.localPosition = target;
                     currentFloor = targetFloor;
                     moving = false;
+                    for (int i = ridingPlayers.Count-1; i >= 0; i--)
+                        if (ridingPlayers[i] != null) ridingPlayers[i].SetParent(null,true);
+                    ridingPlayers.Clear();
                     doorsOpen = true;
                     PlayerPrefs.SetInt("PSR_PlayerHome_LiftFloor",currentFloor);
                     PlayerPrefs.Save();
