@@ -347,8 +347,11 @@ namespace PakistanStreetRacing
                 new Vector3(0f, 0.48f, cabinZ + 0.02f), new Vector3(0.035f, 0.11f, 0.035f), new Color(0.20f, 0.21f, 0.22f), false, true).transform;
             CreateInteriorPart("Gear Knob", PrimitiveType.Sphere,
                 new Vector3(0f, 0.59f, cabinZ + 0.02f), Vector3.one * 0.09f, new Color(0.11f, 0.12f, 0.13f), false, true);
-            CreateInteriorPart("Centre Display", PrimitiveType.Cube,
-                new Vector3(0f, 0.60f, dashZ + 0.07f), new Vector3(0.25f, 0.10f, 0.025f), new Color(0.025f, 0.12f, 0.18f), false, true);
+            Renderer ledScreen = CreateInteriorPart("HD Infotainment LED Screen", PrimitiveType.Cube,
+                new Vector3(0f, 0.60f, dashZ + 0.07f), new Vector3(0.34f, 0.19f, 0.025f), new Color(0.025f, 0.12f, 0.18f), false, true);
+            VehicleMediaCenter mediaCenter = GetComponent<VehicleMediaCenter>();
+            if (mediaCenter == null) mediaCenter = gameObject.AddComponent<VehicleMediaCenter>();
+            mediaCenter.ConfigureScreen(ledScreen);
             GameObject readoutObject = new GameObject("Live Dashboard Readout");
             readoutObject.transform.SetParent(interiorRoot, false);
             readoutObject.transform.localPosition = new Vector3(0f, 0.61f, dashZ + 0.088f);
