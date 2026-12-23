@@ -9,6 +9,7 @@ class VehicleOdometerTests(unittest.TestCase):
     def setUpClass(cls):
         cls.vehicle = (ROOT / "Assets/Scripts/Vehicle/ArcadeVehicleController.cs").read_text(encoding="utf-8")
         cls.visual = (ROOT / "Assets/Scripts/Garage/ProceduralCarVisual.cs").read_text(encoding="utf-8")
+        cls.hud = (ROOT / "Assets/Scripts/UI/RoadsideInteractionHUD.cs").read_text(encoding="utf-8")
 
     def test_odometer_and_trip_are_exposed_and_resettable(self):
         for token in ("public float OdometerKm => odometerKm;",
@@ -24,6 +25,17 @@ class VehicleOdometerTests(unittest.TestCase):
     def test_scene_teleports_and_invalid_values_are_ignored(self):
         self.assertIn("float.IsNaN(distance) || float.IsInfinity(distance) || distance > maximumPlausibleStep", self.vehicle)
         self.assertIn("lastOdometerPosition = current;", self.vehicle)
+
+    def test_vehicle_distance_profile_is_saved_per_garage_vehicle(self):
+        for token in ("PSR_Vehicle_OdometerKm_", "PSR_Vehicle_TripKm_", "garage.SelectionChanged += OnGarageVehicleChanged",
+                      "PlayerPrefs.SetFloat(OdometerKeyPrefix + odometerVehicleId", "PlayerPrefs.SetFloat(TripMeterKeyPrefix + odometerVehicleId",
+                      "private void OnApplicationPause(bool paused)", "private void OnApplicationQuit()"):
+            self.assertIn(token, self.vehicle)
+
+    def test_trip_reset_is_persisted_and_mobile_hud_exposes_reset(self):
+        self.assertIn("tripDistanceKm = 0f;\\n            SaveDistanceProfile();", self.vehicle)
+        self.assertIn('"RESET TRIP"', self.hud)
+        self.assertIn("drivingVehicle.ResetTripMeter();", self.hud)
 
     def test_cockpit_displays_both_distance_counters_in_kilometres(self):
         self.assertIn('drivingVehicle.OdometerKm.ToString("000000.0") + " km"', self.visual)
