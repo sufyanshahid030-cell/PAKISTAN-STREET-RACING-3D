@@ -1034,3 +1034,8 @@ Four sliding interior door panels now serve the lounge, kitchen, master suite an
 ### Mansion visitor arrival gameplay pass
 
 The timed visitor event now creates a visible greybox guest named Ahmed, a blue sedan, wheels and a nameplate outside the estate gate. Approval opens the explicitly configured gate and moves the visitor car into the compound; after arrival the visitor scene prop is cleared and the gate is commanded closed. Denial removes the waiting visitor and leaves the gate closed. The visitor is parented under the estate hierarchy so the perimeter alarm does not mistake the estate's own scripted visitor prop for an intruder. This remains a scripted single-guest prototype: no traffic-road approach, vehicle AI/pathfinding, dialogue, identity verification, collision-safe gate sensors or persistent visitor schedule. Verify movement, gate timing and collider interactions in Unity Play Mode.
+
+
+### Mansion furniture activity visual feedback
+
+The lounge TV and gaming monitor now receive short blue/green screen-glow pulses when used. The treadmill gets a subtle rocking motion during the workout activity, and the master mattress gives a slight rest/breathing pulse. These effects are time-limited and attached to the generated furniture objects; they are visual feedback only, not real media playback, a playable PC game, treadmill belt simulation or a character sleep animation. Verify light cost, material appearance and trigger positioning in Unity on the target Android device.
