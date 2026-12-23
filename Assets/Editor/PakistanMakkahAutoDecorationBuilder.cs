@@ -28,8 +28,8 @@ public static class PakistanMakkahAutoDecorationBuilder
         CreatePerson(root.transform, "Owner - Mirza Maqsood (Dari wale uncle)", 50, "owner-dari", new Vector3(-5f, 0f, 0f), 1.0f, new Color(0.22f, 0.25f, 0.28f), true);
         CreatePerson(root.transform, "Owner ka beta - Mahad", 22, "none", new Vector3(-2.8f, 0f, 0f), 0.96f, new Color(0.08f, 0.28f, 0.52f), false);
         CreatePerson(root.transform, "Shop worker - age 25 - thora heavy", 25, "none", new Vector3(-0.5f, 0f, 1f), 1.08f, new Color(0.30f, 0.36f, 0.22f), false);
-        CreatePerson(root.transform, "Hamza - slim fitter - normal beard", 25, "normal", new Vector3(5f, 0f, 5f), 0.92f, new Color(0.10f, 0.32f, 0.42f), false);
-        CreatePerson(root.transform, "Ahmar - average fitter - dense rocky metal beard", 25, "rocky-metal", new Vector3(7.5f, 0f, 5f), 1.0f, new Color(0.50f, 0.20f, 0.12f), false);
+        CreatePerson(root.transform, "Hamza - slim fitter - normal beard", 0, "normal", new Vector3(5f, 0f, 5f), 0.92f, new Color(0.10f, 0.32f, 0.42f), false);
+        CreatePerson(root.transform, "Ahmar - average fitter - dense rocky metal beard", 0, "rocky-metal", new Vector3(7.5f, 0f, 5f), 1.0f, new Color(0.50f, 0.20f, 0.12f), false);
         AddPart(root.transform, "Fitting bay work platform", new Vector3(6f, 0.12f, 10f), new Vector3(13f, 0.24f, 8f), new Color(0.22f, 0.24f, 0.26f));
         BuildWorkshopEquipment(root.transform);
     }
@@ -66,7 +66,7 @@ public static class PakistanMakkahAutoDecorationBuilder
 
     private static void CreatePerson(Transform parent, string label, int age, string beardStyle, Vector3 position, float scale, Color shirt, bool cap)
     {
-        GameObject person = new GameObject(label + " - Age " + age);
+        GameObject person = new GameObject(label + (age > 0 ? " - Age " + age : " - Age not specified"));
         person.transform.SetParent(parent, false);
         person.transform.localPosition = position;
         person.transform.localScale = Vector3.one * scale;
