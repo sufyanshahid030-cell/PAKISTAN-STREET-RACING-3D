@@ -182,6 +182,15 @@ namespace PakistanStreetRacing
             return true;
         }
 
+        public bool TrySellOwnedVehicle(int resaleAmount, string ownershipKey)
+        {
+            if (resaleAmount <= 0 || string.IsNullOrWhiteSpace(ownershipKey) || PlayerPrefs.GetInt(ownershipKey, 0) != 1) return false;
+            PlayerPrefs.SetInt(ownershipKey, 0);
+            Cash = UnlimitedMoneyEnabled ? UnlimitedCashDisplay : AddNonNegative(Cash, resaleAmount);
+            Save();
+            return true;
+        }
+
         public bool TryPurchaseUpgrade(int amount, string upgradeKey, int newLevel)
         {
             if (amount < 0 || string.IsNullOrWhiteSpace(upgradeKey) || newLevel != Mathf.Max(0, PlayerPrefs.GetInt(upgradeKey, 0)) + 1 || newLevel > 5) return false;
