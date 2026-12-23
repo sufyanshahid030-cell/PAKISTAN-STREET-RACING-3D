@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace PakistanStreetRacing
 {
@@ -35,6 +36,7 @@ namespace PakistanStreetRacing
         private int dailyRevenue;
         private int selectedRestock;
         private bool playerNearby;
+        private readonly HashSet<int> nearbyPlayerColliders = new HashSet<int>();
         private Vector2 scroll;
 
         public int BusinessCash { get { return businessCash; } }
@@ -54,6 +56,8 @@ namespace PakistanStreetRacing
                 sold[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Sold" + i, 0));
             }
             ResetDailyIfNeeded();
+            dailyJobs = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "DailyJobs", 0));
+            dailyRevenue = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "DailyRevenue", 0));
         }
 
         private void ResetDailyIfNeeded()
@@ -70,12 +74,16 @@ namespace PakistanStreetRacing
 
         private void OnTriggerEnter(Collider other)
         {
-            if (IsPlayer(other)) playerNearby = true;
+            if (!IsPlayer(other)) return;
+            nearbyPlayerColliders.Add(other.GetInstanceID());
+            playerNearby = nearbyPlayerColliders.Count > 0;
         }
 
         private void OnTriggerExit(Collider other)
         {
-            if (IsPlayer(other)) playerNearby = false;
+            if (!IsPlayer(other)) return;
+            nearbyPlayerColliders.Remove(other.GetInstanceID());
+            playerNearby = nearbyPlayerColliders.Count > 0;
         }
 
         private static bool IsPlayer(Collider other)
@@ -158,6 +166,7 @@ namespace PakistanStreetRacing
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.Label("BUSINESS PROFIT: Rs " + businessCash.ToString("N0"));
             GUILayout.Label("Wholesale + operating expenses: Rs " + expenses.ToString("N0"));
+            GUILayout.Label("Net business position: Rs " + (businessCash - expenses).ToString("N0"));
             GUILayout.Label("Completed customer jobs: " + jobs + " | Daily: " + dailyJobs);
             GUILayout.Label("Today's sales: Rs " + dailyRevenue.ToString("N0"));
             GUILayout.Label("Customer reviews: " + reviews + " | Average: " + (reviews == 0 ? "N/A" : ((float)ratingTotal / reviews).ToString("0.0") + "/5"));
