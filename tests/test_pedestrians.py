@@ -44,7 +44,9 @@ class PedestrianGenerationTests(unittest.TestCase):
         self.assertIn("pedestrianCollider.radius = 0.28f", builder)
         self.assertIn("pedestrianCollider.height = 1.8f", builder)
         self.assertIn("QueryTriggerInteraction.Ignore", driver)
-        self.assertIn("ScanForward(out signal, out obstacleDistance, out obstacleSteering)", driver)
+        self.assertIn("ScanForward(out signal, out obstacleDistance, out obstacleSteering, out pedestrianAhead)", driver)
+        self.assertIn("hitCollider.GetComponentInParent<PedestrianWalker>() != null", driver)
+        self.assertIn("if (pedestrianAhead)", driver)
 
 
     def test_city_pedestrian_and_crosswalk_builders_replace_previous_generated_roots(self):
