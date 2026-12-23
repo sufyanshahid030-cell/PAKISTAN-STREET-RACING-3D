@@ -235,7 +235,6 @@ namespace PakistanStreetRacing
             waitingForWinch = false;
             waitingForUnload = false;
             route.Clear();
-            ReleasePriority();
             status = reason;
         }
 
