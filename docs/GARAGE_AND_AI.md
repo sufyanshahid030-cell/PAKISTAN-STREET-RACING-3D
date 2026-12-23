@@ -258,3 +258,11 @@
 - Indicator lead distance scales with speed (minimum 28 m or 3.5 seconds of travel), and the route waypoint latch prevents restarting the flash timer every physics tick.
 - Straight route segments do not activate a turn signal; indicators reset when the route/race is reconfigured. The lighting controller retains its turn-angle, travel-distance and timeout auto-cancel behavior.
 - This applies to AI vehicles carrying the lighting component; ambient traffic templates currently omit player lighting components for performance, so their visual indicator coverage is not yet complete. Verify signal placement and timing in Unity Play Mode.
+
+ 
+## Petrol pump purchase interaction
+- Petrol stations now show an in-world refuelling panel when a player vehicle enters the pump trigger.
+- The panel displays live fuel litres, wallet cash, per-litre price and quote buttons for 5 L, 10 L or filling the tank.
+- Refuelling still requires the vehicle to be stopped and uses the existing wallet spend transaction before fuel is added.
+- Multi-collider vehicle bodies remain detected until the final collider exits the station trigger.
+- The UI and trigger behavior are source-validated only; verify mobile touch layout, trigger geometry and wallet component placement in Unity Play Mode and on Android.
