@@ -75,3 +75,13 @@ def test_vehicle_glass_is_transparent_and_missing_surface_materials_are_safe():
                   "new Color(0.06f,0.13f,0.19f,0.58f)",
                   "if (surface != null) renderer.sharedMaterial = surface"):
         assert token in source
+
+
+def test_city_showrooms_have_enclosed_glass_front_and_customer_display_bays():
+    builder = read("Assets/Editor/PakistanCarShowroomBuilder.cs")
+    for token in ("Left Showroom Wall", "Right Showroom Wall", "Rear Showroom Wall",
+                  "Left Front Glass", "Right Front Glass", "Entrance Frame Pillar",
+                  "Showroom Fascia", "Customer Display Bay", "CreatePanel("):
+        assert token in builder
+    assert "for (int bay = 0; bay < CarsPerShowroom; bay++)" in builder
+    assert "collider.isTrigger = true;" in builder
