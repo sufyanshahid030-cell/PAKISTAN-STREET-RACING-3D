@@ -2559,6 +2559,10 @@ def test_sahiwal_makkah_auto_flagship_has_negotiation_staff_and_fitting_flow():
     assert "NPC Nameplate - " in builder
     assert "MakkahAutoNpcNameplate" in builder
     assert "text.text = displayName" in builder
+    for name in ("displayName = \"Mirza Maqsood\"", "displayName = \"Mahad\"",
+                 "displayName = \"Shop Worker\"", "displayName = \"Hamza\"",
+                 "displayName = \"Ahmar\""):
+        assert name in builder
 
 
 def test_makkah_auto_fitting_installs_and_persists_decoration_on_the_player_car():
