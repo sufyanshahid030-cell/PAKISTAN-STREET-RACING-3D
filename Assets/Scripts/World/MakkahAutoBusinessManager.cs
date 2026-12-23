@@ -246,6 +246,19 @@ namespace PakistanStreetRacing
             return packageIndex >= 0 && packageIndex < stock.Length && stock[packageIndex] > 0;
         }
 
+        public int GetPackageStock(int packageIndex)
+        {
+            return packageIndex >= 0 && packageIndex < stock.Length ? stock[packageIndex] : 0;
+        }
+
+        public bool TryReleasePackageReservation(int packageIndex)
+        {
+            if (packageIndex < 0 || packageIndex >= stock.Length) return false;
+            stock[packageIndex] = Mathf.Min(99, stock[packageIndex] + 1);
+            SaveAll();
+            return true;
+        }
+
         public bool TryReservePackage(int packageIndex)
         {
             if (!CanFulfilPackage(packageIndex)) return false;
