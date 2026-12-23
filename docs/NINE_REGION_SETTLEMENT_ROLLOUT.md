@@ -942,3 +942,10 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 - Hamza and Ahmar now receive a procedural spanner and screwdriver attached to their respective arm transforms. Tool objects are hidden while idle and shown only during an active fitting job.
 - Fitter animation is attached only after both arms and both tool hierarchies have been created. This fixes the earlier Awake-order issue where the component could cache no arms because it was added before the arm objects existed.
 - The animation restores arm rest rotations and hides both tools when the fitting job completes. Tool meshes remain low-poly greybox props; hand grip, wrist alignment and animation quality require Unity Play Mode review.
+
+
+### Makkah Auto: proximity-based staff conversations
+- Added `MakkahAutoNpcIdentity` to generated staff characters with stable role, display name and age.
+- The shop tracks the player actor transform and selects the closest staff NPC within 3.5 metres.
+- The panel offers a single conversation button for that nearest NPC; walking away removes the prompt. This replaces remote all-staff dialogue buttons.
+- Source-level implementation only; Unity compilation and in-game proximity behaviour still require editor/device validation.
