@@ -49,54 +49,95 @@ namespace PakistanStreetRacing
 
         public bool TryRepairVehicle(VehicleConditionController target, PlayerProgression wallet)
         {
-            return CanServiceVehicle(target) && target.NeedsRepair && target.TryRepair(wallet);
+            if (!CanServiceVehicle(target) || !target.NeedsRepair) return false;
+            int amount = target.RepairQuote();
+            if (!target.TryRepair(wallet)) return false;
+            RecordService(target, "Body repair", amount);
+            return true;
         }
 
         public bool TryReplaceTyres(PlayerProgression wallet) => TryReplaceTyresVehicle(nearbyVehicle, wallet);
 
         public bool TryReplaceTyresVehicle(VehicleConditionController target, PlayerProgression wallet)
         {
-            return CanServiceVehicle(target) && offersTyres && target.NeedsTyres && target.TryReplaceTyres(wallet);
+            if (!CanServiceVehicle(target) || !offersTyres || !target.NeedsTyres) return false;
+            int amount = target.TyreQuote();
+            if (!target.TryReplaceTyres(wallet)) return false;
+            RecordService(target, "Tyre replacement", amount);
+            return true;
         }
 
-        public bool TryChangeOil(PlayerProgression wallet) => CanService && nearbyVehicle != null && nearbyVehicle.NeedsOilService && nearbyVehicle.TryChangeOil(wallet);
+        public bool TryChangeOil(PlayerProgression wallet)
+        {
+            if (!CanService || nearbyVehicle == null || !nearbyVehicle.NeedsOilService) return false;
+            int amount = nearbyVehicle.OilChangeQuote();
+            if (!nearbyVehicle.TryChangeOil(wallet)) return false;
+            RecordService(nearbyVehicle, "Engine oil change", amount);
+            return true;
+        }
 
-        public bool TryServiceCoolingSystem(PlayerProgression wallet) => CanService && nearbyVehicle != null && nearbyVehicle.NeedsCoolingService && nearbyVehicle.TryServiceCoolingSystem(wallet);
+        public bool TryServiceCoolingSystem(PlayerProgression wallet)
+        {
+            if (!CanService || nearbyVehicle == null || !nearbyVehicle.NeedsCoolingService) return false;
+            int amount = nearbyVehicle.CoolingSystemQuote();
+            if (!nearbyVehicle.TryServiceCoolingSystem(wallet)) return false;
+            RecordService(nearbyVehicle, "Radiator / coolant service", amount);
+            return true;
+        }
 
         public bool TryJumpStartBattery(PlayerProgression wallet)
         {
             if (!CanServiceVehicle(nearbyVehicle)) return false;
             VehicleEngineController engine = nearbyVehicle.GetComponent<VehicleEngineController>();
-            return engine != null && engine.TryJumpStart(wallet);
+            if (engine == null || !engine.TryJumpStart(wallet)) return false;
+            RecordService(nearbyVehicle, "Battery jump start", VehicleEngineController.JumpStartPrice);
+            return true;
         }
 
         public bool TryRepairLightingFaults(PlayerProgression wallet)
         {
             if (!CanServiceVehicle(nearbyVehicle)) return false;
             VehicleLightingFaultProfile lighting = nearbyVehicle.GetComponent<VehicleLightingFaultProfile>();
-            return lighting != null && lighting.TryRepair(wallet);
+            if (lighting == null || !lighting.TryRepair(wallet)) return false;
+            RecordService(nearbyVehicle, "Lighting and fuse repair", VehicleLightingFaultProfile.RepairPrice);
+            return true;
         }
 
         public bool TryRepairElectricalSystem(PlayerProgression wallet)
         {
             if (!CanServiceVehicle(nearbyVehicle)) return false;
             VehicleEngineController engine = nearbyVehicle.GetComponent<VehicleEngineController>();
-            return engine != null && engine.TryRepairElectricalSystem(wallet);
+            if (engine == null || !engine.TryRepairElectricalSystem(wallet)) return false;
+            RecordService(nearbyVehicle, "Alternator and wiring repair", VehicleEngineController.ElectricalRepairPrice);
+            return true;
         }
 
         public bool TryReplaceBattery(PlayerProgression wallet)
         {
             if (!CanServiceVehicle(nearbyVehicle)) return false;
             VehicleEngineController engine = nearbyVehicle.GetComponent<VehicleEngineController>();
-            return engine != null && engine.TryReplaceBattery(wallet);
+            if (engine == null || !engine.TryReplaceBattery(wallet)) return false;
+            RecordService(nearbyVehicle, "Battery replacement", VehicleEngineController.BatteryReplacementPrice);
+            return true;
         }
 
         public bool TryFullService(PlayerProgression wallet) => TryFullServiceVehicle(nearbyVehicle, wallet);
 
         public bool TryFullServiceVehicle(VehicleConditionController target, PlayerProgression wallet)
         {
-            return CanServiceVehicle(target) && (target.NeedsRepair || target.NeedsTyres || target.NeedsOilService || target.NeedsCoolingService) &&
-                target.TryFullService(wallet);
+            if (!CanServiceVehicle(target) ||
+                !(target.NeedsRepair || target.NeedsTyres || target.NeedsOilService || target.NeedsCoolingService)) return false;
+            int amount = target.RepairQuote() + target.TyreQuote() +
+                target.OilChangeQuote() + target.CoolingSystemQuote();
+            if (!target.TryFullService(wallet)) return false;
+            RecordService(target, "Full vehicle service", amount);
+            return true;
+        }
+
+        private void RecordService(VehicleConditionController target, string service, int amount)
+        {
+            if (target == null || amount <= 0) return;
+            VehicleServiceLedger.Record(serviceName, target.VehicleId, service, amount);
         }
     }
 }
