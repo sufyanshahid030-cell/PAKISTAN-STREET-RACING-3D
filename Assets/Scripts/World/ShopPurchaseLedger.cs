@@ -41,6 +41,16 @@ namespace PakistanStreetRacing
         }
 
         public static int Count => Store.receipts.Length;
+        public static int CountForShop(string shopName)
+        {
+            if (string.IsNullOrWhiteSpace(shopName)) return 0;
+            int count = 0;
+            for (int i = 0; i < Store.receipts.Length; i++)
+                if (Store.receipts[i] != null && string.Equals(Store.receipts[i].shopName, shopName, StringComparison.Ordinal))
+                    count++;
+            return count;
+        }
+
         public static long TotalSpent
         {
             get
