@@ -104,6 +104,10 @@ namespace PakistanStreetRacing
         public bool TryRequestRecovery(PlayerProgression wallet)
         {
             if (!CanRequestRecovery(wallet)) return false;
+            VehicleRecoveryPoint recoveryPoint = safeRecoveryPoint.GetComponent<VehicleRecoveryPoint>();
+            TowTruckWinchController winch = recoveryPoint != null
+                ? recoveryPoint.GetComponentInChildren<TowTruckWinchController>(true) : null;
+            if (winch == null || !winch.CanAcceptVehicle) return false;
             Vector3 destination = safeRecoveryPoint.position;
             Quaternion rotation = safeRecoveryPoint.rotation;
             if (float.IsNaN(destination.x) || float.IsInfinity(destination.x) ||
@@ -122,10 +126,7 @@ namespace PakistanStreetRacing
             }
             else transform.SetPositionAndRotation(destination, rotation);
             recoveryCompleted = true;
-            VehicleRecoveryPoint recoveryPoint = safeRecoveryPoint.GetComponent<VehicleRecoveryPoint>();
-            TowTruckWinchController winch = recoveryPoint != null
-                ? recoveryPoint.GetComponentInChildren<TowTruckWinchController>(true) : null;
-            if (winch != null) winch.BeginLoadingSequence(transform);
+            if (!winch.BeginLoadingSequence(transform)) return false;
             return true;
         }
     }
