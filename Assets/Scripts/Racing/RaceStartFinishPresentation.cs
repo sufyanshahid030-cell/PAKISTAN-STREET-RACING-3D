@@ -18,6 +18,7 @@ namespace PakistanStreetRacing
         private bool goPlayed;
         private bool finishPlayed;
         private float goOverlayUntil;
+        private float finishOverlayUntil;
 
         public void Configure(RaceSessionManager session, Transform playerRoot, Light[] lights = null)
         {
@@ -117,11 +118,13 @@ namespace PakistanStreetRacing
             if (race.IsFinished && !finishPlayed)
             {
                 finishPlayed = true;
+                finishOverlayUntil = Time.unscaledTime + 2.8f;
                 if (audioSource != null && finishClip != null) audioSource.PlayOneShot(finishClip);
                 if (celebration != null)
                 {
                     celebration.transform.position = player != null
                         ? player.position + Vector3.up * 1.6f : transform.position;
+                    celebration.Play();
                     celebration.Emit(96);
                 }
             }
@@ -133,9 +136,10 @@ namespace PakistanStreetRacing
             if (race == null) return;
             bool countdown = !race.HasStarted && !race.IsFinished && race.CountdownRemaining > 0f;
             bool go = race.HasStarted && !race.IsFinished && Time.unscaledTime < goOverlayUntil;
-            if (!countdown && !go) return;
-            string label = go ? "GO!" : Mathf.CeilToInt(race.CountdownRemaining).ToString();
-            float width = go ? 250f : 190f;
+            bool finished = race.IsFinished && Time.unscaledTime < finishOverlayUntil;
+            if (!countdown && !go && !finished) return;
+            string label = finished ? "RACE FINISHED" : go ? "GO!" : Mathf.CeilToInt(race.CountdownRemaining).ToString();
+            float width = finished ? 460f : go ? 250f : 190f;
             Rect panel = new Rect((Screen.width - width) * 0.5f, Screen.height * 0.31f, width, 116f);
             Color previous = GUI.color;
             GUI.color = new Color(0.015f, 0.04f, 0.07f, 0.88f);
@@ -143,7 +147,7 @@ namespace PakistanStreetRacing
             GUI.color = go ? new Color(0.2f, 1f, 0.55f) : new Color(1f, 0.82f, 0.2f);
             GUIStyle style = new GUIStyle(GUI.skin.label);
             style.alignment = TextAnchor.MiddleCenter;
-            style.fontSize = go ? 58 : 68;
+            style.fontSize = finished ? 38 : go ? 58 : 68;
             style.fontStyle = FontStyle.Bold;
             GUI.Label(panel, label, style);
             GUI.color = previous;
