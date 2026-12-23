@@ -2710,3 +2710,22 @@ def test_makkah_auto_npc_ages_and_distinct_beard_styles_are_authored():
     assert "Ahmar - dense rocky metal Dari" in builder
     assert "Rocky beard texture left" in builder
     assert 'age > 0 ? " - Age " + age : " - Age not specified"' in builder
+
+
+
+def test_makkah_auto_staff_dialogue_is_role_specific_for_all_five_npcs():
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert "private void ShowStaffDialogue(string staffRole)" in shop
+    for role in ('"owner"', '"son"', '"worker"', '"hamza"', '"ahmar"'):
+        assert 'case ' + role + ':' in shop
+    for token in ("Mirza Maqsood:", "Mahad:", "Shop worker:", "Hamza:", "Ahmar:"):
+        assert token in shop
+    for button in ("MIRZA MAQSOOD SE BAAT KAREIN", "MAHAD SE UPGRADE GUIDE LEIN",
+                   "SHOP WORKER SE PARTS KI DETAIL LO", "HAMZA SE WIRING DETAIL LO",
+                   "AHMAR SE FINISHING DETAIL LO"):
+        assert button in shop
+    assert 'ShowStaffDialogue("owner")' in shop
+    assert 'ShowStaffDialogue("son")' in shop
+    assert 'ShowStaffDialogue("worker")' in shop
+    assert 'ShowStaffDialogue("hamza")' in shop
+    assert 'ShowStaffDialogue("ahmar")' in shop
