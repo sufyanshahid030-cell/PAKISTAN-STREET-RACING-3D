@@ -224,3 +224,11 @@
 - If the road graph is absent, disconnected, or endpoints are more than 45m from authored nodes, dispatch is rejected without charging.
 - The winch now parents the disabled vehicle to the flatbed anchor and keeps its Rigidbody kinematic and driving controller disabled during the return trip. At the recovery bay it unloads the vehicle and restores the previous physics/controller states. This is a scripted secure-load animation, not a physical cable or wheel-lift simulation.
 - Scene road graphs must be authored and assigned in each generated city. The current city builder does not automatically generate a complete GIS road graph.
+
+
+### Tow recovery mobile progress and failure safety
+- The on-foot service panel now stays visible for an active, completed or failed tow recovery and shows the live dispatch stage plus a 0–100% progress indicator.
+- Dispatch progress follows the outbound road route, winch loading, return route and final unload; completion is only reported after the winch confirms the vehicle has been unloaded and restored.
+- If the return road graph temporarily becomes unavailable after pickup, the tow truck keeps the vehicle secured on the flatbed and retries the connected return route every two seconds. It does not drop or teleport the secured vehicle.
+- If a dispatch fails before successful delivery, the recovery controller refunds the paid recovery fee once and reports the failure so the player can retry after the road/access issue is resolved.
+- This is still dependent on manually authored connected road graphs and Unity scene generation. Route motion, mobile HUD layout, refund behaviour and the full load/return/unload lifecycle require Unity Play Mode and Android device verification.
