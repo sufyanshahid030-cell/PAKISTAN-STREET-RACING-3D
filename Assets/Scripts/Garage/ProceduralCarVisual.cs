@@ -40,6 +40,11 @@ namespace PakistanStreetRacing
         private static Material underglowMaterial;
         private string builtStyle = string.Empty;
         private float neonPulsePhase;
+        private Transform steeringWheelVisual;
+        private Transform gearLeverVisual;
+        private TextMesh dashboardReadout;
+        private ArcadeVehicleController drivingVehicle;
+        private VehicleTransmissionController dashboardTransmission;
 
         private void Awake()
         {
@@ -210,14 +215,26 @@ namespace PakistanStreetRacing
                 new Vector3(-width * 0.22f, 0.59f, dashZ + 0.055f), new Vector3(0.30f, 0.055f, 0.035f), new Color(0.015f, 0.025f, 0.035f), false, true));
             CreateInteriorPart("Steering Column", PrimitiveType.Cylinder,
                 new Vector3(-width * 0.23f, 0.55f, dashZ - 0.03f), new Vector3(0.055f, 0.12f, 0.055f), new Color(0.10f, 0.11f, 0.12f), false, true).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            CreateInteriorPart("Steering Wheel Rim", PrimitiveType.Cylinder,
-                new Vector3(-width * 0.23f, 0.58f, dashZ + 0.055f), new Vector3(0.24f, 0.025f, 0.24f), new Color(0.025f, 0.03f, 0.035f), false, true).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            CreateInteriorPart("Gear Lever", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.48f, cabinZ + 0.02f), new Vector3(0.035f, 0.11f, 0.035f), new Color(0.20f, 0.21f, 0.22f), false, true);
+            steeringWheelVisual = CreateInteriorPart("Steering Wheel Rim", PrimitiveType.Cylinder,
+                new Vector3(-width * 0.23f, 0.58f, dashZ + 0.055f), new Vector3(0.24f, 0.025f, 0.24f), new Color(0.025f, 0.03f, 0.035f), false, true).transform;
+            steeringWheelVisual.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            gearLeverVisual = CreateInteriorPart("Gear Lever", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.48f, cabinZ + 0.02f), new Vector3(0.035f, 0.11f, 0.035f), new Color(0.20f, 0.21f, 0.22f), false, true).transform;
             CreateInteriorPart("Gear Knob", PrimitiveType.Sphere,
                 new Vector3(0f, 0.59f, cabinZ + 0.02f), Vector3.one * 0.09f, new Color(0.11f, 0.12f, 0.13f), false, true);
             CreateInteriorPart("Centre Display", PrimitiveType.Cube,
                 new Vector3(0f, 0.60f, dashZ + 0.07f), new Vector3(0.25f, 0.10f, 0.025f), new Color(0.025f, 0.12f, 0.18f), false, true);
+            GameObject readoutObject = new GameObject("Live Dashboard Readout");
+            readoutObject.transform.SetParent(interiorRoot, false);
+            readoutObject.transform.localPosition = new Vector3(0f, 0.61f, dashZ + 0.088f);
+            readoutObject.transform.localRotation = Quaternion.identity;
+            dashboardReadout = readoutObject.AddComponent<TextMesh>();
+            dashboardReadout.anchor = TextAnchor.MiddleCenter;
+            dashboardReadout.alignment = TextAlignment.Center;
+            dashboardReadout.fontSize = 42;
+            dashboardReadout.characterSize = 0.018f;
+            dashboardReadout.color = new Color(0.22f, 0.95f, 1f);
+            dashboardReadout.text = "000 km/h\\nN  0 rpm";
             float lightY = 0.48f + cabinHeight * 0.49f - 0.045f;
             for (int side = -1; side <= 1; side += 2)
                 cabinLightParts.Add(CreateInteriorPart("Cabin Ambient Light Strip", PrimitiveType.Cube,
