@@ -11,6 +11,12 @@ namespace PakistanStreetRacing
         private readonly List<Renderer> spoilerPaintParts = new List<Renderer>();
         private readonly List<Renderer> bodyKitPaintParts = new List<Renderer>();
         private readonly List<Renderer> glassParts = new List<Renderer>();
+        private readonly List<Renderer> interiorSeatParts = new List<Renderer>();
+        private readonly List<Renderer> interiorTrimParts = new List<Renderer>();
+        private readonly List<Renderer> cabinLightParts = new List<Renderer>();
+        private Transform interiorRoot;
+        private static Material interiorMaterial;
+        private static Material cabinLightMaterial;
         private Transform underglowRoot;
         private readonly List<Renderer> underglowRenderers = new List<Renderer>();
         private Transform exhaustRoot;
@@ -131,6 +137,109 @@ namespace PakistanStreetRacing
             if (color == bodyColor && bodyPaintMaterial != null) renderer.sharedMaterial = bodyPaintMaterial;
             SetRendererColor(renderer, color);
             if (color == bodyColor) bodyKitPaintParts.Add(renderer);
+            Collider collider = part.GetComponent<Collider>();
+            if (collider != null) DestroyObject(collider);
+            return renderer;
+        }
+
+        public void SetInteriorStyle(int style)
+        {
+            Color[] seats =
+            {
+                new Color(0.055f, 0.065f, 0.075f), new Color(0.36f, 0.20f, 0.105f),
+                new Color(0.12f, 0.025f, 0.035f), new Color(0.035f, 0.12f, 0.20f),
+                new Color(0.66f, 0.59f, 0.46f)
+            };
+            Color[] trim =
+            {
+                new Color(0.075f, 0.085f, 0.095f), new Color(0.17f, 0.11f, 0.075f),
+                new Color(0.045f, 0.045f, 0.052f), new Color(0.035f, 0.055f, 0.075f),
+                new Color(0.22f, 0.20f, 0.17f)
+            };
+            Color seatColor = seats[Mathf.Clamp(style, 0, seats.Length - 1)];
+            Color trimColor = trim[Mathf.Clamp(style, 0, trim.Length - 1)];
+            for (int i = 0; i < interiorSeatParts.Count; i++)
+                if (interiorSeatParts[i] != null) SetRendererColor(interiorSeatParts[i], seatColor);
+            for (int i = 0; i < interiorTrimParts.Count; i++)
+                if (interiorTrimParts[i] != null) SetRendererColor(interiorTrimParts[i], trimColor);
+        }
+
+        public void SetCabinLighting(Color color)
+        {
+            for (int i = 0; i < cabinLightParts.Count; i++)
+            {
+                Renderer renderer = cabinLightParts[i];
+                if (renderer == null) continue;
+                if (colorBlock == null) colorBlock = new MaterialPropertyBlock();
+                renderer.GetPropertyBlock(colorBlock);
+                colorBlock.SetColor(BaseColorId, color);
+                colorBlock.SetColor(LegacyColorId, color);
+                colorBlock.SetColor(EmissionColorId, color * 1.8f);
+                renderer.SetPropertyBlock(colorBlock);
+            }
+        }
+
+        private void CreateInteriorDetails(float width, float length, float cabinZ, float cabinLength, float cabinHeight)
+        {
+            if (interiorRoot != null) DestroyObject(interiorRoot.gameObject);
+            interiorSeatParts.Clear();
+            interiorTrimParts.Clear();
+            cabinLightParts.Clear();
+            interiorRoot = new GameObject("Visible Cabin Interior").transform;
+            interiorRoot.SetParent(visualRoot, false);
+            float seatY = 0.31f;
+            float seatZ = cabinZ - length * cabinLength * 0.12f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * width * 0.22f;
+                interiorSeatParts.Add(CreateInteriorPart("Front Seat Cushion", PrimitiveType.Cube,
+                    new Vector3(x, seatY, seatZ), new Vector3(width * 0.25f, 0.12f, 0.34f), Color.black, true, false));
+                interiorSeatParts.Add(CreateInteriorPart("Front Seat Backrest", PrimitiveType.Cube,
+                    new Vector3(x, seatY + 0.22f, seatZ - 0.11f), new Vector3(width * 0.25f, 0.34f, 0.11f), Color.black, true, false));
+                interiorSeatParts.Add(CreateInteriorPart("Front Headrest", PrimitiveType.Cube,
+                    new Vector3(x, seatY + 0.43f, seatZ - 0.12f), new Vector3(width * 0.14f, 0.12f, 0.10f), Color.black, true, false));
+                interiorSeatParts.Add(CreateInteriorPart("Rear Seat Cushion", PrimitiveType.Cube,
+                    new Vector3(x, seatY, cabinZ - length * cabinLength * 0.34f), new Vector3(width * 0.25f, 0.10f, 0.28f), Color.black, true, false));
+            }
+            float dashZ = cabinZ + length * cabinLength * 0.36f;
+            interiorTrimParts.Add(CreateInteriorPart("Full Dashboard", PrimitiveType.Cube,
+                new Vector3(0f, 0.51f, dashZ), new Vector3(width * 0.69f, 0.13f, 0.22f), Color.black, false, true));
+            interiorTrimParts.Add(CreateInteriorPart("Centre Console", PrimitiveType.Cube,
+                new Vector3(0f, 0.37f, cabinZ + 0.08f), new Vector3(width * 0.20f, 0.13f, 0.52f), Color.black, false, true));
+            interiorTrimParts.Add(CreateInteriorPart("Instrument Cluster", PrimitiveType.Cube,
+                new Vector3(-width * 0.22f, 0.59f, dashZ + 0.055f), new Vector3(0.30f, 0.055f, 0.035f), new Color(0.015f, 0.025f, 0.035f), false, true));
+            CreateInteriorPart("Steering Column", PrimitiveType.Cylinder,
+                new Vector3(-width * 0.23f, 0.55f, dashZ - 0.03f), new Vector3(0.055f, 0.12f, 0.055f), new Color(0.10f, 0.11f, 0.12f), false, true).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            CreateInteriorPart("Steering Wheel Rim", PrimitiveType.Cylinder,
+                new Vector3(-width * 0.23f, 0.58f, dashZ + 0.055f), new Vector3(0.24f, 0.025f, 0.24f), new Color(0.025f, 0.03f, 0.035f), false, true).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            CreateInteriorPart("Gear Lever", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.48f, cabinZ + 0.02f), new Vector3(0.035f, 0.11f, 0.035f), new Color(0.20f, 0.21f, 0.22f), false, true);
+            CreateInteriorPart("Gear Knob", PrimitiveType.Sphere,
+                new Vector3(0f, 0.59f, cabinZ + 0.02f), Vector3.one * 0.09f, new Color(0.11f, 0.12f, 0.13f), false, true);
+            CreateInteriorPart("Centre Display", PrimitiveType.Cube,
+                new Vector3(0f, 0.60f, dashZ + 0.07f), new Vector3(0.25f, 0.10f, 0.025f), new Color(0.025f, 0.12f, 0.18f), false, true);
+            float lightY = 0.48f + cabinHeight * 0.49f - 0.045f;
+            for (int side = -1; side <= 1; side += 2)
+                cabinLightParts.Add(CreateInteriorPart("Cabin Ambient Light Strip", PrimitiveType.Cube,
+                    new Vector3(side * width * 0.28f, lightY, cabinZ), new Vector3(0.025f, 0.018f, length * cabinLength * 0.58f),
+                    new Color(0.08f, 0.42f, 0.95f), false, false));
+            SetInteriorStyle(0);
+            SetCabinLighting(new Color(0.08f, 0.42f, 0.95f));
+        }
+
+        private Renderer CreateInteriorPart(string label, PrimitiveType type, Vector3 position, Vector3 scale,
+            Color color, bool seatPart, bool trimPart)
+        {
+            GameObject part = GameObject.CreatePrimitive(type);
+            part.name = label;
+            part.transform.SetParent(interiorRoot, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = scale;
+            Renderer renderer = part.GetComponent<Renderer>();
+            if (interiorMaterial != null) renderer.sharedMaterial = interiorMaterial;
+            SetRendererColor(renderer, color);
+            if (seatPart) interiorSeatParts.Add(renderer);
+            if (trimPart) interiorTrimParts.Add(renderer);
             Collider collider = part.GetComponent<Collider>();
             if (collider != null) DestroyObject(collider);
             return renderer;
@@ -297,6 +406,9 @@ namespace PakistanStreetRacing
             wheelFinishParts.Clear();
             spoilerPaintParts.Clear();
             glassParts.Clear();
+            interiorSeatParts.Clear();
+            interiorTrimParts.Clear();
+            cabinLightParts.Clear();
 
             CreatePart("Lower Body", PrimitiveType.Cube, new Vector3(0f, 0.02f, 0f), new Vector3(width, 0.48f, length), bodyColor, true);
             CreatePart("Front Bonnet", PrimitiveType.Cube, new Vector3(0f, 0.31f, length * 0.34f), new Vector3(width * 0.91f, 0.13f, length * 0.25f), bodyColor, true);
@@ -349,6 +461,7 @@ namespace PakistanStreetRacing
             }
             if (van)
                 CreatePart("Van Roof", PrimitiveType.Cube, new Vector3(0f,0.94f,-0.02f), new Vector3(width*0.82f,0.08f,length*0.58f), bodyColor, true);
+            CreateInteriorDetails(width, length, cabinZ, cabinLength, cabinHeight);
             if (suv || pickup)
             {
                 CreatePart("Roof Rail Left", PrimitiveType.Cube, new Vector3(-width*0.29f,0.48f+cabinHeight*0.55f,cabinZ),
@@ -431,6 +544,7 @@ namespace PakistanStreetRacing
             headlampMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Headlamp Lens", 0.28f, 0.9f);
             tailLampMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Tail Lamp Lens", 0.18f, 0.82f);
             underglowMaterial = CreateSurfaceMaterial(shader, "PSR Vehicle Underglow Emission", 0.05f, 0.95f);
+            interiorMaterial = CreateSurfaceMaterial(shader, "PSR Cabin Interior", 0.12f, 0.35f);
             if (underglowMaterial != null && underglowMaterial.HasProperty("_EmissionColor")) { underglowMaterial.EnableKeyword("_EMISSION"); underglowMaterial.SetColor("_EmissionColor", Color.white * 2f); }
             SetEmission(headlampMaterial, new Color(1f, 0.82f, 0.48f), 0.8f);
             SetEmission(tailLampMaterial, new Color(1f, 0.018f, 0.008f), 0.45f);
