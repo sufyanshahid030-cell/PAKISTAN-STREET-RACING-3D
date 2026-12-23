@@ -91,6 +91,7 @@ public static class PakistanCityTrafficNetworkBuilder
         body.drag = 0.12f;
         body.angularDrag = 1.8f;
         body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+        car.AddComponent<TrafficVehicleProfile>();
         car.AddComponent<ArcadeVehicleController>();
         car.AddComponent<WaypointAIDriver>();
         BuildPart(car.transform, "Traffic Body", new Vector3(0f, 0.08f, 0f),
