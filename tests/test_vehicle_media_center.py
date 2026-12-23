@@ -62,6 +62,18 @@ class VehicleMediaCenterTests(unittest.TestCase):
         self.assertIn('"NEXT SONG"', self.media)
         self.assertIn('"PREVIOUS"', self.media)
 
+    def test_playlist_advances_automatically_after_natural_track_end(self):
+        self.assertIn("audioSource.time >= audioSource.clip.length - 0.2f", self.media)
+        self.assertIn("if (audioPlaylist.Count > 1) NextSong();", self.media)
+        self.assertIn("audioPaused", self.media)
+        self.assertIn("audioStopped", self.media)
+
+    def test_playlist_can_remove_current_song_and_clear_saved_playlist(self):
+        self.assertIn("public void RemoveCurrentSong()", self.media)
+        self.assertIn("public void ClearPlaylist()", self.media)
+        self.assertIn("PlayerPrefs.DeleteKey(AudioPrefsKey + \"_LIST\")", self.media)
+        self.assertIn('"REMOVE SONG"', self.media)
+
 
 if __name__ == "__main__":
     unittest.main()
