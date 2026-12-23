@@ -19,7 +19,7 @@ public static class PakistanPlayerHomeBuilder
         BuildPart(root.transform, "Upper Floor Front Landing Slab", plot + new Vector3(0f,14.2f,-1f), new Vector3(34f,0.5f,6f), new Color(0.62f,0.59f,0.53f));
         BuildPart(root.transform, "Upper Floor Rear Slab", plot + new Vector3(0f,14.2f,16f), new Vector3(34f,0.5f,8f), new Color(0.62f,0.59f,0.53f));
         BuildHouseWalls(root.transform, plot, 14f, "Upper Floor");
-        BuildLuxuryInteriors(root.transform, plot);
+        BuildLuxuryInteriors(root.transform, plot);\n        BuildInteriorDoors(root.transform, plot);
         BuildPart(root.transform, "Front Entrance Portico", plot + new Vector3(0f,5f,-10f), new Vector3(18f,10f,8f), new Color(0.68f,0.62f,0.52f));
         BuildPart(root.transform, "Main Roof", plot + new Vector3(0f,21.8f,8f), new Vector3(44f,1.2f,32f), new Color(0.16f,0.19f,0.22f));
         for(int side=-1;side<=1;side+=2)
@@ -186,7 +186,7 @@ public static class PakistanPlayerHomeBuilder
             roomLights[i] = roomLight;
         }
         PakistanPlayerHomeLifestyle lifestyle = root.AddComponent<PakistanPlayerHomeLifestyle>();
-        lifestyle.Configure(roomLights, guard.transform);
+        lifestyle.Configure(roomLights, guard.transform, mainGate.GetComponent<PakistanPlayerHomeGate>());\n        BuildFurnitureZones(root.transform, plot, lifestyle);
 
         trigger.AddComponent<PakistanPlayerHome>();
         GameObject label=new GameObject("PLAYER HOME - SAHIWAL NAMEPLATE");
@@ -201,7 +201,50 @@ public static class PakistanPlayerHomeBuilder
     }
 
 
-    private static void BuildHouseWalls(Transform root, Vector3 plot, float floorY, string level)
+
+    private static void BuildInteriorDoors(Transform root, Vector3 plot)
+    {
+        CreateInteriorDoor(root, plot, "Lounge Room Door", 0f, 5.5f, 2.4f, 5.8f, "PSR_PlayerHome_Door_Lounge");
+        CreateInteriorDoor(root, plot, "Kitchen Room Door", 10f, 5.5f, 2.4f, 5.8f, "PSR_PlayerHome_Door_Kitchen");
+        CreateInteriorDoor(root, plot, "Master Suite Door", 0f, 19.5f, 2.4f, 5.8f, "PSR_PlayerHome_Door_Master");
+        CreateInteriorDoor(root, plot, "Gaming Gym Door", 10f, 19.5f, 2.4f, 5.8f, "PSR_PlayerHome_Door_Gaming");
+    }
+
+    private static void CreateInteriorDoor(Transform root, Vector3 plot, string label,
+        float x, float y, float width, float height, string saveKey)
+    {
+        GameObject panel = BuildPart(root, label + " Sliding Panel",
+            plot + new Vector3(x, y, 5.5f), new Vector3(width, height, 0.22f),
+            new Color(0.30f, 0.19f, 0.12f));
+        GameObject zone = new GameObject(label + " Interaction");
+        zone.transform.SetParent(root, false);
+        zone.transform.position = plot + new Vector3(x, y, 5.5f);
+        BoxCollider trigger = zone.AddComponent<BoxCollider>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector3(4.2f, 5.5f, 4.2f);
+        zone.AddComponent<PakistanHomeInteriorDoor>().Configure(panel.transform, saveKey);
+    }
+
+    private static void BuildFurnitureZones(Transform root, Vector3 plot, PakistanPlayerHomeLifestyle lifestyle)
+    {
+        CreateFurnitureZone(root, plot, "Lounge TV", "Watch TV", plot + new Vector3(-10f, 1.2f, 17f), lifestyle);
+        CreateFurnitureZone(root, plot, "Gaming Desk", "Gaming session", plot + new Vector3(7f, 15.5f, -2f), lifestyle);
+        CreateFurnitureZone(root, plot, "Gym Equipment", "Gym workout", plot + new Vector3(15f, 15.2f, 11f), lifestyle);
+        CreateFurnitureZone(root, plot, "Master Bed", "Rest on bed", plot + new Vector3(-12f, 15.2f, -3.5f), lifestyle);
+    }
+
+    private static void CreateFurnitureZone(Transform root, Vector3 plot, string label,
+        string activity, Vector3 position, PakistanPlayerHomeLifestyle lifestyle)
+    {
+        GameObject zone = new GameObject(label + " Interaction Zone");
+        zone.transform.SetParent(root, false);
+        zone.transform.position = position;
+        BoxCollider trigger = zone.AddComponent<BoxCollider>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector3(4.5f, 3.5f, 4.5f);
+        zone.AddComponent<PakistanHomeFurnitureInteraction>().Configure(label, activity, lifestyle);
+    }
+\n    private static void BuildHouseWalls(Transform root, Vector3 plot, float floorY, string level)
     {
         Color wall = new Color(0.82f,0.79f,0.71f);
         BuildPart(root,level+" Left Exterior Wall",plot+new Vector3(-20.5f,floorY+3.5f,8f),new Vector3(1f,7f,30f),wall);
