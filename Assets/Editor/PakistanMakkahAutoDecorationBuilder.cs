@@ -70,7 +70,6 @@ public static class PakistanMakkahAutoDecorationBuilder
         person.transform.SetParent(parent, false);
         person.transform.localPosition = position;
         person.transform.localScale = Vector3.one * scale;
-        if (label.Contains("fitter")) person.AddComponent<PakistanStreetRacing.MakkahAutoFitterAnimation>();
         AddPart(person.transform, "Body", new Vector3(0f, 1.0f, 0f), new Vector3(0.58f, 1.0f, 0.32f), shirt);
         AddPart(person.transform, "Head", new Vector3(0f, 1.85f, 0f), new Vector3(0.42f, 0.48f, 0.40f), new Color(0.62f, 0.42f, 0.30f));
         if (beardStyle == "owner-dari")
@@ -98,11 +97,26 @@ public static class PakistanMakkahAutoDecorationBuilder
         }
         if (cap) AddPart(person.transform, "Traditional cap", new Vector3(0f, 2.12f, 0f), new Vector3(0.48f, 0.13f, 0.44f), new Color(0.12f, 0.12f, 0.13f));
         AddNpcNameplate(person.transform, label, age);
+        int armIndex = 0;
         for (int side = -1; side <= 1; side += 2)
         {
-            AddPart(person.transform, "Arm", new Vector3(side * 0.38f, 1.05f, 0f), new Vector3(0.16f, 0.78f, 0.16f), shirt);
+            GameObject arm = AddPart(person.transform, "Arm", new Vector3(side * 0.38f, 1.05f, 0f), new Vector3(0.16f, 0.78f, 0.16f), shirt);
             AddPart(person.transform, "Leg", new Vector3(side * 0.16f, 0.35f, 0f), new Vector3(0.19f, 0.70f, 0.19f), new Color(0.12f, 0.13f, 0.15f));
+            if (label.Contains("fitter"))
+                AddFitterTool(arm.transform, armIndex++ == 0 ? "Spanner" : "Screwdriver");
         }
+        if (label.Contains("fitter"))
+            person.AddComponent<PakistanStreetRacing.MakkahAutoFitterAnimation>();
+    }
+
+    private static void AddFitterTool(Transform arm, string toolName)
+    {
+        GameObject tool = new GameObject("Fitter Tool - " + toolName);
+        tool.transform.SetParent(arm, false);
+        tool.transform.localPosition = new Vector3(0f, -0.43f, 0f);
+        tool.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+        AddPart(tool.transform, toolName + " Handle", Vector3.zero, new Vector3(0.045f, 0.30f, 0.045f), new Color(0.16f, 0.18f, 0.20f));
+        AddPart(tool.transform, toolName + " Head", new Vector3(0f, 0.16f, 0f), new Vector3(toolName == "Spanner" ? 0.16f : 0.10f, 0.07f, 0.07f), new Color(0.68f, 0.72f, 0.76f));
     }
 
 
@@ -130,7 +144,7 @@ public static class PakistanMakkahAutoDecorationBuilder
         plate.AddComponent<PakistanStreetRacing.MakkahAutoNpcNameplate>();
     }
 
-    private static void AddPart(Transform parent, string name, Vector3 localPosition, Vector3 localScale, Color color)
+    private static GameObject AddPart(Transform parent, string name, Vector3 localPosition, Vector3 localScale, Color color)
     {
         GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
         part.name = name;
@@ -140,6 +154,7 @@ public static class PakistanMakkahAutoDecorationBuilder
         ColorPart(part, color);
         Collider collider = part.GetComponent<Collider>();
         if (collider != null) Object.DestroyImmediate(collider);
+        return part;
     }
 
     private static void ColorPart(GameObject target, Color color)
