@@ -65,3 +65,18 @@ def test_makkah_auto_builds_physical_bay_lines_and_numbered_labels():
     assert "Bay 1 left safety line" in builder
     assert "Bay 2 right safety line" in builder
     assert "AddBayNumber" in builder
+
+
+def test_only_hamza_and_ahmar_count_as_fitter_capacity():
+    manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+    fitter = source("Assets/Scripts/World/MakkahAutoFitterAnimation.cs")
+    queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+    assert "for (int i = 2; i < staffNames.Length; i++)" in manager
+    assert 'identity.assignedDuty == "LED / electrical fitter"' in fitter
+    assert "jobOrder >= availableFitters" in queue
+
+
+def test_completed_customer_car_keeps_bay_reserved_until_delivery():
+    queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+    assert "customerState[i] == 2 || customerState[i] == 3 || customerState[i] == 5" in queue
+    assert "customerState[i] != 2 && customerState[i] != 3 && customerState[i] != 5" in queue
