@@ -214,3 +214,13 @@
 - It validates graph size, requires both endpoints to snap within 45 metres of authored road nodes, and computes a shortest connected path using graph edge lengths.
 - Disconnected or missing road networks return unavailable; no straight-line shortcut or fabricated route is used.
 - This is the route-planning foundation only. The tow truck is not yet dispatched/moved along this path; runtime truck movement, traffic/signal compliance and pickup/return integration remain pending.
+
+
+### Road-following tow truck dispatch
+- Each generated recovery-bay tow truck now has a dispatch controller.
+- Recovery validates a connected road-graph route from the truck's bay to the stranded vehicle before charging the player; it no longer teleports the disabled vehicle to the bay.
+- The truck follows graph waypoints, stops for detected traffic vehicles and waits at red/yellow signals rather than taking an emergency signal override.
+- On arrival it runs the configured winch sequence, waits for the winch to finish, then calculates and follows a connected return route to its bay.
+- If the road graph is absent, disconnected, or endpoints are more than 45m from authored nodes, dispatch is rejected without charging.
+- Important remaining limitation: the current winch animation loads and unloads the car beside the truck at the breakdown location; it does not yet keep the car secured on the flatbed during the return journey. The road-following truck response is implemented, but end-to-end vehicle transport to the bay still needs a secure-load/return phase.
+- Scene road graphs must be authored and assigned in each generated city. The current city builder does not automatically generate a complete GIS road graph.
