@@ -1047,3 +1047,10 @@ The lounge TV and gaming monitor now receive short blue/green screen-glow pulses
 - Added cooker, microwave, kitchen sink, bathroom tap and shower-head greybox props.
 - Fixed a furniture interaction scope bug: activity visual effects now run only after the matching USE button is pressed, not on every GUI frame.
 - These are interactive greybox appliance/water effects, not simulated cooking, food inventory, realistic plumbing or character bathing animations. Unity Play Mode and Android device behavior remain unverified.
+
+
+### Player mansion pool swimming and diving batch
+- Pool trigger now switches the on-foot character into a dedicated swim movement mode and restores walking when the player exits. Multiple player colliders are tracked so one collider exiting does not prematurely cancel swimming.
+- Swimming uses the existing mobile movement pad at reduced speed, adds surface buoyancy correction, and animates the existing procedural arm/leg rig with swim strokes.
+- Added a DIVE/SURFACE control for a shallow underwater movement mode. Pool water ripple and the optional relaxation session remain.
+- This is a first-pass character-controller swimming implementation: no breath/oxygen meter, underwater camera/post-processing, splash particles, or tested swimming animation rig. Unity Play Mode and Android device verification are still required.
