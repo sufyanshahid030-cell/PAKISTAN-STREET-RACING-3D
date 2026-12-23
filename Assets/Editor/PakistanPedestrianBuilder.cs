@@ -84,7 +84,8 @@ public static class PakistanPedestrianBuilder
         b.position = end;
         Transform[] route = { a, b };
         int style = index % Clothing.Length;
-        CreatePedestrian(parent, label + " Walker", route, 0.5f,
+        float startProgress = index % 2 == 0 ? 0.05f : 0.95f;
+        CreatePedestrian(parent, label + " Walker", route, startProgress,
             index % 2 == 0 ? 1 : -1, style);
     }
 
