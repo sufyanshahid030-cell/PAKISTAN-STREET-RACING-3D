@@ -60,6 +60,7 @@ namespace PakistanStreetRacing
                 fitting = DateTime.UtcNow.Ticks < fittingEndsAtUtcTicks;
                 if (!fitting) CompleteFitting();
                 else status = "Pehle se paid fitting job restore ho gaya hai.";
+                SetFittersWorking(fitting);
             }
             else if (pendingJob != -1 || PlayerPrefs.HasKey(PendingFinishKey))
             {
@@ -117,6 +118,7 @@ namespace PakistanStreetRacing
         private void CompleteFitting()
         {
             fitting = false;
+            SetFittersWorking(false);
             ApplyDecoration(fittingVehicleRoot, fittingVehicleId, selectedJob);
             string key = "PSR_MakkahAuto_Completed_" + selectedJob;
             PlayerPrefs.SetInt(key, PlayerPrefs.GetInt(key, 0) + 1);
@@ -128,6 +130,12 @@ namespace PakistanStreetRacing
             PlayerPrefs.DeleteKey(PendingAmountKey);
             PlayerPrefs.Save();
             status = jobs[selectedJob].title + " fitting complete. Decoration car par install ho gayi.";
+        }
+
+        private void SetFittersWorking(bool working)
+        {
+            MakkahAutoFitterAnimation[] fitters = GetComponentsInChildren<MakkahAutoFitterAnimation>(true);
+            foreach (MakkahAutoFitterAnimation fitter in fitters) fitter.SetWorking(working);
         }
 
         private static void RestoreInstalledDecoration(Transform vehicleRoot, string vehicleId)
@@ -263,7 +271,8 @@ namespace PakistanStreetRacing
                         PlayerPrefs.SetInt(PendingAmountKey, agreedTotal);
                         PlayerPrefs.Save();
                         fitting = true;
-                        status = "Rate fix. Staff ne fitting start kar di.";
+                        SetFittersWorking(true);
+                        status = "Rate fix. Hamza aur Ahmar ne fitting start kar di.";
                     }
                 }
             }
