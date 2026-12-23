@@ -38,6 +38,7 @@ namespace PakistanStreetRacing
         private const string PendingJobKey = "PSR_MakkahAuto_PendingJob";
         private const string PendingVehicleKey = "PSR_MakkahAuto_PendingVehicle";
         private const string PendingFinishKey = "PSR_MakkahAuto_PendingFinishUtc";
+        private const string PendingAmountKey = "PSR_MakkahAuto_PendingAmount";
         private string status = "Owner se decoration package select karein.";
         private bool fitting;
 
@@ -52,6 +53,7 @@ namespace PakistanStreetRacing
             {
                 selectedJob = pendingJob;
                 fittingVehicleId = PlayerPrefs.GetString(PendingVehicleKey, "player");
+                agreedTotal = Mathf.Max(0, PlayerPrefs.GetInt(PendingAmountKey, 0));
                 fittingEndsAtUtcTicks = finishTicks;
                 fitting = DateTime.UtcNow.Ticks < fittingEndsAtUtcTicks;
                 if (!fitting) CompleteFitting();
@@ -112,6 +114,7 @@ namespace PakistanStreetRacing
             PlayerPrefs.DeleteKey(PendingJobKey);
             PlayerPrefs.DeleteKey(PendingVehicleKey);
             PlayerPrefs.DeleteKey(PendingFinishKey);
+            PlayerPrefs.DeleteKey(PendingAmountKey);
             PlayerPrefs.Save();
             status = jobs[selectedJob].title + " fitting complete. Decoration car par install ho gayi.";
         }
@@ -204,7 +207,6 @@ namespace PakistanStreetRacing
             if (fitting)
             {
                 GUILayout.Label("Hamza aur Ahmar fitting kar rahe hain...");
-                float remaining = Mathf.Max(0f, fittingEndsAt - Time.time);
                 float remaining = Mathf.Max(0f, (float)(new DateTime(fittingEndsAtUtcTicks, DateTimeKind.Utc) - DateTime.UtcNow).TotalSeconds);
                 GUILayout.Label("WORK IN PROGRESS: " + remaining.ToString("0") + " sec");
             }
@@ -243,12 +245,12 @@ namespace PakistanStreetRacing
                     {
                         fittingVehicleRoot = nearbyVehicleRoot;
                         fittingVehicleId = nearbyVehicleId;
-                        fittingVehicleRoot = nearbyVehicleRoot;
                         fittingVehicleId = nearbyVehicleId;
                         fittingEndsAtUtcTicks = DateTime.UtcNow.AddSeconds(12).Ticks;
                         PlayerPrefs.SetInt(PendingJobKey, selectedJob);
                         PlayerPrefs.SetString(PendingVehicleKey, fittingVehicleId);
                         PlayerPrefs.SetString(PendingFinishKey, fittingEndsAtUtcTicks.ToString());
+                        PlayerPrefs.SetInt(PendingAmountKey, agreedTotal);
                         PlayerPrefs.Save();
                         fitting = true;
                         status = "Rate fix. Staff ne fitting start kar di.";
