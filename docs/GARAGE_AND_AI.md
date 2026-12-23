@@ -363,3 +363,10 @@
 - Three static display/customer-car placeholders add parked street activity. They are visual-only props, not drivable or owned vehicles.
 - Vendor carts are positioned behind the shop row; the lamps, benches and bins are distributed along the outer walkway edge. All parts use the builder's collider-free visual-part helper.
 - These additions are procedural greybox assets. Verify actual spacing, road clearance, lighting at night, TextMesh readability and mobile performance in Unity before release.
+
+
+## Makkah Auto interactive workshop service desk
+- Added a separate interaction zone inside the Sahiwal Railway Road fitting bay with a reception counter, wash-bay frame/hose reel/drain and tyre inspection rack.
+- Players on foot or in a supported vehicle can book an exterior wash (Rs 1,200), premium detailing (Rs 3,500), or tyre inspection (Rs 800). The wallet is charged through PlayerProgression before the timed service starts.
+- Active service and UTC finish time are persisted locally and restored after reopening; invalid pending records are cleared. Multiple actor colliders are tracked so one collider exiting does not immediately cancel proximity.
+- These are timed service activities and a service counter UI. The tyre option is inspection only, not a physical tyre replacement; wash/detailing currently do not change paint, dirt shaders or vehicle condition. Verify trigger overlap, wallet lookup, UI safe areas and persistence in Unity/Android.
