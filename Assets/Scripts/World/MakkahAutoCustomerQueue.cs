@@ -120,7 +120,7 @@ namespace PakistanStreetRacing
             float best = 5.0f;
             for (int i = 0; i < Names.Length; i++)
             {
-                float d = Vector3.Distance(player.position, queueRoot.TransformPoint(new Vector3(-11f + i * 11f, 0.95f, 0f)));
+                float d = Vector3.Distance(player.position, customerBodies[i] != null ? customerBodies[i].position : queueRoot.TransformPoint(new Vector3(-11f + i * 11f, 0.95f, 0f)));
                 if (d < best) { best = d; nearest = i; }
             }
             if (nearest < 0) return;
