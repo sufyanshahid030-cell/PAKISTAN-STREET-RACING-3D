@@ -495,6 +495,13 @@ public static class PakistanRegionalRouteBuilder
             servingPoints[tableIndex] = diningPoint + side * 2.0f + Vector3.up * 0.95f;
         }
         workerRoutine.Configure(workerCounter, servingPoints);
+        for (int tableIndex = 0; tableIndex < servingPoints.Length; tableIndex++)
+        {
+            GameObject tableZone = GameObject.Find(prefix + "Table Service Zone " + tableIndex);
+            if (tableZone == null) continue;
+            RegionalDhabaTableService tableService = tableZone.GetComponent<RegionalDhabaTableService>();
+            if (tableService != null) tableService.BindWaiter(workerRoutine, tableIndex);
+        }
 
         // A simple covered bus stop and waiting pad, kept separate from the road.
         Vector3 bus = forecourt + side * 11f;
