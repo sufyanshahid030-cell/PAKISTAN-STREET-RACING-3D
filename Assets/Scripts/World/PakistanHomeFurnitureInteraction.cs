@@ -45,8 +45,10 @@ namespace PakistanStreetRacing
             float y = Mathf.Max(8f, Screen.height - 112f);
             GUI.Box(new Rect(x, y, width, 86f), displayName);
             if (GUI.Button(new Rect(x + 12f, y + 38f, width - 24f, 34f), "USE " + displayName.ToUpperInvariant()))
+            {
                 lifestyle.UseActivity(activityName);
                 if (activityVisual != null) activityVisual.Play();
+            }
         }
     }
 }
