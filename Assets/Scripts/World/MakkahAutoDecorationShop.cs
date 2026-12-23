@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace PakistanStreetRacing
 {
@@ -23,7 +24,12 @@ namespace PakistanStreetRacing
             new DecorationJob { title = "Full Interior + Exterior Package", parts = 42000, labour = 8500 }
         };
 
+        private static readonly Dictionary<int, Material> DecorationMaterials = new Dictionary<int, Material>();
         private PlayerProgression progression;
+        private Transform nearbyVehicleRoot;
+        private string nearbyVehicleId = "player";
+        private Transform fittingVehicleRoot;
+        private string fittingVehicleId = "player";
         private bool playerNearby;
         private int selectedJob;
         private int negotiationStep;
@@ -40,6 +46,21 @@ namespace PakistanStreetRacing
             if (other.GetComponentInParent<PlayerVehicleExitController>() == null &&
                 other.GetComponentInParent<PlayerOnFootController>() == null &&
                 other.GetComponentInParent<ArcadeVehicleController>() == null) return;
+            Transform vehicleRoot = null;
+            ArcadeVehicleController vehicle = other.GetComponentInParent<ArcadeVehicleController>();
+            if (vehicle != null) vehicleRoot = vehicle.transform;
+            if (vehicleRoot == null)
+            {
+                PlayerVehicleExitController owner = other.GetComponentInParent<PlayerVehicleExitController>();
+                if (owner != null) vehicleRoot = owner.transform;
+            }
+            if (vehicleRoot != null)
+            {
+                nearbyVehicleRoot = vehicleRoot;
+                GarageSelection garage = vehicleRoot.GetComponent<GarageSelection>();
+                nearbyVehicleId = garage != null && garage.SelectedVehicle != null ? garage.SelectedVehicle.id : "player";
+                RestoreInstalledDecoration(vehicleRoot, nearbyVehicleId);
+            }
             progression = other.GetComponentInParent<PlayerProgression>();
             if (progression == null && other.attachedRigidbody != null)
                 progression = other.attachedRigidbody.GetComponent<PlayerProgression>();
@@ -51,7 +72,10 @@ namespace PakistanStreetRacing
             if (other.GetComponentInParent<PlayerVehicleExitController>() != null ||
                 other.GetComponentInParent<PlayerOnFootController>() != null ||
                 other.GetComponentInParent<ArcadeVehicleController>() != null)
+            {
                 playerNearby = false;
+                nearbyVehicleRoot = null;
+            }
         }
 
         private void Update()
@@ -59,11 +83,89 @@ namespace PakistanStreetRacing
             if (fitting && Time.time >= fittingEndsAt)
             {
                 fitting = false;
+                ApplyDecoration(fittingVehicleRoot, fittingVehicleId, selectedJob);
                 string key = "PSR_MakkahAuto_Completed_" + selectedJob;
                 PlayerPrefs.SetInt(key, PlayerPrefs.GetInt(key, 0) + 1);
+                ShopPurchaseLedger.Record("Makkah Auto - Railway Road", "makkah_decoration_" + selectedJob,
+                    jobs[selectedJob].title, agreedTotal);
                 PlayerPrefs.Save();
-                status = jobs[selectedJob].title + " fitting complete. Owner se gaari check karwa lein.";
+                status = jobs[selectedJob].title + " fitting complete. Decoration car par install ho gayi.";
             }
+        }
+
+        private static void RestoreInstalledDecoration(Transform vehicleRoot, string vehicleId)
+        {
+            if (vehicleRoot == null) return;
+            for (int i = 0; i < 6; i++)
+                if (PlayerPrefs.GetInt(InstalledKey(vehicleId, i), 0) == 1)
+                    ApplyDecoration(vehicleRoot, vehicleId, i);
+        }
+
+        private static string InstalledKey(string vehicleId, int job)
+        {
+            return "PSR_MakkahAuto_Installed_" + (string.IsNullOrEmpty(vehicleId) ? "player" : vehicleId) + "_" + job;
+        }
+
+        private static void ApplyDecoration(Transform vehicleRoot, string vehicleId, int job)
+        {
+            if (vehicleRoot == null || job < 0 || job >= 6) return;
+            string rootName = "Makkah Auto Installed Decoration " + job;
+            if (vehicleRoot.Find(rootName) == null)
+            {
+                GameObject root = new GameObject(rootName);
+                root.transform.SetParent(vehicleRoot, false);
+                Color accent = job == 0 ? new Color(0.15f, 0.85f, 1f) :
+                    job == 1 ? new Color(0.18f, 0.16f, 0.14f) :
+                    job == 2 ? new Color(0.08f, 0.72f, 0.95f) :
+                    job == 3 ? new Color(0.15f, 0.85f, 0.95f) :
+                    job == 4 ? new Color(0.12f, 0.13f, 0.15f) : new Color(0.12f, 0.75f, 0.95f);
+                if (job == 0 || job == 5)
+                {
+                    AddVisualPart(root.transform, "Front LED Accent", new Vector3(0f, 0.48f, 1.93f), new Vector3(1.15f, 0.07f, 0.06f), accent);
+                    AddVisualPart(root.transform, "Rear LED Accent", new Vector3(0f, 0.42f, -1.93f), new Vector3(1.1f, 0.06f, 0.05f), accent);
+                }
+                if (job == 1 || job == 5)
+                {
+                    AddVisualPart(root.transform, "Seat Cover Accent Left", new Vector3(-0.42f, 0.65f, 0.15f), new Vector3(0.42f, 0.12f, 0.5f), accent);
+                    AddVisualPart(root.transform, "Seat Cover Accent Right", new Vector3(0.42f, 0.65f, 0.15f), new Vector3(0.42f, 0.12f, 0.5f), accent);
+                }
+                if (job == 2 || job == 5)
+                    AddVisualPart(root.transform, "HD Infotainment Display", new Vector3(0f, 0.82f, 0.25f), new Vector3(0.48f, 0.25f, 0.035f), accent);
+                if (job == 3 || job == 5)
+                {
+                    AddVisualPart(root.transform, "Cabin Ambient Left Strip", new Vector3(-0.72f, 0.55f, 0f), new Vector3(0.035f, 0.035f, 1.1f), accent);
+                    AddVisualPart(root.transform, "Cabin Ambient Right Strip", new Vector3(0.72f, 0.55f, 0f), new Vector3(0.035f, 0.035f, 1.1f), accent);
+                }
+                if (job == 4 || job == 5)
+                    AddVisualPart(root.transform, "Sport Rear Spoiler", new Vector3(0f, 0.95f, -1.55f), new Vector3(1.35f, 0.09f, 0.28f), accent);
+            }
+            PlayerPrefs.SetInt(InstalledKey(vehicleId, job), 1);
+            PlayerPrefs.Save();
+        }
+
+        private static void AddVisualPart(Transform parent, string name, Vector3 position, Vector3 scale, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = name;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = scale;
+            Collider collider = part.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            int key = color.GetHashCode();
+            if (!DecorationMaterials.TryGetValue(key, out Material material) || material == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) shader = Shader.Find("Standard");
+                if (shader != null)
+                {
+                    material = new Material(shader);
+                    material.color = color;
+                    DecorationMaterials[key] = material;
+                }
+            }
+            Renderer renderer = part.GetComponent<Renderer>();
+            if (renderer != null && material != null) renderer.sharedMaterial = material;
         }
 
         private void OnGUI()
@@ -109,10 +211,13 @@ namespace PakistanStreetRacing
                 }
                 if (GUILayout.Button("RATE ACCEPT KARO AUR FITTING START", GUILayout.Height(40f)))
                 {
-                    if (progression == null) status = "Player wallet nahi mila. Player ke qareeb dobara aayein.";
+                    if (nearbyVehicleRoot == null) status = "Pehle apni car showroom fitting bay ke qareeb le kar aayein.";
+                    else if (progression == null) status = "Player wallet nahi mila. Player ke qareeb dobara aayein.";
                     else if (!progression.TrySpendCash(agreedTotal)) status = "Cash transaction fail. Balance check karein.";
                     else
                     {
+                        fittingVehicleRoot = nearbyVehicleRoot;
+                        fittingVehicleId = nearbyVehicleId;
                         fitting = true;
                         fittingEndsAt = Time.time + 12f;
                         status = "Rate fix. Staff ne fitting start kar di.";
