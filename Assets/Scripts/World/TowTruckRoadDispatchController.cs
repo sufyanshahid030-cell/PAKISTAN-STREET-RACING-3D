@@ -125,8 +125,6 @@ namespace PakistanStreetRacing
                 }
                 else
                 {
-                    active = false;
-                    returning = false;
                     transform.SetPositionAndRotation(bayPosition, bayRotation);
                     status = "Tow truck arrived - unloading vehicle";
                     if (winch == null || !winch.UnloadSecuredVehicle())
