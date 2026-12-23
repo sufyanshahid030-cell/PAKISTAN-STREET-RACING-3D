@@ -15,6 +15,8 @@ namespace PakistanStreetRacing
         private readonly int[] sold = new int[3];
         private PlayerProgression nearbyPlayer;
         private bool visible;
+        private int nearbyColliderCount;
+        private RegionalPlayerNeeds playerNeeds;
         private string status = "Welcome. Fresh stock available.";
         private bool initialized;
         private string DateKey => DateTime.UtcNow.ToString("yyyyMMdd");
@@ -62,7 +64,14 @@ namespace PakistanStreetRacing
         {
             PlayerProgression player = other.GetComponentInParent<PlayerProgression>();
             if (player == null) return;
-            nearbyPlayer = player;
+            if (nearbyPlayer != player)
+            {
+                nearbyPlayer = player;
+                nearbyColliderCount = 0;
+                playerNeeds = player.GetComponent<RegionalPlayerNeeds>();
+                if (playerNeeds == null) playerNeeds = player.gameObject.AddComponent<RegionalPlayerNeeds>();
+            }
+            nearbyColliderCount++;
             visible = true;
         }
 
@@ -70,7 +79,10 @@ namespace PakistanStreetRacing
         {
             PlayerProgression player = other.GetComponentInParent<PlayerProgression>();
             if (player == null || player != nearbyPlayer) return;
+            nearbyColliderCount = Mathf.Max(0, nearbyColliderCount - 1);
+            if (nearbyColliderCount > 0) return;
             nearbyPlayer = null;
+            playerNeeds = null;
             visible = false;
         }
 
@@ -81,10 +93,28 @@ namespace PakistanStreetRacing
             if (!nearbyPlayer.TrySpendCash(prices[index])) { status = "Not enough cash."; return; }
             stock[index]--;
             sold[index]++;
+            string inventoryKey = InventoryKey(index);
+            PlayerPrefs.SetInt(inventoryKey, Mathf.Min(99, PlayerPrefs.GetInt(inventoryKey, 0) + 1));
             SaveStock();
             PlayerPrefs.SetInt(Key("sold" + index), sold[index]);
             PlayerPrefs.Save();
             status = itemNames[index] + " purchased. Thank you!";
+        }
+
+        private static string InventoryKey(int index) => "PSR_VENDOR_INVENTORY_" + index;
+
+        private void Consume(int index)
+        {
+            if (playerNeeds == null || index < 0 || index >= 3) return;
+            string key = InventoryKey(index);
+            int count = PlayerPrefs.GetInt(key, 0);
+            if (count <= 0) { status = "You do not have this item in your bag."; return; }
+            if (index == 0) playerNeeds.ConsumeWater();
+            else if (index == 1) playerNeeds.ConsumeSnack();
+            else playerNeeds.ConsumeFruit();
+            PlayerPrefs.SetInt(key, count - 1);
+            PlayerPrefs.Save();
+            status = itemNames[index] + " used.";
         }
 
         private void SaveStock()
@@ -102,12 +132,16 @@ namespace PakistanStreetRacing
             GUI.Box(panel, vendorName);
             GUILayout.BeginArea(new Rect(panel.x + 10f, panel.y + 28f, panel.width - 20f, panel.height - 36f));
             GUILayout.Label("CASH: Rs " + nearbyPlayer.Cash + " | STOCK RESTOCKS DAILY");
+            if (playerNeeds != null)
+                GUILayout.Label("HUNGER " + Mathf.RoundToInt(playerNeeds.Hunger) + "%  |  THIRST " + Mathf.RoundToInt(playerNeeds.Thirst) + "%");
             for (int i = 0; i < 3; i++)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(itemNames[i] + " | Rs " + prices[i] + " | Qty " + stock[i]);
+                GUILayout.Label(itemNames[i] + " | Rs " + prices[i] + " | Stock " + stock[i] + " | Bag " + PlayerPrefs.GetInt(InventoryKey(i), 0));
                 GUI.enabled = stock[i] > 0;
-                if (GUILayout.Button("BUY", GUILayout.Width(64f))) Buy(i);
+                if (GUILayout.Button("BUY", GUILayout.Width(54f))) Buy(i);
+                GUI.enabled = playerNeeds != null && PlayerPrefs.GetInt(InventoryKey(i), 0) > 0;
+                if (GUILayout.Button("USE", GUILayout.Width(54f))) Consume(i);
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
             }
