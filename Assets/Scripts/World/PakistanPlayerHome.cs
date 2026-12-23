@@ -9,7 +9,9 @@ namespace PakistanStreetRacing
         private const string VisitsKey = "PSR_PlayerHome_Visits";
         private bool playerNearby;
         private bool gateOpen;
-        private bool roomMenuOpen;\n        private bool lifestyleMenuOpen;\n        private PakistanPlayerHomeLifestyle lifestyle;
+        private bool roomMenuOpen;
+        private bool lifestyleMenuOpen;
+        private PakistanPlayerHomeLifestyle lifestyle;
         private string message = "Welcome home.";
         private PakistanPlayerHomeGate gateController;
         private PakistanPlayerHomeGarage homeGarage;
@@ -24,7 +26,8 @@ namespace PakistanStreetRacing
             gateController = estateRoot.GetComponentInChildren<PakistanPlayerHomeGate>();
             homeGarage = estateRoot.GetComponentInChildren<PakistanPlayerHomeGarage>();
             securitySystem = estateRoot.GetComponentInChildren<PakistanHomeSecuritySystem>();
-            garageDoors = estateRoot.GetComponentsInChildren<PakistanPlayerHomeGarageDoor>();\n            lifestyle = estateRoot.GetComponent<PakistanPlayerHomeLifestyle>();
+            garageDoors = estateRoot.GetComponentsInChildren<PakistanPlayerHomeGarageDoor>();
+            lifestyle = estateRoot.GetComponent<PakistanPlayerHomeLifestyle>();
             if (gateController != null) gateController.SetOpen(gateOpen, true);
         }
 
