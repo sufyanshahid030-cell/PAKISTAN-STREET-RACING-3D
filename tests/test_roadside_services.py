@@ -2800,3 +2800,13 @@ def test_makkah_auto_customer_order_negotiation_fitting_delivery_and_reviews():
                   "PSR_MakkahAuto_CustomerReputation", "PSR_MakkahAuto_CustomerJobs",
                   "serviceRemaining", "FindPlayer"):
         assert token in queue
+
+
+def test_makkah_auto_customer_orders_persist_and_decorate_customer_cars():
+    queue = read("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+    for token in ("SaveCustomer(int index)", "RestoreCustomer(int index)", "FinishUtc",
+                  "ApplyCustomerDecoration(int index)", "Customer Decoration Package",
+                  "PSR_MakkahAuto_CustomerRevenue", "Customer service revenue"):
+        assert token in queue
+    assert "DateTimeKind.Utc" in queue
+    assert "DELIVER CAR & RECEIVE REVIEW" in queue
