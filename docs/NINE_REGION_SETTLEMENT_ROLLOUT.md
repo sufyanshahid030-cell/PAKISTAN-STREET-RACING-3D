@@ -893,3 +893,10 @@ Paid Makkah Auto fitting orders now store the selected package, target vehicle I
 ### Makkah Auto staff, fitting and billing interactions
 
 The Sahiwal Railway Road flagship decoration shop now exposes separate rate-negotiation actions for the owner and the owner's son, followed by a paid fitting action. Hamza and Ahmar receive a lightweight procedural arm-work animation while the fitting timer is active; their arms return to rest when the job completes. Paid fitting jobs persist their selected package, vehicle identifier, agreed amount and UTC completion deadline so an app restart does not silently discard the order. Invalid/corrupt saved deadlines are cleared safely. Completed packages are stored per vehicle and re-applied when that vehicle returns to the shop. The bill counter is filtered to Makkah Auto receipts rather than the global roadside-shop ledger. Staff are fictionalized greybox NPCs based on requested gameplay roles, not verified depictions of real shop employees. Animation, trigger behaviour, vehicle-specific visual fit and Android performance still require Unity Play Mode and device testing.
+
+
+### Makkah Auto workshop equipment and staff service batch
+- Added a procedural mechanic workbench, lower cabinet, tool trolley/drawers, hydraulic floor jack, tyre rack, inspection lamp, Android demo panel, seat-cover sample stand, wheel guide and parts shelves to the Sahiwal Railway Road flagship shop.
+- Added customer-facing shop-worker parts information and Hamza/Ahmar role/status dialogue controls.
+- Bargaining now recalculates the displayed offer immediately after each negotiation action, avoiding a one-frame stale quote message.
+- Equipment and dialogue are source-level procedural content; Unity rendering, collision, mobile layout and gameplay still require editor/device validation.
