@@ -16,7 +16,7 @@ public static class PakistanPlayerHomeBuilder
         BuildPart(root.transform, "Ground Floor Interior Base", plot + new Vector3(0f,0.25f,8f), new Vector3(42f,0.5f,30f), new Color(0.55f,0.52f,0.46f));\n        BuildHouseWalls(root.transform, plot, 0f, "Ground Floor");
         BuildPart(root.transform, "Upper Floor Interior Base", plot + new Vector3(0f,14.2f,8f), new Vector3(34f,0.5f,24f), new Color(0.62f,0.59f,0.53f));\n        BuildHouseWalls(root.transform, plot, 14f, "Upper Floor");\n        BuildLuxuryInteriors(root.transform, plot);
         BuildPart(root.transform, "Front Entrance Portico", plot + new Vector3(0f,5f,-10f), new Vector3(18f,10f,8f), new Color(0.68f,0.62f,0.52f));
-        BuildPart(root.transform, "Main Roof", plot + new Vector3(0f,17.4f,8f), new Vector3(44f,1.2f,32f), new Color(0.16f,0.19f,0.22f));
+        BuildPart(root.transform, "Main Roof", plot + new Vector3(0f,21.8f,8f), new Vector3(44f,1.2f,32f), new Color(0.16f,0.19f,0.22f));
         for(int side=-1;side<=1;side+=2)
         {
             BuildPart(root.transform,"Grand Pillar "+side,plot+new Vector3(side*8f,5f,-14.5f),new Vector3(1.2f,10f,1.2f),new Color(0.91f,0.87f,0.76f));
