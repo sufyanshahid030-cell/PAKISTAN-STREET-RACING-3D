@@ -63,7 +63,8 @@ public static class PakistanRoadsideServiceBuilder
             {
                 new RoadsideShopProduct { itemId = "water_bottle", displayName = "Water Bottle", price = 80, stock = 40 },
                 new RoadsideShopProduct { itemId = "snack_pack", displayName = "Snack Pack", price = 120, stock = 35 },
-                new RoadsideShopProduct { itemId = "basic_toolkit", displayName = "Basic Toolkit", price = 650, stock = 12 }
+                new RoadsideShopProduct { itemId = "basic_toolkit", displayName = "Basic Toolkit", price = 650, stock = 12 },
+                new RoadsideShopProduct { itemId = "first_aid_kit", displayName = "First Aid Kit", price = 450, stock = 10 }
             });
             if (Categories[i] == RoadsideShopCategory.Workshop ||
                 Categories[i] == RoadsideShopCategory.TyreAndPuncture ||
