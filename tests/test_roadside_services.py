@@ -1987,3 +1987,16 @@ def test_shop_food_and_water_restore_persistent_player_needs():
     assert "PlayerPrefs.SetFloat(ThirstKey, Thirst)" in needs
     assert "needs.TryDrinkWater(inventory)" in hud
     assert "needs.TryEatSnack(inventory)" in hud
+
+
+def test_first_aid_kit_is_stocked_and_consumed_for_player_injury():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    medical = read("Assets/Scripts/World/PlayerMedicalProfile.cs")
+    hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert 'itemId = "first_aid_kit"' in builder
+    assert "TryUseFirstAidKit(PlayerRoadsideInventory inventory)" in medical
+    assert 'inventory.TryRemove("first_aid_kit", 1)' in medical
+    assert "health = Mathf.Min(100, health + 20)" in medical
+    assert "injurySeverity = Mathf.Max(0, injurySeverity - 15)" in medical
+    assert "medical.TryUseFirstAidKit(inventory)" in hud
+    assert "!medical.IsHospitalized" in medical
