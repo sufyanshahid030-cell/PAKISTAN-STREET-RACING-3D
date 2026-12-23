@@ -218,7 +218,7 @@ namespace PakistanStreetRacing
         {
             if (!playerNearby) return;
             float width = Mathf.Min(390f, Screen.width * 0.46f);
-            float height = 390f;
+            float height = 470f;
             float x = Screen.width - width - 18f;
             float y = Screen.height * 0.24f;
             GUI.Box(new Rect(x, y, width, height), "MAKKAH AUTO - RAILWAY ROAD");
@@ -251,20 +251,15 @@ namespace PakistanStreetRacing
                 GUILayout.Label("Initial quote: Rs " + (chosen.parts + chosen.labour));
                 GUILayout.Label("Negotiated quote: Rs " + agreedTotal);
                 if (GUILayout.Button("OWNER (DARI WALE UNCLE) SE RATE KARO", GUILayout.Height(32f)))
-                {
-                    if (negotiationStep < 3) negotiationStep++;
-                    status = "Owner ne parts aur labour dekh kar Rs " + agreedTotal + " ka naya rate diya.";
-                }
+                    ApplyNegotiation("Dari wale owner");
                 if (GUILayout.Button("OWNER KE BETE SE RATE KARO", GUILayout.Height(32f)))
-                {
-                    if (negotiationStep < 3) negotiationStep++;
-                    status = "Owner ke bete ne discount check karke Rs " + agreedTotal + " offer kiya.";
-                }
+                    ApplyNegotiation("Owner ke bete");
                 if (GUILayout.Button("MAZID NEGOTIATION", GUILayout.Height(30f)))
-                {
-                    if (negotiationStep < 3) negotiationStep++;
-                    status = "Makkah Auto ka final negotiated rate Rs " + agreedTotal + " hai.";
-                }
+                    ApplyNegotiation("Makkah Auto counter");
+                if (GUILayout.Button("SHOP WORKER SE PARTS KI DETAIL LO", GUILayout.Height(30f)))
+                    status = "Shop worker ne LED/HID, Android panel, seat covers aur fitting parts ki quality aur available options samjha diye.";
+                if (GUILayout.Button("HAMZA AUR AHMAR SE FITTING STATUS", GUILayout.Height(30f)))
+                    status = "Hamza wiring aur lights check karta hai; Ahmar interior trim, panel aur finishing handle karta hai.";
                 if (GUILayout.Button("RATE ACCEPT KARO AUR FITTING START", GUILayout.Height(40f)))
                 {
                     if (nearbyVehicleRoot == null) status = "Pehle apni car showroom fitting bay ke qareeb le kar aayein.";
