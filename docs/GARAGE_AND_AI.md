@@ -127,3 +127,10 @@
 - Temperature is shown numerically in Celsius and as a segmented gauge; near-limit temperature uses amber and overheating uses red.
 - Warning telltales cover overheating, low engine oil, low coolant, electrical faults and low fuel. The dashboard shows a normal-systems state when no warning is active.
 - This is a shared procedural TextMesh cluster. Actual readability, placement, warning timing and behavior during driving need Unity Play Mode and Android device verification.
+
+
+## Physical animated instrument cluster
+- Added separate speedometer, tachometer and engine-temperature dial faces with tick marks, center hubs and pivoted needles.
+- Speed needle follows live vehicle speed (0–240 km/h); tachometer follows live engine RPM relative to redline; temperature needle follows the engine temperature range.
+- Dial geometry is sized to fit the generated dashboard cluster and needle meshes have no physics colliders.
+- The dials are procedural generic geometry, not model-specific OEM clusters. Unity scene visibility, camera angle, needle direction and Android rendering still require in-editor and device verification.
