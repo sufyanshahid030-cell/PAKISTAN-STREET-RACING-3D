@@ -14,6 +14,8 @@ namespace PakistanStreetRacing
         private bool sessionActive;
         private float sessionEndsAt;
         private readonly HashSet<int> playerColliderIds = new HashSet<int>();
+        private readonly Dictionary<int,PlayerOnFootController> swimmers = new Dictionary<int,PlayerOnFootController>();
+        private float WaterSurfaceY => water != null ? water.position.y + 0.05f : transform.position.y;
 
         public void Configure(Transform waterSurface)
         {
@@ -29,7 +31,14 @@ namespace PakistanStreetRacing
         {
             if (IsPlayer(other))
             {
-                playerColliderIds.Add(other.GetInstanceID());
+                int id = other.GetInstanceID();
+                playerColliderIds.Add(id);
+                PlayerOnFootController swimmer = other.GetComponentInParent<PlayerOnFootController>();
+                if (swimmer != null)
+                {
+                    swimmers[id] = swimmer;
+                    swimmer.SetSwimming(true,WaterSurfaceY);
+                }
                 playerNearby = playerColliderIds.Count > 0;
             }
         }
@@ -38,7 +47,16 @@ namespace PakistanStreetRacing
         {
             if (IsPlayer(other))
             {
-                playerColliderIds.Remove(other.GetInstanceID());
+                int id = other.GetInstanceID();
+                playerColliderIds.Remove(id);
+                if (swimmers.TryGetValue(id,out PlayerOnFootController swimmer))
+                {
+                    swimmers.Remove(id);
+                    bool stillInside = false;
+                    foreach (PlayerOnFootController remaining in swimmers.Values)
+                        if (remaining == swimmer) { stillInside = true; break; }
+                    if (!stillInside && swimmer != null) swimmer.SetSwimming(false,WaterSurfaceY);
+                }
                 playerNearby = playerColliderIds.Count > 0;
             }
         }
@@ -74,7 +92,7 @@ namespace PakistanStreetRacing
             float x = (Screen.width-width)*0.5f;
             float y = Screen.height*0.70f;
             GUI.Box(new Rect(x,y,width,104f),"PRIVATE SWIMMING POOL");
-            GUI.Label(new Rect(x+12f,y+27f,width-24f,22f),sessionActive?"Relaxing session: "+Mathf.CeilToInt(Mathf.Max(0f,sessionEndsAt-Time.time))+" sec":"Completed pool sessions: "+PlayerPrefs.GetInt(SessionsKey,0));
+            GUI.Label(new Rect(x+12f,y+27f,width-24f,22f),sessionActive?"Relaxing session: "+Mathf.CeilToInt(Mathf.Max(0f,sessionEndsAt-Time.time))+" sec":"Swim freely or start a 30-second relaxation session");
             if (!sessionActive && GUI.Button(new Rect(x+12f,y+58f,width-24f,32f),"START 30-SECOND POOL SESSION"))
                 sessionActive = true;
             if (sessionActive) sessionEndsAt = sessionEndsAt <= 0f ? Time.time+30f : sessionEndsAt;
