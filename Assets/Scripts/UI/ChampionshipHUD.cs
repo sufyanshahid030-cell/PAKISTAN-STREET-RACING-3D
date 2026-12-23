@@ -28,15 +28,13 @@ namespace PakistanStreetRacing
         {
             if (championship == null || race == null || awaitingResult || race.IsRunning || !race.CareerRewardsEnabled)
                 return;
+            if (!championship.CanAffordEntry || !championship.TryPayEventEntryFee()) return;
             if (championship.IsComplete) championship.BeginSeries();
-            if (!championship.CanAffordEntry || championship.EventEntryFee > 0 && !GetProgression().TrySpendCash(championship.EventEntryFee)) return;
             awaitingResult = true;
             race.SetCareerRewardsEnabled(false);
             race.ResetRace();
             race.SetResultLabel("CHAMPIONSHIP EVENT " + (championship.CurrentEvent + 1));
         }
-
-        private PlayerProgression GetProgression() => championship != null ? GetComponent<PlayerProgression>() : null;
 
         private void Update()
         {
