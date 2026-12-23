@@ -17,7 +17,8 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float vehicleClearHoldSeconds = 0.65f;
         private float vehicleClearTimer;
         private TrafficSignalController crossingSignal;
-        private bool crossingSignalRequired;\n        private bool crossingReservationActive;
+        private bool crossingSignalRequired;
+        private bool crossingReservationActive;
         [SerializeField, Min(0.1f)] private float obstacleDetectionDistance = 2.4f;
         
         [SerializeField, Min(0f)] private float groundCheckDistance = 1.8f;
