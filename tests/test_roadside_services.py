@@ -2361,7 +2361,10 @@ def test_all_city_scenes_generate_ai_traffic_loops_on_the_district_road_grid():
     assert "PakistanCityTrafficNetworkBuilder.BuildCity(city);" in city_builder
     assert "for (int x = 0; x < Offsets.Length - 1; x++)" in builder
     assert "for (int z = 0; z < Offsets.Length - 1; z++)" in builder
-    assert "BuildLoop(root.transform, city, x, z, x0, x1, z0, z1)" in builder
+    assert "BuildLoop(root.transform, city, x, z, x0, x1, z0, z1, LaneOffset)" in builder
+    assert "BuildLoop(root.transform, city, x, z, x0, x1, z0, z1, -LaneOffset)" in builder
+    assert 'CreateSpawner(root.transform, city, prefab, forwardRoute, "Forward", x, z);' in builder
+    assert 'CreateSpawner(root.transform, city, prefab, reverseOrder, "Reverse", x, z);' in builder
     assert "spawner.Configure(prefab, route, VehiclesPerLoop, true);" in builder
     assert "private const int VehiclesPerLoop = 1;" in builder
     assert "prefab.SetActive(false);" in builder
