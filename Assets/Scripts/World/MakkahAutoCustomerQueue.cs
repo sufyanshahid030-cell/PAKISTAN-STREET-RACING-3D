@@ -468,7 +468,7 @@ namespace PakistanStreetRacing
             {
                 reputation = Mathf.Min(100, reputation + 1);
                 MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
-                if (business != null) business.RecordCustomerSale(customerPackage[index], customerQuote[index], 5);
+                if (business != null) business.RecordCustomerSale(customerPackage[index], customerQuote[index], business.CustomerReviewForPackage(customerPackage[index]));
                 shopRevenue = Mathf.Min(2000000000, shopRevenue + customerQuote[index]);
                 PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerReputation", reputation);
                 PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerRevenue", shopRevenue);
