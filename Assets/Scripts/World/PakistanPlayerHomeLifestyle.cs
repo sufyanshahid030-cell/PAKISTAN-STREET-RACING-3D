@@ -7,7 +7,7 @@ namespace PakistanStreetRacing
     {
         private const string LightsKey = "PSR_PlayerHome_RoomLights";
         private Light[] roomLights = new Light[0];
-        private Transform guard;
+        private Transform guard;\n        private PakistanPlayerHomeGate gateController;
         private bool lightsOn;
         private int activityCount;
         private int approvedVisitors;
@@ -21,10 +21,10 @@ namespace PakistanStreetRacing
         public int DeniedVisitors => deniedVisitors;
         public string VisitorStatus => visitorStatus;
 
-        public void Configure(Light[] lights, Transform securityGuard)
+        public void Configure(Light[] lights, Transform securityGuard, PakistanPlayerHomeGate gate)
         {
             roomLights = lights ?? new Light[0];
-            guard = securityGuard;
+            guard = securityGuard;\n            gateController = gate;
             lightsOn = PlayerPrefs.GetInt(LightsKey, 1) == 1;
             ApplyLights();
         }
