@@ -13,15 +13,17 @@ namespace PakistanStreetRacing
         private AudioClip goClip;
         private AudioClip finishClip;
         private ParticleSystem celebration;
+        private Light[] startLights;
         private int lastCountdownNumber = -1;
         private bool goPlayed;
         private bool finishPlayed;
         private float goOverlayUntil;
 
-        public void Configure(RaceSessionManager session, Transform playerRoot)
+        public void Configure(RaceSessionManager session, Transform playerRoot, Light[] lights = null)
         {
             race = session;
             player = playerRoot;
+            startLights = lights;
             EnsureEffects();
         }
 
@@ -66,6 +68,14 @@ namespace PakistanStreetRacing
             }
         }
 
+        private void UpdateStartLights()
+        {
+            if (startLights == null) return;
+            int active = race.HasStarted ? 2 : race.CountdownRemaining > 2f ? 0 : 1;
+            for (int i = 0; i < startLights.Length; i++)
+                if (startLights[i] != null) startLights[i].enabled = i == active;
+        }
+
         private static AudioClip CreateTone(string name, float frequency, float duration)
         {
             const int rate = 22050;
@@ -85,6 +95,7 @@ namespace PakistanStreetRacing
         private void Update()
         {
             if (race == null) return;
+            UpdateStartLights();
             if (!race.HasStarted && !race.IsFinished)
             {
                 int number = Mathf.CeilToInt(race.CountdownRemaining);
