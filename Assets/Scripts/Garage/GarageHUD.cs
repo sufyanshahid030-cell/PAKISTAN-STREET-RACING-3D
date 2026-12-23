@@ -19,6 +19,7 @@ namespace PakistanStreetRacing
         [SerializeField] private InputField plateInput;
         [SerializeField] private Text cashText;
         [SerializeField] private Button buyButton;
+        [SerializeField] private Button sellButton;
         [SerializeField] private Text upgradeText;
         [SerializeField] private Button engineUpgradeButton;
         [SerializeField] private Button handlingUpgradeButton;
@@ -37,6 +38,8 @@ namespace PakistanStreetRacing
             upgradeText = upgradesLabel;
             Refresh();
         }
+
+        public void BindSellButton(Button button) { sellButton = button; Refresh(); }
 
         public void BindUpgradeButtons(Button engine, Button handling, Button brakes)
         {
@@ -102,6 +105,13 @@ namespace PakistanStreetRacing
             Refresh();
         }
 
+        public void SellSelected()
+        {
+            if (garage == null) return;
+            if (!garage.SellSelectedVehicle()) Debug.Log("Vehicle sale unavailable: keep at least one car and sell only a purchased vehicle.");
+            Refresh();
+        }
+
         public void UpgradeEngine() => BuyUpgrade(UpgradeType.Engine);
         public void UpgradeHandling() => BuyUpgrade(UpgradeType.Handling);
         public void UpgradeBrakes() => BuyUpgrade(UpgradeType.Brakes);
@@ -139,6 +149,13 @@ namespace PakistanStreetRacing
                 buyButton.interactable = !owned && garage.Cash >= data.unlockCost;
                 Text label = buyButton.GetComponentInChildren<Text>();
                 if (label != null) label.text = owned ? "OWNED" : "BUY Rs " + data.unlockCost;
+            }
+            if (sellButton != null)
+            {
+                int resale = garage.SelectedVehicleResaleValue;
+                sellButton.interactable = resale > 0 && garage.OwnedVehicleCount > 1;
+                Text sellLabel = sellButton.GetComponentInChildren<Text>();
+                if (sellLabel != null) sellLabel.text = resale > 0 && garage.OwnedVehicleCount > 1 ? "SELL FOR Rs " + resale : "KEEP LAST / FREE CAR";
             }
             if (upgradeText != null)
             {
