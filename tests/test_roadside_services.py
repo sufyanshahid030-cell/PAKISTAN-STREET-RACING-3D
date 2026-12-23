@@ -2761,3 +2761,17 @@ def test_makkah_auto_opens_dialogue_only_for_the_nearest_staff_npc():
     assert "identity.Configure(role, displayName, age);" in builder
     assert "public void Configure(string npcRole, string npcDisplayName, int npcAge)" in identity
     assert "AHMAR SE FINISHING DETAIL LO" not in shop
+
+
+def test_makkah_auto_staff_have_idle_patrol_and_attention_behaviour():
+    builder = read("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+    behaviour = read("Assets/Scripts/World/MakkahAutoNpcBehaviour.cs")
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert "MakkahAutoNpcBehaviour behaviour = person.AddComponent" in builder
+    assert "behaviour.Configure(!label.Contains(\"fitter\"), label.Contains(\"fitter\"));" in builder
+    assert "private const float PatrolRadius = 0.42f;" in behaviour
+    assert "private const float PatrolSpeed = 0.32f;" in behaviour
+    assert "public void SetInteractionFocus(Transform target)" in behaviour
+    assert "Quaternion.Slerp(transform.rotation, targetRotation" in behaviour
+    assert "legs[i].localRotation" in behaviour
+    assert "behaviour.SetInteractionFocus(candidate == nearestNpc ? nearbyActorRoot : null)" in shop
