@@ -67,21 +67,26 @@ namespace PakistanStreetRacing
             return true;
         }
 
-        public bool TryChangeOil(PlayerProgression wallet)
+        public bool TryChangeOil(PlayerProgression wallet) => TryChangeOilVehicle(nearbyVehicle, wallet);
+
+        public bool TryChangeOilVehicle(VehicleConditionController target, PlayerProgression wallet)
         {
-            if (!CanService || nearbyVehicle == null || !nearbyVehicle.NeedsOilService) return false;
-            int amount = nearbyVehicle.OilChangeQuote();
-            if (!nearbyVehicle.TryChangeOil(wallet)) return false;
-            RecordService(nearbyVehicle, "Engine oil change", amount);
+            if (!CanServiceVehicle(target) || !target.NeedsOilService) return false;
+            int amount = target.OilChangeQuote();
+            if (!target.TryChangeOil(wallet)) return false;
+            RecordService(target, "Engine oil change", amount);
             return true;
         }
 
-        public bool TryServiceCoolingSystem(PlayerProgression wallet)
+        public bool TryServiceCoolingSystem(PlayerProgression wallet) =>
+            TryServiceCoolingSystemVehicle(nearbyVehicle, wallet);
+
+        public bool TryServiceCoolingSystemVehicle(VehicleConditionController target, PlayerProgression wallet)
         {
-            if (!CanService || nearbyVehicle == null || !nearbyVehicle.NeedsCoolingService) return false;
-            int amount = nearbyVehicle.CoolingSystemQuote();
-            if (!nearbyVehicle.TryServiceCoolingSystem(wallet)) return false;
-            RecordService(nearbyVehicle, "Radiator / coolant service", amount);
+            if (!CanServiceVehicle(target) || !target.NeedsCoolingService) return false;
+            int amount = target.CoolingSystemQuote();
+            if (!target.TryServiceCoolingSystem(wallet)) return false;
+            RecordService(target, "Radiator / coolant service", amount);
             return true;
         }
 
