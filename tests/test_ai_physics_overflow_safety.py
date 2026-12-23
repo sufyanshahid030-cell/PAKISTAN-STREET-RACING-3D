@@ -24,6 +24,12 @@ class AiPhysicsOverflowSafetyTests(unittest.TestCase):
         self.assertIn("if (hitCount >= sideHits.Length) return false", rear)
         self.assertNotIn("Physics.SphereCastAll", rear)
 
+    def test_saturated_side_lane_query_reports_zero_clearance_without_allocating(self):
+        source = read("Assets/Scripts/AI/WaypointAIDriver.cs")
+        side = source[source.index("private float GetSideClearance"):source.index("private void OnEnable")]
+        self.assertIn("if (hitCount >= sideHits.Length) return 0f", side)
+        self.assertNotIn("Physics.SphereCastAll", side)
+
     def test_ai_traffic_keeps_preallocated_physics_buffers(self):
         source = read("Assets/Scripts/AI/WaypointAIDriver.cs")
         self.assertIn("private readonly RaycastHit[] obstacleHits = new RaycastHit[12]", source)
