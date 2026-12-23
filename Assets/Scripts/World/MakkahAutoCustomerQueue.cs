@@ -354,7 +354,7 @@ namespace PakistanStreetRacing
             for (int i = 0; i < candidates.Length; i++)
             {
                 if (candidates[i] == null || candidates[i].GetComponent<MakkahAutoNpcIdentity>() == null) continue;
-                string role = candidates[i].GetComponent<MakkahAutoNpcIdentity>().Role;
+                string role = candidates[i].GetComponent<MakkahAutoNpcIdentity>().role;
                 if (role != "son" && role != "owner" && role != "worker") continue;
                 float distance = Vector3.Distance(candidates[i].transform.position, customer.position);
                 if (distance < nearest)
