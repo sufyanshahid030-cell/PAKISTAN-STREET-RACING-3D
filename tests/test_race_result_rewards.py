@@ -67,3 +67,12 @@ def test_prototype_race_has_physical_start_lights_and_checkered_finish_arch():
     assert "Start Light Red" in builder and "Start Light Amber" in builder and "Start Light Green" in builder
     assert "UpdateStartLights()" in presentation
     assert "startLights[i].enabled = i == active" in presentation
+
+def test_race_countdown_revving_is_connected_to_player_engine_audio():
+    audio = read("Assets/Scripts/Vehicle/VehicleEngineAudio.cs")
+    presentation = read("Assets/Scripts/Racing/RaceStartFinishPresentation.cs")
+    builder = read("Assets/Editor/PrototypeSceneBuilder.cs")
+    assert "SetRaceLaunchRev(bool active)" in audio
+    assert "raceLaunchRev ? 0.52f" in audio
+    assert "playerEngineAudio.SetRaceLaunchRev(" in presentation
+    assert "car.AddComponent<VehicleEngineAudio>();" in builder
