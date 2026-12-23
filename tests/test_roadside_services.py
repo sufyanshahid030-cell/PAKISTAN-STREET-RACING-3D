@@ -2775,3 +2775,9 @@ def test_makkah_auto_staff_have_idle_patrol_and_attention_behaviour():
     assert "Quaternion.Slerp(transform.rotation, targetRotation" in behaviour
     assert "legs[i].localRotation" in behaviour
     assert "behaviour.SetInteractionFocus(candidate == nearestNpc ? nearbyActorRoot : null)" in shop
+
+
+def test_makkah_auto_nearest_npc_refresh_has_no_duplicate_local_declaration():
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    method = shop.split("private void RefreshNearestNpc()", 1)[1].split("private void CompleteFitting()", 1)[0]
+    assert method.count("MakkahAutoNpcIdentity[] candidates =") == 1
