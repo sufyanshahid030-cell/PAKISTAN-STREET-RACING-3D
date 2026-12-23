@@ -41,7 +41,7 @@ namespace PakistanStreetRacing
             for (int i = 0; i < links.Length; i++)
             {
                 AmbulanceRoadLink link = links[i];
-                if (link == null || link.pointA == null || link.pointB == null)
+                if (link.pointA == null || link.pointB == null)
                 {
                     invalid++;
                     continue;
