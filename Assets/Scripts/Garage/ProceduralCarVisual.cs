@@ -44,6 +44,8 @@ namespace PakistanStreetRacing
         private Transform gearLeverVisual;
         private TextMesh dashboardReadout;
         private TextMesh dashboardGaugeReadout;
+        private TextMesh dashboardTemperatureReadout;
+        private TextMesh dashboardWarningReadout;
         private ArcadeVehicleController drivingVehicle;
         private VehicleTransmissionController dashboardTransmission;
 
@@ -100,6 +102,7 @@ namespace PakistanStreetRacing
             if (dashboardReadout == null || drivingVehicle == null) return;
             VehicleEngineController engineStatus = GetComponent<VehicleEngineController>();
             FuelTankController fuelStatus = GetComponent<FuelTankController>();
+            VehicleConditionController condition = GetComponent<VehicleConditionController>();
             VehicleLightingController lamps = GetComponent<VehicleLightingController>();
             int speed = Mathf.RoundToInt(drivingVehicle.SpeedKph);
             string gear = dashboardTransmission == null ? "N" : dashboardTransmission.GearLabel;
@@ -108,12 +111,18 @@ namespace PakistanStreetRacing
                 Mathf.Clamp01(dashboardTransmission.EngineRpm / Mathf.Max(1f, dashboardTransmission.RedlineRpm));
             float fuel = fuelStatus == null ? 100f : fuelStatus.Fuel01 * 100f;
             float battery = engineStatus == null ? 100f : engineStatus.BatteryChargePercent;
+            float temperature = condition == null ? 25f : condition.EngineTemperatureC;
+            float oil = condition == null ? 100f : condition.OilHealth;
+            float coolant = condition == null ? 100f : condition.CoolantHealth;
             bool signalFlash = Mathf.Repeat(Time.time, 0.8f) < 0.4f;
             string left = lamps != null && (lamps.LeftIndicatorOn || lamps.HazardsOn) && signalFlash ? "<" : " ";
             string right = lamps != null && (lamps.RightIndicatorOn || lamps.HazardsOn) && signalFlash ? ">" : " ";
             string engineLabel = engineStatus == null ? "ENGINE --" : engineStatus.StatusLabel;
-            string warning = engineStatus != null && !string.IsNullOrEmpty(engineStatus.ElectricalWarning)
-                ? engineStatus.ElectricalWarning : fuel < 12f ? "LOW FUEL" : battery < 18f ? "LOW BATTERY" : "";
+            string warning = condition != null && condition.IsOverheating ? "ENGINE OVERHEAT" :
+                condition != null && oil < 15f ? "LOW ENGINE OIL" :
+                condition != null && coolant < 20f ? "LOW COOLANT" :
+                engineStatus != null && !string.IsNullOrEmpty(engineStatus.ElectricalWarning) ? engineStatus.ElectricalWarning :
+                fuel < 12f ? "LOW FUEL" : battery < 18f ? "LOW BATTERY" : "";
             dashboardReadout.text = speed.ToString("000") + " km/h  " + gear + "\n" +
                 rpm.ToString("0000") + " rpm  F:" + fuel.ToString("00") + "%\n" +
                 "BAT:" + battery.ToString("00") + "%  " + engineLabel + "\n" +
@@ -124,11 +133,31 @@ namespace PakistanStreetRacing
             {
                 dashboardGaugeReadout.text = "RPM " + BuildGaugeBar(rpm01, 10) +
                     "  FUEL " + BuildGaugeBar(fuel / 100f, 5) + "\n" +
-                    "BATT " + BuildGaugeBar(battery / 100f, 5);
+                    "BATT " + BuildGaugeBar(battery / 100f, 5) +
+                    "  TEMP " + BuildGaugeBar(Mathf.InverseLerp(50f, 125f, temperature), 5);
                 dashboardGaugeReadout.color = !string.IsNullOrEmpty(warning)
                     ? new Color(1f, 0.34f, 0.12f)
                     : rpm01 > 0.92f ? new Color(1f, 0.72f, 0.12f)
                     : new Color(0.18f, 0.88f, 0.62f);
+            }
+            if (dashboardTemperatureReadout != null)
+            {
+                dashboardTemperatureReadout.text = "ENGINE TEMP  " + Mathf.RoundToInt(temperature) + " C";
+                dashboardTemperatureReadout.color = condition != null && condition.IsOverheating
+                    ? new Color(1f, 0.16f, 0.08f) : temperature >= 98f
+                    ? new Color(1f, 0.68f, 0.12f) : new Color(0.28f, 0.9f, 0.72f);
+            }
+            if (dashboardWarningReadout != null)
+            {
+                string warnings = string.Empty;
+                if (condition != null && condition.IsOverheating) warnings += "TEMP! ";
+                if (condition != null && oil < 15f) warnings += "OIL! ";
+                if (condition != null && coolant < 20f) warnings += "COOLANT! ";
+                if (engineStatus != null && !string.IsNullOrEmpty(engineStatus.ElectricalWarning)) warnings += "ELEC! ";
+                if (fuel < 12f) warnings += "FUEL! ";
+                dashboardWarningReadout.text = string.IsNullOrEmpty(warnings) ? "SYSTEMS NORMAL" : warnings.Trim();
+                dashboardWarningReadout.color = string.IsNullOrEmpty(warnings)
+                    ? new Color(0.2f, 0.85f, 0.55f) : new Color(1f, 0.2f, 0.08f);
             }
         }
 
@@ -307,6 +336,24 @@ namespace PakistanStreetRacing
             dashboardGaugeReadout.characterSize = 0.012f;
             dashboardGaugeReadout.color = new Color(0.18f, 0.88f, 0.62f);
             dashboardGaugeReadout.text = "RPM [..........]  FUEL [.....]";
+            GameObject temperatureObject = new GameObject("Live Engine Temperature Gauge");
+            temperatureObject.transform.SetParent(interiorRoot, false);
+            temperatureObject.transform.localPosition = new Vector3(0f, 0.42f, dashZ + 0.09f);
+            dashboardTemperatureReadout = temperatureObject.AddComponent<TextMesh>();
+            dashboardTemperatureReadout.anchor = TextAnchor.MiddleCenter;
+            dashboardTemperatureReadout.alignment = TextAlignment.Center;
+            dashboardTemperatureReadout.fontSize = 32;
+            dashboardTemperatureReadout.characterSize = 0.012f;
+            dashboardTemperatureReadout.text = "ENGINE TEMP 25 C";
+            GameObject warningObject = new GameObject("Instrument Warning Tell-tales");
+            warningObject.transform.SetParent(interiorRoot, false);
+            warningObject.transform.localPosition = new Vector3(0f, 0.35f, dashZ + 0.09f);
+            dashboardWarningReadout = warningObject.AddComponent<TextMesh>();
+            dashboardWarningReadout.anchor = TextAnchor.MiddleCenter;
+            dashboardWarningReadout.alignment = TextAlignment.Center;
+            dashboardWarningReadout.fontSize = 28;
+            dashboardWarningReadout.characterSize = 0.011f;
+            dashboardWarningReadout.text = "SYSTEMS NORMAL";
             float lightY = 0.48f + cabinHeight * 0.49f - 0.045f;
             for (int side = -1; side <= 1; side += 2)
                 cabinLightParts.Add(CreateInteriorPart("Cabin Ambient Light Strip", PrimitiveType.Cube,
