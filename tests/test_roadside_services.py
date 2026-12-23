@@ -2615,3 +2615,11 @@ def test_makkah_auto_allows_rate_negotiation_with_owner_or_son():
     assert "OWNER KE BETE SE RATE KARO" in shop
     assert "MAZID NEGOTIATION" in shop
     assert "negotiationStep < 3" in shop
+
+
+def test_makkah_auto_receipt_count_is_shop_specific_not_global():
+    ledger = read("Assets/Scripts/World/ShopPurchaseLedger.cs")
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert "CountForShop(string shopName)" in ledger
+    assert "string.Equals(Store.receipts[i].shopName, shopName, StringComparison.Ordinal)" in ledger
+    assert 'ShopPurchaseLedger.CountForShop("Makkah Auto - Railway Road")' in shop
