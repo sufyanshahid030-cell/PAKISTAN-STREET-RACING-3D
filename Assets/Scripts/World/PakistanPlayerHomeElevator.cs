@@ -18,8 +18,10 @@ namespace PakistanStreetRacing
         private int targetFloor;
         private float doorTimer;
         private readonly HashSet<Transform> nearbyPlayers = new HashSet<Transform>();
+        private readonly Dictionary<int,Transform> playerColliders = new Dictionary<int,Transform>();
+        private readonly Dictionary<Transform,Transform> originalParents = new Dictionary<Transform,Transform>();
         private readonly List<Transform> ridingPlayers = new List<Transform>();
-        private const float FloorHeight = 14f;
+        private const float FloorHeight = 13.95f;
 
         public void Configure(Transform cabinTransform, Transform left, Transform right)
         {
@@ -39,6 +41,7 @@ namespace PakistanStreetRacing
             {
                 playerNearby = true;
                 Transform playerRoot = other.transform.root;
+                playerColliders[other.GetInstanceID()] = playerRoot;
                 nearbyPlayers.Add(playerRoot);
             }
         }
@@ -47,8 +50,16 @@ namespace PakistanStreetRacing
         {
             if (IsPlayer(other))
             {
-                nearbyPlayers.Remove(other.transform.root);
-                playerNearby = nearbyPlayers.Count > 0;
+                int colliderId = other.GetInstanceID();
+                if (playerColliders.TryGetValue(colliderId,out Transform playerRoot))
+                {
+                    playerColliders.Remove(colliderId);
+                    bool stillInside = false;
+                    foreach (Transform remaining in playerColliders.Values)
+                        if (remaining == playerRoot) { stillInside = true; break; }
+                    if (!stillInside) nearbyPlayers.Remove(playerRoot);
+                }
+                playerNearby = playerColliders.Count > 0;
             }
         }
 
@@ -63,13 +74,17 @@ namespace PakistanStreetRacing
         {
             if (cabin == null || moving) return;
             targetFloor = Mathf.Clamp(floor,0,1);
+            leftDoor.localPosition = leftClosed;
+            rightDoor.localPosition = rightClosed;
             ridingPlayers.Clear();
+            originalParents.Clear();
             foreach (Transform player in nearbyPlayers)
             {
                 if (player == null) continue;
                 Vector3 local = cabin.InverseTransformPoint(player.position);
                 if (Mathf.Abs(local.x) <= 2.15f && Mathf.Abs(local.z) <= 2.15f && local.y >= 0f && local.y <= 4.8f)
                 {
+                    originalParents[player] = player.parent;
                     player.SetParent(cabin,true);
                     ridingPlayers.Add(player);
                 }
@@ -91,8 +106,13 @@ namespace PakistanStreetRacing
                     currentFloor = targetFloor;
                     moving = false;
                     for (int i = ridingPlayers.Count-1; i >= 0; i--)
-                        if (ridingPlayers[i] != null) ridingPlayers[i].SetParent(null,true);
+                        if (ridingPlayers[i] != null)
+                        {
+                            originalParents.TryGetValue(ridingPlayers[i],out Transform originalParent);
+                            ridingPlayers[i].SetParent(originalParent,true);
+                        }
                     ridingPlayers.Clear();
+                    originalParents.Clear();
                     doorsOpen = true;
                     PlayerPrefs.SetInt("PSR_PlayerHome_LiftFloor",currentFloor);
                     PlayerPrefs.Save();
