@@ -320,17 +320,18 @@ namespace PakistanStreetRacing
                 GetRaceAwarenessMultiplier()));
             int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, transform.forward,
                 obstacleHits, forwardDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            RaycastHit[] hits = obstacleHits;
-            // A single forward query serves both signal compliance and obstacle avoidance.
-            if (hitCount >= obstacleHits.Length)
-            {
-                hits = Physics.SphereCastAll(origin, obstacleDetectionRadius, transform.forward,
-                    forwardDetectionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                hitCount = hits.Length;
-            }
-
+            // A saturated fixed buffer means the lane is too crowded to classify
+            // every hit safely. Fail closed with a hard stop instead of allocating
+            // a SphereCastAll array on the physics thread.
             nearestSignal = null;
-            pedestrianAhead = false;
+            pedestrianAhead = hitCount >= obstacleHits.Length;
+            avoidanceSteer = 0f;
+            if (pedestrianAhead)
+            {
+                obstacleDistance = 0f;
+                return;
+            }
+            RaycastHit[] hits = obstacleHits;
             float nearestSignalDistance = float.PositiveInfinity;
             RaycastHit nearestObstacle = new RaycastHit();
             obstacleDistance = float.PositiveInfinity;
@@ -437,13 +438,10 @@ namespace PakistanStreetRacing
             Vector3 origin = transform.position + Vector3.up * 0.55f - transform.forward * 0.8f;
             int hitCount = Physics.SphereCastNonAlloc(origin, obstacleDetectionRadius, -transform.forward,
                 sideHits, reverseSafetyDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            // Unknown rear occupancy is unsafe: do not allocate an unbounded
+            // result array or begin reverse recovery when the fixed buffer fills.
+            if (hitCount >= sideHits.Length) return false;
             RaycastHit[] hits = sideHits;
-            if (hitCount >= sideHits.Length)
-            {
-                hits = Physics.SphereCastAll(origin, obstacleDetectionRadius, -transform.forward,
-                    reverseSafetyDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                hitCount = hits.Length;
-            }
             for (int i = 0; i < hitCount; i++)
             {
                 Collider hitCollider = hits[i].collider;
