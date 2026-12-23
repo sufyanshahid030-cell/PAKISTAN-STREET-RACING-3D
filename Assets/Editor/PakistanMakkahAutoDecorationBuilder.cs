@@ -97,6 +97,10 @@ public static class PakistanMakkahAutoDecorationBuilder
         }
         if (cap) AddPart(person.transform, "Traditional cap", new Vector3(0f, 2.12f, 0f), new Vector3(0.48f, 0.13f, 0.44f), new Color(0.12f, 0.12f, 0.13f));
         AddNpcNameplate(person.transform, label, age);
+        PakistanStreetRacing.MakkahAutoNpcIdentity identity = person.AddComponent<PakistanStreetRacing.MakkahAutoNpcIdentity>();
+        string role = label.Contains("Mirza Maqsood") ? "owner" : label.Contains("Mahad") ? "son" : label.Contains("Shop worker") ? "worker" : label.Contains("Hamza") ? "hamza" : "ahmar";
+        string displayName = role == "owner" ? "Mirza Maqsood" : role == "son" ? "Mahad" : role == "worker" ? "Shop Worker" : role == "hamza" ? "Hamza" : "Ahmar";
+        identity.Configure(role, displayName, age);
         int armIndex = 0;
         for (int side = -1; side <= 1; side += 2)
         {
