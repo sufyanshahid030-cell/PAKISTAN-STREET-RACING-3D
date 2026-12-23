@@ -10,6 +10,7 @@ namespace PakistanStreetRacing
         private RoadsideShop shop;
         private VehicleWorkshopService workshop;
         private VehicleConditionController parkedVehicleCondition;
+        private Transform playerVehicleRoot;
         private PlayerProgression wallet;
         private PlayerRoadsideInventory inventory;
         private PlayerNeedsController needs;
@@ -20,7 +21,7 @@ namespace PakistanStreetRacing
         public void Configure(PlayerProgression playerWallet, PlayerMedicalProfile profile,
             HospitalFacility nearbyHospital = null, PoliceStationFacility nearbyPoliceStation = null,
             RoadsideShop nearbyShop = null, VehicleWorkshopService nearbyWorkshop = null,
-            VehicleConditionController vehicleCondition = null)
+            VehicleConditionController vehicleCondition = null, Transform vehicleRoot = null)
         {
             wallet = playerWallet;
             medical = profile;
@@ -33,6 +34,7 @@ namespace PakistanStreetRacing
             shop = nearbyShop;
             workshop = nearbyWorkshop;
             parkedVehicleCondition = vehicleCondition;
+            playerVehicleRoot = vehicleRoot;
         }
 
         private void OnTriggerEnter(Collider other)
@@ -102,14 +104,6 @@ namespace PakistanStreetRacing
                 GUILayout.Label("OIL " + Mathf.RoundToInt(parkedVehicleCondition.OilHealth) + "% | COOLANT " +
                     Mathf.RoundToInt(parkedVehicleCondition.CoolantHealth) + "% | TEMP " +
                     Mathf.RoundToInt(parkedVehicleCondition.EngineTemperatureC) + " C");
-                GUILayout.Label("BASIC TOOLKITS: " + (inventory != null ? inventory.Count("basic_toolkit") : 0));
-                GUI.enabled = inventory != null && inventory.Count("basic_toolkit") > 0 &&
-                    workshop.CanServiceVehicle(parkedVehicleCondition) &&
-                    (parkedVehicleCondition.NeedsRepair || parkedVehicleCondition.NeedsTyres);
-                if (GUILayout.Button("USE BASIC TOOLKIT - BODY +15 / TYRES +10", GUILayout.Height(34f)))
-                    feedback = parkedVehicleCondition.TryUseBasicToolkit(inventory) ?
-                        "Toolkit used - vehicle condition improved" : "Toolkit repair failed";
-                GUI.enabled = true;
                 GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) && parkedVehicleCondition.NeedsRepair;
                 if (GUILayout.Button("REPAIR BODY - Rs " + parkedVehicleCondition.RepairQuote(), GUILayout.Height(34f)))
                     feedback = workshop.TryRepairVehicle(parkedVehicleCondition, wallet) ? "Parked vehicle repaired" : "Repair failed - stop near workshop";
@@ -162,6 +156,23 @@ namespace PakistanStreetRacing
                 if (GUILayout.Button("FULL SERVICE - Rs " + fullQuote, GUILayout.Height(34f)))
                     feedback = workshop.TryFullServiceVehicle(parkedVehicleCondition, wallet) ? "Parked vehicle full service complete" : "Full service failed";
                 GUI.enabled = true;
+            }
+            if (parkedVehicleCondition != null && playerVehicleRoot != null)
+            {
+                ArcadeVehicleController nearbyVehicle = playerVehicleRoot.GetComponent<ArcadeVehicleController>();
+                bool closeToParkedCar = Vector3.Distance(transform.position, playerVehicleRoot.position) <= 5f &&
+                    nearbyVehicle != null && nearbyVehicle.SpeedKph <= 2f;
+                if (closeToParkedCar)
+                {
+                    GUILayout.Label("ROADSIDE FIELD REPAIR | BASIC TOOLKITS " +
+                        (inventory != null ? inventory.Count("basic_toolkit") : 0));
+                    GUI.enabled = inventory != null && inventory.Count("basic_toolkit") > 0 &&
+                        (parkedVehicleCondition.NeedsRepair || parkedVehicleCondition.NeedsTyres);
+                    if (GUILayout.Button("USE TOOLKIT - BODY +15 / TYRES +10", GUILayout.Height(34f)))
+                        feedback = parkedVehicleCondition.TryUseBasicToolkit(inventory) ?
+                            "Toolkit used - vehicle condition improved" : "Toolkit repair failed";
+                    GUI.enabled = true;
+                }
             }
             if (VehicleServiceLedger.Count > 0)
             {
