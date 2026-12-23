@@ -2083,3 +2083,29 @@ def test_vehicle_selects_nearest_safe_authored_recovery_bay_without_fabricated_t
     assert "bestDistance" in recovery
     assert "safeRecoveryPoint = points[i].transform;" in recovery
     assert "ConfigureRecoveryPoint(Transform point)" in recovery
+
+
+def test_each_recovery_bay_generates_tow_truck_visual_with_winch_and_beacons():
+    builder = read("Assets/Editor/PakistanRoadsideServiceBuilder.cs")
+    beacon = read("Assets/Scripts/World/TowTruckBeaconController.cs")
+    assert "BuildTowTruckDisplay(city, marker.transform, i + 1);" in builder
+    for token in ("Tow Truck Chassis", "Tow Truck Cab", "Tow Truck Windscreen",
+                  "Tow Truck Flatbed", "Tow Truck Wheel Lift Beam",
+                  "Tow Truck Winch Mast", "Tow Truck Winch Arm",
+                  "Tow Truck Cable", "Tow Truck Hook",
+                  "Tow Truck Amber Beacon Left", "Tow Truck Amber Beacon Right",
+                  "TowTruckBeaconController"):
+        assert token in builder
+    assert "leftActive = !leftActive;" in beacon
+    assert "SetBeacon(leftBeacon, leftActive);" in beacon
+    assert "SetBeacon(rightBeacon, !leftActive);" in beacon
+    assert "EmissionId" in beacon
+
+
+def test_tow_truck_visual_uses_bounded_runtime_material_updates():
+    beacon = read("Assets/Scripts/World/TowTruckBeaconController.cs")
+    assert "MaterialPropertyBlock" in beacon
+    assert "GetPropertyBlock(block)" in beacon
+    assert "SetPropertyBlock(block)" in beacon
+    assert "flashInterval" in beacon
+    assert "Time.time < nextToggle" in beacon
