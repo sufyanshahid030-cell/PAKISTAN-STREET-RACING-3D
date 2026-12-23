@@ -142,10 +142,31 @@ namespace PakistanStreetRacing
                     PlayerPrefs.Save();
                 }
             }
-            else GUILayout.Label("Customer delivery receive kar ke chala gaya. Agla customer select karein.");
+            else
+            {
+                GUILayout.Label("Customer delivery complete. Naya order lene ke liye customer ko dobara bulayein.");
+                if (GUILayout.Button("NEXT CUSTOMER ORDER"))
+                    StartNextCustomerOrder(nearest);
+            }
             GUILayout.Label("Completed customer jobs: " + PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerJobs", 0));
             GUILayout.EndScrollView();
             GUILayout.EndArea();
+        }
+
+        private void StartNextCustomerOrder(int index)
+        {
+            if (index < 0 || index >= customerState.Length || customerState[index] != 4) return;
+            Transform car = queueRoot != null ? queueRoot.Find(Cars[index]) : null;
+            if (car != null)
+            {
+                Transform oldPackage = car.Find("Customer Decoration Package " + customerPackage[index]);
+                if (oldPackage != null) Destroy(oldPackage.gameObject);
+            }
+            customerPackage[index] = (customerPackage[index] + 1) % PackageNames.Length;
+            customerQuote[index] = 7500 + customerPackage[index] * 2400 + index * 1300;
+            serviceRemaining[index] = 0f;
+            customerState[index] = 0;
+            SaveCustomer(index);
         }
 
         private void SaveCustomer(int index)
