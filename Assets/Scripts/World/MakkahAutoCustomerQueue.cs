@@ -24,6 +24,9 @@ namespace PakistanStreetRacing
         private readonly TextMesh[] customerLabels = new TextMesh[3];
         private MakkahAutoFitterAnimation[] fitters;
         private bool fittersWorking;
+        private readonly Vector3[] fitterRestPositions = new Vector3[2];
+        private bool fitterPositionsCached;
+        private bool fittersAtVehicle;
         private const string SavePrefix = "PSR_MakkahAuto_Customer_";
         private static readonly string[] PackageNames =
         {
@@ -72,6 +75,7 @@ namespace PakistanStreetRacing
                 }
             }
             RefreshFitterActivity();
+            UpdateFitterPositions();
         }
 
         private void RefreshFitterActivity()
@@ -85,6 +89,7 @@ namespace PakistanStreetRacing
                 fitters = FindObjectsOfType<MakkahAutoFitterAnimation>();
             for (int i = 0; i < fitters.Length; i++)
                 if (fitters[i] != null) fitters[i].SetWorking(fittersWorking);
+            if (!shouldWork) RestoreFitterPositions();
         }
 
         private void OnGUI()
@@ -254,6 +259,7 @@ namespace PakistanStreetRacing
             }
 
             Vector3 delta = target - car.localPosition;
+            UpdateCustomerCarLights(car, delta, index);
             if (delta.sqrMagnitude > 0.01f)
             {
                 Vector3 direction = delta.normalized;
@@ -269,6 +275,7 @@ namespace PakistanStreetRacing
                 customerState[index] = 2;
                 serviceRemaining[index] = 18f + customerPackage[index] * 2f;
                 ApplyCustomerDecoration(index);
+                UpdateFitterPositions();
                 SaveCustomer(index);
             }
             else if (customerState[index] == 6 && vehicleRouteStep[index] >= 4)
@@ -282,6 +289,89 @@ namespace PakistanStreetRacing
                 customerState[index] = 4;
                 SaveCustomer(index);
             }
+        }
+
+        private void CreateCustomerCarLights(Transform car)
+        {
+            AddCarLight(car, "Front Left Headlamp", new Vector3(-0.68f, 0.38f, 1.93f), new Vector3(0.34f, 0.12f, 0.045f), new Color(0.72f, 0.86f, 1f));
+            AddCarLight(car, "Front Right Headlamp", new Vector3(0.68f, 0.38f, 1.93f), new Vector3(0.34f, 0.12f, 0.045f), new Color(0.72f, 0.86f, 1f));
+            AddCarLight(car, "Rear Left Tail Lamp", new Vector3(-0.68f, 0.39f, -1.93f), new Vector3(0.34f, 0.15f, 0.05f), new Color(0.30f, 0.025f, 0.02f));
+            AddCarLight(car, "Rear Right Tail Lamp", new Vector3(0.68f, 0.39f, -1.93f), new Vector3(0.34f, 0.15f, 0.05f), new Color(0.30f, 0.025f, 0.02f));
+            AddCarLight(car, "Left Front Indicator", new Vector3(-0.88f, 0.39f, 1.90f), new Vector3(0.10f, 0.11f, 0.05f), new Color(0.35f, 0.15f, 0.01f));
+            AddCarLight(car, "Right Front Indicator", new Vector3(0.88f, 0.39f, 1.90f), new Vector3(0.10f, 0.11f, 0.05f), new Color(0.35f, 0.15f, 0.01f));
+            AddCarLight(car, "Left Rear Indicator", new Vector3(-0.88f, 0.39f, -1.90f), new Vector3(0.10f, 0.11f, 0.05f), new Color(0.35f, 0.15f, 0.01f));
+            AddCarLight(car, "Right Rear Indicator", new Vector3(0.88f, 0.39f, -1.90f), new Vector3(0.10f, 0.11f, 0.05f), new Color(0.35f, 0.15f, 0.01f));
+            AddCarLight(car, "Left Reverse Lamp", new Vector3(-0.42f, 0.39f, -1.94f), new Vector3(0.16f, 0.09f, 0.045f), new Color(0.42f, 0.42f, 0.42f));
+            AddCarLight(car, "Right Reverse Lamp", new Vector3(0.42f, 0.39f, -1.94f), new Vector3(0.16f, 0.09f, 0.045f), new Color(0.42f, 0.42f, 0.42f));
+        }
+
+        private static void AddCarLight(Transform parent, string name, Vector3 position, Vector3 scale, Color color)
+        {
+            GameObject light = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            light.name = name;
+            light.transform.SetParent(parent, false);
+            light.transform.localPosition = position;
+            light.transform.localScale = scale;
+            Collider collider = light.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            Renderer renderer = light.GetComponent<Renderer>();
+            if (renderer != null) renderer.material.color = color;
+        }
+
+        private void UpdateCustomerCarLights(Transform car, Vector3 delta, int index)
+        {
+            bool moving = delta.sqrMagnitude > 0.01f;
+            float blink = Mathf.Repeat(Time.time, 0.8f) < 0.4f ? 1f : 0.12f;
+            bool leftTurn = moving && delta.x < -0.12f;
+            bool rightTurn = moving && delta.x > 0.12f;
+            bool reversing = moving && Vector3.Dot(car.forward, delta.normalized) < -0.15f;
+            bool braking = !moving || delta.magnitude < 0.85f;
+            bool hazard = customerState[index] == 2;
+            SetCarLamp(car, "Left Front Indicator", leftTurn || hazard ? blink : 0.12f, new Color(1f, 0.42f, 0.04f));
+            SetCarLamp(car, "Left Rear Indicator", leftTurn || hazard ? blink : 0.12f, new Color(1f, 0.42f, 0.04f));
+            SetCarLamp(car, "Right Front Indicator", rightTurn || hazard ? blink : 0.12f, new Color(1f, 0.42f, 0.04f));
+            SetCarLamp(car, "Right Rear Indicator", rightTurn || hazard ? blink : 0.12f, new Color(1f, 0.42f, 0.04f));
+            SetCarLamp(car, "Rear Left Tail Lamp", braking ? 1f : 0.35f, new Color(1f, 0.025f, 0.015f));
+            SetCarLamp(car, "Rear Right Tail Lamp", braking ? 1f : 0.35f, new Color(1f, 0.025f, 0.015f));
+            SetCarLamp(car, "Left Reverse Lamp", reversing ? 1f : 0.08f, Color.white);
+            SetCarLamp(car, "Right Reverse Lamp", reversing ? 1f : 0.08f, Color.white);
+        }
+
+        private static void SetCarLamp(Transform car, string name, float intensity, Color color)
+        {
+            Transform lamp = car.Find(name);
+            if (lamp == null) return;
+            Renderer renderer = lamp.GetComponent<Renderer>();
+            if (renderer != null) renderer.material.color = color * intensity;
+        }
+
+        private void UpdateFitterPositions()
+        {
+            bool fitting = false;
+            for (int i = 0; i < customerState.Length; i++)
+                if (customerState[i] == 2) { fitting = true; break; }
+            if (fitters == null || fitters.Length < 2) fitters = FindObjectsOfType<MakkahAutoFitterAnimation>();
+            if (fitters == null || fitters.Length < 2) return;
+            if (!fitterPositionsCached)
+            {
+                for (int i = 0; i < 2; i++) fitterRestPositions[i] = fitters[i].transform.localPosition;
+                fitterPositionsCached = true;
+            }
+            if (fitting && !fittersAtVehicle)
+            {
+                fitters[0].transform.localPosition = new Vector3(4.0f, fitterRestPositions[0].y, 9.1f);
+                fitters[1].transform.localPosition = new Vector3(8.0f, fitterRestPositions[1].y, 9.1f);
+                fittersAtVehicle = true;
+            }
+            else if (!fitting) RestoreFitterPositions();
+        }
+
+        private void RestoreFitterPositions()
+        {
+            if (!fitterPositionsCached || !fittersAtVehicle || fitters == null) return;
+            for (int i = 0; i < 2 && i < fitters.Length; i++)
+                if (fitters[i] != null) fitters[i].transform.localPosition = fitterRestPositions[i];
+            fittersAtVehicle = false;
         }
 
         private void ApplyCustomerDecoration(int index)
@@ -387,6 +477,7 @@ namespace PakistanStreetRacing
             AddCarPart(car.transform, "Cabin", new Vector3(0f, 0.68f, -0.12f),
                 index == 1 ? new Vector3(1.55f, 0.65f, 1.75f) : new Vector3(1.55f, 0.72f, 1.9f),
                 new Color(0.10f, 0.14f, 0.18f));
+            CreateCustomerCarLights(car.transform);
             for (int side = -1; side <= 1; side += 2)
             for (int axle = -1; axle <= 1; axle += 2)
             {
