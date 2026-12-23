@@ -13,8 +13,11 @@ public static class PakistanPlayerHomeBuilder
         GameObject root = new GameObject("PLAYER OWNED ESTATE - SAHIWAL");
         Vector3 plot = new Vector3(150f, 0f, -145f);
         BuildPart(root.transform, "Estate Plot", plot + Vector3.down * 0.72f, new Vector3(104f, 0.35f, 94f), new Color(0.20f,0.30f,0.19f));
-        BuildPart(root.transform, "Ground Floor Interior Base", plot + new Vector3(0f,0.25f,8f), new Vector3(42f,0.5f,30f), new Color(0.55f,0.52f,0.46f));\n        BuildHouseWalls(root.transform, plot, 0f, "Ground Floor");
-        BuildPart(root.transform, "Upper Floor Interior Base", plot + new Vector3(0f,14.2f,8f), new Vector3(34f,0.5f,24f), new Color(0.62f,0.59f,0.53f));\n        BuildHouseWalls(root.transform, plot, 14f, "Upper Floor");\n        BuildLuxuryInteriors(root.transform, plot);
+        BuildPart(root.transform, "Ground Floor Interior Base", plot + new Vector3(0f,0.25f,8f), new Vector3(42f,0.5f,30f), new Color(0.55f,0.52f,0.46f));
+        BuildHouseWalls(root.transform, plot, 0f, "Ground Floor");
+        BuildPart(root.transform, "Upper Floor Interior Base", plot + new Vector3(0f,14.2f,8f), new Vector3(34f,0.5f,24f), new Color(0.62f,0.59f,0.53f));
+        BuildHouseWalls(root.transform, plot, 14f, "Upper Floor");
+        BuildLuxuryInteriors(root.transform, plot);
         BuildPart(root.transform, "Front Entrance Portico", plot + new Vector3(0f,5f,-10f), new Vector3(18f,10f,8f), new Color(0.68f,0.62f,0.52f));
         BuildPart(root.transform, "Main Roof", plot + new Vector3(0f,21.8f,8f), new Vector3(44f,1.2f,32f), new Color(0.16f,0.19f,0.22f));
         for(int side=-1;side<=1;side+=2)
@@ -125,7 +128,8 @@ public static class PakistanPlayerHomeBuilder
         mesh.anchor=TextAnchor.MiddleCenter;
         mesh.color=new Color(0.95f,0.83f,0.48f);
     }
-\n    private static void BuildPart(Transform parent,string name,Vector3 position,Vector3 scale,Color color,PrimitiveType type=PrimitiveType.Cube)
+
+    private static void BuildPart(Transform parent,string name,Vector3 position,Vector3 scale,Color color,PrimitiveType type=PrimitiveType.Cube)
     {
         GameObject part=GameObject.CreatePrimitive(type);
         part.name=name;
