@@ -43,3 +43,17 @@ def test_race_position_hud_announces_overtakes_and_position_losses():
     assert "OVERTAKE!" in position
     assert "POSITION LOST" in position
     assert "messageUntil = Time.unscaledTime + 2.2f" in position
+
+def test_race_countdown_locks_player_at_grid():
+    race = read("Assets/Scripts/Racing/RaceSessionManager.cs")
+    assert "HoldPlayerAtGrid();" in race
+    assert "body.velocity = Vector3.zero;" in race
+    assert "body.angularVelocity = Vector3.zero;" in race
+    assert "vehicle.ClearInputs();" in race
+
+def test_race_start_finish_presentation_is_connected_to_prototype_scene():
+    builder = read("Assets/Editor/PrototypeSceneBuilder.cs")
+    presentation = read("Assets/Scripts/Racing/RaceStartFinishPresentation.cs")
+    assert "RaceStartFinishPresentation>().Configure(race, car.transform)" in builder
+    for token in ("CountdownRemaining", "HasStarted", "IsFinished", "AudioSource", "Emit(96)", "RACE FINISHED"):
+        assert token in presentation
