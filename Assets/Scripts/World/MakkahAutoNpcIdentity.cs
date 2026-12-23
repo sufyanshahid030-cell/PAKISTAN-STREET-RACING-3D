@@ -8,6 +8,8 @@ namespace PakistanStreetRacing
         public string role;
         public string displayName;
         public int age;
+        public string assignedDuty = "General shop duty";
+        public int dailyWage;
 
         public void Configure(string npcRole, string npcDisplayName, int npcAge)
         {
