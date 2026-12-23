@@ -230,6 +230,23 @@ namespace PakistanStreetRacing
             if (renderer != null && material != null) renderer.sharedMaterial = material;
         }
 
+        private void ApplyNegotiation(string negotiator)
+        {
+            if (fitting) return;
+            DecorationJob chosen = jobs[Mathf.Clamp(selectedJob, 0, jobs.Length - 1)];
+            if (negotiationStep >= 3)
+            {
+                status = negotiator + ": final rate Rs " + agreedTotal + ". Is se mazeed discount mumkin nahi.";
+                return;
+            }
+
+            negotiationStep++;
+            int discount = negotiationStep * Mathf.Max(150, chosen.labour / 5);
+            agreedTotal = Mathf.Max(chosen.parts, chosen.parts + chosen.labour - discount);
+            status = negotiator + " ne " + negotiationStep + " dafa negotiation ke baad final offer Rs " +
+                     agreedTotal + " diya. Parts cost se kam rate nahi hoga.";
+        }
+
         private void OnGUI()
         {
             if (!playerNearby) return;
