@@ -81,6 +81,7 @@ namespace PakistanStreetRacing
             if (shader == null) shader = Shader.Find("Standard");
             if (renderer != null && shader != null) { Material mat = new Material(shader); mat.color = identity.assignedDuty == "Cleaning & display" ? new Color(0.75f, 0.72f, 0.62f) : new Color(0.16f, 0.22f, 0.28f); renderer.sharedMaterial = mat; }
             dutyProp = prop.transform;
+            dutyProp.gameObject.SetActive(identity.isOnDuty);
         }
 
         public void SetInteractionFocus(Transform target)
@@ -92,6 +93,14 @@ namespace PakistanStreetRacing
         {
             phase += Time.deltaTime;
             dutyPhase += Time.deltaTime;
+            if (identity != null && !identity.isOnDuty)
+            {
+                if (dutyProp != null) dutyProp.gameObject.SetActive(false);
+                for (int i = 0; i < arms.Length; i++) if (arms[i] != null) arms[i].localRotation = armRest[i];
+                for (int i = 0; i < legs.Length; i++) if (legs[i] != null) legs[i].localRotation = legRest[i];
+                return;
+            }
+            if (dutyProp != null && !dutyProp.gameObject.activeSelf) dutyProp.gameObject.SetActive(true);
             bool moving = patrol && focus == null;
             if (moving)
             {
