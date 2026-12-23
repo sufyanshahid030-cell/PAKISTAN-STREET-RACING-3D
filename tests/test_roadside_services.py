@@ -2975,3 +2975,37 @@ def test_player_home_lifestyle_lighting_and_guarded_visitor_decisions():
     assert "DENY WAITING VISITOR" in home
     assert "PSR_PlayerHome_VisitorsApproved" in lifestyle
     assert "PSR_PlayerHome_VisitorsDenied" in lifestyle
+
+
+def test_player_home_interior_doors_slide_save_and_restore():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    door = read("Assets/Scripts/World/PakistanHomeInteriorDoor.cs")
+    assert "BuildInteriorDoors(root.transform, plot)" in builder
+    for room in ("Lounge Room Door", "Kitchen Room Door", "Master Suite Door", "Gaming Gym Door"):
+        assert room in builder
+    assert "PSR_PlayerHome_Door_" in builder
+    assert "public void Toggle()" in door
+    assert "Vector3.MoveTowards" in door
+    assert "PlayerPrefs.SetInt(saveKey, isOpen ? 1 : 0)" in door
+    assert "panelCollider.enabled = !isOpen" in door
+    assert "CLOSE ROOM DOOR" in door and "OPEN ROOM DOOR" in door
+
+
+def test_player_home_furniture_has_real_proximity_activity_interactions():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    furniture = read("Assets/Scripts/World/PakistanHomeFurnitureInteraction.cs")
+    lifestyle = read("Assets/Scripts/World/PakistanPlayerHomeLifestyle.cs")
+    for item in ("Lounge TV", "Gaming Desk", "Gym Equipment", "Master Bed"):
+        assert item in builder
+    assert "CreateFurnitureZone" in builder
+    assert "USE " in furniture
+    assert "lifestyle.UseActivity(activityName)" in furniture
+    assert "PSR_PlayerHome_Activities" in lifestyle
+
+
+def test_player_home_lifestyle_uses_explicit_gate_reference_for_visitor_approval():
+    builder = read("Assets/Editor/PakistanPlayerHomeBuilder.cs")
+    lifestyle = read("Assets/Scripts/World/PakistanPlayerHomeLifestyle.cs")
+    assert "mainGate.GetComponent<PakistanPlayerHomeGate>()" in builder
+    assert "PakistanPlayerHomeGate gate)" in lifestyle
+    assert "gateController.SetOpen(true)" in lifestyle
