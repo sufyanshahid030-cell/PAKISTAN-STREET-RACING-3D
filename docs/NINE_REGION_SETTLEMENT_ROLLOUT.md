@@ -911,3 +911,8 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 - Payment and fitting can only begin when the player's car is physically inside the marked fitting-bay bounds; simply entering the showroom no longer qualifies.
 - The shop panel now uses a height capped to the current screen and a scroll view so its job list and staff controls remain reachable on short landscape displays.
 - Bay bounds are local to the procedural shop root and should be visually checked against the generated scene in Unity before release.
+
+
+### Fitting-bay visual parking guides
+- Added four yellow boundary markings, two wheel stops and a PARK CAR HERE sign around the measured fitting area so the player has a clear visual parking target.
+- The runtime parking check uses matching local-space bounds; scene alignment still needs Unity verification.
