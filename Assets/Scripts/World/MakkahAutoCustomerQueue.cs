@@ -118,6 +118,11 @@ namespace PakistanStreetRacing
                     continue;
                 }
                 if (customerState[i] != 2) continue;
+                MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
+                int availableFitters = business != null ? business.ActiveFitterCount : 2;
+                int jobOrder = 0;
+                for (int earlier = 0; earlier < i; earlier++) if (customerState[earlier] == 2) jobOrder++;
+                if (jobOrder >= availableFitters) continue;
                 serviceRemaining[i] -= Time.deltaTime;
                 if (serviceRemaining[i] <= 0f)
                 {
