@@ -119,6 +119,9 @@ namespace PakistanStreetRacing
             int count = Physics.OverlapSphereNonAlloc(position + Vector3.up * 0.7f,
                 spawnVehicleClearanceRadius, spawnOverlaps, Physics.DefaultRaycastLayers,
                 QueryTriggerInteraction.Ignore);
+            // A full fixed buffer may have truncated an active vehicle. Refuse
+            // the spawn rather than treating an incomplete overlap set as clear.
+            if (count >= spawnOverlaps.Length) return false;
             for (int i = 0; i < count; i++)
             {
                 Collider hit = spawnOverlaps[i];
