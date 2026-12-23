@@ -217,6 +217,7 @@ public static class PrototypeSceneBuilder
         Text garageCabinLightText = CreateText(canvasObject.transform, "Garage Cabin Light", "CABIN LIGHT BLUE", new Vector2(0f, 1f), new Vector2(250f, -955f), new Vector2(260f, 35f), 16, TextAnchor.MiddleLeft);
         GameObject cabinLightButton = CreateButton(canvasObject.transform, "NEXT CABIN LIGHT", new Vector2(0f, 1f), new Vector2(195f, -1000f), new Vector2(190f, 44f));
         GameObject buyCarButton = CreateButton(canvasObject.transform, "BUY", new Vector2(0f, 1f), new Vector2(195f, -285f), new Vector2(190f, 55f));
+        GameObject sellCarButton = CreateButton(canvasObject.transform, "SELL CAR", new Vector2(0f, 1f), new Vector2(405f, -285f), new Vector2(190f, 55f));
         Text garageUpgradeText = CreateText(canvasObject.transform, "Garage Upgrades", "UPGRADES  ENGINE 0/5  HANDLING 0/5  BRAKES 0/5", new Vector2(0f, 1f), new Vector2(250f, -335f), new Vector2(620f, 38f), 14, TextAnchor.MiddleLeft);
         GameObject engineUpgradeButton = CreateButton(canvasObject.transform, "ENGINE UPGRADE", new Vector2(0f, 1f), new Vector2(110f, -390f), new Vector2(170f, 48f));
         GameObject handlingUpgradeButton = CreateButton(canvasObject.transform, "HANDLING UPGRADE", new Vector2(0f, 1f), new Vector2(300f, -390f), new Vector2(180f, 48f));
@@ -235,7 +236,9 @@ public static class PrototypeSceneBuilder
         garageHud.BindCabinLightText(garageCabinLightText);
         garageHud.BindUpgradeButtons(engineUpgradeButton.GetComponent<Button>(), handlingUpgradeButton.GetComponent<Button>(), brakesUpgradeButton.GetComponent<Button>());
         garageHud.BindSuspensionUpgradeButton(suspensionUpgradeButton.GetComponent<Button>());
+        garageHud.BindSellButton(sellCarButton.GetComponent<Button>());
         buyCarButton.GetComponent<Button>().onClick.AddListener(garageHud.BuySelected);
+        sellCarButton.GetComponent<Button>().onClick.AddListener(garageHud.SellSelected);
         previousCarButton.GetComponent<Button>().onClick.AddListener(garageHud.PreviousVehicle);
         nextCarButton.GetComponent<Button>().onClick.AddListener(garageHud.NextVehicle);
         paintButton.GetComponent<Button>().onClick.AddListener(garageHud.NextPaint);
