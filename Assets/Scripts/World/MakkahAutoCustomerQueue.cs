@@ -145,6 +145,14 @@ namespace PakistanStreetRacing
                     SaveCustomer(nearest);
                 }
             }
+            else if (customerState[nearest] == 5)
+            {
+                GUILayout.Label("Customer car workshop ke fitting bay mein enter kar rahi hai...");
+            }
+            else if (customerState[nearest] == 6)
+            {
+                GUILayout.Label("Decoration complete. Customer car Railway Road par exit kar rahi hai...");
+            }
             else
             {
                 GUILayout.Label("Customer delivery complete. Naya order lene ke liye customer ko dobara bulayein.");
@@ -214,7 +222,10 @@ namespace PakistanStreetRacing
             if (customerState[index] == 5 || customerState[index] == 6)
             {
                 Transform movingCar = queueRoot != null ? queueRoot.Find(Cars[index]) : null;
-                if (movingCar != null) movingCar.localPosition = new Vector3(CustomerSpawnX[index], 0.52f, -3.4f);
+                if (movingCar != null)
+                    movingCar.localPosition = customerState[index] == 6
+                        ? new Vector3(6f, 0.52f, 23.4f)
+                        : new Vector3(CustomerSpawnX[index], 0.52f, -3.4f);
             }
             if (customerLabels[index] != null)
                 customerLabels[index].text = Names[index].Replace("Customer - ", "") + "\n" + StateLabel(customerState[index]);
