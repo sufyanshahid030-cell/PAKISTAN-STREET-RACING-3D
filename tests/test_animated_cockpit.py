@@ -19,7 +19,7 @@ class AnimatedCockpitTests(unittest.TestCase):
     def test_dashboard_readout_contains_live_speed_gear_and_rpm(self):
         source = (ROOT / "Assets/Scripts/Garage/ProceduralCarVisual.cs").read_text(encoding="utf-8")
         for token in ("drivingVehicle.SpeedKph", "dashboardTransmission.GearLabel",
-                      "dashboardTransmission.EngineRpm", '"000 km/h\\nN  0 rpm"'):
+                      "dashboardTransmission.EngineRpm", 'dashboardReadout.text = "000 km/h'):
             self.assertIn(token, source)
 
 
