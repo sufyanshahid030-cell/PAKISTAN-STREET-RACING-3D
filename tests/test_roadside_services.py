@@ -2607,3 +2607,11 @@ def test_makkah_auto_fitters_animate_only_during_paid_fitting():
     assert "SetFittersWorking(true)" in shop
     assert "SetFittersWorking(false)" in shop
     assert "Hamza aur Ahmar ne fitting start kar di." in shop
+
+
+def test_makkah_auto_allows_rate_negotiation_with_owner_or_son():
+    shop = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert "OWNER (DARI WALE UNCLE) SE RATE KARO" in shop
+    assert "OWNER KE BETE SE RATE KARO" in shop
+    assert "MAZID NEGOTIATION" in shop
+    assert "negotiationStep < 3" in shop
