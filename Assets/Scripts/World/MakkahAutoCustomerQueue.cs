@@ -55,7 +55,7 @@ namespace PakistanStreetRacing
             "Theek hai, quote dekh kar order confirm karta hoon."
         };
 
-        private void Start()
+        public int ActiveCustomerJobs\n        {\n            get\n            {\n                int count = 0;\n                for (int i = 0; i < customerState.Length; i++) if (customerState[i] == 2 || customerState[i] == 5) count++;\n                return count;\n            }\n        }\n\n        private void Start()
         {
             reputation = PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerReputation", 0);
             shopRevenue = PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerRevenue", 0);
@@ -178,7 +178,7 @@ namespace PakistanStreetRacing
                         if (job != nearest && (customerState[job] == 2 || customerState[job] == 5)) activeJobs++;
                     int fitterCapacity = business != null ? business.ActiveFitterCount : 2;
                     int freeBay = FindFreeFittingBay(nearest);
-                    if (fitterCapacity <= activeJobs || freeBay < 0)
+                    MakkahAutoDecorationShop playerShop = GetComponent<MakkahAutoDecorationShop>();\n                    if ((playerShop != null && playerShop.IsFitting) || fitterCapacity <= activeJobs || freeBay < 0)
                     {
                         GUILayout.Label("Workshop busy hai. Fitter ya fitting bay free hone ka intezar karein.");
                     }
