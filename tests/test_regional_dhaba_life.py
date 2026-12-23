@@ -5,6 +5,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 DHABA = ROOT / "Assets/Scripts/World/RoadsideDhaba.cs"
 CUSTOMER = ROOT / "Assets/Scripts/World/RegionalDhabaCustomerAnimation.cs"
 WORKER = ROOT / "Assets/Scripts/World/RegionalDhabaWorkerAnimation.cs"
+COOKING = ROOT / "Assets/Scripts/World/RegionalDhabaCookingVisuals.cs"
 TABLE_SERVICE = ROOT / "Assets/Scripts/World/RegionalDhabaTableService.cs"
 BUILDER = ROOT / "Assets/Editor/PakistanRegionalRouteBuilder.cs"
 
@@ -15,6 +16,7 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         cls.dhaba = DHABA.read_text(encoding="utf-8")
         cls.customer = CUSTOMER.read_text(encoding="utf-8")
         cls.worker = WORKER.read_text(encoding="utf-8")
+        cls.cooking = COOKING.read_text(encoding="utf-8")
         cls.table_service = TABLE_SERVICE.read_text(encoding="utf-8")
         cls.builder = BUILDER.read_text(encoding="utf-8")
 
@@ -111,6 +113,14 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn("mealVisual.gameObject.SetActive(meal)", self.worker)
         self.assertIn('trayChai.name = "Tray Chai Glass"', self.builder)
         self.assertIn('trayMeal.name = "Tray Meal Plate"', self.builder)
+
+    def test_dhaba_stove_has_procedural_flame_steam_and_pot_motion(self):
+        self.assertIn("RegionalDhabaCookingVisuals", self.builder)
+        self.assertIn("cookingVisuals.Configure(cookingPot.transform)", self.builder)
+        self.assertIn("Stove Flame Visual", self.cooking)
+        self.assertIn("Cooking Steam", self.cooking)
+        self.assertIn("emission.rateOverTime", self.cooking)
+        self.assertIn("pot.localPosition", self.cooking)
 
 
 if __name__ == "__main__":
