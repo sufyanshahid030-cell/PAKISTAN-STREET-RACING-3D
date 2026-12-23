@@ -78,6 +78,21 @@ namespace PakistanStreetRacing
             steam.Play();
         }
 
+        public IEnumerator PrepareOrder(bool meal)
+        {
+            cooking = true;
+            currentRecipe = meal ? "Preparing meal" : "Boiling chai";
+            float duration = meal ? 9f : 5f;
+            cookingUntil = Time.time + duration;
+            if (steam != null) { var emission = steam.emission; emission.rateOverTime = meal ? 9f : 6f; }
+            while (Time.time < cookingUntil) yield return null;
+            currentRecipe = meal ? "Meal ready" : "Chai ready";
+            yield return new WaitForSeconds(0.7f);
+            cooking = false;
+            currentRecipe = "Idle";
+            if (steam != null) { var emission = steam.emission; emission.rateOverTime = 5f; }
+        }
+
         private void Update()
         {
             float t = Time.time * (cooking ? 10f : 7f) + phase;
