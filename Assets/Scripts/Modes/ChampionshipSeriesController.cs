@@ -32,6 +32,7 @@ namespace PakistanStreetRacing
         public string SeriesId => seriesId;
         public int CompletionRewardCash => completionCashReward;
         public int EventEntryFee => eventEntryFee;
+        public float CurrentDifficultyMultiplier => Mathf.Clamp(0.92f + currentEvent * 0.06f, 0.75f, 1.25f);
         public bool CanAffordEntry => progression != null && (PlayerProgression.UnlimitedMoneyEnabled || progression.Cash >= eventEntryFee);
         public bool TryPayEventEntryFee() => CanAffordEntry && (eventEntryFee <= 0 || progression.TrySpendCash(eventEntryFee));
         public int CompletionRewardReputation => completionReputationReward;
