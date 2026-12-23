@@ -2439,3 +2439,11 @@ def test_city_traffic_builder_creates_two_opposing_spawners_for_each_grid_cell()
     assert 'CreateSpawner(root.transform, city, prefab, forwardRoute, "Forward", x, z);' in builder
     assert 'CreateSpawner(root.transform, city, prefab, reverseOrder, "Reverse", x, z);' in builder
     assert "loops += 2;" in builder
+
+
+def test_city_traffic_and_signal_builders_replace_old_generated_roots_on_regeneration():
+    traffic = read("Assets/Editor/PakistanCityTrafficNetworkBuilder.cs")
+    signals = read("Assets/Editor/PakistanCityTrafficSignalBuilder.cs")
+    for builder in (traffic, signals):
+        assert "GameObject.Find(rootName)" in builder
+        assert "Object.DestroyImmediate(previous)" in builder
