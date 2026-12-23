@@ -77,6 +77,8 @@ class PedestrianGenerationTests(unittest.TestCase):
         self.assertIn("junctionZ + crossingReach", builder)
         self.assertIn("Transform[] route = { a, b };", builder)
         self.assertIn("index % 2 == 0 ? 1 : -1", builder)
+        self.assertIn("float startProgress = index % 2 == 0 ? 0.05f : 0.95f", builder)
+        self.assertIn("route, startProgress", builder)
 
 
 if __name__ == "__main__":
