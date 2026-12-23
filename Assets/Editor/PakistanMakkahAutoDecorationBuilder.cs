@@ -33,6 +33,7 @@ public static class PakistanMakkahAutoDecorationBuilder
         CreatePerson(root.transform, "Ahmar - average fitter - dense rocky metal beard", 25, "rocky-metal", new Vector3(7.5f, 0f, 5f), 1.0f, new Color(0.50f, 0.20f, 0.12f), false);
         AddPart(root.transform, "Fitting bay work platform", new Vector3(6f, 0.12f, 10f), new Vector3(13f, 0.24f, 8f), new Color(0.22f, 0.24f, 0.26f));
         BuildWorkshopEquipment(root.transform);
+        BuildWorkshopServiceDesk(root.transform);
         BuildExteriorPresentation(root.transform);
         BuildRailwayRoadCommercialStrip(root.transform);
         BuildRailwayRoadStreetLife(root.transform);
@@ -260,6 +261,39 @@ public static class PakistanMakkahAutoDecorationBuilder
             new Vector3(36f, 0.16f, 0.32f), new Color(0.48f, 0.48f, 0.44f));
         AddPart(root, "MAKKAH AUTO roadside pylon sign", new Vector3(17.2f, 2.2f, -20.8f),
             new Vector3(0.35f, 4.4f, 1.0f), new Color(0.04f, 0.34f, 0.48f));
+    }
+
+    private static void BuildWorkshopServiceDesk(Transform root)
+    {
+        Color steel = new Color(0.18f, 0.22f, 0.26f);
+        Color safety = new Color(0.95f, 0.48f, 0.06f);
+        AddPart(root, "Workshop service reception counter", new Vector3(11.2f, 0.92f, 9.0f),
+            new Vector3(2.2f, 1.0f, 0.85f), new Color(0.12f, 0.20f, 0.26f));
+        AddPart(root, "Workshop service desk top", new Vector3(11.2f, 1.48f, 9.0f),
+            new Vector3(2.5f, 0.12f, 1.0f), steel);
+        AddPart(root, "Workshop service sign", new Vector3(11.2f, 2.35f, 8.45f),
+            new Vector3(2.7f, 0.55f, 0.12f), safety);
+        AddPart(root, "Wash bay overhead frame", new Vector3(-5.0f, 3.0f, 15.4f),
+            new Vector3(7.5f, 0.16f, 0.16f), steel);
+        for (int side = -1; side <= 1; side += 2)
+            AddPart(root, "Wash bay support post", new Vector3(-5.0f + side * 3.6f, 1.5f, 15.4f),
+                new Vector3(0.16f, 3.0f, 0.16f), steel);
+        AddPart(root, "Wash bay hose reel", new Vector3(-10.8f, 1.65f, 11.0f),
+            new Vector3(0.55f, 0.65f, 0.55f), safety);
+        AddPart(root, "Wash bay floor drain", new Vector3(-5.0f, 0.035f, 17.0f),
+            new Vector3(6.5f, 0.05f, 0.16f), steel);
+        AddPart(root, "Tyre inspection rack", new Vector3(12.0f, 1.1f, 12.4f),
+            new Vector3(0.55f, 2.2f, 2.4f), steel);
+        AddPart(root, "Tyre inspection safety marking", new Vector3(6.0f, 0.035f, 15.0f),
+            new Vector3(12.0f, 0.05f, 0.12f), safety);
+
+        GameObject trigger = new GameObject("Makkah Auto Workshop Service Interaction Zone");
+        trigger.transform.SetParent(root, false);
+        trigger.transform.localPosition = new Vector3(6f, 1.5f, 10f);
+        BoxCollider zone = trigger.AddComponent<BoxCollider>();
+        zone.isTrigger = true;
+        zone.size = new Vector3(15f, 4f, 12f);
+        trigger.AddComponent<PakistanStreetRacing.MakkahAutoWorkshopService>();
     }
 
     private static void BuildWorkshopEquipment(Transform root)
