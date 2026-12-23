@@ -2200,3 +2200,26 @@ def test_tow_recovery_validates_dispatch_before_deducting_fee():
     assert "if (!dispatch.BeginDispatch(transform)) return false;" in recovery
     assert recovery.index("if (!dispatch.BeginDispatch(transform)) return false;") < recovery.index("if (!wallet.TrySpendCash(RecoveryFee))")
     assert "dispatch.CancelDispatch(\"Tow cancelled - insufficient cash\");" in recovery
+
+
+def test_tow_winch_secures_vehicle_on_flatbed_for_transport_then_unloads():
+    winch = read("Assets/Scripts/World/TowTruckWinchController.cs")
+    dispatch = read("Assets/Scripts/World/TowTruckRoadDispatchController.cs")
+    assert "BeginLoadingForTransport" in winch
+    assert "target.SetParent(deckAnchor, true);" in winch
+    assert "public bool HasSecuredVehicle" in winch
+    assert "public bool UnloadSecuredVehicle()" in winch
+    assert "target.SetParent(originalParent, true);" in winch
+    assert "winch.BeginLoadingForTransport(target)" in dispatch
+    assert "winch.HasSecuredVehicle" in dispatch
+    assert "winch.UnloadSecuredVehicle()" in dispatch
+    assert "waitingForUnload" in dispatch
+
+
+def test_tow_car_remains_kinematic_and_player_controller_disabled_while_secured():
+    winch = read("Assets/Scripts/World/TowTruckWinchController.cs")
+    assert "activeBody.isKinematic = true;" in winch
+    assert "activeController.enabled = false;" in winch
+    assert "secured = true;" in winch
+    assert "RestoreVehicleState();" in winch
+    assert "private void OnDisable()" in winch
