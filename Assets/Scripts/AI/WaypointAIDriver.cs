@@ -47,6 +47,8 @@ namespace PakistanStreetRacing
         public void SetJunctionPriority(int priority) { junctionPriority = Mathf.Clamp(priority, 0, 10); }
         public void SetJunctionPermission(bool allowed) { junctionAllowed = allowed; }
         private ArcadeVehicleController vehicle;
+        private VehicleLightingController routeLighting;
+        private int indicatorWaypointIndex = -1;
         private int targetIndex;
         private Vector3 spawnPosition;
         private Quaternion spawnRotation;
@@ -93,12 +95,14 @@ namespace PakistanStreetRacing
             reverseSafetyDistance = SafeFinite(reverseSafetyDistance, 5f, 1f, 30f);
             junctionPriority = Mathf.Clamp(junctionPriority, 0, 10);
             vehicle = GetComponent<ArcadeVehicleController>();
+            routeLighting = GetComponent<VehicleLightingController>();
             lastPosition = transform.position;
         }
 
         private void FixedUpdate()
         {
             if (vehicle == null) vehicle = GetComponent<ArcadeVehicleController>();
+            if (routeLighting == null) routeLighting = GetComponent<VehicleLightingController>();
             if (vehicle == null) return;
             if (!junctionAllowed)
             {
@@ -109,10 +113,13 @@ namespace PakistanStreetRacing
             }
             if (!TrySelectWaypoint())
             {
+                if (routeLighting != null) routeLighting.SetAIIndicator(0);
                 vehicle.ClearInputs();
                 enabled = false;
                 return;
             }
+
+            UpdateRouteIndicator();
 
             // Traffic-signal stops must take priority over stuck recovery. A car
             // waiting at a red light is intentionally stationary, not trapped.
@@ -287,6 +294,32 @@ namespace PakistanStreetRacing
             vehicle.SetSteering(steer);
             vehicle.SetThrottle(cornerThrottleTarget);
             vehicle.SetBrake(brake);
+        }
+
+        private void UpdateRouteIndicator()
+        {
+            if (routeLighting == null || waypoints == null || waypoints.Length < 2) return;
+            if (indicatorWaypointIndex == targetIndex) return;
+            int nextIndex = targetIndex + 1;
+            if (nextIndex >= waypoints.Length)
+            {
+                if (!loopPath) { routeLighting.SetAIIndicator(0); indicatorWaypointIndex = targetIndex; return; }
+                nextIndex = 0;
+            }
+            Transform current = waypoints[targetIndex];
+            Transform next = waypoints[nextIndex];
+            if (current == null || next == null) return;
+            Vector3 incoming = Vector3.ProjectOnPlane(current.position - transform.position, Vector3.up);
+            Vector3 outgoing = Vector3.ProjectOnPlane(next.position - current.position, Vector3.up);
+            if (incoming.sqrMagnitude < 0.25f || outgoing.sqrMagnitude < 0.25f) return;
+            float turnAngle = Vector3.SignedAngle(incoming, outgoing, Vector3.up);
+            float speedMps = Mathf.Max(0f, vehicle != null ? vehicle.SpeedKph : 0f) / 3.6f;
+            float signalDistance = Mathf.Max(28f, speedMps * 3.5f);
+            float distanceToJunction = incoming.magnitude;
+            if (distanceToJunction > signalDistance) return;
+            int direction = Mathf.Abs(turnAngle) < 24f ? 0 : (turnAngle > 0f ? 1 : -1);
+            routeLighting.SetAIIndicator(direction);
+            indicatorWaypointIndex = targetIndex;
         }
 
         private bool TrySelectWaypoint()
@@ -494,6 +527,8 @@ namespace PakistanStreetRacing
         public void ResetForRace()
         {
             targetIndex = 0;
+            indicatorWaypointIndex = -1;
+            if (routeLighting != null) routeLighting.SetAIIndicator(0);
             stuckTimer = 0f;
             reverseRecoveryTimer = 0f;
             currentLaneOffset = 0f;
@@ -558,6 +593,9 @@ namespace PakistanStreetRacing
             junctionAllowed = true;
             waypoints = route;
             loopPath = shouldLoop;
+            indicatorWaypointIndex = -1;
+            if (routeLighting == null) routeLighting = GetComponent<VehicleLightingController>();
+            if (routeLighting != null) routeLighting.SetAIIndicator(0);
             spawnPosition = transform.position;
             spawnRotation = transform.rotation;
             if (vehicle == null) vehicle = GetComponent<ArcadeVehicleController>();
