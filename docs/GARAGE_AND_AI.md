@@ -155,3 +155,10 @@
 - Distance profiles load when the garage vehicle changes and save in 0.25 km batches, on application pause, and on quit; trip reset immediately saves the cleared trip value.
 - A compact in-drive trip computer displays ODO and TRIP values and exposes a RESET TRIP touch button without requiring the player to visit a workshop.
 - Persistence uses local PlayerPrefs on the device; cloud sync and cross-device transfer are not included. Verify save timing, HUD safe-area placement and touch targets in Unity/Android.
+
+
+## Unified vehicle odometer and maintenance wear
+- The physics-based per-vehicle odometer is now the single distance source for the cockpit and engine-maintenance wear calculations; the previous independent speed-times-deltaTime counter is no longer accumulated.
+- Existing maintenance odometer values migrate into the new per-vehicle mileage key when no new key exists, preserving older saved mileage.
+- Vehicle switches establish a fresh distance baseline so switching cars does not apply another vehicle's accumulated mileage as oil wear.
+- Oil wear continues to use travelled kilometres and retains the existing save cadence. Runtime lifecycle, vehicle switching and oil-wear behaviour still need Unity/Android verification.
