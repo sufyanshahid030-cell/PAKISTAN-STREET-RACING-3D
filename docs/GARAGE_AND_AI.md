@@ -335,3 +335,10 @@
 - Each wheel now has a ventilated brake-disc visual, sport/non-sport caliper finish and outward-facing alloy hub detail.
 - Added parts are visual-only and are created through the existing collider-stripping helper; they do not alter the vehicle physics colliders or handling.
 - These are improved procedural greybox visuals, not final authored photorealistic car assets. Review wheel alignment, transparency, lighting and mobile draw-call cost in Unity before release.
+
+
+## City district wayfinding signs
+- All nine generated city scenes now receive four district wayfinding sign assemblies during the existing visual-detail build pass.
+- Sign labels are sourced directly from each city's configured district array; no new settlement or road names are invented.
+- Each sign includes metal supports, a dark regional sign panel, trim and centered TextMesh lettering. Sign meshes are collider-free and marked static.
+- These signs are procedural greybox assets. Orientation, text legibility, placement clearance and Urdu/local road-name data still require review in Unity before release.
