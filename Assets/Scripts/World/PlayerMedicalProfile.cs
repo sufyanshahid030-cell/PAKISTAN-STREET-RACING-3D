@@ -73,6 +73,16 @@ namespace PakistanStreetRacing
             return true;
         }
 
+        public bool TryUseFirstAidKit(PlayerRoadsideInventory inventory)
+        {
+            if (inventory == null || IsHospitalized || (health >= 100 && injurySeverity <= 0) ||
+                !inventory.TryRemove("first_aid_kit", 1)) return false;
+            health = Mathf.Min(100, health + 20);
+            injurySeverity = Mathf.Max(0, injurySeverity - 15);
+            Save();
+            return true;
+        }
+
         public bool CompleteHospitalRecovery()
         {
             if (!IsHospitalized || IsFullyRecovered) return false;
