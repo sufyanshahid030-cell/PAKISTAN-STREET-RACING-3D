@@ -104,7 +104,7 @@ namespace PakistanStreetRacing
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(move), Time.deltaTime * turnSpeed);
             if (swimming)
             {
-                float targetY = swimSurfaceY - (diving ? 1.45f : 0.78f);
+                float targetY = swimSurfaceY + (diving ? -0.42f : 0.08f);
                 Vector3 swimVelocity = move * (moveSpeed * 0.62f);
                 Vector3 verticalCorrection = Vector3.up * Mathf.Clamp((targetY - transform.position.y) * 2.8f,-2.2f,2.2f);
                 controller.Move((swimVelocity + verticalCorrection) * Time.deltaTime);
