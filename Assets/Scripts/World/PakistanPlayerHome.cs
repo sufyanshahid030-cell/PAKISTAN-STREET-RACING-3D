@@ -17,9 +17,10 @@ namespace PakistanStreetRacing
         private void Awake()
         {
             gateOpen = PlayerPrefs.GetInt("PSR_PlayerHome_GateOpen", 0) == 1;
-            gateController = GetComponentInChildren<PakistanPlayerHomeGate>();
-            homeGarage = GetComponentInChildren<PakistanPlayerHomeGarage>();
-            securitySystem = GetComponentInChildren<PakistanHomeSecuritySystem>();
+            Transform estateRoot = transform.parent != null ? transform.parent : transform;
+            gateController = estateRoot.GetComponentInChildren<PakistanPlayerHomeGate>();
+            homeGarage = estateRoot.GetComponentInChildren<PakistanPlayerHomeGarage>();
+            securitySystem = estateRoot.GetComponentInChildren<PakistanHomeSecuritySystem>();
             if (gateController != null) gateController.SetOpen(gateOpen, true);
         }
 
