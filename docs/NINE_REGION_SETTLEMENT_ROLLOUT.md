@@ -793,3 +793,6 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Walkers retain their vehicle-approach awareness, pause while a moving vehicle is closing in, and resume their walking animation and route after the vehicle clears.
 - Every one of the 25 district-grid junctions receives four zebra-crossing approaches. Markings are batched into one generated mesh per city (600 painted stripe quads) to avoid hundreds of separate GameObjects.
 - Crosswalks are visual road markings; a dedicated pedestrian signal phase and animated crossing behaviour are not implemented. Pedestrian/vehicle interaction and visual placement still require Unity Play Mode validation.
+
+
+- Each generated walker now has one simple non-trigger capsule collider (the visual body parts remain collider-free). Forward AI traffic spherecasts can therefore treat pedestrians as obstacles and slow/avoid them instead of passing through their visual meshes.
