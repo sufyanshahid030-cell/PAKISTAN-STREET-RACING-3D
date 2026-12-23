@@ -155,7 +155,6 @@ namespace PakistanStreetRacing
                     if (idleNpc != null) { MakkahAutoNpcBehaviour idle = idleNpc.GetComponent<MakkahAutoNpcBehaviour>(); if (idle != null) idle.SetInteractionFocus(null); }
                 return;
             }
-            MakkahAutoNpcIdentity[] candidates = GetComponentsInChildren<MakkahAutoNpcIdentity>(true);
             float bestDistance = NpcInteractionRange;
             foreach (MakkahAutoNpcIdentity candidate in candidates)
             {
