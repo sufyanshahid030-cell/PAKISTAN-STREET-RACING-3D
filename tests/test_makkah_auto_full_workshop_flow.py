@@ -80,3 +80,9 @@ def test_completed_customer_car_keeps_bay_reserved_until_delivery():
     queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
     assert "customerState[i] == 2 || customerState[i] == 3 || customerState[i] == 5" in queue
     assert "customerState[i] != 2 && customerState[i] != 3 && customerState[i] != 5" in queue
+
+
+def test_customer_exit_lane_clears_before_workshop_bay_can_be_rebooked():
+    queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+    assert "customerState[i] == 6 && vehicleRouteStep[i] < 1" in queue
+    assert "customerState[i] != 5 && !(customerState[i] == 6 && vehicleRouteStep[i] < 1)" in queue
