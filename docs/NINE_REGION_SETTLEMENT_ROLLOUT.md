@@ -727,3 +727,9 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Water bottles restore thirst by 45 points; snack packs restore hunger by 35 points.
 - Using a consumable removes exactly one owned item. The on-foot HUD displays need levels and enables use buttons only when the player owns the item and has room to benefit.
 - This is a lightweight gameplay needs system; no health penalty is currently applied at zero hunger/thirst.
+
+
+### First-aid consumables
+- Roadside shop stock includes a first-aid kit.
+- A player who is not hospitalized can consume one kit to restore up to 20 health and reduce injury severity by up to 15.
+- First aid is a limited field aid; critical injuries still require hospital surgery/recovery.
