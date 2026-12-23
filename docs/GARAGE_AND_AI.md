@@ -232,3 +232,12 @@
 - If the return road graph temporarily becomes unavailable after pickup, the tow truck keeps the vehicle secured on the flatbed and retries the connected return route every two seconds. It does not drop or teleport the secured vehicle.
 - If a dispatch fails before successful delivery, the recovery controller refunds the paid recovery fee once and reports the failure so the player can retry after the road/access issue is resolved.
 - This is still dependent on manually authored connected road graphs and Unity scene generation. Route motion, mobile HUD layout, refund behaviour and the full load/return/unload lifecycle require Unity Play Mode and Android device verification.
+
+ 
+## In-car music library and HD LED media screen
+- Every generated player car interior now has a dashboard-mounted LED infotainment screen backed by a Unity RenderTexture and VideoPlayer.
+- The in-car media panel can open Android's system document picker for user-selected audio and video files. The Android helper copies the selected document into the app's private external media directory; the game does not scan the phone's storage or request broad storage permission.
+- Audio uses UnityWebRequestMultimedia/AudioSource; video uses VideoPlayer with skip-on-drop enabled and a 1280×720 render target. Audio/video selection paths are stored locally so the player can replay the selected files.
+- The panel provides add song, play/pause, stop audio, add video, screen on/off and stop video controls.
+- Supported codecs depend on Unity's Android media backends and the device decoder. MP3/WAV/OGG and MP4/H.264/AAC are sensible test targets, not guaranteed for every Android device/file. 1280×720 is a target render texture, not a guarantee that every source plays at native HD.
+- Video decode smoothness, audio codec compatibility, frame pacing, texture memory and Android native-picker lifecycle must be validated on real Unity Android builds. The Android plugin and generated car scene need a full Unity rebuild before the feature appears in game.
