@@ -251,3 +251,10 @@
 - Pause and explicit stop are tracked separately so a paused or manually stopped track is not mistaken for a completed track and auto-advanced.
 - The cockpit media panel can remove the current playlist entry; clearing/removing the final entry deletes saved playlist preferences.
 - Playback decoding, track-end timing, picker lifecycle and UI layout still require Unity Android device testing across supported file formats.
+
+
+## AI route turn indicators
+- AI drivers with a `VehicleLightingController` inspect the active and following route waypoint, calculate the signed turn angle, and activate left/right indicators before the junction.
+- Indicator lead distance scales with speed (minimum 28 m or 3.5 seconds of travel), and the route waypoint latch prevents restarting the flash timer every physics tick.
+- Straight route segments do not activate a turn signal; indicators reset when the route/race is reconfigured. The lighting controller retains its turn-angle, travel-distance and timeout auto-cancel behavior.
+- This applies to AI vehicles carrying the lighting component; ambient traffic templates currently omit player lighting components for performance, so their visual indicator coverage is not yet complete. Verify signal placement and timing in Unity Play Mode.
