@@ -30,6 +30,8 @@ namespace PakistanStreetRacing
         private bool audioStopped;
         private bool videoPreparing;
         private bool screenOn = true;
+        private bool resumeAudioAfterAppPause;
+        private bool resumeVideoAfterAppPause;
         private MaterialPropertyBlock propertyBlock;
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
@@ -236,6 +238,7 @@ namespace PakistanStreetRacing
             {
                 yield return request.SendWebRequest();
                 audioLoading = false;
+                audioLoadRoutine = null;
                 if (request.result != UnityWebRequest.Result.Success)
                 {
                     status = "AUDIO FORMAT NOT SUPPORTED";
@@ -294,13 +297,17 @@ namespace PakistanStreetRacing
         {
             if (paused)
             {
-                if (audioSource != null && audioSource.isPlaying) audioSource.Pause();
-                if (videoPlayer != null && videoPlayer.isPlaying) videoPlayer.Pause();
+                resumeAudioAfterAppPause = audioSource != null && audioSource.isPlaying;
+                resumeVideoAfterAppPause = videoPlayer != null && videoPlayer.isPlaying;
+                if (resumeAudioAfterAppPause) audioSource.Pause();
+                if (resumeVideoAfterAppPause) videoPlayer.Pause();
             }
             else
             {
-                if (audioPaused && audioSource != null) audioSource.UnPause();
-                if (screenOn && videoPlayer != null && videoPlayer.isPrepared) videoPlayer.Play();
+                if (resumeAudioAfterAppPause && audioSource != null) audioSource.UnPause();
+                if (resumeVideoAfterAppPause && screenOn && videoPlayer != null && videoPlayer.isPrepared) videoPlayer.Play();
+                resumeAudioAfterAppPause = false;
+                resumeVideoAfterAppPause = false;
             }
         }
 
