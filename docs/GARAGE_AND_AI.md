@@ -180,3 +180,8 @@
 - When the player exits a vehicle near a workshop, parked-car service now offers body repair, tyre replacement, engine oil change, radiator/coolant service and a complete full-service quote covering all four systems.
 - Oil and coolant actions use target-specific workshop methods, so the parked vehicle is serviced rather than relying on the workshop's currently-triggered vehicle reference.
 - Both driving and on-foot service panels show the three newest receipts, including workshop name, vehicle ID, service type, amount and timestamp.
+
+
+## On-foot electrical and lighting workshop services
+- Parked vehicles can now receive battery replacement, jump-start, alternator/wiring repair, and lighting/fuse repair while the player is on foot.
+- The on-foot panel displays battery, alternator and wiring condition plus lighting fault status. Each action uses the parked vehicle as its explicit target and writes a service receipt only after success.
