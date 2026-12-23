@@ -203,6 +203,11 @@ namespace PakistanStreetRacing
             return signal != null;
         }
 
+        public void CancelDispatch(string reason = "Tow dispatch cancelled")
+        {
+            Abort(reason);
+        }
+
         private void Abort(string reason)
         {
             active = false;
