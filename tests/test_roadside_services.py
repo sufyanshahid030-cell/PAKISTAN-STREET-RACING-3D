@@ -2903,6 +2903,7 @@ def test_player_home_security_alarm_persists_and_cctv_cameras_sweep():
         assert token in builder
     assert "PSR_PlayerHome_SecurityArmed" in security
     assert "OnTriggerEnter(Collider other)" in security
+    assert "other.transform.root == transform.root" in security
     assert "ALARM: PERIMETER INTRUSION DETECTED" in home
     assert "ARM ESTATE SECURITY" in home
     assert "Mathf.Sin(Time.time * sweepSpeed)" in camera
