@@ -19,6 +19,11 @@ class VehicleMirrorTests(unittest.TestCase):
                       "Mathf.Clamp(verticalAim + delta, -15f, 15f)"):
             self.assertIn(token, source)
 
+    def test_all_player_vehicles_receive_mirror_controller(self):
+        source = (ROOT / "Assets/Scripts/Vehicle/ArcadeVehicleController.cs").read_text(encoding="utf-8")
+        self.assertIn("GetComponent<VehicleMirrorController>() == null", source)
+        self.assertIn("AddComponent<VehicleMirrorController>()", source)
+
     def test_mirror_animation_and_player_only_hud(self):
         source = (ROOT / "Assets/Scripts/Vehicle/VehicleMirrorController.cs").read_text(encoding="utf-8")
         self.assertIn("Quaternion.Slerp", source)
