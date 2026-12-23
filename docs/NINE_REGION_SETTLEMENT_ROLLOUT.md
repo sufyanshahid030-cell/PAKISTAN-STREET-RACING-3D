@@ -743,3 +743,6 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - The repair updates the vehicle's saved condition and reapplies handling multipliers.
 - This is a simplified field repair, not a substitute for full workshop service, tyre replacement, or engine/electrical repairs.
 - Source validation covers inventory removal, item consumption, condition changes, and the on-foot HUD gate. Unity scene and Android runtime behavior still require verification.
+
+
+- Field toolkit repair is also available outside workshop trigger zones: the player must be on foot, within 5 metres of their own vehicle, and the vehicle must be stopped at 2 km/h or below. Workshop-only UI is not required for this limited repair.
