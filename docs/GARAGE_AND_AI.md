@@ -342,3 +342,10 @@
 - Sign labels are sourced directly from each city's configured district array; no new settlement or road names are invented.
 - Each sign includes metal supports, a dark regional sign panel, trim and centered TextMesh lettering. Sign meshes are collider-free and marked static.
 - These signs are procedural greybox assets. Orientation, text legibility, placement clearance and Urdu/local road-name data still require review in Unity before release.
+
+
+## Sahiwal Railway Road Makkah Auto scene integration
+- The Sahiwal city scene generator now invokes the Makkah Auto flagship showroom builder only for the Sahiwal city ID.
+- Added an exterior forecourt, customer entrance canopy, framed glass entrance, four marked customer parking bays, wheel stops, roadside pylon sign, curb and two exterior lamp poles.
+- Forecourt and painted parking details are aligned to the city ground/road elevation in the procedural layout.
+- The shop's exact in-game placement remains a fictionalized design coordinate, not a surveyed real-world parcel. Unity scene generation and collision/vehicle-clearance checks remain required.
