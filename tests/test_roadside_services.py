@@ -2312,3 +2312,28 @@ def test_generated_city_road_graph_matches_city_district_road_grid_offsets():
     assert "lane * city.worldSize * 0.115f" in city_builder
     assert "PakistanAmbulanceRoadNetworkBuilder.BuildCity(city);" in city_builder
     assert "network.ValidateGraph(out validation)" in builder
+
+
+def test_all_city_scenes_generate_phased_stop_line_signals_for_each_district_junction():
+    builder = read("Assets/Editor/PakistanCityTrafficSignalBuilder.cs")
+    city_builder = read("Assets/Editor/PakistanCityWorldBuilder.cs")
+    assert "PakistanCityTrafficSignalBuilder.BuildCity(city);" in city_builder
+    assert "RoadOffsets = { -0.23f, -0.115f, 0f, 0.115f, 0.23f }" in builder
+    assert "for (int x = 0; x < RoadOffsets.Length; x++)" in builder
+    assert "for (int z = 0; z < RoadOffsets.Length; z++)" in builder
+    assert 'BuildApproach(root.transform, city, group, "Northbound"' in builder
+    assert 'BuildApproach(root.transform, city, group, "Southbound"' in builder
+    assert 'BuildApproach(root.transform, city, group, "Eastbound"' in builder
+    assert 'BuildApproach(root.transform, city, group, "Westbound"' in builder
+    assert "signal.Configure(10f, 3f, 10f, green, yellow, red, phaseOffset);" in builder
+    assert "signal.SetJunctionGroup(group);" in builder
+    assert "QueryTriggerInteraction.Ignore" in read("Assets/Scripts/AI/WaypointAIDriver.cs")
+
+
+def test_generated_traffic_signal_stop_lines_have_physical_colliders_and_nonblocking_lamp_meshes():
+    builder = read("Assets/Editor/PakistanCityTrafficSignalBuilder.cs")
+    assert "GameObject stopLine = GameObject.CreatePrimitive(PrimitiveType.Cube);" in builder
+    assert "stopRenderer.enabled = false;" in builder
+    assert "stopLine.AddComponent<TrafficSignalController>()" in builder
+    assert "Object.DestroyImmediate(collider);" in builder
+    assert "StaticEditorFlags.BatchingStatic" in builder
