@@ -1947,3 +1947,22 @@ def test_target_specific_electrical_services_record_correct_vehicle_receipts():
         body = workshop[start:end]
         assert receipt in body
         assert "RecordService(target" in body
+
+
+def test_successful_shop_purchase_writes_persistent_bounded_receipt():
+    shop = read("Assets/Scripts/World/RoadsideShop.cs")
+    ledger = read("Assets/Scripts/World/ShopPurchaseLedger.cs")
+    assert "ShopPurchaseLedger.Record(shopName, product.itemId, product.displayName, product.price)" in shop
+    assert shop.index("inventory.Add(product.itemId, 1)") < shop.index("ShopPurchaseLedger.Record")
+    assert "MaximumReceipts = 50" in ledger
+    assert "PlayerPrefs.SetString(StorageKey, JsonUtility.ToJson(Store))" in ledger
+    assert "public static ShopPurchaseReceipt Recent(int newestFirstIndex)" in ledger
+
+
+def test_onfoot_shop_panel_displays_recent_purchase_receipts():
+    hud = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    assert "ShopPurchaseLedger.Count" in hud
+    assert "ShopPurchaseLedger.TotalSpent" in hud
+    assert "ShopPurchaseLedger.Recent(purchaseIndex)" in hud
+    assert "purchase.shopName" in hud
+    assert "purchase.itemName" in hud
