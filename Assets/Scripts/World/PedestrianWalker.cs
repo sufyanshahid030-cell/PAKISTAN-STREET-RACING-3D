@@ -17,7 +17,7 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float vehicleClearHoldSeconds = 0.65f;
         private float vehicleClearTimer;
         private TrafficSignalController crossingSignal;
-        private bool crossingSignalRequired;
+        private bool crossingSignalRequired;\n        private bool crossingReservationActive;
         [SerializeField, Min(0.1f)] private float obstacleDetectionDistance = 2.4f;
         
         [SerializeField, Min(0f)] private float groundCheckDistance = 1.8f;
@@ -42,8 +42,21 @@ namespace PakistanStreetRacing
 
         public void SetCrossingSignal(TrafficSignalController signal)
         {
+            ReleaseCrossingReservation();
             crossingSignal = signal;
             crossingSignalRequired = true;
+        }
+
+        private void ReleaseCrossingReservation()
+        {
+            if (crossingReservationActive && crossingSignal != null)
+                crossingSignal.ReleasePedestrianCrossing(this);
+            crossingReservationActive = false;
+        }
+
+        private void OnDisable()
+        {
+            ReleaseCrossingReservation();
         }
 
         public void Configure(Transform[] waypoints, float speed, float startAlongRoute, int travelDirection,
@@ -72,18 +85,24 @@ namespace PakistanStreetRacing
             Vector3 delta = destination - transform.position;
             if (delta.sqrMagnitude <= 0.45f * 0.45f)
             {
+                ReleaseCrossingReservation();
                 direction = -direction;
                 targetIndex = direction > 0 ? 1 : 0;
                 return;
             }
 
             Vector3 directionVector = delta.normalized;
-            if (crossingSignalRequired && (crossingSignal == null || crossingSignal.State != TrafficSignalState.Red ||
-                TrafficSignalController.HasEmergencyPriorityInGroup(crossingSignal.JunctionGroupId)))
+            if (crossingSignalRequired && !crossingReservationActive)
             {
-                vehicleClearTimer = 0f;
-                AnimateWalkCycle(false);
-                return;
+                if (crossingSignal == null || crossingSignal.State != TrafficSignalState.Red ||
+                    TrafficSignalController.HasEmergencyPriorityInGroup(crossingSignal.JunctionGroupId) ||
+                    !crossingSignal.TryAcquirePedestrianCrossing(this))
+                {
+                    vehicleClearTimer = 0f;
+                    AnimateWalkCycle(false);
+                    return;
+                }
+                crossingReservationActive = true;
             }
             if (IsVehicleApproaching()) vehicleClearTimer = vehicleClearHoldSeconds;
             else vehicleClearTimer = Mathf.Max(0f, vehicleClearTimer - Time.deltaTime);
