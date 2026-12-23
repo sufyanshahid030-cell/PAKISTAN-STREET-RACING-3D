@@ -2623,3 +2623,18 @@ def test_makkah_auto_receipt_count_is_shop_specific_not_global():
     assert "CountForShop(string shopName)" in ledger
     assert "string.Equals(Store.receipts[i].shopName, shopName, StringComparison.Ordinal)" in ledger
     assert 'ShopPurchaseLedger.CountForShop("Makkah Auto - Railway Road")' in shop
+
+
+
+def test_makkah_auto_flagship_workshop_has_tooling_and_customer_service_details():
+    builder = read("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+    runtime = read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    for prop in ("Mechanic workbench", "Tool trolley body", "Hydraulic floor jack base",
+                 "Tyre display rack", "LED fitting inspection lamp", "Android panel demo screen",
+                 "Seat cover sample stand", "Parts storage shelf", "Workshop safety floor marking"):
+        assert prop in builder
+    assert "BuildWorkshopEquipment(root.transform);" in builder
+    assert "SHOP WORKER SE PARTS KI DETAIL LO" in runtime
+    assert "HAMZA AUR AHMAR SE FITTING STATUS" in runtime
+    assert "private void ApplyNegotiation(string negotiator)" in runtime
+    assert "agreedTotal = Mathf.Max(chosen.parts, chosen.parts + chosen.labour - discount);" in runtime
