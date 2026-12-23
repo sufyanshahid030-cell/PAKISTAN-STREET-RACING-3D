@@ -274,3 +274,10 @@
 - Free starter vehicles cannot be sold and the final owned vehicle cannot be sold.
 - Cosmetic presets and upgrades remain keyed to the vehicle ID if repurchased; upgrade resale value is excluded.
 - Verify UI layout and runtime transactions in Unity Play Mode.
+
+
+## Career event progress and records
+- The career HUD now shows total event progress, passed and remaining events, attempt count for the current event, and the best completed time.
+- Career history exposes total and successful attempts per event while retaining its bounded 20-entry local history.
+- Failed events remain retryable and do not advance career unlock progression; career rewards are paid only by the successful event completion path.
+- This is source-level progress/history UI; validate race flow and screen layout in Unity Play Mode.
