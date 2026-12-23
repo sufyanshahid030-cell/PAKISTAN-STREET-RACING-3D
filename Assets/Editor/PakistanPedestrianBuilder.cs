@@ -27,7 +27,8 @@ public static class PakistanPedestrianBuilder
         if (previous != null) Object.DestroyImmediate(previous);
         GameObject rootObject = new GameObject(rootName);
         Transform root = rootObject.transform;
-        float sidewalkOffset = city.roadWidth * 0.5f + 1.6f;
+        float roadWidth = Mathf.Max(8f, city.roadWidth);
+        float sidewalkOffset = roadWidth * 0.5f + 1.6f;
         float extent = city.worldSize * 0.32f;
         // Follow both sides of every authored district arterial.
         for (int i = 0; i < RoadOffsets.Length; i++)
