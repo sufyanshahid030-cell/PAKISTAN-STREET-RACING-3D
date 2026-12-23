@@ -69,6 +69,27 @@ class PedestrianGenerationTests(unittest.TestCase):
         self.assertIn('CreatePedestrian(parent, label + " Walker"', builder)
         self.assertIn("PakistanPedestrianBuilder.BuildCity(city)", world)
 
+    def test_crossing_walkers_wait_for_matching_traffic_phase_to_turn_red(self):
+        walker = read("Assets/Scripts/World/PedestrianWalker.cs")
+        signal = read("Assets/Scripts/AI/TrafficSignalController.cs")
+        builder = read("Assets/Editor/PakistanPedestrianBuilder.cs")
+        world = read("Assets/Editor/PakistanCityWorldBuilder.cs")
+        self.assertIn("SetCrossingSignal(TrafficSignalController signal)", walker)
+        self.assertIn("crossingSignal.State != TrafficSignalState.Red", walker)
+        self.assertIn("FindApproach(group, approach)", builder)
+        self.assertIn("public static TrafficSignalController FindApproach", signal)
+        self.assertIn("signal.SetApproachId(direction)", read("Assets/Editor/PakistanCityTrafficSignalBuilder.cs"))
+        self.assertLess(world.index("PakistanCityTrafficSignalBuilder.BuildCity(city)"),
+                        world.index("PakistanPedestrianBuilder.BuildCity(city)"))
+
+    def test_generated_signal_approach_tags_distinguish_each_junction_axis(self):
+        signal = read("Assets/Editor/PakistanCityTrafficSignalBuilder.cs")
+        builder = read("Assets/Editor/PakistanPedestrianBuilder.cs")
+        self.assertIn('BuildApproach(root.transform, city, group, "Northbound"', signal)
+        self.assertIn('BuildApproach(root.transform, city, group, "Eastbound"', signal)
+        self.assertIn('label.Contains("Vertical Crossing") ? "Northbound" : "Eastbound"', builder)
+        self.assertIn('parent.name.Replace(" Sidewalk Pedestrians", "")', builder)
+
     def test_crossing_walkers_use_two_endpoints_across_both_road_axes(self):
         builder = read("Assets/Editor/PakistanPedestrianBuilder.cs")
         self.assertIn("junctionX - crossingReach", builder)
