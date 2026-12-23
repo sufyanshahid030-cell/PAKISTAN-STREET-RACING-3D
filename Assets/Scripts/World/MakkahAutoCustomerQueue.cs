@@ -459,7 +459,9 @@ namespace PakistanStreetRacing
             if (customerState[index] == 5 && vehicleRouteStep[index] >= 3)
             {
                 customerState[index] = 2;
-                serviceRemaining[index] = 18f + customerPackage[index] * 2f;
+                MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
+                float baseDuration = 18f + customerPackage[index] * 2f;
+                serviceRemaining[index] = business != null ? business.GetFittingDuration(baseDuration) : baseDuration;
                 ApplyCustomerDecoration(index);
                 UpdateFitterPositions();
                 SaveCustomer(index);
