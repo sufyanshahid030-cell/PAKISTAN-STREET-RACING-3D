@@ -18,12 +18,12 @@ namespace PakistanStreetRacing
         private int routeIndex;
         private bool active;
         private bool returning;
+        private bool waitingForWinch;
         private Vector3 bayPosition;
         private Quaternion bayRotation;
         private Transform target;
         private TowTruckWinchController winch;
-        private TrafficSignalController prioritySignal;
-        private string status = "Tow truck parked at recovery bay";
+                private string status = "Tow truck parked at recovery bay";
 
         public bool IsDispatching => active;
         public string Status => status;
@@ -77,6 +77,22 @@ namespace PakistanStreetRacing
                 Abort("Tow dispatch cancelled - breakdown vehicle unavailable");
                 return;
             }
+            if (waitingForWinch)
+            {
+                if (winch != null && winch.IsBusy) return;
+                waitingForWinch = false;
+                returning = true;
+                route.Clear();
+                float returnLength;
+                if (!TowTruckRoadRoutePlanner.TryBuildPath(ResolveRoadLinks(), transform.position,
+                    bayPosition, route, out returnLength) || route.Count < 2)
+                {
+                    active = false;
+                    status = "Winch finished; return route unavailable";
+                    return;
+                }
+                routeIndex = 1;
+            }
             if (routeIndex >= route.Count)
             {
                 if (!returning)
@@ -88,18 +104,8 @@ namespace PakistanStreetRacing
                         return;
                     }
                     target = null;
-                    returning = true;
-                    route.Clear();
-                    float length;
-                    if (!TowTruckRoadRoutePlanner.TryBuildPath(ResolveRoadLinks(), transform.position,
-                        bayPosition, route, out length) || route.Count < 2)
-                    {
-                        active = false;
-                        status = "Vehicle winched at roadside; return route unavailable";
-                        ReleasePriority();
-                        return;
-                    }
-                    routeIndex = 1;
+                    waitingForWinch = true;
+                    routeIndex = route.Count;
                 }
                 else
                 {
@@ -107,8 +113,7 @@ namespace PakistanStreetRacing
                     returning = false;
                     transform.SetPositionAndRotation(bayPosition, bayRotation);
                     status = "Tow truck returned to recovery bay";
-                    ReleasePriority();
-                    return;
+                            return;
                 }
             }
             MoveAlongRoute();
@@ -133,17 +138,12 @@ namespace PakistanStreetRacing
             RaycastHit signalHit;
             if (FindSignal(direction, out signal, out signalHit) && signal.RequiresStop)
             {
-                if (!signal.RequestEmergencyPriority(this))
-                {
-                    float safe = Mathf.Max(0f, signalHit.distance - signalStopDistance);
-                    transform.position = Vector3.MoveTowards(transform.position,
-                        transform.position + direction.normalized * safe, dispatchSpeed * Time.deltaTime);
-                    status = "Tow truck waiting at traffic signal";
-                    return;
-                }
-                prioritySignal = signal;
+                float safe = Mathf.Max(0f, signalHit.distance - signalStopDistance);
+                transform.position = Vector3.MoveTowards(transform.position,
+                    transform.position + direction.normalized * safe, dispatchSpeed * Time.deltaTime);
+                status = "Tow truck waiting at red/yellow traffic signal";
+                return;
             }
-            else ReleasePriority();
 
             RaycastHit trafficHit;
             if (FindTraffic(direction, out trafficHit))
@@ -203,16 +203,11 @@ namespace PakistanStreetRacing
             return signal != null;
         }
 
-        private void ReleasePriority()
-        {
-            if (prioritySignal != null) prioritySignal.ReleaseEmergencyPriority(this);
-            prioritySignal = null;
-        }
-
         private void Abort(string reason)
         {
             active = false;
             returning = false;
+            waitingForWinch = false;
             route.Clear();
             ReleasePriority();
             status = reason;
