@@ -25,6 +25,7 @@ namespace PakistanStreetRacing
         private float phase;
         private readonly Queue<DeliveryOrder> orders = new Queue<DeliveryOrder>();
         private RegionalDhabaTableService activeTable;
+        private RegionalDhabaCookingVisuals kitchen;
 
         public void Configure(Vector3 counter, Vector3[] servicePoints)
         {
@@ -33,7 +34,7 @@ namespace PakistanStreetRacing
             configured = tables != null && tables.Length > 0;
         }
 
-        public bool EnqueueOrder(RegionalDhabaTableService table, int tableIndex, bool meal)
+        public void BindKitchen(RegionalDhabaCookingVisuals cookingStation) { kitchen = cookingStation; }\n\n        public bool EnqueueOrder(RegionalDhabaTableService table, int tableIndex, bool meal)
         {
             if (!isActiveAndEnabled || !configured || table == null || tableIndex < 0 || tableIndex >= tables.Length) return false;
             orders.Enqueue(new DeliveryOrder { table = table, tableIndex = tableIndex, meal = meal });
