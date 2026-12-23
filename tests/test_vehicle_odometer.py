@@ -33,7 +33,8 @@ class VehicleOdometerTests(unittest.TestCase):
             self.assertIn(token, self.vehicle)
 
     def test_trip_reset_is_persisted_and_mobile_hud_exposes_reset(self):
-        self.assertIn("tripDistanceKm = 0f;", "SaveDistanceProfile();", self.vehicle)
+        self.assertIn("tripDistanceKm = 0f;", self.vehicle)
+        self.assertIn("SaveDistanceProfile();", self.vehicle)
         self.assertIn('"RESET TRIP"', self.hud)
         self.assertIn("drivingVehicle.ResetTripMeter();", self.hud)
 
