@@ -54,6 +54,12 @@ class PakistanRegionalRouteBuilderTests(unittest.TestCase):
         self.assertIn("Quaternion.LookRotation(-roadAxis, Vector3.up)", self.source)
         self.assertIn("label.transform.rotation = facing", self.source)
 
+    def test_roadside_facilities_are_documented_as_visual_only(self):
+        docs = (ROOT / "docs/SAHIWAL_REGIONAL_ROADS.md").read_text(encoding="utf-8")
+        self.assertIn("not a surveyed GIS road network", docs)
+        self.assertIn("visual placeholders", docs)
+        self.assertIn("Unity compilation", docs)
+
     def test_sahiwal_route_builder_is_called_by_city_generation(self):
         self.assertIn("PakistanRegionalRouteBuilder.BuildSahiwal(city)", self.city_source)
 
