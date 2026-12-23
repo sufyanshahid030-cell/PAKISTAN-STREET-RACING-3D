@@ -24,6 +24,8 @@ namespace PakistanStreetRacing
         [SerializeField, Min(0f)] private float overheatDamagePerSecond = 0.12f;
         private float overheatDamageAccumulator;
         private float unsavedDistanceKm;
+        private float lastVehicleOdometerKm;
+        private bool odometerBaselineReady;
         [SerializeField, Min(5f)] private float impactThresholdKph = 18f;
         [SerializeField, Min(0.1f)] private float damagePerKph = 1.15f;
         [SerializeField, Min(0f)] private float collisionCooldown = 0.65f;
@@ -73,14 +75,30 @@ namespace PakistanStreetRacing
         private void Update()
         {
             UpdateEngineCooling();
-            if (vehicle != null && vehicle.SpeedKph > 0.5f)
+            if (vehicle != null)
             {
-                float travelled = vehicle.SpeedKph * Time.deltaTime / 3600f;
-                odometerKm += travelled;
-                oilHealth = Mathf.Max(0f, oilHealth - travelled * Mathf.Max(0.001f, oilWearPerKm));
-                unsavedDistanceKm += travelled;
-                if (unsavedDistanceKm >= 1f) { Save(); unsavedDistanceKm = 0f; }
-                ApplyHandling();
+                float authoritativeOdometer = vehicle.OdometerKm;
+                if (!odometerBaselineReady)
+                {
+                    // ArcadeVehicleController owns distance tracking; establish a baseline after both Start methods.
+                    lastVehicleOdometerKm = authoritativeOdometer;
+                    odometerKm = authoritativeOdometer;
+                    odometerBaselineReady = true;
+                }
+                else
+                {
+                    float travelled = authoritativeOdometer - lastVehicleOdometerKm;
+                    lastVehicleOdometerKm = authoritativeOdometer;
+                    if (!float.IsNaN(travelled) && !float.IsInfinity(travelled) && travelled > 0f)
+                    {
+                        odometerKm = authoritativeOdometer;
+                        oilHealth = Mathf.Max(0f, oilHealth - travelled * Mathf.Max(0.001f, oilWearPerKm));
+                        unsavedDistanceKm += travelled;
+                        if (unsavedDistanceKm >= 1f) { Save(); unsavedDistanceKm = 0f; }
+                        ApplyHandling();
+                    }
+                    else odometerKm = authoritativeOdometer;
+                }
             }
             if (garage != null && garage.SelectedVehicle != null &&
                 !string.IsNullOrWhiteSpace(garage.SelectedVehicle.id) &&
@@ -96,6 +114,7 @@ namespace PakistanStreetRacing
                 engineTemperatureC = Mathf.Clamp(PlayerPrefs.GetFloat(TemperaturePrefix + vehicleId, 25f), 20f, 130f);
                 overheatDamageAccumulator = 0f;
                 unsavedDistanceKm = 0f;
+                odometerBaselineReady = false;
                 ApplyHandling();
             }
             ApplyHandling();
