@@ -110,3 +110,10 @@
 - A small in-cabin digital readout updates vehicle speed, selected gear and engine RPM while the car is driven.
 - The steering input is exposed read-only for visual systems; vehicle physics and player input ownership are unchanged.
 - This remains lightweight shared prototype geometry. It is not a model-specific instrument cluster, a fully legible first-person HUD on every camera, or a replacement for the external mobile HUD. Validate cockpit visibility, text orientation and scale on each vehicle in Unity/Android.
+
+ 
+## Live cockpit dashboard and warning indicators
+- The cockpit display updates speed, selected gear, engine RPM, fuel percentage, battery percentage and engine state from the active vehicle systems.
+- Left/right turn-signal state is reflected on the display; low-fuel, low-battery and electrical-system warnings switch the display to a warning color.
+- Fixed the previous cockpit update path so steering-wheel animation, gear-lever movement and dashboard telemetry are evaluated even when the vehicle has no underglow parts.
+- These are shared prototype TextMesh instruments, not a fully authored per-car gauge cluster. Text legibility, camera visibility and all warning states require Unity and Android visual verification.
