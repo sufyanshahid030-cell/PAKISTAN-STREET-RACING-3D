@@ -10,6 +10,7 @@ namespace PakistanStreetRacing
         private const string BestSeriesKey = "PSR_Championship_BestPoints";
         [SerializeField, Min(2)] private int eventsRequired = 5;
         [SerializeField] private int completionCashReward = 2500;
+        [SerializeField, Min(0)] private int eventEntryFee = 300;
         [SerializeField] private int completionReputationReward = 100;
         [SerializeField] private string seriesId = "national";
         [SerializeField] private PlayerProgression progression;
@@ -30,6 +31,8 @@ namespace PakistanStreetRacing
         public int RunNumber => runNumber;
         public string SeriesId => seriesId;
         public int CompletionRewardCash => completionCashReward;
+        public int EventEntryFee => eventEntryFee;
+        public bool CanAffordEntry => progression != null && (PlayerProgression.UnlimitedMoneyEnabled || progression.Cash >= eventEntryFee);
         public int CompletionRewardReputation => completionReputationReward;
         public string Status => IsComplete ? "RUN " + runNumber + " COMPLETE" :
             "RUN " + runNumber + " | EVENT " + (currentEvent + 1) + " / " + eventsRequired + "  •  " + TotalPoints + " PTS";
@@ -69,6 +72,7 @@ namespace PakistanStreetRacing
         {
             eventsRequired = Mathf.Clamp(eventsRequired, 2, 20);
             completionCashReward = Mathf.Max(0, completionCashReward);
+            eventEntryFee = Mathf.Clamp(eventEntryFee, 0, 1000000);
             completionReputationReward = Mathf.Max(0, completionReputationReward);
             seriesId = SafeId(seriesId);
         }
