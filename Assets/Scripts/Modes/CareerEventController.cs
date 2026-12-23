@@ -13,6 +13,7 @@ namespace PakistanStreetRacing
 
         public string HistorySummary => CareerEventHistory.LatestSummary + "\nPASSED " + CareerEventHistory.PassedCount + " | FAILED " + CareerEventHistory.FailedCount;
 
+        public float CurrentRivalDifficulty => Current == null ? 1f : Current.aiDifficultyMultiplier;
         public float CurrentBestTime => Current == null || progression == null ? 0f : CareerEventHistory.BestCompletedTime(progression.CompletedCareerEvents);
         public int CurrentAttempts => progression == null ? 0 : CareerEventHistory.AttemptsForEvent(progression.CompletedCareerEvents);
         public string ProgressSummary => progression == null ? "CAREER PROGRESS UNAVAILABLE" :
@@ -49,6 +50,7 @@ namespace PakistanStreetRacing
             resultApplied = false;
             activeEventIndex = progression.CompletedCareerEvents;
             race.SetCareerRewardsEnabled(false);
+            race.SetAIDifficulty(Current.aiDifficultyMultiplier);
             race.ResetRace();
             race.SetResultLabel("CAREER: " + Current.title);
             return true;
@@ -64,6 +66,7 @@ namespace PakistanStreetRacing
                 eventActive = false;
                 activeEventIndex = -1;
                 race.SetCareerRewardsEnabled(true);
+                race.SetAIDifficulty(1f);
                 race.SetResultLabel("CAREER FAILED - FINISH FIRST");
                 return;
             }
@@ -73,6 +76,7 @@ namespace PakistanStreetRacing
             CareerEventHistory.Record(activeEventIndex, completed, 1, race.ElapsedSeconds, true);
             activeEventIndex = -1;
             race.SetCareerRewardsEnabled(true);
+            race.SetAIDifficulty(1f);
         }
 
         public void CancelEvent()
@@ -84,6 +88,7 @@ namespace PakistanStreetRacing
             if (wasActive && race != null)
             {
                 race.SetCareerRewardsEnabled(true);
+                race.SetAIDifficulty(1f);
                 race.SetResultLabel("FREE RACE");
             }
         }
@@ -93,6 +98,7 @@ namespace PakistanStreetRacing
             if (eventActive && race != null)
             {
                 race.SetCareerRewardsEnabled(true);
+                race.SetAIDifficulty(1f);
                 race.SetResultLabel("FREE RACE");
             }
             eventActive = false;
