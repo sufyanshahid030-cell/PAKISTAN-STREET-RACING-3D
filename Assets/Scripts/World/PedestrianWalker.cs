@@ -63,6 +63,7 @@ namespace PakistanStreetRacing
         public void Configure(Transform[] waypoints, float speed, float startAlongRoute, int travelDirection,
             Transform armLeft, Transform armRight, Transform legLeft, Transform legRight)
         {
+            ReleaseCrossingReservation();
             route = waypoints;
             walkSpeed = SafeRange(speed, 1.25f, 0.4f, 2.2f);
             startAlongRoute = SafeRange(startAlongRoute, 0.5f, 0f, 1f);
