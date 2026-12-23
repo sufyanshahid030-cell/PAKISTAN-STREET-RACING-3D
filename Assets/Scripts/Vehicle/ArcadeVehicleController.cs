@@ -30,6 +30,10 @@ namespace PakistanStreetRacing
         private bool handbrake;
         private bool fuelCutoff;
         private bool trafficStop;
+        private Vector3 lastOdometerPosition;
+        private bool odometerInitialized;
+        private float odometerKm;
+        private float tripDistanceKm;
         private float bodyConditionMultiplier = 1f;
         private float tyreConditionMultiplier = 1f;
         private float engineConditionMultiplier = 1f;
@@ -41,6 +45,9 @@ namespace PakistanStreetRacing
         public float BrakeInput => brakeInput;
         public float NormalizedSpeed => Mathf.Clamp01(SpeedKph / Mathf.Max(1f, maxSpeedKph));
         public float MaxSpeedKph => SafeRange(maxSpeedKph, 220f, 80f, 500f);
+        public float OdometerKm => odometerKm;
+        public float TripDistanceKm => tripDistanceKm;
+        public void ResetTripMeter() => tripDistanceKm = 0f;
         private static float SafeRange(float value, float fallback, float minimum, float maximum)
         {
             return float.IsNaN(value) || float.IsInfinity(value)
@@ -105,8 +112,30 @@ namespace PakistanStreetRacing
             SetHandbrake(Input.GetKey(KeyCode.Space));
 #endif
         }
+        private void RecordOdometerDistance()
+        {
+            if (body == null) return;
+            Vector3 current = body.position;
+            if (!odometerInitialized)
+            {
+                lastOdometerPosition = current;
+                odometerInitialized = true;
+                return;
+            }
+
+            float distance = Vector3.ProjectOnPlane(current - lastOdometerPosition, Vector3.up).magnitude;
+            lastOdometerPosition = current;
+            float maximumPlausibleStep = Mathf.Max(0.5f, MaxSpeedKph / 3.6f * Time.fixedDeltaTime * 1.8f + 0.5f);
+            // Ignore scene teleports and respawns rather than adding them to the vehicle's mileage.
+            if (float.IsNaN(distance) || float.IsInfinity(distance) || distance > maximumPlausibleStep) return;
+            float kilometres = distance / 1000f;
+            odometerKm += kilometres;
+            tripDistanceKm += kilometres;
+        }
+
         private void FixedUpdate()
         {
+            RecordOdometerDistance();
             if (trafficStop) { throttleInput = 0f; brakeInput = 1f; handbrake = false; }
             if (fuelCutoff || (engine != null && !engine.CanDrive)) throttleInput = 0f;
             float gearLimit = transmission != null ? Mathf.Min(maxSpeedKph, transmission.GearSpeedLimitKph(maxSpeedKph)) : maxSpeedKph;
