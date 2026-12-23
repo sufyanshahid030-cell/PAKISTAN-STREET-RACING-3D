@@ -462,11 +462,31 @@ public static class PakistanRegionalRouteBuilder
         // Counter staff is a distinct animated greybox from the customer seating.
         GameObject dhabaWorker = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         dhabaWorker.name = prefix + "Dhaba Counter Worker";
-        dhabaWorker.transform.position = forecourt + side * 5f - roadAxis * 3.2f + Vector3.up * 2.05f;
+        Vector3 workerCounter = forecourt + side * 5f - roadAxis * 3.2f + Vector3.up * 0.95f;
+        dhabaWorker.transform.position = workerCounter;
         dhabaWorker.transform.localScale = new Vector3(0.48f, 0.9f, 0.48f);
         Collider workerCollider = dhabaWorker.GetComponent<Collider>();
         if (workerCollider != null) Object.DestroyImmediate(workerCollider);
-        dhabaWorker.AddComponent<RegionalVendorIdleAnimation>();
+        GameObject servingArm = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        servingArm.name = "Serving Arm";
+        servingArm.transform.SetParent(dhabaWorker.transform, false);
+        servingArm.transform.localPosition = new Vector3(0.36f, 0.22f, 0.04f);
+        servingArm.transform.localScale = new Vector3(0.14f, 0.42f, 0.14f);
+        Collider servingArmCollider = servingArm.GetComponent<Collider>();
+        if (servingArmCollider != null) Object.DestroyImmediate(servingArmCollider);
+        GameObject servingTray = CreateCube(prefix + "Worker Serving Tray", workerCounter + Vector3.up * 0.65f,
+            new Vector3(0.72f, 0.06f, 0.48f), new Color(0.48f, 0.43f, 0.34f), false);
+        servingTray.transform.SetParent(dhabaWorker.transform, true);
+        servingTray.transform.localPosition = new Vector3(0.42f, 0.25f, 0.12f);
+        servingTray.transform.localScale = new Vector3(0.72f, 0.06f, 0.48f);
+        RegionalDhabaWorkerAnimation workerRoutine = dhabaWorker.AddComponent<RegionalDhabaWorkerAnimation>();
+        Vector3[] servingPoints = new Vector3[3];
+        for (int tableIndex = 0; tableIndex < servingPoints.Length; tableIndex++)
+        {
+            Vector3 diningPoint = forecourt - side * 4.8f + roadAxis * ((tableIndex - 1) * 3.5f);
+            servingPoints[tableIndex] = diningPoint + side * 2.0f + Vector3.up * 0.95f;
+        }
+        workerRoutine.Configure(workerCounter, servingPoints);
 
         // A simple covered bus stop and waiting pad, kept separate from the road.
         Vector3 bus = forecourt + side * 11f;
