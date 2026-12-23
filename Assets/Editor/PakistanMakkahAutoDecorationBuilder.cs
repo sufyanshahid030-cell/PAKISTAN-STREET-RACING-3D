@@ -31,6 +31,30 @@ public static class PakistanMakkahAutoDecorationBuilder
         CreatePerson(root.transform, "Hamza - slim fitter", new Vector3(5f, 0f, 5f), false, 0.92f, new Color(0.10f, 0.32f, 0.42f), false);
         CreatePerson(root.transform, "Ahmar - average fitter", new Vector3(7.5f, 0f, 5f), false, 1.0f, new Color(0.50f, 0.20f, 0.12f), false);
         AddPart(root.transform, "Fitting bay work platform", new Vector3(6f, 0.12f, 10f), new Vector3(13f, 0.24f, 8f), new Color(0.22f, 0.24f, 0.26f));
+        BuildWorkshopEquipment(root.transform);
+    }
+
+    private static void BuildWorkshopEquipment(Transform root)
+    {
+        Color steel = new Color(0.18f, 0.22f, 0.26f);
+        Color rubber = new Color(0.07f, 0.08f, 0.09f);
+        Color safety = new Color(0.95f, 0.48f, 0.06f);
+
+        AddPart(root, "Mechanic workbench", new Vector3(5.5f, 1.05f, 7.1f), new Vector3(4.2f, 0.22f, 1.0f), steel);
+        AddPart(root, "Workbench lower cabinet", new Vector3(5.5f, 0.55f, 7.1f), new Vector3(3.8f, 0.8f, 0.75f), new Color(0.12f, 0.16f, 0.19f));
+        AddPart(root, "Tool trolley body", new Vector3(10.2f, 0.72f, 7.4f), new Vector3(1.25f, 1.0f, 0.75f), new Color(0.72f, 0.12f, 0.08f));
+        for (int drawer = 0; drawer < 3; drawer++)
+            AddPart(root, "Tool trolley drawer " + drawer, new Vector3(10.2f, 0.95f - drawer * 0.27f, 7.0f), new Vector3(1.05f, 0.045f, 0.04f), steel);
+        AddPart(root, "Hydraulic floor jack base", new Vector3(2.0f, 0.22f, 10.2f), new Vector3(1.2f, 0.18f, 0.55f), safety);
+        AddPart(root, "Hydraulic floor jack handle", new Vector3(2.0f, 0.75f, 10.2f), new Vector3(0.08f, 1.1f, 0.08f), steel);
+        AddPart(root, "Tyre display rack", new Vector3(12.2f, 1.25f, 3.8f), new Vector3(0.35f, 2.5f, 3.4f), steel);
+        AddPart(root, "LED fitting inspection lamp", new Vector3(5.0f, 3.2f, 10.0f), new Vector3(4.5f, 0.12f, 0.12f), new Color(0.55f, 0.85f, 1f));
+        AddPart(root, "Android panel demo screen", new Vector3(-10.55f, 2.7f, 4.0f), new Vector3(0.12f, 1.1f, 2.4f), new Color(0.04f, 0.65f, 0.92f));
+        AddPart(root, "Seat cover sample stand", new Vector3(10.55f, 2.0f, 5.5f), new Vector3(0.12f, 1.4f, 2.8f), new Color(0.42f, 0.25f, 0.16f));
+        AddPart(root, "Wheel alignment guide", new Vector3(6.0f, 0.28f, 12.8f), new Vector3(9.0f, 0.08f, 0.12f), safety);
+        AddPart(root, "Parts storage shelf", new Vector3(-7.0f, 1.6f, 8.5f), new Vector3(3.5f, 0.12f, 1.2f), steel);
+        AddPart(root, "Parts storage upper shelf", new Vector3(-7.0f, 2.5f, 8.5f), new Vector3(3.5f, 0.12f, 1.2f), steel);
+        AddPart(root, "Workshop safety floor marking", new Vector3(6.0f, 0.015f, 14.2f), new Vector3(12.0f, 0.025f, 0.12f), safety);
     }
 
     private static void CreatePerson(Transform parent, string label, Vector3 position, bool beard, float scale, Color shirt, bool cap)
