@@ -22,6 +22,7 @@ namespace PakistanStreetRacing
         private VehicleEngineController engine;
         private VehicleConditionController condition;
         private bool recoveryCompleted;
+        private bool destinationResolved;
 
         public int RecoveryFee => Mathf.Max(0, recoveryFee);
         public bool IsBreakdown => !string.IsNullOrEmpty(BreakdownReason);
@@ -63,11 +64,31 @@ namespace PakistanStreetRacing
             if (fuel == null) fuel = GetComponent<FuelTankController>();
             if (engine == null) engine = GetComponent<VehicleEngineController>();
             if (condition == null) condition = GetComponent<VehicleConditionController>();
+            ResolveNearestRecoveryPoint();
+        }
+
+        private void ResolveNearestRecoveryPoint()
+        {
+            if (safeRecoveryPoint != null || destinationResolved) return;
+            VehicleRecoveryPoint[] points = FindObjectsOfType<VehicleRecoveryPoint>();
+            float bestDistance = float.PositiveInfinity;
+            for (int i = 0; i < points.Length; i++)
+            {
+                if (points[i] == null || !points[i].isActiveAndEnabled) continue;
+                float distance = (points[i].transform.position - transform.position).sqrMagnitude;
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    safeRecoveryPoint = points[i].transform;
+                }
+            }
+            destinationResolved = safeRecoveryPoint != null;
         }
 
         public void ConfigureRecoveryPoint(Transform point)
         {
             safeRecoveryPoint = point;
+            destinationResolved = point != null;
             recoveryCompleted = false;
         }
 
