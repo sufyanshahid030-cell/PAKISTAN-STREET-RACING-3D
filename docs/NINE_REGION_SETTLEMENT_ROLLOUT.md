@@ -799,3 +799,6 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 
 
 - Traffic spawners, traffic signals, pedestrian routes and zebra-crossing meshes now replace their previous generated root before rebuilding. Re-running the city scene builder therefore does not stack duplicate versions of these systems.
+
+
+- Traffic waypoint height is aligned to the generated road slabs (vehicle wheelbase at approximately road level), and zebra-crossing mesh vertices sit just above the greybox asphalt surface rather than floating above it.
