@@ -401,3 +401,10 @@
 ## Makkah Auto fitter tool and upper-body animation
 - Hamza and Ahmar now animate their upper-body lean while working. Their spanner and screwdriver hand tools each receive a separate rhythmic wrist/tool twist layered on top of the arm swing.
 - Rest rotations are cached and restored when fitting ends, including when tools are hidden. This remains procedural transform animation, not a skeletal rig or physics-driven tool contact.
+
+
+## Makkah Auto customer counter conversation
+- After starting an order discussion, the customer walks from the waiting area to the workshop service counter, faces the counter area, pauses for a short mechanic conversation, then walks back to the original customer-car waiting point.
+- The customer desk interaction range follows the customer's live position, so the player can approach the customer at the counter rather than an obsolete spawn marker.
+- Simple procedural leg swing is used while walking. The interaction phases are persisted as transient states and safely reset to the waiting point after reload; the conversation timer and exact NPC route are not resumed mid-step.
+- This is a scripted local interaction with a short timed conversation beat; it is not yet a voiced dialogue system, branching dialogue, lip-sync, or navigation-mesh pathfinding. Unity scene collision and visual alignment still require Play Mode testing.
