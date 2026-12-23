@@ -1029,3 +1029,8 @@ Four warm point-light groups have been added for the lounge, kitchen, master sui
 ### Interior room access and furniture interactions
 
 Four sliding interior door panels now serve the lounge, kitchen, master suite and gaming/gym areas. Each door has a nearby player interaction, opens sideways, disables its blocking collider while open, and saves its state locally. Four furniture interaction zones have also been added for the lounge TV, gaming desk, gym equipment and master bed. Using one records a named home activity in the existing local activity counter. Visitor approval now receives the estate's gate controller explicitly rather than searching for it indirectly. These are gameplay interaction placeholders; there is no full TV media playback, playable PC game, gym animation set, sleep time-skip or visitor NPC/vehicle yet. Unity collision, door clearance, and mobile UI need runtime verification.
+
+
+### Mansion visitor arrival gameplay pass
+
+The timed visitor event now creates a visible greybox guest named Ahmed, a blue sedan, wheels and a nameplate outside the estate gate. Approval opens the explicitly configured gate and moves the visitor car into the compound; after arrival the visitor scene prop is cleared and the gate is commanded closed. Denial removes the waiting visitor and leaves the gate closed. The visitor is parented under the estate hierarchy so the perimeter alarm does not mistake the estate's own scripted visitor prop for an intruder. This remains a scripted single-guest prototype: no traffic-road approach, vehicle AI/pathfinding, dialogue, identity verification, collision-safe gate sensors or persistent visitor schedule. Verify movement, gate timing and collider interactions in Unity Play Mode.
