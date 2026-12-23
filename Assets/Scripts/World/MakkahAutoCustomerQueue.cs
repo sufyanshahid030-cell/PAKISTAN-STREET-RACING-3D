@@ -55,7 +55,17 @@ namespace PakistanStreetRacing
             "Theek hai, quote dekh kar order confirm karta hoon."
         };
 
-        public int ActiveCustomerJobs\n        {\n            get\n            {\n                int count = 0;\n                for (int i = 0; i < customerState.Length; i++) if (customerState[i] == 2 || customerState[i] == 5) count++;\n                return count;\n            }\n        }\n\n        private void Start()
+        public int ActiveCustomerJobs
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < customerState.Length; i++) if (customerState[i] == 2 || customerState[i] == 5) count++;
+                return count;
+            }
+        }
+
+        private void Start()
         {
             reputation = PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerReputation", 0);
             shopRevenue = PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerRevenue", 0);
@@ -178,7 +188,8 @@ namespace PakistanStreetRacing
                         if (job != nearest && (customerState[job] == 2 || customerState[job] == 5)) activeJobs++;
                     int fitterCapacity = business != null ? business.ActiveFitterCount : 2;
                     int freeBay = FindFreeFittingBay(nearest);
-                    MakkahAutoDecorationShop playerShop = GetComponent<MakkahAutoDecorationShop>();\n                    if ((playerShop != null && playerShop.IsFitting) || fitterCapacity <= activeJobs || freeBay < 0)
+                    MakkahAutoDecorationShop playerShop = GetComponent<MakkahAutoDecorationShop>();
+                    if ((playerShop != null && playerShop.IsFitting) || fitterCapacity <= activeJobs || freeBay < 0)
                     {
                         GUILayout.Label("Workshop busy hai. Fitter ya fitting bay free hone ka intezar karein.");
                     }
@@ -278,7 +289,8 @@ namespace PakistanStreetRacing
             long finish = customerState[index] == 2 ? DateTime.UtcNow.AddSeconds(Mathf.Max(0f, serviceRemaining[index])).Ticks : 0L;
             PlayerPrefs.SetString(key + "FinishUtc", finish.ToString());
             if (customerLabels[index] != null)
-                customerLabels[index].text = Names[index].Replace("Customer - ", "") + "\n" + StateLabel(customerState[index]);
+                customerLabels[index].text = Names[index].Replace("Customer - ", "") + "
+" + StateLabel(customerState[index]);
             PlayerPrefs.Save();
         }
 
@@ -314,7 +326,8 @@ namespace PakistanStreetRacing
                 }
             }
             if (customerLabels[index] != null)
-                customerLabels[index].text = Names[index].Replace("Customer - ", "") + "\n" + StateLabel(customerState[index]);
+                customerLabels[index].text = Names[index].Replace("Customer - ", "") + "
+" + StateLabel(customerState[index]);
             SaveCustomer(index);
         }
 
@@ -712,7 +725,8 @@ namespace PakistanStreetRacing
             label.transform.SetParent(person.transform, false);
             label.transform.localPosition = new Vector3(0f, 1.15f, 0f);
             TextMesh text = label.AddComponent<TextMesh>();
-            text.text = Names[index].Replace("Customer - ", "") + "\\nWAITING";
+            text.text = Names[index].Replace("Customer - ", "") + "\
+WAITING";
             text.anchor = TextAnchor.MiddleCenter;
             text.alignment = TextAlignment.Center;
             text.fontSize = 40;
