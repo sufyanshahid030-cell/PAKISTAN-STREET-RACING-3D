@@ -83,3 +83,11 @@ if __name__ == "__main__":
         self.assertIn("TryPayEventEntryFee()", hud)
         self.assertIn("progression.TrySpendCash(eventEntryFee)", controller)
         self.assertIn("ENTRY Rs ", hud)
+
+
+    def test_championship_awards_idempotent_podium_rewards_per_event(self):
+        controller = (ROOT / "Assets/Scripts/Modes/ChampionshipSeriesController.cs").read_text(encoding="utf-8")
+        self.assertIn("AwardEventPodiumReward(finishingPosition, finishedRace)", controller)
+        self.assertIn('"championship:" + SafeId(seriesId) + ":" + runNumber + ":event:" + currentEvent', controller)
+        self.assertIn("finishingPosition == 1 ? 500 : finishingPosition == 2 ? 300 : 150", controller)
+        self.assertIn("progression.TryAwardUniqueReward", controller)
