@@ -15,6 +15,9 @@ namespace PakistanStreetRacing
         private readonly int[] customerPackage = { 0, 2, 4 };
         private readonly int[] customerQuote = { 10300, 21500, 13800 };
         private readonly float[] serviceRemaining = new float[3];
+        private readonly int[] vehicleRouteStep = new int[3];
+        private const float VehicleDriveSpeed = 4.2f;
+        private static readonly float[] CustomerSpawnX = { -11f, 0f, 11f };
         private Vector2 serviceScroll;
         private int reputation;
         private int shopRevenue;
@@ -54,6 +57,11 @@ namespace PakistanStreetRacing
         {
             for (int i = 0; i < customerState.Length; i++)
             {
+                if (customerState[i] == 5 || customerState[i] == 6)
+                {
+                    UpdateCustomerVehicleRoute(i);
+                    continue;
+                }
                 if (customerState[i] != 2) continue;
                 serviceRemaining[i] -= Time.deltaTime;
                 if (serviceRemaining[i] <= 0f)
@@ -117,9 +125,8 @@ namespace PakistanStreetRacing
                 }
                 if (GUILayout.Button("ACCEPT ORDER & START FITTING"))
                 {
-                    customerState[nearest] = 2;
-                    serviceRemaining[nearest] = 18f + customerPackage[nearest] * 2f;
-                    ApplyCustomerDecoration(nearest);
+                    customerState[nearest] = 5;
+                    vehicleRouteStep[nearest] = 0;
                     SaveCustomer(nearest);
                 }
             }
@@ -133,13 +140,9 @@ namespace PakistanStreetRacing
                 GUILayout.Label("Customer ki gaari ready hai. Delivery confirm karein.");
                 if (GUILayout.Button("DELIVER CAR & RECEIVE REVIEW"))
                 {
-                    customerState[nearest] = 4;
-                    reputation = Mathf.Min(100, reputation + 1);
-                    shopRevenue = Mathf.Min(2000000000, shopRevenue + customerQuote[nearest]);
-                    PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerReputation", reputation);
-                    PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerRevenue", shopRevenue);
-                    PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerJobs", PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerJobs", 0) + 1);
-                    PlayerPrefs.Save();
+                    customerState[nearest] = 6;
+                    vehicleRouteStep[nearest] = 0;
+                    SaveCustomer(nearest);
                 }
             }
             else
@@ -166,6 +169,13 @@ namespace PakistanStreetRacing
             customerQuote[index] = 7500 + customerPackage[index] * 2400 + index * 1300;
             serviceRemaining[index] = 0f;
             customerState[index] = 0;
+            vehicleRouteStep[index] = 0;
+            if (car != null)
+            {
+                car.gameObject.SetActive(true);
+                car.localPosition = new Vector3(CustomerSpawnX[index], 0.52f, -3.4f);
+                car.localRotation = Quaternion.identity;
+            }
             SaveCustomer(index);
         }
 
@@ -185,7 +195,8 @@ namespace PakistanStreetRacing
         private void RestoreCustomer(int index)
         {
             string key = SavePrefix + index + "_";
-            customerState[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "State", 0), 0, 4);
+            customerState[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "State", 0), 0, 6);
+            vehicleRouteStep[index] = 0;
             customerPackage[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "Package", customerPackage[index]), 0, PackageNames.Length - 1);
             customerQuote[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "Quote", customerQuote[index]), 5000, 1000000);
             if (customerState[index] == 2)
@@ -199,10 +210,67 @@ namespace PakistanStreetRacing
                 }
                 else customerState[index] = 1;
             }
-            if (customerState[index] >= 2) ApplyCustomerDecoration(index);
+            if (customerState[index] >= 2 && customerState[index] != 5 && customerState[index] != 6) ApplyCustomerDecoration(index);
+            if (customerState[index] == 5 || customerState[index] == 6)
+            {
+                Transform movingCar = queueRoot != null ? queueRoot.Find(Cars[index]) : null;
+                if (movingCar != null) movingCar.localPosition = new Vector3(CustomerSpawnX[index], 0.52f, -3.4f);
+            }
             if (customerLabels[index] != null)
                 customerLabels[index].text = Names[index].Replace("Customer - ", "") + "\n" + StateLabel(customerState[index]);
             SaveCustomer(index);
+        }
+
+        private void UpdateCustomerVehicleRoute(int index)
+        {
+            if (queueRoot == null) return;
+            Transform car = queueRoot.Find(Cars[index]);
+            if (car == null) return;
+
+            Vector3 target;
+            if (customerState[index] == 5)
+            {
+                if (vehicleRouteStep[index] == 0) target = new Vector3(CustomerSpawnX[index], 0.52f, 3.5f);
+                else if (vehicleRouteStep[index] == 1) target = new Vector3(6f, 0.52f, 3.5f);
+                else target = new Vector3(6f, 0.52f, 23.4f);
+            }
+            else
+            {
+                if (vehicleRouteStep[index] == 0) target = new Vector3(6f, 0.52f, 3.5f);
+                else if (vehicleRouteStep[index] == 1) target = new Vector3(CustomerSpawnX[index], 0.52f, 3.5f);
+                else if (vehicleRouteStep[index] == 2) target = new Vector3(CustomerSpawnX[index], 0.52f, -3.4f);
+                else target = new Vector3(CustomerSpawnX[index], 0.52f, -15.4f);
+            }
+
+            Vector3 delta = target - car.localPosition;
+            if (delta.sqrMagnitude > 0.01f)
+            {
+                Vector3 direction = delta.normalized;
+                Quaternion desired = Quaternion.LookRotation(direction, Vector3.up);
+                car.localRotation = Quaternion.Slerp(car.localRotation, desired, Time.deltaTime * 4f);
+                car.localPosition = Vector3.MoveTowards(car.localPosition, target, VehicleDriveSpeed * Time.deltaTime);
+                return;
+            }
+
+            vehicleRouteStep[index]++;
+            if (customerState[index] == 5 && vehicleRouteStep[index] >= 3)
+            {
+                customerState[index] = 2;
+                serviceRemaining[index] = 18f + customerPackage[index] * 2f;
+                ApplyCustomerDecoration(index);
+                SaveCustomer(index);
+            }
+            else if (customerState[index] == 6 && vehicleRouteStep[index] >= 4)
+            {
+                reputation = Mathf.Min(100, reputation + 1);
+                shopRevenue = Mathf.Min(2000000000, shopRevenue + customerQuote[index]);
+                PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerReputation", reputation);
+                PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerRevenue", shopRevenue);
+                PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerJobs", PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerJobs", 0) + 1);
+                PlayerPrefs.Save();
+                customerState[index] = 4;
+                SaveCustomer(index);
+            }
         }
 
         private void ApplyCustomerDecoration(int index)
