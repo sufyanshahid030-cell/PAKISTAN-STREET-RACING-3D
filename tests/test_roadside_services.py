@@ -2531,3 +2531,12 @@ def test_pedestrian_detection_is_checked_before_ai_obstacle_lane_change():
     obstacle_lane_change = driver.index("if (obstacleDistance >= 0f)")
     assert pedestrian_check < obstacle_lane_change
     assert "ScanForward(out signal, out obstacleDistance, out obstacleSteering, out pedestrianAhead);" in driver
+
+
+def test_waypoint_ai_driver_has_single_disable_handler_with_pool_state_cleanup():
+    driver = read("Assets/Scripts/AI/WaypointAIDriver.cs")
+    assert driver.count("private void OnDisable()") == 1
+    assert "junctionAllowed = true;" in driver
+    assert "stuckTimer = 0f;" in driver
+    assert "reverseRecoveryTimer = 0f;" in driver
+    assert "if (vehicle != null) vehicle.ClearInputs();" in driver
