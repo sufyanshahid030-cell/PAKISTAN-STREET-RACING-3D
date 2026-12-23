@@ -309,13 +309,19 @@ namespace PakistanStreetRacing
             Transform current = waypoints[targetIndex];
             Transform next = waypoints[nextIndex];
             if (current == null || next == null) return;
-            Vector3 incoming = Vector3.ProjectOnPlane(current.position - transform.position, Vector3.up);
+            Vector3 incoming;
+            if (targetIndex > 0 && waypoints[targetIndex - 1] != null)
+                incoming = Vector3.ProjectOnPlane(current.position - waypoints[targetIndex - 1].position, Vector3.up);
+            else if (loopPath && waypoints[waypoints.Length - 1] != null)
+                incoming = Vector3.ProjectOnPlane(current.position - waypoints[waypoints.Length - 1].position, Vector3.up);
+            else
+                incoming = Vector3.ProjectOnPlane(current.position - transform.position, Vector3.up);
             Vector3 outgoing = Vector3.ProjectOnPlane(next.position - current.position, Vector3.up);
             if (incoming.sqrMagnitude < 0.25f || outgoing.sqrMagnitude < 0.25f) return;
             float turnAngle = Vector3.SignedAngle(incoming, outgoing, Vector3.up);
             float speedMps = Mathf.Max(0f, vehicle != null ? vehicle.SpeedKph : 0f) / 3.6f;
             float signalDistance = Mathf.Max(28f, speedMps * 3.5f);
-            float distanceToJunction = incoming.magnitude;
+            float distanceToJunction = Vector3.ProjectOnPlane(current.position - transform.position, Vector3.up).magnitude;
             if (distanceToJunction > signalDistance) return;
             int direction = Mathf.Abs(turnAngle) < 24f ? 0 : (turnAngle > 0f ? 1 : -1);
             routeLighting.SetAIIndicator(direction);
