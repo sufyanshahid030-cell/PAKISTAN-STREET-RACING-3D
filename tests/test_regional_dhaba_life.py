@@ -4,6 +4,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DHABA = ROOT / "Assets/Scripts/World/RoadsideDhaba.cs"
 CUSTOMER = ROOT / "Assets/Scripts/World/RegionalDhabaCustomerAnimation.cs"
+WORKER = ROOT / "Assets/Scripts/World/RegionalDhabaWorkerAnimation.cs"
 BUILDER = ROOT / "Assets/Editor/PakistanRegionalRouteBuilder.cs"
 
 
@@ -12,6 +13,7 @@ class RegionalDhabaLifeTests(unittest.TestCase):
     def setUpClass(cls):
         cls.dhaba = DHABA.read_text(encoding="utf-8")
         cls.customer = CUSTOMER.read_text(encoding="utf-8")
+        cls.worker = WORKER.read_text(encoding="utf-8")
         cls.builder = BUILDER.read_text(encoding="utf-8")
 
     def test_dhaba_orders_add_to_shared_player_consumable_bag(self):
@@ -52,6 +54,17 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn('transform.Find("Head")', self.customer)
         self.assertIn("Mathf.Sin(t)", self.customer)
         self.assertIn("Mathf.Max(0f, Mathf.Sin(t))", self.customer)
+        self.assertIn("MoveTo(entryPosition)", self.customer)
+        self.assertIn("MoveTo(seatPosition)", self.customer)
+        self.assertIn("eatingSeconds", self.customer)
+
+    def test_worker_carries_tray_between_counter_and_tables(self):
+        self.assertIn("WalkTo(tables[i])", self.worker)
+        self.assertIn("WalkTo(counterPosition)", self.worker)
+        self.assertIn("ServeAtTable()", self.worker)
+        self.assertIn("Serving Tray", self.builder)
+        self.assertIn("RegionalDhabaWorkerAnimation", self.builder)
+        self.assertIn("workerRoutine.Configure(workerCounter, servingPoints)", self.builder)
 
     def test_dhaba_counter_has_animated_worker(self):
         self.assertIn("Dhaba Counter Worker", self.builder)
