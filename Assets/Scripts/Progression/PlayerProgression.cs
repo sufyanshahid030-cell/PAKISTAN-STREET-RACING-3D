@@ -202,6 +202,13 @@ namespace PakistanStreetRacing
             return true;
         }
 
+        public void RefundCash(int amount)
+        {
+            if (amount <= 0) return;
+            Cash = UnlimitedMoneyEnabled ? UnlimitedCashDisplay : AddNonNegative(Cash, amount);
+            Save();
+        }
+
         public void UnlockChapter(int chapter)
         {
             UnlockedChapter = Mathf.Clamp(Mathf.Max(UnlockedChapter, chapter), 1, 8);
