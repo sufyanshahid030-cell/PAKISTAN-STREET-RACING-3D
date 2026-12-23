@@ -299,3 +299,5 @@
 - The prototype race now holds the player vehicle at its configured grid transform throughout the countdown, clears throttle/steering input, and zeroes rigidbody velocity before releasing the grid at GO.
 - A race presentation component displays a large 3-2-1-GO overlay, plays procedural countdown tones and a finish sting, and emits a short celebratory particle burst when the player finishes.
 - The system uses generated audio/particles rather than licensed sound or art. Verify mobile UI safe areas, physics release, audio mixing, and particle performance in Unity on device.
+
+- The prototype boulevard now has a non-colliding three-lamp start gantry (red/amber/green) and a black-and-white chequered finish arch; countdown presentation controls the lamp sequence.
