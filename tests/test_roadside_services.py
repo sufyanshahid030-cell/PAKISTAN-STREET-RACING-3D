@@ -1917,3 +1917,33 @@ def test_service_history_shows_three_latest_receipts_and_workshop_names_in_both_
         assert "VehicleServiceLedger.Recent(serviceIndex)" in hud
         assert "serviceReceipt.workshopName" in hud
         assert "serviceReceipt.serviceType" in hud
+
+
+def test_onfoot_workshop_supports_battery_electrical_and_lighting_repairs():
+    workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
+    foot = read("Assets/Scripts/World/PlayerOnFootServiceHUD.cs")
+    for method in ["TryJumpStartBatteryVehicle", "TryRepairLightingFaultsVehicle",
+                   "TryRepairElectricalSystemVehicle", "TryReplaceBatteryVehicle"]:
+        assert "public bool " + method in workshop
+        assert "workshop." + method + "(parkedVehicleCondition, wallet)" in foot
+    assert "parkedEngine.BatteryChargePercent" in foot
+    assert "parkedEngine.AlternatorHealth" in foot
+    assert "parkedEngine.WiringHealth" in foot
+    assert "parkedLighting.HasFault" in foot
+
+
+def test_target_specific_electrical_services_record_correct_vehicle_receipts():
+    workshop = read("Assets/Scripts/World/VehicleWorkshopService.cs")
+    checks = {
+        "TryJumpStartBatteryVehicle": '"Battery jump start", VehicleEngineController.JumpStartPrice',
+        "TryRepairLightingFaultsVehicle": '"Lighting and fuse repair", VehicleLightingFaultProfile.RepairPrice',
+        "TryRepairElectricalSystemVehicle": '"Alternator and wiring repair", VehicleEngineController.ElectricalRepairPrice',
+        "TryReplaceBatteryVehicle": '"Battery replacement", VehicleEngineController.BatteryReplacementPrice',
+    }
+    for method, receipt in checks.items():
+        start = workshop.index("public bool " + method)
+        end = workshop.find("\n        public ", start + 12)
+        if end < 0: end = workshop.find("\n        private ", start + 12)
+        body = workshop[start:end]
+        assert receipt in body
+        assert "RecordService(target" in body
