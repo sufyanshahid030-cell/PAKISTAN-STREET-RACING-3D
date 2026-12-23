@@ -101,6 +101,8 @@ public static class PakistanMakkahAutoDecorationBuilder
         string role = label.Contains("Mirza Maqsood") ? "owner" : label.Contains("Mahad") ? "son" : label.Contains("Shop worker") ? "worker" : label.Contains("Hamza") ? "hamza" : "ahmar";
         string displayName = role == "owner" ? "Mirza Maqsood" : role == "son" ? "Mahad" : role == "worker" ? "Shop Worker" : role == "hamza" ? "Hamza" : "Ahmar";
         identity.Configure(role, displayName, age);
+        PakistanStreetRacing.MakkahAutoNpcBehaviour behaviour = person.AddComponent<PakistanStreetRacing.MakkahAutoNpcBehaviour>();
+        behaviour.Configure(!label.Contains("fitter"), label.Contains("fitter"));
         int armIndex = 0;
         for (int side = -1; side <= 1; side += 2)
         {
