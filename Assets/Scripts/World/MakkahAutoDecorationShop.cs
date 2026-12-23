@@ -225,6 +225,10 @@ namespace PakistanStreetRacing
                 }
             }
             GUILayout.Label(status);
+            ShopPurchaseReceipt lastReceipt = ShopPurchaseLedger.Recent(0);
+            if (lastReceipt != null && lastReceipt.shopName == "Makkah Auto - Railway Road")
+                GUILayout.Label("LAST BILL #" + lastReceipt.receiptNumber + " | " + lastReceipt.itemName + " | Rs " + lastReceipt.amount);
+            GUILayout.Label("Makkah Auto bills saved: " + ShopPurchaseLedger.Count);
             GUILayout.EndArea();
         }
     }
