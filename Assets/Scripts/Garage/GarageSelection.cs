@@ -90,6 +90,34 @@ namespace PakistanStreetRacing
             else SelectionChanged?.Invoke(SelectedVehicle, selectedPaintIndex);
         }
 
+        public int OwnedVehicleCount
+        {
+            get { int count = 0; for (int i = 0; i < GarageCatalog.VehicleCount; i++) if (IsOwned(i)) count++; return count; }
+        }
+
+        public int SelectedVehicleResaleValue
+        {
+            get { VehicleDefinition data = SelectedVehicle; return data == null || data.unlockCost <= 0 || !SelectedVehicleOwned ? 0 : Mathf.Max(1, Mathf.RoundToInt(data.unlockCost * 0.5f)); }
+        }
+
+        public bool SellSelectedVehicle()
+        {
+            VehicleDefinition data = SelectedVehicle;
+            int resale = SelectedVehicleResaleValue;
+            if (data == null || resale <= 0 || OwnedVehicleCount <= 1 || progression == null) return false;
+            int replacement = -1;
+            for (int i = 0; i < GarageCatalog.VehicleCount; i++) if (i != selectedVehicleIndex && IsOwned(i)) { replacement = i; break; }
+            if (replacement < 0 || !progression.TrySellOwnedVehicle(resale, OwnedPrefix + data.id)) return false;
+            selectedVehicleIndex = replacement;
+            PlayerPrefs.SetInt(SelectedKey, selectedVehicleIndex);
+            LoadPaintForSelectedVehicle(false);
+            LoadWheelFinishForSelectedVehicle();
+            LoadCosmeticsForSelectedVehicle();
+            PlayerPrefs.Save();
+            ApplySelection();
+            return true;
+        }
+
         public bool BuySelectedVehicle()
         {
             VehicleDefinition data = SelectedVehicle;
