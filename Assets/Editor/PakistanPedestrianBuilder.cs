@@ -66,6 +66,13 @@ public static class PakistanPedestrianBuilder
         GameObject person = new GameObject(label);
         person.transform.SetParent(parent, false);
         PedestrianWalker walker = person.AddComponent<PedestrianWalker>();
+        // Solid body collider lets AI traffic detect and yield to pedestrians;
+        // visual body parts stay collider-free to keep the physics shape simple.
+        CapsuleCollider pedestrianCollider = person.AddComponent<CapsuleCollider>();
+        pedestrianCollider.center = new Vector3(0f, 0.9f, 0f);
+        pedestrianCollider.radius = 0.28f;
+        pedestrianCollider.height = 1.8f;
+        pedestrianCollider.direction = 1;
 
         CreatePart(person.transform, "Torso", PrimitiveType.Capsule,
             new Vector3(0f, 0.98f, 0f), new Vector3(0.43f, 0.65f, 0.28f), Clothing[style]);
