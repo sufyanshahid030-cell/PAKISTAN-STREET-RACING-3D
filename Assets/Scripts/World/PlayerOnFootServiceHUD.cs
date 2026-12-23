@@ -102,6 +102,14 @@ namespace PakistanStreetRacing
                 GUILayout.Label("OIL " + Mathf.RoundToInt(parkedVehicleCondition.OilHealth) + "% | COOLANT " +
                     Mathf.RoundToInt(parkedVehicleCondition.CoolantHealth) + "% | TEMP " +
                     Mathf.RoundToInt(parkedVehicleCondition.EngineTemperatureC) + " C");
+                GUILayout.Label("BASIC TOOLKITS: " + (inventory != null ? inventory.Count("basic_toolkit") : 0));
+                GUI.enabled = inventory != null && inventory.Count("basic_toolkit") > 0 &&
+                    workshop.CanServiceVehicle(parkedVehicleCondition) &&
+                    (parkedVehicleCondition.NeedsRepair || parkedVehicleCondition.NeedsTyres);
+                if (GUILayout.Button("USE BASIC TOOLKIT - BODY +15 / TYRES +10", GUILayout.Height(34f)))
+                    feedback = parkedVehicleCondition.TryUseBasicToolkit(inventory) ?
+                        "Toolkit used - vehicle condition improved" : "Toolkit repair failed";
+                GUI.enabled = true;
                 GUI.enabled = workshop.CanServiceVehicle(parkedVehicleCondition) && parkedVehicleCondition.NeedsRepair;
                 if (GUILayout.Button("REPAIR BODY - Rs " + parkedVehicleCondition.RepairQuote(), GUILayout.Height(34f)))
                     feedback = workshop.TryRepairVehicle(parkedVehicleCondition, wallet) ? "Parked vehicle repaired" : "Repair failed - stop near workshop";
