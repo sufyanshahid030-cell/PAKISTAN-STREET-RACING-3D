@@ -104,7 +104,7 @@ namespace PakistanStreetRacing
                 vehicleServices != null ? vehicleServices.NearbyPoliceStation : null,
                 vehicleServices != null ? vehicleServices.NearbyShop : null,
                 vehicleServices != null ? vehicleServices.NearbyWorkshop : null,
-                GetComponent<VehicleConditionController>());
+                GetComponent<VehicleConditionController>(), transform);
             SetVehicleVisible(false);
             vehicle.enabled = false;
             if (mobileInput != null) mobileInput.enabled = false;
