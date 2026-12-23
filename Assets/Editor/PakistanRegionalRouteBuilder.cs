@@ -55,6 +55,8 @@ public static class PakistanRegionalRouteBuilder
             Vector3 centre = axis * distance;
             if (i < route.stops.Length - 1)
                 BuildRoadsideSettlement(stop, centre, side, label, i);
+            if (i < route.stops.Length - 1 && (i % 2 == 0 || stop.kind == PakistanSettlementKind.Town))
+                BuildRoadsideServiceStop(stop, centre, side, axis, label, i);
             BuildDestinationSign(stop, centre - axis * 5f, side, axis, label, i);
         }
 
@@ -84,6 +86,52 @@ public static class PakistanRegionalRouteBuilder
         text.anchor = TextAnchor.MiddleCenter;
         text.alignment = TextAlignment.Center;
         text.color = new Color(0.16f, 0.13f, 0.09f);
+    }
+
+
+    private static void BuildRoadsideServiceStop(PakistanRouteStop stop, Vector3 centre, Vector3 side, Vector3 roadAxis, string route, int index)
+    {
+        Vector3 forecourt = centre - side * 15f;
+        string prefix = route + " " + stop.name + " Service Area ";
+        CreateCube(prefix + "Paved Parking Apron", forecourt + Vector3.down * 0.42f,
+            new Vector3(22f, 0.14f, 18f), new Color(0.25f, 0.26f, 0.25f), true);
+
+        // A small dhaba/shop cluster with a shaded seating canopy.
+        GameObject dhaba = CreateCube(prefix + "DHABA Building", forecourt + side * 5f + Vector3.up * 2f,
+            new Vector3(10f, 4f, 7f), new Color(0.62f, 0.43f, 0.25f), true);
+        CreateCube(prefix + "Dhaba Awning", dhaba.transform.position + Vector3.up * 2.2f - roadAxis * 1.2f,
+            new Vector3(11.5f, 0.22f, 4f), new Color(0.63f, 0.12f, 0.08f), false);
+        CreateCube(prefix + "Dhaba Counter", forecourt + side * 5f - roadAxis * 3.2f + Vector3.up * 1f,
+            new Vector3(5.5f, 1.4f, 0.8f), new Color(0.31f, 0.22f, 0.15f), false);
+        for (int seat = -1; seat <= 1; seat++)
+        {
+            CreateCube(prefix + "Outdoor Bench " + seat, forecourt - side * 3f + roadAxis * (seat * 4f) + Vector3.up * 0.55f,
+                new Vector3(2.6f, 0.16f, 0.55f), new Color(0.35f, 0.23f, 0.13f), false);
+            CreateCube(prefix + "Bench Legs " + seat, forecourt - side * 3f + roadAxis * (seat * 4f) + Vector3.up * 0.27f,
+                new Vector3(0.12f, 0.55f, 0.12f), new Color(0.16f, 0.16f, 0.15f), false);
+        }
+
+        // A simple covered bus stop and waiting pad, kept separate from the road.
+        Vector3 bus = forecourt + side * 11f;
+        CreateCube(prefix + "Bus Stop Waiting Pad", bus + Vector3.down * 0.35f,
+            new Vector3(7f, 0.12f, 5f), new Color(0.48f, 0.46f, 0.40f), true);
+        CreateCube(prefix + "Bus Shelter Roof", bus + Vector3.up * 2.6f,
+            new Vector3(7.5f, 0.25f, 5.5f), new Color(0.12f, 0.18f, 0.20f), false);
+        for (int post = -1; post <= 1; post += 2)
+            CreateCube(prefix + "Bus Shelter Post " + post, bus + new Vector3(post * 3.2f, 1.3f, 2.2f),
+                new Vector3(0.16f, 2.6f, 0.16f), new Color(0.24f, 0.26f, 0.27f), false);
+        CreateCube(prefix + "Bus Shelter Bench", bus + new Vector3(0f, 0.62f, 1.65f),
+            new Vector3(4.8f, 0.16f, 0.55f), new Color(0.35f, 0.25f, 0.16f), false);
+
+        GameObject sign = new GameObject(prefix + "Sign");
+        sign.transform.position = bus + Vector3.up * 4.2f - roadAxis * 2.8f;
+        TextMesh text = sign.AddComponent<TextMesh>();
+        text.text = stop.name + "\\nDHABA  •  BUS STOP";
+        text.fontSize = 42;
+        text.characterSize = 0.075f;
+        text.anchor = TextAnchor.MiddleCenter;
+        text.alignment = TextAlignment.Center;
+        text.color = new Color(0.12f, 0.10f, 0.07f);
     }
 
     private static void BuildDestinationSign(PakistanRouteStop stop, Vector3 position, Vector3 side, Vector3 roadAxis, string route, int index)
