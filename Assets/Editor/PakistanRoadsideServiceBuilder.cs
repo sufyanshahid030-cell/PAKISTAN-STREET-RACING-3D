@@ -30,6 +30,7 @@ public static class PakistanRoadsideServiceBuilder
     {
         if (city == null || city.districts == null || city.districts.Length == 0) return;
         BuildShops(city);
+        if (city.id == "sahiwal") PakistanMakkahAutoDecorationBuilder.BuildSahiwal();
         BuildPetrolStations(city);
         BuildPoliceCheckpoint(city);
         BuildHospitals(city);
