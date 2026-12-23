@@ -66,19 +66,19 @@ public static class PakistanCityCrosswalkBuilder
             {
                 float z = centerZ + offset;
                 AddQuad(vertices, triangles,
-                    new Vector3(centerX - stripeSpan * 0.5f, 0.12f, z - StripeThickness * 0.5f),
-                    new Vector3(centerX + stripeSpan * 0.5f, 0.12f, z - StripeThickness * 0.5f),
-                    new Vector3(centerX + stripeSpan * 0.5f, 0.12f, z + StripeThickness * 0.5f),
-                    new Vector3(centerX - stripeSpan * 0.5f, 0.12f, z + StripeThickness * 0.5f));
+                    new Vector3(centerX - stripeSpan * 0.5f, -0.42f, z - StripeThickness * 0.5f),
+                    new Vector3(centerX + stripeSpan * 0.5f, -0.42f, z - StripeThickness * 0.5f),
+                    new Vector3(centerX + stripeSpan * 0.5f, -0.42f, z + StripeThickness * 0.5f),
+                    new Vector3(centerX - stripeSpan * 0.5f, -0.42f, z + StripeThickness * 0.5f));
             }
             else
             {
                 float x = centerX + offset;
                 AddQuad(vertices, triangles,
-                    new Vector3(x - StripeThickness * 0.5f, 0.12f, centerZ - stripeSpan * 0.5f),
-                    new Vector3(x + StripeThickness * 0.5f, 0.12f, centerZ - stripeSpan * 0.5f),
-                    new Vector3(x + StripeThickness * 0.5f, 0.12f, centerZ + stripeSpan * 0.5f),
-                    new Vector3(x - StripeThickness * 0.5f, 0.12f, centerZ + stripeSpan * 0.5f));
+                    new Vector3(x - StripeThickness * 0.5f, -0.42f, centerZ - stripeSpan * 0.5f),
+                    new Vector3(x + StripeThickness * 0.5f, -0.42f, centerZ - stripeSpan * 0.5f),
+                    new Vector3(x + StripeThickness * 0.5f, -0.42f, centerZ + stripeSpan * 0.5f),
+                    new Vector3(x - StripeThickness * 0.5f, -0.42f, centerZ + stripeSpan * 0.5f));
             }
         }
     }
