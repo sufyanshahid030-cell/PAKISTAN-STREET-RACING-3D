@@ -248,7 +248,7 @@ namespace PakistanStreetRacing
             }
             else
             {
-                GUILayout.Label("Owner, un ka beta aur staff se rate fix karein.");
+                GUILayout.Label("Mirza Maqsood, Mahad aur staff se rate fix karein.");
                 for (int i = 0; i < jobs.Length; i++)
                 {
                     DecorationJob job = jobs[i];
@@ -267,10 +267,10 @@ namespace PakistanStreetRacing
                 agreedTotal = Mathf.Max(chosen.parts, chosen.parts + chosen.labour - discount);
                 GUILayout.Label("Initial quote: Rs " + (chosen.parts + chosen.labour));
                 GUILayout.Label("Negotiated quote: Rs " + agreedTotal);
-                if (GUILayout.Button("OWNER (DARI WALE UNCLE) SE RATE KARO", GUILayout.Height(32f)))
-                    ApplyNegotiation("Dari wale owner");
-                if (GUILayout.Button("OWNER KE BETE SE RATE KARO", GUILayout.Height(32f)))
-                    ApplyNegotiation("Owner ke bete");
+                if (GUILayout.Button("MIRZA MAQSOOD SE RATE KARO", GUILayout.Height(32f)))
+                    ApplyNegotiation("Mirza Maqsood");
+                if (GUILayout.Button("MAHAD SE RATE KARO", GUILayout.Height(32f)))
+                    ApplyNegotiation("Mahad");
                 if (GUILayout.Button("MAZID NEGOTIATION", GUILayout.Height(30f)))
                     ApplyNegotiation("Makkah Auto counter");
                 if (GUILayout.Button("SHOP WORKER SE PARTS KI DETAIL LO", GUILayout.Height(30f)))
