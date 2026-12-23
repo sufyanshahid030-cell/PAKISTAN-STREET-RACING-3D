@@ -760,3 +760,10 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - The generated five-by-five waypoint grid uses the same normalized offsets as the city district road builder, so its main waypoint corridors are authored over the matching district-road axes; hospital access spurs join the nearest grid node.
 - Tow component shutdown no longer overwrites a successfully completed delivery with a false failure state. Active dispatch shutdown still reports a failure, allowing the recovery controller to apply its one-time refund.
 - This is source-level route safety, not proof that each waypoint is physically centred on the rendered asphalt or that the nine city scenes have been regenerated. Unity Editor generation, route driving, collisions, signals and Android performance remain unverified.
+
+
+### Generated city traffic signals
+- Each generated city scene now authors four stop-line signal controllers at each of the 25 district-road grid crossings (100 approaches per city). Opposing directions share a phase; crossing approaches use an offset phase.
+- Signal stop lines have physical colliders for `WaypointAIDriver` forward SphereCast detection, while lamp meshes are visual-only. Controllers use the existing `TrafficSignalController` timing/state logic.
+- The signal builder is wired into `PakistanCityWorldBuilder.GenerateCity`, so regenerating all nine city scenes adds the signal network. This does not create realistic traffic volumes or guarantee every signal is reachable from every hand-authored traffic route; actual vehicle route authoring and Unity Play Mode inspection remain required.
+- Current city geometry remains a procedural greybox. Signal placement is aligned to the generated district-road grid, not to surveyed GIS junctions.
