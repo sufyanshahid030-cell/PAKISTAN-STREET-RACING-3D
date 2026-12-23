@@ -13,8 +13,8 @@ public static class PakistanPlayerHomeBuilder
         GameObject root = new GameObject("PLAYER OWNED ESTATE - SAHIWAL");
         Vector3 plot = new Vector3(150f, 0f, -145f);
         BuildPart(root.transform, "Estate Plot", plot + Vector3.down * 0.72f, new Vector3(104f, 0.35f, 94f), new Color(0.20f,0.30f,0.19f));
-        BuildPart(root.transform, "Grand House Main Structure", plot + new Vector3(0f, 7f, 8f), new Vector3(42f,14f,30f), new Color(0.78f,0.73f,0.63f));
-        BuildPart(root.transform, "Upper Floor", plot + new Vector3(0f, 15f, 8f), new Vector3(34f,4f,24f), new Color(0.84f,0.80f,0.70f));
+        BuildPart(root.transform, "Ground Floor Interior Base", plot + new Vector3(0f,0.25f,8f), new Vector3(42f,0.5f,30f), new Color(0.55f,0.52f,0.46f));\n        BuildHouseWalls(root.transform, plot, 0f, "Ground Floor");
+        BuildPart(root.transform, "Upper Floor Interior Base", plot + new Vector3(0f,14.2f,8f), new Vector3(34f,0.5f,24f), new Color(0.62f,0.59f,0.53f));\n        BuildHouseWalls(root.transform, plot, 14f, "Upper Floor");\n        BuildLuxuryInteriors(root.transform, plot);
         BuildPart(root.transform, "Front Entrance Portico", plot + new Vector3(0f,5f,-10f), new Vector3(18f,10f,8f), new Color(0.68f,0.62f,0.52f));
         BuildPart(root.transform, "Main Roof", plot + new Vector3(0f,17.4f,8f), new Vector3(44f,1.2f,32f), new Color(0.16f,0.19f,0.22f));
         for(int side=-1;side<=1;side+=2)
@@ -65,7 +65,67 @@ public static class PakistanPlayerHomeBuilder
         Debug.Log("Built player-owned luxury estate greybox in Sahiwal.");
     }
 
-    private static void BuildPart(Transform parent,string name,Vector3 position,Vector3 scale,Color color,PrimitiveType type=PrimitiveType.Cube)
+
+    private static void BuildHouseWalls(Transform root, Vector3 plot, float floorY, string level)
+    {
+        Color wall = new Color(0.82f,0.79f,0.71f);
+        BuildPart(root,level+" Left Exterior Wall",plot+new Vector3(-20.5f,floorY+3.5f,8f),new Vector3(1f,7f,30f),wall);
+        BuildPart(root,level+" Right Exterior Wall",plot+new Vector3(20.5f,floorY+3.5f,8f),new Vector3(1f,7f,30f),wall);
+        BuildPart(root,level+" Rear Exterior Wall",plot+new Vector3(0f,floorY+3.5f,22.5f),new Vector3(42f,7f,1f),wall);
+        BuildPart(root,level+" Front Left Wall",plot+new Vector3(-15f,floorY+3.5f,-6.5f),new Vector3(12f,7f,1f),wall);
+        BuildPart(root,level+" Front Right Wall",plot+new Vector3(15f,floorY+3.5f,-6.5f),new Vector3(12f,7f,1f),wall);
+        BuildPart(root,level+" Front Header",plot+new Vector3(0f,floorY+6.6f,-6.5f),new Vector3(18f,0.8f,1f),wall);
+        BuildPart(root,level+" Ceiling",plot+new Vector3(0f,floorY+7.1f,8f),new Vector3(42f,0.35f,30f),new Color(0.91f,0.89f,0.83f));
+        BuildPart(root,level+" Interior Partition A",plot+new Vector3(0f,floorY+3.5f,8f),new Vector3(0.35f,7f,28f),wall);
+        BuildPart(root,level+" Interior Partition B",plot+new Vector3(10f,floorY+3.5f,8f),new Vector3(0.35f,7f,28f),wall);
+    }
+
+    private static void BuildLuxuryInteriors(Transform root, Vector3 plot)
+    {
+        Color wood = new Color(0.30f,0.18f,0.10f);
+        Color fabric = new Color(0.64f,0.58f,0.49f);
+        // Ground floor lounge with sofa, coffee table, TV wall and rug.
+        BuildPart(root,"Lounge Area Rug",plot+new Vector3(-10f,0.58f,0f),new Vector3(15f,0.12f,10f),new Color(0.35f,0.25f,0.20f));
+        BuildPart(root,"Lounge Sofa",plot+new Vector3(-14f,1.25f,1f),new Vector3(2f,1.4f,8f),fabric);
+        BuildPart(root,"Lounge Sofa Return",plot+new Vector3(-10f,1.25f,-2f),new Vector3(8f,1.4f,2f),fabric);
+        BuildPart(root,"Lounge Coffee Table",plot+new Vector3(-10f,0.95f,3f),new Vector3(5f,0.35f,2.5f),wood);
+        BuildPart(root,"Lounge Television",plot+new Vector3(-10f,3f,21.8f),new Vector3(6f,3.2f,0.25f),new Color(0.025f,0.035f,0.05f));
+        BuildPart(root,"Dining Table",plot+new Vector3(5f,1.1f,0f),new Vector3(7f,0.35f,4f),wood);
+        for(int i=0;i<6;i++) BuildPart(root,"Dining Chair "+i,plot+new Vector3(1f+(i%3)*4f,0.95f,(i<3?-3f:3f)),new Vector3(1f,1.8f,1f),fabric);
+        // Kitchen counters and island.
+        BuildPart(root,"Kitchen Counter Rear",plot+new Vector3(15f,1.2f,18f),new Vector3(8f,1.5f,2f),new Color(0.35f,0.37f,0.39f));
+        BuildPart(root,"Kitchen Island",plot+new Vector3(14f,1.2f,10f),new Vector3(6f,1.5f,3f),new Color(0.72f,0.70f,0.65f));
+        BuildPart(root,"Kitchen Fridge",plot+new Vector3(18f,2.3f,17f),new Vector3(2f,4f,2f),new Color(0.72f,0.75f,0.77f));
+        // Upper floor: master bedroom, gaming room and gym zones.
+        BuildPart(root,"Master Bedroom Bed Base",plot+new Vector3(-12f,14.9f,1f),new Vector3(8f,1f,7f),wood);
+        BuildPart(root,"Master Bedroom Mattress",plot+new Vector3(-12f,15.6f,1f),new Vector3(7.6f,0.5f,6.6f),new Color(0.86f,0.84f,0.78f));
+        BuildPart(root,"Master Bedroom Headboard",plot+new Vector3(-12f,16.8f,4.5f),new Vector3(8f,2.5f,0.5f),wood);
+        BuildPart(root,"Master Wardrobe",plot+new Vector3(-19f,16.5f,17f),new Vector3(2f,4f,8f),wood);
+        BuildPart(root,"Gaming Desk",plot+new Vector3(7f,15.5f,1f),new Vector3(7f,0.4f,2f),wood);
+        BuildPart(root,"Gaming Monitor",plot+new Vector3(7f,17f,2f),new Vector3(3.5f,2f,0.2f),new Color(0.04f,0.12f,0.18f));
+        BuildPart(root,"Gaming Chair",plot+new Vector3(7f,15.9f,-2f),new Vector3(1.5f,2.5f,1.5f),new Color(0.08f,0.12f,0.17f));
+        BuildPart(root,"Gym Treadmill",plot+new Vector3(15f,15.2f,15f),new Vector3(2f,1f,5f),new Color(0.12f,0.14f,0.16f));
+        BuildPart(root,"Gym Weight Rack",plot+new Vector3(15f,16.4f,20f),new Vector3(6f,2.5f,1f),new Color(0.17f,0.18f,0.20f));
+        BuildPart(root,"Home Bathroom Vanity",plot+new Vector3(-5f,15.5f,19f),new Vector3(5f,1.3f,1.8f),new Color(0.72f,0.74f,0.73f));
+        BuildPart(root,"Home Bathroom Shower",plot+new Vector3(2f,16.5f,19f),new Vector3(3f,3f,3f),new Color(0.30f,0.55f,0.62f));
+        // Room plaques make the layout readable in the greybox pass.
+        CreateRoomLabel(root,"GROUND FLOOR - LOUNGE / DINING / KITCHEN",plot+new Vector3(0f,5.8f,-5.8f));
+        CreateRoomLabel(root,"UPPER FLOOR - MASTER / GAMING / GYM",plot+new Vector3(0f,19.6f,-4.8f));
+    }
+
+    private static void CreateRoomLabel(Transform root,string value,Vector3 position)
+    {
+        GameObject label=new GameObject(value);
+        label.transform.SetParent(root,true);
+        label.transform.position=position;
+        TextMesh mesh=label.AddComponent<TextMesh>();
+        mesh.text=value;
+        mesh.fontSize=48;
+        mesh.characterSize=0.07f;
+        mesh.anchor=TextAnchor.MiddleCenter;
+        mesh.color=new Color(0.95f,0.83f,0.48f);
+    }
+\n    private static void BuildPart(Transform parent,string name,Vector3 position,Vector3 scale,Color color,PrimitiveType type=PrimitiveType.Cube)
     {
         GameObject part=GameObject.CreatePrimitive(type);
         part.name=name;
