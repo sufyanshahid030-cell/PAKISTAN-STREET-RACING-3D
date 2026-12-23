@@ -21,10 +21,14 @@ namespace PakistanStreetRacing
         private FuelTankController fuel;
         private VehicleEngineController engine;
         private VehicleConditionController condition;
-        private bool recoveryCompleted;
         private bool destinationResolved;
+        private TowTruckRoadDispatchController activeDispatch;
+        private PlayerProgression paidWallet;
+        private bool failureRefunded;
 
         public int RecoveryFee => Mathf.Max(0, recoveryFee);
+        public bool IsRecoveryInProgress => activeDispatch != null && activeDispatch.IsDispatching;
+        public float RecoveryProgress01 => activeDispatch != null ? activeDispatch.Progress01 : 0f;
         public bool IsBreakdown => !string.IsNullOrEmpty(BreakdownReason);
         public string BreakdownReason
         {
@@ -44,7 +48,12 @@ namespace PakistanStreetRacing
         {
             get
             {
-                if (recoveryCompleted) return "TOW TRUCK DISPATCHED - wait for roadside assistance";
+                if (activeDispatch != null)
+                {
+                    if (activeDispatch.IsComplete) return activeDispatch.Status;
+                    if (activeDispatch.HasFailed) return activeDispatch.Status + (failureRefunded ? " | FEE REFUNDED" : "");
+                    if (activeDispatch.IsDispatching) return activeDispatch.Status;
+                }
                 if (safeRecoveryPoint == null) return "NO SAFE TOW DESTINATION CONFIGURED";
                 if (!IsBreakdown) return "VEHICLE IS NOT BROKEN DOWN";
                 if (vehicle != null && vehicle.SpeedKph > stoppedSpeedKph) return "STOP THE VEHICLE FIRST";
@@ -90,13 +99,15 @@ namespace PakistanStreetRacing
         {
             safeRecoveryPoint = point;
             destinationResolved = point != null;
-            recoveryCompleted = false;
+            activeDispatch = null;
+            paidWallet = null;
+            failureRefunded = false;
         }
 
         public bool CanRequestRecovery(PlayerProgression wallet)
         {
             ResolveComponents();
-            return !recoveryCompleted && wallet != null && safeRecoveryPoint != null &&
+            return (activeDispatch == null || (!activeDispatch.IsDispatching && !activeDispatch.IsComplete)) && wallet != null && safeRecoveryPoint != null &&
                 IsBreakdown && vehicle != null && vehicle.SpeedKph <= Mathf.Max(0f, stoppedSpeedKph) &&
                 RecoveryFee > 0 && wallet.Cash >= RecoveryFee;
         }
@@ -115,8 +126,17 @@ namespace PakistanStreetRacing
                 return false;
             }
             vehicle.ClearInputs();
-            recoveryCompleted = true;
+            activeDispatch = dispatch;
+            paidWallet = wallet;
+            failureRefunded = false;
             return true;
+        }
+
+        private void Update()
+        {
+            if (activeDispatch == null || !activeDispatch.HasFailed || failureRefunded) return;
+            if (paidWallet != null) paidWallet.RefundCash(RecoveryFee);
+            failureRefunded = true;
         }
     }
 }
