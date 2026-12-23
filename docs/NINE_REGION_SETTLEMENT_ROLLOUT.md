@@ -905,3 +905,9 @@ The Sahiwal Railway Road flagship decoration shop now exposes separate rate-nego
 ### Makkah Auto trigger reliability
 - The shop tracks each entering player/vehicle collider independently. The customer panel and nearby vehicle reference remain active until the last tracked actor collider exits, avoiding premature UI closure on multi-collider vehicles.
 - The player wallet reference is cleared when the final tracked collider leaves the shop zone.
+
+
+### Makkah Auto fitting-bay parking and mobile panel
+- Payment and fitting can only begin when the player's car is physically inside the marked fitting-bay bounds; simply entering the showroom no longer qualifies.
+- The shop panel now uses a height capped to the current screen and a scroll view so its job list and staff controls remain reachable on short landscape displays.
+- Bay bounds are local to the procedural shop root and should be visually checked against the generated scene in Unity before release.
