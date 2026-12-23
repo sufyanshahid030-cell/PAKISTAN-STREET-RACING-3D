@@ -24,6 +24,7 @@ namespace PakistanStreetRacing
         private bool processing;
         private float phase;
         private readonly Queue<DeliveryOrder> orders = new Queue<DeliveryOrder>();
+        private RegionalDhabaTableService activeTable;
 
         public void Configure(Vector3 counter, Vector3[] servicePoints)
         {
@@ -34,7 +35,7 @@ namespace PakistanStreetRacing
 
         public bool EnqueueOrder(RegionalDhabaTableService table, int tableIndex, bool meal)
         {
-            if (!configured || table == null || tableIndex < 0 || tableIndex >= tables.Length) return false;
+            if (!isActiveAndEnabled || !configured || table == null || tableIndex < 0 || tableIndex >= tables.Length) return false;
             orders.Enqueue(new DeliveryOrder { table = table, tableIndex = tableIndex, meal = meal });
             if (!processing) StartCoroutine(ProcessOrders());
             return true;
@@ -60,10 +61,12 @@ namespace PakistanStreetRacing
             {
                 DeliveryOrder order = orders.Dequeue();
                 if (order.table == null) continue;
+                activeTable = order.table;
                 if (tray != null) tray.gameObject.SetActive(true);
                 yield return WalkTo(tables[order.tableIndex]);
                 yield return ServeAtTable(order.meal);
                 order.table.CompleteDelivery(order.meal);
+                activeTable = null;
                 yield return WalkTo(counterPosition);
                 if (tray != null) tray.gameObject.SetActive(false);
             }
@@ -106,6 +109,8 @@ namespace PakistanStreetRacing
         {
             StopAllCoroutines();
             processing = false;
+            if (activeTable != null) activeTable.CancelWaiterDelivery();
+            activeTable = null;
             while (orders.Count > 0)
             {
                 DeliveryOrder order = orders.Dequeue();
