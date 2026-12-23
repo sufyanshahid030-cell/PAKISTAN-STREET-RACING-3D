@@ -63,7 +63,7 @@ namespace PakistanStreetRacing
 
         private void OnGUI()
         {
-            if (hospital == null && policeStation == null && shop == null && workshop == null) return;
+            if (hospital == null && policeStation == null && shop == null && workshop == null && playerVehicleRoot == null) return;
             float width = Mathf.Min(360f, Screen.width * 0.46f);
             float x = Screen.width - width - 16f;
             float y = Screen.height * 0.30f;
@@ -156,6 +156,22 @@ namespace PakistanStreetRacing
                 if (GUILayout.Button("FULL SERVICE - Rs " + fullQuote, GUILayout.Height(34f)))
                     feedback = workshop.TryFullServiceVehicle(parkedVehicleCondition, wallet) ? "Parked vehicle full service complete" : "Full service failed";
                 GUI.enabled = true;
+            }
+            if (playerVehicleRoot != null)
+            {
+                VehicleRoadsideRecovery recovery = playerVehicleRoot.GetComponent<VehicleRoadsideRecovery>();
+                if (recovery != null && recovery.IsBreakdown)
+                {
+                    GUILayout.Label("VEHICLE BREAKDOWN | " + recovery.BreakdownReason);
+                    GUILayout.Label(recovery.RecoveryStatus);
+                    GUI.enabled = recovery.CanRequestRecovery(wallet) &&
+                        Vector3.Distance(transform.position, playerVehicleRoot.position) <= 8f;
+                    if (GUILayout.Button("CALL TOW TRUCK - Rs " + recovery.RecoveryFee, GUILayout.Height(38f)))
+                        feedback = recovery.TryRequestRecovery(wallet) ?
+                            "Recovery completed - vehicle moved to the configured safe recovery point" :
+                            recovery.RecoveryStatus;
+                    GUI.enabled = true;
+                }
             }
             if (parkedVehicleCondition != null && playerVehicleRoot != null)
             {
