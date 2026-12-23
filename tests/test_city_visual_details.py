@@ -106,6 +106,21 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("Railway Road continuous commercial footpath", self.makkah_builder)
         self.assertIn("Railway Road commercial kerb", self.makkah_builder)
 
+
+    def test_railway_road_street_life_has_lamps_vendors_furniture_and_display_cars(self):
+        self.assertIn("BuildRailwayRoadStreetLife(root.transform);", self.makkah_builder)
+        self.assertIn("Railway Road street lamp", self.makkah_builder)
+        self.assertIn("Warm LED lamp head", self.makkah_builder)
+        self.assertIn("Railway Road public bench", self.makkah_builder)
+        self.assertIn("Railway Road litter bin", self.makkah_builder)
+        for vendor in ("Chai & Snacks Cart", "Cold Drinks Cart", "Fruit Cart"):
+            self.assertIn(vendor, self.makkah_builder)
+        self.assertIn("BuildParkedDisplayCar", self.makkah_builder)
+        self.assertIn("Railway Road parked silver sedan", self.makkah_builder)
+        self.assertIn("Railway Road parked blue hatchback", self.makkah_builder)
+        self.assertIn("Railway Road parked white compact", self.makkah_builder)
+        self.assertIn("static visual", self.makkah_builder)
+
     def test_all_city_scenes_run_the_visual_detail_pass(self):
         self.assertIn("PakistanCityVisualDetailBuilder.BuildCity(city);", self.city_builder)
 
