@@ -17,7 +17,23 @@ namespace PakistanStreetRacing
         private bool visible;
         private string status = "Welcome. Fresh stock available.";
         private string DateKey => DateTime.UtcNow.ToString("yyyyMMdd");
-        private string Key(string suffix) => "PSR_VENDOR_" + Mathf.Abs(vendorName.GetHashCode()) + "_" + suffix;
+        private int StableVendorId
+        {
+            get
+            {
+                unchecked
+                {
+                    int hash = 17;
+                    string value = string.IsNullOrWhiteSpace(vendorName) ? "vendor" : vendorName.Trim().ToLowerInvariant();
+                    for (int i = 0; i < value.Length; i++) hash = hash * 31 + value[i];
+                    return hash & 0x7fffffff;
+                }
+            }
+        }
+        private string Key(string suffix) => "PSR_VENDOR_" + StableVendorId + "_" + suffix;
+
+        public int GetStock(int index) => index >= 0 && index < stock.Length ? stock[index] : 0;
+        public int GetSold(int index) => index >= 0 && index < sold.Length ? sold[index] : 0;
 
         public void Configure(string name)
         {
