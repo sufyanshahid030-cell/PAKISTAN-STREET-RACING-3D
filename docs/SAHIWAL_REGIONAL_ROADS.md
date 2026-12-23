@@ -25,3 +25,9 @@ Both Sahiwal regional corridor greyboxes now generate low-poly metal guardrails 
 ## Player table-side dhaba ordering
 
 Each of the three generated outdoor dining tables now has its own player interaction trigger. When the player approaches, the table menu offers chai or a meal, checks shared bag capacity before charging the wallet, prevents a second order while one is pending, and delivers the purchased consumable into the shared saved inventory after a short preparation delay. Chai is stored in the existing drink slot and meals in the existing meal slot, so the player can consume them through the dhaba counter's DRINK/EAT controls. This is a lightweight timed service interaction: it does not yet physically move the player into a chair, animate a dedicated waiter delivering the player's order, or simulate cooking/food models. If a table object is disabled while an order is pending, the pending UI state is reset; a paid order is not refunded, so this interruption edge case needs later persistence/refund handling.
+
+
+
+## Waiter delivery queue
+
+Player orders placed at any of the three dining tables are now queued to the generated counter worker. The waiter walks from the counter to the exact ordering table, performs a serving gesture with a tray visual sized for chai or a meal, completes the order into the shared saved consumable inventory, and returns to the counter. Multiple accepted table orders are processed sequentially, avoiding simultaneous movement conflicts. If the waiter component is disabled, queued orders are unlocked for retry; Unity lifecycle and scene-unload behavior still require runtime validation. This remains procedural greybox movement and a visual serving gesture, not a cooked food simulation or final character animation.
