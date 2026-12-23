@@ -140,7 +140,10 @@ namespace PakistanStreetRacing
             if (odometerVehicleId == vehicleId) return;
             SaveDistanceProfile();
             odometerVehicleId = vehicleId;
-            odometerKm = Mathf.Max(0f, PlayerPrefs.GetFloat(OdometerKeyPrefix + vehicleId, 0f));
+            float legacyOdometer = PlayerPrefs.GetFloat("PSR_VehicleOdometer_" + vehicleId, 0f);
+            float storedOdometer = PlayerPrefs.HasKey(OdometerKeyPrefix + vehicleId)
+                ? PlayerPrefs.GetFloat(OdometerKeyPrefix + vehicleId, 0f) : legacyOdometer;
+            odometerKm = Mathf.Max(0f, storedOdometer);
             tripDistanceKm = Mathf.Max(0f, PlayerPrefs.GetFloat(TripMeterKeyPrefix + vehicleId, 0f));
             lastSavedOdometerKm = odometerKm;
         }
