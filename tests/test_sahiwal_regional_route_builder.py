@@ -1,0 +1,39 @@
+import pathlib
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+BUILDER = ROOT / "Assets/Editor/PakistanRegionalRouteBuilder.cs"
+CITY_BUILDER = ROOT / "Assets/Editor/PakistanCityWorldBuilder.cs"
+
+
+class PakistanRegionalRouteBuilderTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.source = BUILDER.read_text(encoding="utf-8")
+        cls.city_source = CITY_BUILDER.read_text(encoding="utf-8")
+
+    def test_sahiwal_generates_two_regional_corridors(self):
+        self.assertIn('BuildCorridor("Lahore / N-5 Regional Exit", "sahiwal", "lahore"', self.source)
+        self.assertIn('BuildCorridor("Faisalabad / Samundri Regional Exit", "sahiwal", "faisalabad"', self.source)
+
+    def test_corridors_use_route_catalog_order(self):
+        self.assertIn("PakistanRouteCatalog.GetTravelPlan(origin, destination)", self.source)
+        self.assertIn("route.stops[i]", self.source)
+        self.assertIn("Mathf.Lerp(start, end, i / (float)(route.stops.Length - 1))", self.source)
+
+    def test_scene_labels_do_not_claim_surveyed_gps_accuracy(self):
+        self.assertIn("ROUTE GREYBOX - NOT SURVEYED", self.source)
+        self.assertIn("Positions are illustrative only", self.source)
+        self.assertNotIn("RouteGreyboxIdentity", self.source)
+
+    def test_roadside_settlements_and_signs_are_created(self):
+        self.assertIn("BuildRoadsideSettlement(stop, centre, side, label, i)", self.source)
+        self.assertIn("BuildDestinationSign(stop, centre - axis * 5f, side, label, i)", self.source)
+        self.assertIn("Settlement Label - ", self.source)
+
+    def test_sahiwal_route_builder_is_called_by_city_generation(self):
+        self.assertIn("PakistanRegionalRouteBuilder.BuildSahiwal(city)", self.city_source)
+
+
+if __name__ == "__main__":
+    unittest.main()
