@@ -2729,3 +2729,19 @@ def test_makkah_auto_staff_dialogue_is_role_specific_for_all_five_npcs():
     assert 'ShowStaffDialogue("worker")' in shop
     assert 'ShowStaffDialogue("hamza")' in shop
     assert 'ShowStaffDialogue("ahmar")' in shop
+
+
+def test_makkah_auto_fitter_tools_are_attached_after_arms_and_toggled_with_work():
+    builder = read("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+    animation = read("Assets/Scripts/World/MakkahAutoFitterAnimation.cs")
+    create_person = builder[builder.index("private static void CreatePerson"):builder.index("private static void AddNpcNameplate")]
+    assert create_person.index('AddFitterTool(arm.transform') < create_person.index('person.AddComponent<PakistanStreetRacing.MakkahAutoFitterAnimation>()')
+    assert 'AddFitterTool(arm.transform, armIndex++ == 0 ? "Spanner" : "Screwdriver")' in create_person
+    assert 'private static GameObject AddPart(' in builder
+    assert 'return part;' in builder
+    assert 'part.name.StartsWith("Fitter Tool -", System.StringComparison.Ordinal)' in animation
+    assert 'handTools[i].SetActive(working)' in animation
+    assert 'leftArm.localRotation = leftRest' in animation
+    assert 'rightArm.localRotation = rightRest' in animation
+    assert 'SetFittersWorking(true)' in read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
+    assert 'SetFittersWorking(false)' in read("Assets/Scripts/World/MakkahAutoDecorationShop.cs")
