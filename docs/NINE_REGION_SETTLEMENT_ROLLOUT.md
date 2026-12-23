@@ -733,3 +733,13 @@ TrafficSpawner now checks the preferred route slot and up to six nearby half-spa
 - Roadside shop stock includes a first-aid kit.
 - A player who is not hospitalized can consume one kit to restore up to 20 health and reduce injury severity by up to 15.
 - First aid is a limited field aid; critical injuries still require hospital surgery/recovery.
+
+
+### Basic roadside toolkit item
+
+- Player inventory now supports safe, persistent item removal with quantity checks.
+- A purchased `basic_toolkit` can be used at an eligible roadside workshop while the vehicle is serviceable/parked in range.
+- One toolkit restores up to 15 body-condition points and 10 tyre-condition points; the item is consumed only when the vehicle has a repair need.
+- The repair updates the vehicle's saved condition and reapplies handling multipliers.
+- This is a simplified field repair, not a substitute for full workshop service, tyre replacement, or engine/electrical repairs.
+- Source validation covers inventory removal, item consumption, condition changes, and the on-foot HUD gate. Unity scene and Android runtime behavior still require verification.
