@@ -51,6 +51,7 @@ class RegionalRoadsideVendorTests(unittest.TestCase):
 
     def test_regional_service_area_builds_kiosk_and_interaction_zone(self):
         self.assertIn("Kiosk Shopkeeper Greybox", self.builder)
+        self.assertIn("AddComponent<RegionalVendorIdleAnimation>()", self.builder)
         self.assertIn("Kiosk Purchase Trigger", self.builder)
         self.assertIn("AddComponent<RegionalRoadsideVendor>()", self.builder)
         self.assertIn('vendorService.Configure(stop.name + " Roadside Kiosk")', self.builder)
