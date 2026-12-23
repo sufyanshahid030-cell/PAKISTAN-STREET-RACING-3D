@@ -20,6 +20,8 @@ namespace PakistanStreetRacing
         private bool swimming;
         private bool diving;
         private float swimSurfaceY;
+        private float diveOxygen = 20f;
+        private const float MaxDiveOxygen = 20f;
         private PlayerMedicalProfile medical;
         private string message = "Walk to a showroom and choose a car";
         private Vector2 mobileMove;
@@ -84,6 +86,15 @@ namespace PakistanStreetRacing
         }
         private void Update()
         {
+            if (swimming)
+            {
+                if (diving)
+                {
+                    diveOxygen = Mathf.Max(0f,diveOxygen-Time.deltaTime);
+                    if (diveOxygen <= 0f) { diving = false; message = "OXYGEN LOW - RETURNED TO SURFACE"; }
+                }
+                else diveOxygen = Mathf.Min(MaxDiveOxygen,diveOxygen+Time.deltaTime*1.8f);
+            }
             if (medical != null && medical.IsHospitalized != hospitalizedLocked)
                 SetHospitalizedLocked(medical.IsHospitalized);
             if (custodyLocked || hospitalizedLocked)
