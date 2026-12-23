@@ -194,7 +194,7 @@ class CityVisualDetailTests(unittest.TestCase):
         self.assertIn("float firstX = FittingBayX[firstBay]", self.customer_queue)
         self.assertIn("firstFitter", self.customer_queue)
         self.assertIn("fitters[firstFitter].transform.localPosition", self.customer_queue)
-        self.assertIn("new Vector3(8.0f, fitterRestPositions[1].y, 9.1f)", self.customer_queue)
+        self.assertIn("fitters[secondFitter].transform.localPosition", self.customer_queue)
         self.assertIn("RestoreFitterPositions()", self.customer_queue)
 
 
