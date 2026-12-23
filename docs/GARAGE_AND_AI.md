@@ -396,3 +396,8 @@
 - Procedural customer cars now have front headlamp details, rear tail/brake lamps, front/rear amber indicators and reverse lamps. During waypoint movement, turn indicators respond to lateral steering direction; reverse lamps respond to movement opposite the car's facing direction; brake lamps brighten near stops and while stationary. During fitting, all four amber indicators flash as hazard lights.
 - Hamza and Ahmar are temporarily staged on opposite sides of the fitting-bay vehicle while a customer order is in the fitting state, then returned to their authored workshop positions after fitting. This is transform-based staging, not navigation or collision-aware mechanic movement.
 - Light effects are visual material-color changes on procedural meshes; they are not real light sources and do not illuminate the road. Vehicle movement remains transform-based greybox motion without physics or live traffic integration.
+
+
+## Makkah Auto fitter tool and upper-body animation
+- Hamza and Ahmar now animate their upper-body lean while working. Their spanner and screwdriver hand tools each receive a separate rhythmic wrist/tool twist layered on top of the arm swing.
+- Rest rotations are cached and restored when fitting ends, including when tools are hidden. This remains procedural transform animation, not a skeletal rig or physics-driven tool contact.
