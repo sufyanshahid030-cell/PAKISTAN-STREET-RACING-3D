@@ -25,7 +25,7 @@ class RoadsideDhabaTests(unittest.TestCase):
         self.assertIn("PlayerPrefs.Save()", self.source)
 
     def test_menu_displays_balance_and_two_food_options(self):
-        self.assertIn('GUILayout.Label("CASH: Rs " + nearbyPlayer.Cash)', self.source)
+        self.assertIn('GUILayout.Label("CASH: Rs " + nearbyPlayer.Cash +', self.source)
         self.assertIn('"CHAI  Rs "', self.source)
         self.assertIn('"MEAL  Rs "', self.source)
 
