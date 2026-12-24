@@ -16,6 +16,7 @@ namespace PakistanStreetRacing
         private string status = "Welcome. Select an item.";
         private int mealsSold;
         private int teasSold;
+        private RegionalDhabaBusinessManager business;
 
         public int MealsSold => mealsSold;
         public int TeasSold => teasSold;
@@ -30,6 +31,7 @@ namespace PakistanStreetRacing
 
         private void Awake()
         {
+            business = GetComponentInParent<RegionalDhabaBusinessManager>();
             mealsSold = PlayerPrefs.GetInt(Key("meals"), 0);
             teasSold = PlayerPrefs.GetInt(Key("tea"), 0);
         }
@@ -62,7 +64,12 @@ namespace PakistanStreetRacing
             if (!panelVisible || nearbyPlayer == null) return false;
             string bagKey = meal ? "PSR_VENDOR_INVENTORY_1" : "PSR_VENDOR_INVENTORY_0";
             if (PlayerPrefs.GetInt(bagKey, 0) >= 99) { status = "Your bag is full for this item."; return false; }
-            if (!nearbyPlayer.TrySpendCash(price)) { status = "Not enough cash."; return false; }
+            if (business != null && !business.HasStock(meal)) { status = meal ? "Meals sold out today." : "Chai sold out today."; return false; }
+            if (business != null)
+            {
+                if (!business.TrySell(nearbyPlayer, meal, price)) { status = "Not enough cash."; return false; }
+            }
+            else if (!nearbyPlayer.TrySpendCash(price)) { status = "Not enough cash."; return false; }
             if (meal)
             {
                 mealsSold++;
@@ -90,7 +97,7 @@ namespace PakistanStreetRacing
             Rect panel = new Rect((Screen.width - width) * 0.5f, Screen.height - 190f, width, 170f);
             GUI.Box(panel, dhabaName);
             GUILayout.BeginArea(new Rect(panel.x + 10f, panel.y + 28f, panel.width - 20f, panel.height - 36f));
-            GUILayout.Label("CASH Rs " + nearbyPlayer.Cash + " | DRINK " + PlayerPrefs.GetInt("PSR_VENDOR_INVENTORY_0", 0) + " | MEAL " + PlayerPrefs.GetInt("PSR_VENDOR_INVENTORY_1", 0));
+            GUILayout.Label("CASH: Rs " + nearbyPlayer.Cash + " | DRINK " + PlayerPrefs.GetInt("PSR_VENDOR_INVENTORY_0", 0) + " | MEAL " + PlayerPrefs.GetInt("PSR_VENDOR_INVENTORY_1", 0));
             if (playerNeeds != null) GUILayout.Label("HUNGER " + Mathf.RoundToInt(playerNeeds.Hunger) + "% | THIRST " + Mathf.RoundToInt(playerNeeds.Thirst) + "%");
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("CHAI  Rs " + teaPrice, GUILayout.Height(36f))) Buy(teaPrice, false);
