@@ -145,6 +145,15 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn("Served Dhaba Chai", self.table_service)
         self.assertIn("Chai Surface", self.table_service)
 
+    def test_player_can_consume_a_delivered_table_serving_and_restore_needs(self):
+        self.assertIn("hasServedFood = true", self.table_service)
+        self.assertIn("ConsumeServedFood()", self.table_service)
+        self.assertIn('GUILayout.Button(servedMeal ? "EAT SERVED MEAL" : "DRINK SERVED CHAI"', self.table_service)
+        self.assertIn("PlayerPrefs.SetInt(key, count - 1)", self.table_service)
+        self.assertIn("needs.ConsumeSnack()", self.table_service)
+        self.assertIn("needs.ConsumeWater()", self.table_service)
+        self.assertIn("hasServedFood = false", self.table_service)
+
     def test_empty_dhaba_tables_start_without_food_props(self):
         self.assertIn("plate.SetActive(false)", self.builder)
         self.assertIn("teaGlass.SetActive(false)", self.builder)
