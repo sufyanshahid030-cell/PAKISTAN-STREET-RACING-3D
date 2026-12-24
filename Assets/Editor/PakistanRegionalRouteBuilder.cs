@@ -424,12 +424,14 @@ public static class PakistanRegionalRouteBuilder
             plate.transform.localScale = new Vector3(0.38f, 0.045f, 0.38f);
             Collider plateCollider = plate.GetComponent<Collider>();
             if (plateCollider != null) Object.DestroyImmediate(plateCollider);
+            plate.SetActive(false); // Food appears only after a paid table order is delivered.
             GameObject teaGlass = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             teaGlass.name = prefix + "Chai Glass " + table;
             teaGlass.transform.position = dining + new Vector3(0.42f, 1.18f, 0.12f);
             teaGlass.transform.localScale = new Vector3(0.12f, 0.16f, 0.12f);
             Collider teaCollider = teaGlass.GetComponent<Collider>();
             if (teaCollider != null) Object.DestroyImmediate(teaCollider);
+            teaGlass.SetActive(false); // Avoid showing unpurchased food on empty tables.
             for (int seat = -1; seat <= 1; seat += 2)
             {
                 Vector3 chair = dining + side * (seat * 1.25f);
