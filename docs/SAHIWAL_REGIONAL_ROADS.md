@@ -44,3 +44,8 @@ The generated cooking stove now has a lightweight pulsing emissive flame, rising
 ## Order-driven kitchen preparation
 
 Table orders now enter the waiter queue, wait for the dhaba kitchen to prepare the selected item, and only then proceed to the table. Chai preparation uses a 5-second cooking phase; meals use 9 seconds. Steam emission and flame/pot animation intensify during preparation. This is a timed gameplay simulation with simple visual props, not ingredient-specific cooking, realistic food meshes, or a full recipe inventory.
+
+
+## Dhaba business stock, ledger and served food visuals
+
+Each generated roadside dhaba now owns a locally persisted business ledger with independent daily chai/meal stock, daily sales counts, lifetime gross revenue, estimated operating costs, cash balance and calculated net profit. Stock replenishes to configured starter quantities on a UTC date change. Table orders check stock and bag capacity before taking payment; the ledger records the sale and estimated per-item cost. After waiter delivery, a procedural chai glass or meal plate with curry and rice visuals appears on the ordering table, while the consumable is also added to the player's saved bag. These are low-poly primitive food representations, not final art assets. The business ledger does not yet include staff payroll, owner restocking purchases, suppliers or tax. Prices and cost estimates are prototype values. Unity/Android runtime validation remains required.
