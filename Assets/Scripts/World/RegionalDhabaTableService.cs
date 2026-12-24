@@ -18,6 +18,8 @@ namespace PakistanStreetRacing
         private string status = "Welcome. Order at your table.";
         private RegionalDhabaWorkerAnimation waiter;
         private Coroutine delivery;
+        private RegionalDhabaBusinessManager business;
+        private GameObject servedVisual;
         private int tableIndex;
 
         public void BindWaiter(RegionalDhabaWorkerAnimation worker, int index)
@@ -27,6 +29,7 @@ namespace PakistanStreetRacing
         }
 
         public bool OrderPending => orderPending;
+        public void BindBusiness(RegionalDhabaBusinessManager manager) { business = manager; }
 
         public void Configure(string name, int chai, int meal)
         {
@@ -67,7 +70,12 @@ namespace PakistanStreetRacing
             string key = meal ? "PSR_VENDOR_INVENTORY_1" : "PSR_VENDOR_INVENTORY_0";
             if (PlayerPrefs.GetInt(key, 0) >= 99) { status = "Your bag is full."; return; }
             int price = meal ? mealPrice : chaiPrice;
-            if (!player.TrySpendCash(price)) { status = "Not enough cash."; return; }
+            if (business != null && !business.HasStock(meal)) { status = meal ? "Meal sold out today." : "Chai sold out today."; return; }
+            if (business != null)
+            {
+                if (!business.TrySell(player, meal, price)) { status = "Not enough cash."; return; }
+            }
+            else if (!player.TrySpendCash(price)) { status = "Not enough cash."; return; }
             orderPending = true;
             status = meal ? "Meal ordered. Preparing and bringing it to your table..." : "Chai ordered. Preparing and bringing it to your table...";
             if (waiter == null || !waiter.EnqueueOrder(this, tableIndex, meal))
@@ -85,8 +93,48 @@ namespace PakistanStreetRacing
             string inventoryKey = meal ? "PSR_VENDOR_INVENTORY_1" : "PSR_VENDOR_INVENTORY_0";
             PlayerPrefs.SetInt(inventoryKey, Mathf.Min(99, PlayerPrefs.GetInt(inventoryKey, 0) + 1));
             PlayerPrefs.Save();
+            ShowServedFood(meal);
             orderPending = false;
             status = meal ? "Meal delivered to your table!" : "Chai delivered to your table!";
+        }
+
+        private void ShowServedFood(bool meal)
+        {
+            if (servedVisual != null) Destroy(servedVisual);
+            servedVisual = new GameObject(meal ? "Served Dhaba Meal" : "Served Dhaba Chai");
+            servedVisual.transform.SetParent(transform, false);
+            servedVisual.transform.localPosition = new Vector3(0.35f, -0.02f, 0.08f);
+            if (meal)
+            {
+                GameObject plate = CreateFoodPart("Meal Plate", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.48f, 0.045f, 0.38f), new Color(0.88f, 0.84f, 0.72f));
+                GameObject curry = CreateFoodPart("Curry Bowl", PrimitiveType.Cylinder, new Vector3(0f, 0.075f, 0f), new Vector3(0.23f, 0.07f, 0.23f), new Color(0.47f, 0.19f, 0.055f));
+                GameObject rice = CreateFoodPart("Rice Serving", PrimitiveType.Sphere, new Vector3(-0.11f, 0.075f, 0.02f), new Vector3(0.19f, 0.075f, 0.16f), new Color(0.94f, 0.87f, 0.66f));
+                plate.transform.SetParent(servedVisual.transform, false);
+                curry.transform.SetParent(servedVisual.transform, false);
+                rice.transform.SetParent(servedVisual.transform, false);
+            }
+            else
+            {
+                GameObject glass = CreateFoodPart("Chai Glass", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.14f, 0.17f, 0.14f), new Color(0.55f, 0.28f, 0.09f));
+                glass.transform.SetParent(servedVisual.transform, false);
+                GameObject tea = CreateFoodPart("Chai Surface", PrimitiveType.Cylinder, new Vector3(0f, 0.15f, 0f), new Vector3(0.135f, 0.012f, 0.135f), new Color(0.72f, 0.43f, 0.16f));
+                tea.transform.SetParent(servedVisual.transform, false);
+            }
+        }
+        private static GameObject CreateFoodPart(string partName, PrimitiveType type, Vector3 position, Vector3 scale, Color tint)
+        {
+            GameObject part = GameObject.CreatePrimitive(type);
+            part.name = partName; part.transform.localPosition = position; part.transform.localScale = scale;
+            Collider collider = part.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            Renderer renderer = part.GetComponent<Renderer>();
+            if (renderer != null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) shader = Shader.Find("Standard");
+                if (shader != null) renderer.material = new Material(shader) { color = tint };
+            }
+            return part;
         }
 
         private IEnumerator DeliverAfterDelay(bool meal, string inventoryKey)
@@ -116,6 +164,7 @@ namespace PakistanStreetRacing
             GUI.Box(panel, tableName);
             GUILayout.BeginArea(new Rect(panel.x + 9f, panel.y + 27f, panel.width - 18f, panel.height - 34f));
             GUILayout.Label("CASH Rs " + player.Cash);
+            if (business != null) GUILayout.Label("TODAY CHAI " + business.ChaiSoldToday + " MEALS " + business.MealsSoldToday + " | STOCK " + business.ChaiStock + "/" + business.MealStock);
             GUILayout.BeginHorizontal();
             GUI.enabled = !orderPending;
             if (GUILayout.Button("CHAI Rs " + chaiPrice, GUILayout.Height(34f))) Order(false);
