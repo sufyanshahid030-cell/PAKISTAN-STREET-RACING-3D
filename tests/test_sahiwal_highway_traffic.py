@@ -51,7 +51,7 @@ class PakistanRegionalHighwayTrafficTests(unittest.TestCase):
         self.assertIn('"Zebra Stripe " + stripe', regional)
         self.assertIn('"Central Refuge"', regional)
         self.assertIn('"Pedestrian Waiting Pad " + edge', regional)
-        self.assertIn('"PEDESTRIAN\\\\nCROSSING"', regional)
+        self.assertIn('"PEDESTRIAN\\nCROSSING"', regional)
 
     def test_route_positions_are_explicitly_illustrative(self):
         self.assertIn("not surveyed road coordinates", self.source)
