@@ -7,6 +7,7 @@ CUSTOMER = ROOT / "Assets/Scripts/World/RegionalDhabaCustomerAnimation.cs"
 WORKER = ROOT / "Assets/Scripts/World/RegionalDhabaWorkerAnimation.cs"
 COOKING = ROOT / "Assets/Scripts/World/RegionalDhabaCookingVisuals.cs"
 TABLE_SERVICE = ROOT / "Assets/Scripts/World/RegionalDhabaTableService.cs"
+BUSINESS = ROOT / "Assets/Scripts/World/RegionalDhabaBusinessManager.cs"
 BUILDER = ROOT / "Assets/Editor/PakistanRegionalRouteBuilder.cs"
 
 
@@ -18,6 +19,7 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         cls.worker = WORKER.read_text(encoding="utf-8")
         cls.cooking = COOKING.read_text(encoding="utf-8")
         cls.table_service = TABLE_SERVICE.read_text(encoding="utf-8")
+        cls.business = BUSINESS.read_text(encoding="utf-8")
         cls.builder = BUILDER.read_text(encoding="utf-8")
 
     def test_dhaba_orders_add_to_shared_player_consumable_bag(self):
@@ -122,6 +124,26 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn("Cooking Steam", self.cooking)
         self.assertIn("emission.rateOverTime", self.cooking)
         self.assertIn("pot.localPosition", self.cooking)
+
+    def test_dhaba_business_ledger_tracks_stock_sales_costs_and_profit(self):
+        self.assertIn("RegionalDhabaBusinessManager", self.builder)
+        self.assertIn("dhabaBusiness.Configure(route + \"_\" + stop.name)", self.builder)
+        self.assertIn("tableService.BindBusiness(dhabaBusiness)", self.builder)
+        self.assertIn("TrySell(PlayerProgression player, bool meal, int price)", self.business)
+        self.assertIn("chaiStock--", self.business)
+        self.assertIn("mealStock--", self.business)
+        self.assertIn("GrossRevenue", self.business)
+        self.assertIn("OperatingCosts", self.business)
+        self.assertIn("NetProfit", self.business)
+        self.assertIn("DateTime.UtcNow", self.business)
+
+    def test_table_order_creates_visible_chai_or_meal_model_after_delivery(self):
+        self.assertIn("ShowServedFood(meal)", self.table_service)
+        self.assertIn("Served Dhaba Meal", self.table_service)
+        self.assertIn("Curry Bowl", self.table_service)
+        self.assertIn("Rice Serving", self.table_service)
+        self.assertIn("Served Dhaba Chai", self.table_service)
+        self.assertIn("Chai Surface", self.table_service)
 
 
 if __name__ == "__main__":
