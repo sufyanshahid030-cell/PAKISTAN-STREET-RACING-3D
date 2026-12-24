@@ -27,8 +27,8 @@ class PakistanRegionalRouteBuilderTests(unittest.TestCase):
         self.assertNotIn("RouteGreyboxIdentity", self.source)
 
     def test_roadside_settlements_and_signs_are_created(self):
-        self.assertIn("BuildRoadsideSettlement(stop, centre, side, label, i)", self.source)
-        self.assertIn("BuildDestinationSign(stop, centre - axis * 5f, side, label, i)", self.source)
+        self.assertIn("BuildRoadsideSettlement(stop, centre, side, axis, label, i)", self.source)
+        self.assertIn("BuildDestinationSign(stop, centre - axis * 5f, side, axis, label, i)", self.source)
         self.assertIn("Settlement Label - ", self.source)
 
     def test_route_corridors_have_junctions_markings_lights_and_trees(self):
@@ -39,7 +39,7 @@ class PakistanRegionalRouteBuilderTests(unittest.TestCase):
         self.assertIn("BuildRoadJunction", self.source)
 
     def test_village_belts_have_entry_gateways(self):
-        self.assertIn("BuildVillageEntryGateway(stop.name, centre, side, route, index)", self.source)
+        self.assertIn("BuildVillageEntryGateway(stop.name, centre, side, axis, route, index)", self.source)
         self.assertIn("Village Entry Sign", self.source)
         self.assertIn("Entry Gate Header", self.source)
 
