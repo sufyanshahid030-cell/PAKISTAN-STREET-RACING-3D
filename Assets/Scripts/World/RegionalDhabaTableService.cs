@@ -66,7 +66,8 @@ namespace PakistanStreetRacing
 
         private void Order(bool meal)
         {
-            if (!panelVisible || player == null || orderPending) return;
+            if (!panelVisible || player == null) return;
+            if (orderPending) return;
             string key = meal ? "PSR_VENDOR_INVENTORY_1" : "PSR_VENDOR_INVENTORY_0";
             if (PlayerPrefs.GetInt(key, 0) >= 99) { status = "Your bag is full."; return; }
             int price = meal ? mealPrice : chaiPrice;
