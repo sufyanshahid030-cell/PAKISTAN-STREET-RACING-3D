@@ -51,6 +51,7 @@ namespace PakistanStreetRacing
             PlayerProgression found = other.GetComponentInParent<PlayerProgression>();
             if (found == null) return;
             if (player != found) { player = found; overlapCount = 0; }
+            if (player.GetComponent<RegionalPlayerNeeds>() == null) player.gameObject.AddComponent<RegionalPlayerNeeds>();
             overlapCount++;
             panelVisible = true;
             if (!orderPending) status = "Welcome. Chai or meal?";
@@ -109,8 +110,8 @@ namespace PakistanStreetRacing
             string key = servedMeal ? "PSR_VENDOR_INVENTORY_1" : "PSR_VENDOR_INVENTORY_0";
             int count = PlayerPrefs.GetInt(key, 0);
             if (count <= 0) { status = "This serving is no longer in your bag."; hasServedFood = false; return; }
-            RegionalPlayerNeeds needs = player.GetComponentInParent<RegionalPlayerNeeds>();
-            if (needs == null) { status = "Player needs system is unavailable."; return; }
+            RegionalPlayerNeeds needs = player.GetComponent<RegionalPlayerNeeds>();
+            if (needs == null) { needs = player.gameObject.AddComponent<RegionalPlayerNeeds>(); }
             PlayerPrefs.SetInt(key, count - 1);
             PlayerPrefs.Save();
             if (servedMeal) needs.ConsumeSnack(); else needs.ConsumeWater();
@@ -186,7 +187,7 @@ namespace PakistanStreetRacing
             GUI.Box(panel, tableName);
             GUILayout.BeginArea(new Rect(panel.x + 9f, panel.y + 27f, panel.width - 18f, panel.height - 34f));
             GUILayout.Label("CASH Rs " + player.Cash);
-            RegionalPlayerNeeds needs = player.GetComponentInParent<RegionalPlayerNeeds>();
+            RegionalPlayerNeeds needs = player.GetComponent<RegionalPlayerNeeds>();
             if (needs != null) GUILayout.Label("HUNGER " + Mathf.RoundToInt(needs.Hunger) + " | THIRST " + Mathf.RoundToInt(needs.Thirst));
             if (business != null) GUILayout.Label("TODAY CHAI " + business.ChaiSoldToday + " MEALS " + business.MealsSoldToday + " | STOCK " + business.ChaiStock + "/" + business.MealStock);
             GUILayout.BeginHorizontal();
