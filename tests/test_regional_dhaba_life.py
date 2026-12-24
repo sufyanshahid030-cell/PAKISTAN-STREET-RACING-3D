@@ -145,6 +145,11 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn("Served Dhaba Chai", self.table_service)
         self.assertIn("Chai Surface", self.table_service)
 
+    def test_empty_dhaba_tables_start_without_food_props(self):
+        self.assertIn("plate.SetActive(false)", self.builder)
+        self.assertIn("teaGlass.SetActive(false)", self.builder)
+        self.assertIn("Food appears only after a paid table order is delivered", self.builder)
+
 
 if __name__ == "__main__":
     unittest.main()
