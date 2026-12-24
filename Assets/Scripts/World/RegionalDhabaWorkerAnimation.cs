@@ -34,7 +34,9 @@ namespace PakistanStreetRacing
             configured = tables != null && tables.Length > 0;
         }
 
-        public void BindKitchen(RegionalDhabaCookingVisuals cookingStation) { kitchen = cookingStation; }\n\n        public bool EnqueueOrder(RegionalDhabaTableService table, int tableIndex, bool meal)
+        public void BindKitchen(RegionalDhabaCookingVisuals cookingStation) { kitchen = cookingStation; }
+
+        public bool EnqueueOrder(RegionalDhabaTableService table, int tableIndex, bool meal)
         {
             if (!isActiveAndEnabled || !configured || table == null || tableIndex < 0 || tableIndex >= tables.Length) return false;
             orders.Enqueue(new DeliveryOrder { table = table, tableIndex = tableIndex, meal = meal });
