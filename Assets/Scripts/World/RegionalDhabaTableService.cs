@@ -17,6 +17,7 @@ namespace PakistanStreetRacing
         private bool orderPending;
         private string status = "Welcome. Order at your table.";
         private RegionalDhabaWorkerAnimation waiter;
+        private Coroutine delivery;
         private int tableIndex;
 
         public void BindWaiter(RegionalDhabaWorkerAnimation worker, int index)
