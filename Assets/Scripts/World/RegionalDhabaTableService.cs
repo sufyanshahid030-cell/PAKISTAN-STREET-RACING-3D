@@ -21,6 +21,8 @@ namespace PakistanStreetRacing
         private RegionalDhabaBusinessManager business;
         private GameObject servedVisual;
         private int tableIndex;
+        private bool hasServedFood;
+        private bool servedMeal;
 
         public void BindWaiter(RegionalDhabaWorkerAnimation worker, int index)
         {
@@ -95,8 +97,27 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(inventoryKey, Mathf.Min(99, PlayerPrefs.GetInt(inventoryKey, 0) + 1));
             PlayerPrefs.Save();
             ShowServedFood(meal);
+            servedMeal = meal;
+            hasServedFood = true;
             orderPending = false;
             status = meal ? "Meal delivered to your table!" : "Chai delivered to your table!";
+        }
+
+        private void ConsumeServedFood()
+        {
+            if (!panelVisible || player == null || !hasServedFood) return;
+            string key = servedMeal ? "PSR_VENDOR_INVENTORY_1" : "PSR_VENDOR_INVENTORY_0";
+            int count = PlayerPrefs.GetInt(key, 0);
+            if (count <= 0) { status = "This serving is no longer in your bag."; hasServedFood = false; return; }
+            RegionalPlayerNeeds needs = player.GetComponentInParent<RegionalPlayerNeeds>();
+            if (needs == null) { status = "Player needs system is unavailable."; return; }
+            PlayerPrefs.SetInt(key, count - 1);
+            PlayerPrefs.Save();
+            if (servedMeal) needs.ConsumeSnack(); else needs.ConsumeWater();
+            if (servedVisual != null) Destroy(servedVisual);
+            servedVisual = null;
+            hasServedFood = false;
+            status = servedMeal ? "You finished the meal. Hunger restored." : "You drank the chai. Thirst restored.";
         }
 
         private void ShowServedFood(bool meal)
@@ -165,6 +186,8 @@ namespace PakistanStreetRacing
             GUI.Box(panel, tableName);
             GUILayout.BeginArea(new Rect(panel.x + 9f, panel.y + 27f, panel.width - 18f, panel.height - 34f));
             GUILayout.Label("CASH Rs " + player.Cash);
+            RegionalPlayerNeeds needs = player.GetComponentInParent<RegionalPlayerNeeds>();
+            if (needs != null) GUILayout.Label("HUNGER " + Mathf.RoundToInt(needs.Hunger) + " | THIRST " + Mathf.RoundToInt(needs.Thirst));
             if (business != null) GUILayout.Label("TODAY CHAI " + business.ChaiSoldToday + " MEALS " + business.MealsSoldToday + " | STOCK " + business.ChaiStock + "/" + business.MealStock);
             GUILayout.BeginHorizontal();
             GUI.enabled = !orderPending;
@@ -172,6 +195,10 @@ namespace PakistanStreetRacing
             if (GUILayout.Button("MEAL Rs " + mealPrice, GUILayout.Height(34f))) Order(true);
             GUI.enabled = true;
             GUILayout.EndHorizontal();
+            if (hasServedFood)
+            {
+                if (GUILayout.Button(servedMeal ? "EAT SERVED MEAL" : "DRINK SERVED CHAI", GUILayout.Height(30f))) ConsumeServedFood();
+            }
             GUILayout.Label(status);
             GUILayout.EndArea();
         }
