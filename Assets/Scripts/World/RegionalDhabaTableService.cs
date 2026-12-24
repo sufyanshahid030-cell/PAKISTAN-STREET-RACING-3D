@@ -103,21 +103,21 @@ namespace PakistanStreetRacing
             if (servedVisual != null) Destroy(servedVisual);
             servedVisual = new GameObject(meal ? "Served Dhaba Meal" : "Served Dhaba Chai");
             servedVisual.transform.SetParent(transform, false);
-            servedVisual.transform.localPosition = new Vector3(0.35f, -0.02f, 0.08f);
+            servedVisual.transform.localPosition = new Vector3(0.35f, -0.16f, 0.08f);
             if (meal)
             {
                 GameObject plate = CreateFoodPart("Meal Plate", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.48f, 0.045f, 0.38f), new Color(0.88f, 0.84f, 0.72f));
-                GameObject curry = CreateFoodPart("Curry Bowl", PrimitiveType.Cylinder, new Vector3(0f, 0.075f, 0f), new Vector3(0.23f, 0.07f, 0.23f), new Color(0.47f, 0.19f, 0.055f));
-                GameObject rice = CreateFoodPart("Rice Serving", PrimitiveType.Sphere, new Vector3(-0.11f, 0.075f, 0.02f), new Vector3(0.19f, 0.075f, 0.16f), new Color(0.94f, 0.87f, 0.66f));
+                GameObject curry = CreateFoodPart("Curry Bowl", PrimitiveType.Cylinder, new Vector3(0f, 0.13f, 0f), new Vector3(0.23f, 0.07f, 0.23f), new Color(0.47f, 0.19f, 0.055f));
+                GameObject rice = CreateFoodPart("Rice Serving", PrimitiveType.Sphere, new Vector3(-0.11f, 0.13f, 0.02f), new Vector3(0.19f, 0.075f, 0.16f), new Color(0.94f, 0.87f, 0.66f));
                 plate.transform.SetParent(servedVisual.transform, false);
                 curry.transform.SetParent(servedVisual.transform, false);
                 rice.transform.SetParent(servedVisual.transform, false);
             }
             else
             {
-                GameObject glass = CreateFoodPart("Chai Glass", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.14f, 0.17f, 0.14f), new Color(0.55f, 0.28f, 0.09f));
+                GameObject glass = CreateFoodPart("Chai Glass", PrimitiveType.Cylinder, new Vector3(0f, 0.17f, 0f), new Vector3(0.14f, 0.17f, 0.14f), new Color(0.55f, 0.28f, 0.09f));
                 glass.transform.SetParent(servedVisual.transform, false);
-                GameObject tea = CreateFoodPart("Chai Surface", PrimitiveType.Cylinder, new Vector3(0f, 0.15f, 0f), new Vector3(0.135f, 0.012f, 0.135f), new Color(0.72f, 0.43f, 0.16f));
+                GameObject tea = CreateFoodPart("Chai Surface", PrimitiveType.Cylinder, new Vector3(0f, 0.33f, 0f), new Vector3(0.135f, 0.012f, 0.135f), new Color(0.72f, 0.43f, 0.16f));
                 tea.transform.SetParent(servedVisual.transform, false);
             }
         }
