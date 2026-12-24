@@ -180,8 +180,7 @@ public static class PakistanRegionalRouteBuilder
         GameObject sign = new GameObject(route + " Emergency Layby Sign");
         sign.transform.position = layby + side * 5.5f + Vector3.up * 2.2f;
         TextMesh text = sign.AddComponent<TextMesh>();
-        text.text = "EMERGENCY
-STOPPING BAY";
+        text.text = "EMERGENCY\\nSTOPPING BAY";
         text.fontSize = 36;
         text.characterSize = 0.07f;
         text.anchor = TextAnchor.MiddleCenter;
@@ -227,8 +226,7 @@ STOPPING BAY";
                 GameObject sign = new GameObject(crossing + "Pedestrian Sign " + edge);
                 sign.transform.position = waiting + side * (edge * 2.1f) + Vector3.up * 2.0f;
                 TextMesh text = sign.AddComponent<TextMesh>();
-                text.text = "PEDESTRIAN
-CROSSING";
+                text.text = "PEDESTRIAN\\nCROSSING";
                 text.fontSize = 30;
                 text.characterSize = 0.055f;
                 text.anchor = TextAnchor.MiddleCenter;
@@ -625,8 +623,7 @@ CROSSING";
         GameObject sign = new GameObject(prefix + "Sign");
         sign.transform.position = bus + Vector3.up * 4.2f - roadAxis * 2.8f;
         TextMesh text = sign.AddComponent<TextMesh>();
-        text.text = stop.name + "
-DHABA  •  BUS STOP";
+        text.text = stop.name + "\\nDHABA  •  BUS STOP";
         text.fontSize = 42;
         text.characterSize = 0.075f;
         text.anchor = TextAnchor.MiddleCenter;
