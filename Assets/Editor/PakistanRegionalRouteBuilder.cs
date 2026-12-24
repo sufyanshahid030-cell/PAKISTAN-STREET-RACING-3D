@@ -5,8 +5,8 @@ using PakistanStreetRacing;
 
 /// <summary>
 /// Adds clearly-labelled regional route greyboxes to the Sahiwal scene.
-/// Stop order comes from the route catalog; positions are illustrative only,
-/// not surveyed coordinates or road geometry.
+/// Stop order comes from the route catalog.
+/// Positions are illustrative only, not surveyed coordinates or road geometry.
 /// </summary>
 public static class PakistanRegionalRouteBuilder
 {
@@ -180,7 +180,7 @@ public static class PakistanRegionalRouteBuilder
         GameObject sign = new GameObject(route + " Emergency Layby Sign");
         sign.transform.position = layby + side * 5.5f + Vector3.up * 2.2f;
         TextMesh text = sign.AddComponent<TextMesh>();
-        text.text = "EMERGENCY\\nSTOPPING BAY";
+        text.text = "EMERGENCY\nSTOPPING BAY";
         text.fontSize = 36;
         text.characterSize = 0.07f;
         text.anchor = TextAnchor.MiddleCenter;
@@ -226,7 +226,7 @@ public static class PakistanRegionalRouteBuilder
                 GameObject sign = new GameObject(crossing + "Pedestrian Sign " + edge);
                 sign.transform.position = waiting + side * (edge * 2.1f) + Vector3.up * 2.0f;
                 TextMesh text = sign.AddComponent<TextMesh>();
-                text.text = "PEDESTRIAN\\nCROSSING";
+                text.text = "PEDESTRIAN\nCROSSING";
                 text.fontSize = 30;
                 text.characterSize = 0.055f;
                 text.anchor = TextAnchor.MiddleCenter;
