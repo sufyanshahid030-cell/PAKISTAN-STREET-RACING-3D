@@ -375,6 +375,8 @@ CROSSING";
         // A small dhaba/shop cluster with a shaded seating canopy.
         GameObject dhaba = CreateCube(prefix + "DHABA Building", forecourt + side * 5f + Vector3.up * 2f,
             new Vector3(10f, 4f, 7f), new Color(0.62f, 0.43f, 0.25f), true);
+        RegionalDhabaBusinessManager dhabaBusiness = dhaba.AddComponent<RegionalDhabaBusinessManager>();
+        dhabaBusiness.Configure(route + "_" + stop.name);
         CreateCube(prefix + "Dhaba Awning", dhaba.transform.position + Vector3.up * 2.2f - roadAxis * 1.2f,
             new Vector3(11.5f, 0.22f, 4f), new Color(0.63f, 0.12f, 0.08f), false);
         CreateCube(prefix + "Dhaba Counter", forecourt + side * 5f - roadAxis * 3.2f + Vector3.up * 1f,
@@ -413,6 +415,7 @@ CROSSING";
             tableServiceTrigger.size = new Vector3(3.2f, 2.6f, 2.8f);
             RegionalDhabaTableService tableService = tableServiceZone.AddComponent<RegionalDhabaTableService>();
             tableService.Configure(stop.name + " Dhaba Table " + (table + 1), 120, 350);
+            tableService.BindBusiness(dhabaBusiness);
             CreateCube(prefix + "Dining Table " + table, dining + Vector3.up * 0.92f,
                 new Vector3(2.0f, 0.14f, 1.35f), new Color(0.36f, 0.23f, 0.14f), false);
             CreateCube(prefix + "Table Serving Mat " + table, dining + Vector3.up * 1.01f,
