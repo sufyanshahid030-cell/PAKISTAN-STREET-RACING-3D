@@ -106,10 +106,21 @@ namespace PakistanStreetRacing
             paidOrderPrice = 0;
         }
 
-        public void CompleteDelivery(bool meal)
+        public bool CompleteDelivery(bool meal)
         {
+            // Delivery must correspond to one accepted, paid order.
+            if (!orderPending || paidOrderPlayer == null) return false;
             string inventoryKey = meal ? "PSR_VENDOR_INVENTORY_1" : "PSR_VENDOR_INVENTORY_0";
-            PlayerPrefs.SetInt(inventoryKey, Mathf.Min(99, PlayerPrefs.GetInt(inventoryKey, 0) + 1));
+            int currentCount = PlayerPrefs.GetInt(inventoryKey, 0);
+            // The bag may have filled while the waiter was preparing the order.
+            if (currentCount >= 99)
+            {
+                RefundPendingOrder();
+                orderPending = false;
+                status = "Your bag became full. Payment refunded; collect your order space and try again.";
+                return false;
+            }
+            PlayerPrefs.SetInt(inventoryKey, currentCount + 1);
             PlayerPrefs.Save();
             ShowServedFood(meal);
             servedMeal = meal;
@@ -118,6 +129,7 @@ namespace PakistanStreetRacing
             paidOrderPrice = 0;
             orderPending = false;
             status = meal ? "Meal delivered to your table!" : "Chai delivered to your table!";
+            return true;
         }
 
         private void ConsumeServedFood()
