@@ -23,6 +23,8 @@ namespace PakistanStreetRacing
         private int tableIndex;
         private bool hasServedFood;
         private bool servedMeal;
+        private PlayerProgression paidOrderPlayer;
+        private int paidOrderPrice;
 
         public void BindWaiter(RegionalDhabaWorkerAnimation worker, int index)
         {
@@ -80,6 +82,8 @@ namespace PakistanStreetRacing
                 if (!business.TrySell(player, meal, price)) { status = "Not enough cash."; return; }
             }
             else if (!player.TrySpendCash(price)) { status = "Not enough cash."; return; }
+            paidOrderPlayer = player;
+            paidOrderPrice = price;
             orderPending = true;
             status = meal ? "Meal ordered. Preparing and bringing it to your table..." : "Chai ordered. Preparing and bringing it to your table...";
             if (waiter == null || !waiter.EnqueueOrder(this, tableIndex, meal))
@@ -88,8 +92,18 @@ namespace PakistanStreetRacing
 
         public void CancelWaiterDelivery()
         {
+            if (!orderPending) return;
+            RefundPendingOrder();
             orderPending = false;
-            status = "Waiter unavailable. Please order again.";
+            status = "Waiter unavailable. Your payment was refunded; please order again.";
+        }
+
+        private void RefundPendingOrder()
+        {
+            if (paidOrderPlayer != null && paidOrderPrice > 0)
+                paidOrderPlayer.RefundCash(paidOrderPrice);
+            paidOrderPlayer = null;
+            paidOrderPrice = 0;
         }
 
         public void CompleteDelivery(bool meal)
@@ -100,6 +114,8 @@ namespace PakistanStreetRacing
             ShowServedFood(meal);
             servedMeal = meal;
             hasServedFood = true;
+            paidOrderPlayer = null;
+            paidOrderPrice = 0;
             orderPending = false;
             status = meal ? "Meal delivered to your table!" : "Chai delivered to your table!";
         }
@@ -174,8 +190,9 @@ namespace PakistanStreetRacing
             // A disabled table must not leave a paid order permanently locked.
             if (orderPending)
             {
+                RefundPendingOrder();
                 orderPending = false;
-                status = "Service interrupted. Please place the order again.";
+                status = "Service interrupted. Your payment was refunded.";
             }
         }
 
