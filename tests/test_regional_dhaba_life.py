@@ -159,6 +159,20 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn("teaGlass.SetActive(false)", self.builder)
         self.assertIn("Food appears only after a paid table order is delivered", self.builder)
 
+    def test_interrupted_paid_orders_refund_exactly_once(self):
+        self.assertIn("paidOrderPlayer = player", self.table_service)
+        self.assertIn("paidOrderPrice = price", self.table_service)
+        self.assertIn("private void RefundPendingOrder()", self.table_service)
+        self.assertIn("paidOrderPlayer.RefundCash(paidOrderPrice)", self.table_service)
+        self.assertIn("if (!orderPending) return", self.table_service)
+        self.assertIn("RefundPendingOrder();", self.table_service)
+        self.assertIn("Your payment was refunded", self.table_service)
+
+    def test_waiter_skips_table_orders_after_service_zone_is_disabled(self):
+        self.assertIn("!order.table.isActiveAndEnabled", self.worker)
+        self.assertIn("order.table.CompleteDelivery(order.meal)", self.worker)
+        self.assertIn("activeTable = null", self.worker)
+
 
 if __name__ == "__main__":
     unittest.main()
