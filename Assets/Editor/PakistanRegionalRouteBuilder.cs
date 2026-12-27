@@ -466,6 +466,37 @@ public static class PakistanRegionalRouteBuilder
                 arm.transform.localScale = new Vector3(0.15f, 0.37f, 0.15f);
                 Collider armCollider = arm.GetComponent<Collider>();
                 if (armCollider != null) Object.DestroyImmediate(armCollider);
+                GameObject restingArm = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                restingArm.name = "Resting Arm";
+                restingArm.transform.SetParent(customer.transform, false);
+                restingArm.transform.localPosition = new Vector3(-0.36f, 0.12f, 0.08f);
+                restingArm.transform.localScale = new Vector3(0.15f, 0.37f, 0.15f);
+                Collider restingArmCollider = restingArm.GetComponent<Collider>();
+                if (restingArmCollider != null) Object.DestroyImmediate(restingArmCollider);
+                GameObject leftLeg = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                leftLeg.name = "Left Leg";
+                leftLeg.transform.SetParent(customer.transform, false);
+                leftLeg.transform.localPosition = new Vector3(-0.16f, -0.48f, 0.08f);
+                leftLeg.transform.localScale = new Vector3(0.16f, 0.34f, 0.17f);
+                Collider leftLegCollider = leftLeg.GetComponent<Collider>();
+                if (leftLegCollider != null) Object.DestroyImmediate(leftLegCollider);
+                GameObject rightLeg = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                rightLeg.name = "Right Leg";
+                rightLeg.transform.SetParent(customer.transform, false);
+                rightLeg.transform.localPosition = new Vector3(0.16f, -0.48f, 0.08f);
+                rightLeg.transform.localScale = new Vector3(0.16f, 0.34f, 0.17f);
+                Collider rightLegCollider = rightLeg.GetComponent<Collider>();
+                if (rightLegCollider != null) Object.DestroyImmediate(rightLegCollider);
+                Material outfitMaterial = customerRenderer != null ? customerRenderer.sharedMaterial : null;
+                if (outfitMaterial != null)
+                {
+                    Renderer restingRenderer = restingArm.GetComponent<Renderer>();
+                    Renderer leftLegRenderer = leftLeg.GetComponent<Renderer>();
+                    Renderer rightLegRenderer = rightLeg.GetComponent<Renderer>();
+                    if (restingRenderer != null) restingRenderer.sharedMaterial = outfitMaterial;
+                    if (leftLegRenderer != null) leftLegRenderer.sharedMaterial = outfitMaterial;
+                    if (rightLegRenderer != null) rightLegRenderer.sharedMaterial = outfitMaterial;
+                }
                 RegionalDhabaCustomerAnimation customerRoutine = customer.AddComponent<RegionalDhabaCustomerAnimation>();
                 Vector3 seatPosition = chair + Vector3.up * 0.95f - side * (seat * 0.08f);
                 Vector3 entryPosition = forecourt - side * 8.5f + roadAxis * ((table - 1) * 3.5f) + Vector3.up * 0.95f;
