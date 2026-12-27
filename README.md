@@ -58,7 +58,7 @@ The repository now contains a Unity 6 URP project scaffold, an early Unity sourc
 ## Start
 Open this repository folder in Unity Hub using the editor version in `ProjectSettings/ProjectVersion.txt`, wait for package import, then run **PSR → Create Prototype Scene**. Follow `docs/UNITY_SETUP.md` for Android configuration and build steps. The generated scene is a greybox test scene, not final game art.
 
-See docs/GAME_DESIGN.md and docs/ROADMAP.md.
+See docs/GAME_DESIGN.md and docs/ROADMAP.md. For the regional roadside dining, waiter service, inventory and payment-recovery prototype, see docs/REGIONAL_DHABA_LIFE.md.
 
 ### City lighting prototype
 The Pakistan city greybox builder now creates boulevard/cross-avenue lane markings and warm street lamps that switch on automatically during the night portion of the day/night cycle. These remain greybox visuals; final road materials, realistic buildings and a finished skybox are still planned.
