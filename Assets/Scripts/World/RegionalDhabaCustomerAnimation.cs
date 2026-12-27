@@ -3,17 +3,23 @@ using UnityEngine;
 
 namespace PakistanStreetRacing
 {
-    /// <summary>Low-cost dhaba guest lifecycle: approach table, sit/eat, stand and leave, then repeat.</summary>
+    /// <summary>Low-cost dhaba guest lifecycle with seated eating and natural walking gestures.</summary>
     public sealed class RegionalDhabaCustomerAnimation : MonoBehaviour
     {
         [SerializeField] private float walkSpeed = 1.15f;
         [SerializeField] private float eatingSeconds = 18f;
         private Transform head;
-        private Transform arm;
+        private Transform eatingArm;
+        private Transform restingArm;
+        private Transform leftLeg;
+        private Transform rightLeg;
         private Vector3 seatPosition;
         private Vector3 entryPosition;
         private Quaternion headBase;
-        private Quaternion armBase;
+        private Quaternion eatingArmBase;
+        private Quaternion restingArmBase;
+        private Quaternion leftLegBase;
+        private Quaternion rightLegBase;
         private float phase;
         private bool configured;
         private bool seated;
@@ -32,9 +38,15 @@ namespace PakistanStreetRacing
         {
             phase = Random.Range(0f, 6.28f);
             head = transform.Find("Head");
-            arm = transform.Find("Eating Arm");
+            eatingArm = transform.Find("Eating Arm");
+            restingArm = transform.Find("Resting Arm");
+            leftLeg = transform.Find("Left Leg");
+            rightLeg = transform.Find("Right Leg");
             if (head != null) headBase = head.localRotation;
-            if (arm != null) armBase = arm.localRotation;
+            if (eatingArm != null) eatingArmBase = eatingArm.localRotation;
+            if (restingArm != null) restingArmBase = restingArm.localRotation;
+            if (leftLeg != null) leftLegBase = leftLeg.localRotation;
+            if (rightLeg != null) rightLegBase = rightLeg.localRotation;
         }
 
         private IEnumerator Start()
@@ -68,6 +80,7 @@ namespace PakistanStreetRacing
                 yield return null;
             }
             transform.position = destination;
+            ResetLimbPose();
         }
 
         private void Update()
@@ -75,17 +88,36 @@ namespace PakistanStreetRacing
             if (!seated) return;
             gestureClock += Time.deltaTime;
             float t = gestureClock * 1.1f + phase;
-            if (head != null) head.localRotation = headBase * Quaternion.Euler(Mathf.Sin(t * 0.35f) * 4f, Mathf.Sin(t * 0.22f) * 9f, 0f);
-            if (arm != null) arm.localRotation = armBase * Quaternion.Euler(Mathf.Max(0f, Mathf.Sin(t)) * -48f, 0f, 0f);
+            float bite = Mathf.Max(0f, Mathf.Sin(t * 1.7f));
+            if (head != null)
+                head.localRotation = headBase * Quaternion.Euler(Mathf.Sin(t * 0.35f) * 3.5f - bite * 3f, Mathf.Sin(t * 0.22f) * 7f, 0f);
+            if (eatingArm != null)
+                eatingArm.localRotation = eatingArmBase * Quaternion.Euler(-12f - bite * 48f, 0f, Mathf.Sin(t * 0.8f) * 3f);
+            if (restingArm != null)
+                restingArm.localRotation = restingArmBase * Quaternion.Euler(Mathf.Sin(t * 0.45f) * 5f, 0f, Mathf.Sin(t * 0.3f) * 4f);
+            if (leftLeg != null) leftLeg.localRotation = leftLegBase * Quaternion.Euler(Mathf.Sin(t * 0.5f) * 3f, 0f, 0f);
+            if (rightLeg != null) rightLeg.localRotation = rightLegBase * Quaternion.Euler(Mathf.Sin(t * 0.5f + 1.4f) * 3f, 0f, 0f);
             Vector3 p = transform.position;
-            p.y = seatPosition.y + Mathf.Sin(t * 0.7f) * 0.012f;
+            p.y = seatPosition.y + Mathf.Sin(t * 0.7f) * 0.008f;
             transform.position = p;
         }
 
         private void AnimateWalk()
         {
-            float swing = Mathf.Sin(Time.time * 8f + phase) * 20f;
-            if (arm != null) arm.localRotation = armBase * Quaternion.Euler(swing, 0f, 0f);
+            float swing = Mathf.Sin(Time.time * 8f + phase) * 22f;
+            if (eatingArm != null) eatingArm.localRotation = eatingArmBase * Quaternion.Euler(swing, 0f, 0f);
+            if (restingArm != null) restingArm.localRotation = restingArmBase * Quaternion.Euler(-swing, 0f, 0f);
+            if (leftLeg != null) leftLeg.localRotation = leftLegBase * Quaternion.Euler(-swing * 0.7f, 0f, 0f);
+            if (rightLeg != null) rightLeg.localRotation = rightLegBase * Quaternion.Euler(swing * 0.7f, 0f, 0f);
+            if (head != null) head.localRotation = headBase;
+        }
+
+        private void ResetLimbPose()
+        {
+            if (eatingArm != null) eatingArm.localRotation = eatingArmBase;
+            if (restingArm != null) restingArm.localRotation = restingArmBase;
+            if (leftLeg != null) leftLeg.localRotation = leftLegBase;
+            if (rightLeg != null) rightLeg.localRotation = rightLegBase;
             if (head != null) head.localRotation = headBase;
         }
     }
