@@ -58,7 +58,7 @@ class RegionalDhabaLifeTests(unittest.TestCase):
     def test_seated_customers_have_idle_and_eating_gestures(self):
         self.assertIn('transform.Find("Eating Arm")', self.customer)
         self.assertIn('transform.Find("Head")', self.customer)
-        self.assertIn("Mathf.Sin(t)", self.customer)
+        self.assertIn("Mathf.Sin(t * 1.7f)", self.customer)
         self.assertIn("Mathf.Max(0f, Mathf.Sin(t))", self.customer)
         self.assertIn("MoveTo(entryPosition)", self.customer)
         self.assertIn("MoveTo(seatPosition)", self.customer)
