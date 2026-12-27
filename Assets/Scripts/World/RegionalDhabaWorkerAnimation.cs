@@ -66,10 +66,23 @@ namespace PakistanStreetRacing
                 if (order.table == null) continue;
                 activeTable = order.table;
                 if (kitchen != null) yield return kitchen.PrepareOrder(order.meal);
+                if (order.table == null || !order.table.isActiveAndEnabled)
+                {
+                    activeTable = null;
+                    continue;
+                }
                 if (tray != null) tray.gameObject.SetActive(true);
                 yield return WalkTo(tables[order.tableIndex]);
+                if (order.table == null || !order.table.isActiveAndEnabled)
+                {
+                    activeTable = null;
+                    yield return WalkTo(counterPosition);
+                    if (tray != null) tray.gameObject.SetActive(false);
+                    continue;
+                }
                 yield return ServeAtTable(order.meal);
-                order.table.CompleteDelivery(order.meal);
+                if (order.table != null && order.table.isActiveAndEnabled)
+                    order.table.CompleteDelivery(order.meal);
                 activeTable = null;
                 yield return WalkTo(counterPosition);
                 if (tray != null) tray.gameObject.SetActive(false);
