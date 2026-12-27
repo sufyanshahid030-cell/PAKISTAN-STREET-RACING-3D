@@ -173,6 +173,24 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn("order.table.CompleteDelivery(order.meal)", self.worker)
         self.assertIn("activeTable = null", self.worker)
 
+    def test_dhaba_delivery_is_paid_order_only_and_rechecks_bag_capacity(self):
+        self.assertIn("public bool CompleteDelivery(bool meal)", self.table_service)
+        self.assertIn("if (!orderPending || paidOrderPlayer == null) return false", self.table_service)
+        self.assertIn("if (currentCount >= 99)", self.table_service)
+        self.assertIn("RefundPendingOrder();", self.table_service)
+        self.assertIn("PlayerPrefs.SetInt(inventoryKey, currentCount + 1)", self.table_service)
+        self.assertIn("return true", self.table_service)
+
+    def test_dhaba_guests_have_two_arms_and_two_legs_with_seated_gestures(self):
+        for limb in ("Resting Arm", "Left Leg", "Right Leg"):
+            self.assertIn(f'transform.Find("{limb}")', self.customer)
+            self.assertIn(f'{limb}', self.builder)
+        self.assertIn("eatingArm.localRotation", self.customer)
+        self.assertIn("restingArm.localRotation", self.customer)
+        self.assertIn("leftLeg.localRotation", self.customer)
+        self.assertIn("rightLeg.localRotation", self.customer)
+        self.assertIn("ResetLimbPose()", self.customer)
+
 
 if __name__ == "__main__":
     unittest.main()
