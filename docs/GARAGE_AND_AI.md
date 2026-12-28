@@ -541,3 +541,9 @@
 - Added a Sahiwal-only generated feeder road named 89/6.R, with lane marker dashes, a village direction board, simple village-house frontage, agricultural plots/crop furrows and an irrigation-drain representation.
 - Generation is idempotent for this feature: the prior named root is removed before the replacement is built.
 - The location name follows the user's requested example; the road alignment, field placement and drain are illustrative greybox coordinates, not surveyed real-world mapping. Unity scene regeneration and device performance remain unverified.
+## Sahiwal 89/6.R feeder-road alignment and village roadside safety batch
+- Corrected the feeder carriageway from a horizontal slab to a diagonal road aligned with the start/end vector; centre markers, gravel shoulders and irrigation drain banks follow the same heading.
+- Shortened the illustrative feeder span so its end remains within the current 760-unit Sahiwal greybox bounds. This is a layout correction, not a surveyed geographic alignment.
+- Added a visual speed-table prototype with reflective stripes, four solar-streetlight assemblies and a small 89/6.R bus shelter with bench and name board.
+- Kept farm plots, furrows, irrigation drain, village frontage and the direction sign in the same rebuild-safe generated root.
+- Added source-contract tests for alignment, bounds, roadside features and existing farm/frontage generation. Unity scene regeneration, collider behaviour, lighting at night and Android performance still require Unity/device validation.
