@@ -77,7 +77,7 @@ def road_features(way,coords,city_id,polygon,node_ids=None):
         output.append({"type":"Feature","geometry":part.__geo_interface__,"properties":{"city_id":city_id,"osm_way_id":int(way.id),"segment_index":segment_index,"osm_node_ids":retained_ids,"name":tags.get("name",""),"name_en":tags.get("name:en",""),"name_ur":tags.get("name:ur",""),"highway":highway,"ref":tags.get("ref",""),"oneway":tags.get("oneway","no"),"lanes":tags.get("lanes",""),"surface":tags.get("surface",""),"maxspeed":tags.get("maxspeed",""),"bridge":tags.get("bridge","no"),"tunnel":tags.get("tunnel","no"),"layer":tags.get("layer",""),"access":tags.get("access",""),"service":tags.get("service",""),"source":"OpenStreetMap"}})
     return output
 
-def extract(pbf:Path,boundaries:dict,output:Path):
+def extract(pbf:Path,boundaries:dict,output:Path,require_road_features=False):
     try:import osmium
     except ImportError as exc:raise SystemExit("Missing dependency: install tools/requirements-osm.txt") from exc
     features=[]
@@ -102,10 +102,13 @@ def extract(pbf:Path,boundaries:dict,output:Path):
                 features.extend(extracted)
                 stats["road_features_written"]+=len(extracted)
     Handler().apply_file(str(pbf),locations=True)
+    per_city={city:sum(1 for f in features if f["properties"]["city_id"]==city) for city in sorted(boundaries)}
+    if require_road_features:
+        empty=[city for city,count in per_city.items() if count==0]
+        if empty:raise ValueError("No road features extracted for required city boundaries: "+", ".join(empty))
     output.parent.mkdir(parents=True,exist_ok=True)
     collection={"type":"FeatureCollection","name":"PakistanCityRoads","features":features,"metadata":{"source":"OpenStreetMap contributors","license":"ODbL 1.0","attribution":"© OpenStreetMap contributors","boundary_source":"User-supplied verified GeoJSON","boundary_city_ids":sorted(boundaries),"coordinate_reference":"WGS84 longitude/latitude (GeoJSON coordinates)","geometry_note":"Road ways are clipped and split at supplied city polygon boundaries; intersection topology still requires node-aware validation.","extraction_stats":stats}}
     output.write_text(json.dumps(collection,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
-    per_city={city:sum(1 for f in features if f["properties"]["city_id"]==city) for city in sorted(boundaries)}
     return {"road_features_by_city":per_city,"extraction_stats":stats}
 
 def build_city_coverage_report(pbf:Path, boundaries:dict, extraction_result:dict):
@@ -120,14 +123,13 @@ def build_city_coverage_report(pbf:Path, boundaries:dict, extraction_result:dict
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--pbf",required=True,type=Path);p.add_argument("--boundaries",required=True,type=Path);p.add_argument("--output",required=True,type=Path);p.add_argument("--require-city",action="append",default=[],help="Require a verified boundary for this city ID; repeat for multiple cities.");p.add_argument("--report",type=Path,help="Write a per-city extraction coverage report JSON.");p.add_argument("--require-road-features",action="store_true",help="Fail if any selected city extracts zero road features.");a=p.parse_args()
     if not a.pbf.is_file():raise SystemExit(f"PBF not found: {a.pbf}")
+    if a.pbf.stat().st_size==0:raise SystemExit(f"PBF is empty: {a.pbf}")
     boundaries=require_city_boundaries(load_boundaries(a.boundaries),a.require_city)
-    result=extract(a.pbf,boundaries,a.output)
+    try:result=extract(a.pbf,boundaries,a.output,require_road_features=a.require_road_features)
+    except ValueError as exc:raise SystemExit(str(exc)) from exc
     report=build_city_coverage_report(a.pbf,boundaries,result)
     if a.report:
         a.report.parent.mkdir(parents=True,exist_ok=True)
         a.report.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    if a.require_road_features:
-        empty=[city for city,row in report["cities"].items() if row["road_feature_count"]==0]
-        if empty:raise SystemExit("No road features extracted for required city boundaries: "+", ".join(empty))
     print(json.dumps({"output":str(a.output),"report":str(a.report) if a.report else None,**result},indent=2))
 if __name__=="__main__":main()
