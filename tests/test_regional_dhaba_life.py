@@ -194,7 +194,7 @@ class RegionalDhabaLifeTests(unittest.TestCase):
 
     def test_interrupted_table_order_reverses_business_ledger_and_stock(self):
         self.assertIn("paidOrderBusiness = business", self.table_service)
-        self.assertIn("paidOrderBusinessDate = business.StockDate", self.table_service)
+        self.assertIn("paidOrderBusinessDate = business != null ? business.StockDate : null", self.table_service)
         self.assertIn("paidOrderBusiness.RefundSale(paidOrderMeal, paidOrderPrice, paidOrderBusinessDate)", self.table_service)
         self.assertIn("public void RefundSale(bool meal, int price, string saleDate)", self.business)
         self.assertIn("grossRevenue = Mathf.Max(0, grossRevenue - price)", self.business)
