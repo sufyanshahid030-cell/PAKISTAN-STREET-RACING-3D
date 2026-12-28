@@ -17,3 +17,6 @@ Remaining topology limits: generated clipping endpoints are coordinate-snapped; 
 Run focused tests: `python -m pytest -q tests/test_road_graph_audit.py tests/test_export_unity_roads.py tests/test_osm_city_road_import.py`.
 
 Do not replace greybox roads until verified boundaries, origin, scale and coverage are checked in Unity. Preserve © OpenStreetMap contributors attribution and ODbL 1.0 obligations.
+
+
+The importer validates every supplied boundary as a non-empty valid Polygon/MultiPolygon with finite WGS84 longitude/latitude bounds, rejects duplicate/unknown city IDs, and rejects malformed/out-of-range road coordinates rather than exporting them. The output metadata records selected boundary city IDs and extraction counters (`ways_seen`, `road_ways_considered`, `ways_with_invalid_locations`, `road_features_written`). A way with an invalid source-node location is skipped as a whole to avoid drawing a false straight connection across missing geometry. These counters are diagnostics, not a completeness claim.
