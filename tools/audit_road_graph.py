@@ -16,7 +16,9 @@ def audit(data):
         a,b=e.get("fromNode"),e.get("toNode")
         if a not in known or b not in known:errors.append(f"edge {i} references missing endpoint");continue
         if a==b:errors.append(f"edge {i} is a self-loop");continue
-        key=(a,b,str(e.get("osmWayId","")))
+        length=e.get("lengthMeters")
+        if length is not None and (not isinstance(length,(int,float)) or not math.isfinite(length) or length<=0):errors.append(f"edge {i} has invalid lengthMeters");continue
+        key=(a,b,str(e.get("osmWayId","")) )
         if key in seen:errors.append(f"duplicate directed edge {key}")
         seen.add(key);adj[a].append((b,float(e.get("lengthMeters",0) or 0)));undirected[a].add(b);undirected[b].add(a);isolated.discard(a);isolated.discard(b)
     if isolated:warnings.append(f"{len(isolated)} isolated graph nodes")
@@ -39,12 +41,13 @@ def shortest_path(data,start,end):
     graph=data.get("graph") or {};nodes={n["id"] for n in graph.get("nodes",[])}
     if start not in nodes or end not in nodes:raise ValueError("start/end node is absent")
     adj=defaultdict(list)
+    node_by_id={n["id"]:n for n in graph.get("nodes",[])}
     for e in graph.get("edges",[]):
         if e.get("fromNode") in nodes and e.get("toNode") in nodes:
-            a=next((n for n in graph["nodes"] if n["id"]==e["fromNode"]),None);b=next((n for n in graph["nodes"] if n["id"]==e["toNode"]),None)
-            if a and b:
-                length=math.hypot(float(a["x"])-float(b["x"]),float(a["z"])-float(b["z"]))
-                adj[e["fromNode"]].append((e["toNode"],length))
+            a=node_by_id[e["fromNode"]];b=node_by_id[e["toNode"]]
+            length=e.get("lengthMeters")
+            if length is None:length=math.hypot(float(a["x"])-float(b["x"]),float(a["z"])-float(b["z"]))
+            adj[e["fromNode"]].append((e["toNode"],float(length)))
     dist={start:0.0};prev={};heap=[(0.0,start)]
     while heap:
         cost,node=heapq.heappop(heap)
