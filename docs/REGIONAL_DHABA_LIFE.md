@@ -27,3 +27,8 @@ Each generated regional highway dhaba receives its own table-service, waiter, ki
 ## Verification
 
 Python source-contract tests in `tests/test_regional_dhaba_life.py` cover the waiter flow, dining/customer visuals, inventory consumption, stock/accounting, empty-table presentation, and payment refunds on interrupted deliveries. Passing source tests do not establish Unity runtime correctness.
+
+
+## Cancelled table-order accounting
+
+A paid table order now retains its business transaction context until delivery succeeds. If the table is disabled, the waiter cancels, or the player's bag fills before delivery, the player is refunded and the business ledger reverses the matching gross revenue, cash balance and estimated per-item operating cost. Same-day refunds also return one unit to the matching stock and decrement that day's sold count. A refund arriving after the UTC stock rollover reverses lifetime financial totals but does not inject yesterday's stock into the newly replenished day. Successful delivery clears the pending refund context so a completed sale cannot be reversed by a later lifecycle callback. Source regression tests cover the reversal paths; Unity runtime and midnight-boundary behavior still require Play Mode validation.
