@@ -491,3 +491,11 @@
 - Sales staff now physically walk from their current shop position to a customer during a counter conversation, stop at a respectful interaction distance, face the customer, and return to their saved station after the conversation. This uses lightweight transform movement, not NavMesh pathfinding.
 
 - Customer conversations hold a priority focus lock on their assigned staff member so the shop's player-proximity attention system cannot pull the employee away mid-dialogue. Off-shift staff are excluded from direct player interactions.
+
+
+## Showroom catalog browsing and vehicle comparison
+- Added one shared catalog query for the full 90-car collection, including case-insensitive make and class filters, an optional maximum purchase price, and an unowned-only mode for showroom shopping.
+- Results can be sorted by price (ascending/descending), acceleration, handling or top speed. Equal values use vehicle ID as a stable tie-break so ordering is deterministic.
+- Added a comparison result that reports second-versus-first deltas for acceleration, handling, top speed and listed purchase price; null or same-vehicle comparisons are rejected.
+- The query reuses the existing GarageCatalog and GarageSelection ownership state. It does not create a second wallet, ownership database, or purchase path; actual purchases continue through the existing atomic GarageSelection/PlayerProgression transaction.
+- UI scene wiring, real-world vehicle pricing/spec accuracy, Unity Play Mode and Android performance still require validation.
