@@ -54,7 +54,7 @@ def require_city_boundaries(boundaries, required_city_ids):
     if missing:raise ValueError("Missing verified boundary polygons for required cities: " + ", ".join(missing))
     return boundaries
 
-def road_features(way,coords,city_id,polygon,node_ids=None):
+def road_features(way,coords,city_id,polygon,node_ids=None,prepared_polygon=None):
     from shapely.geometry import LineString
     if len(coords)<2:return []
     if any(len(point)<2 or not all(math.isfinite(float(v)) for v in point[:2]) for point in coords):
@@ -62,7 +62,8 @@ def road_features(way,coords,city_id,polygon,node_ids=None):
     if any(not (-180<=float(point[0])<=180 and -90<=float(point[1])<=90) for point in coords):
         raise ValueError(f"OSM coordinates outside WGS84 range in way {way.id}")
     line=LineString(coords)
-    if not line.is_valid or line.is_empty or not line.intersects(polygon):return []
+    if not line.is_valid or line.is_empty:return []
+    if not (prepared_polygon.intersects(line) if prepared_polygon is not None else polygon.intersects(line)):return []
     tags=way.tags; highway=tags.get("highway","")
     if highway not in ROAD_CLASSES:return []
     clipped=line.intersection(polygon); parts=_line_parts(clipped); output=[]
@@ -86,8 +87,10 @@ def validate_city_road_counts(per_city, require_road_features=False):
 def extract(pbf:Path,boundaries:dict,output:Path,require_road_features=False):
     try:import osmium
     except ImportError as exc:raise SystemExit("Missing dependency: install tools/requirements-osm.txt") from exc
+    from shapely.prepared import prep
+    prepared_boundaries={city:prep(polygon) for city,polygon in boundaries.items()}
     features=[]
-    stats={"ways_seen":0,"road_ways_considered":0,"ways_with_invalid_locations":0,"road_features_written":0}
+    stats={"ways_seen":0,"road_ways_considered":0,"ways_with_invalid_locations":0,"boundary_intersection_checks":0,"road_features_written":0}
     class Handler(osmium.SimpleHandler):
         def way(self,way):
             stats["ways_seen"]+=1
@@ -104,7 +107,8 @@ def extract(pbf:Path,boundaries:dict,output:Path,require_road_features=False):
                 stats["ways_with_invalid_locations"]+=1
                 return
             for city_id,polygon in boundaries.items():
-                extracted=road_features(way,coords,city_id,polygon,node_ids)
+                stats["boundary_intersection_checks"]+=1
+                extracted=road_features(way,coords,city_id,polygon,node_ids,prepared_boundaries[city_id])
                 features.extend(extracted)
                 stats["road_features_written"]+=len(extracted)
     Handler().apply_file(str(pbf),locations=True)
