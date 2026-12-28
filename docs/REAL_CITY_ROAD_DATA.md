@@ -26,6 +26,8 @@ Audit the extracted coverage without padding missing cities:
 
 ```bash
 python tools/audit_osm_city_roads.py roads.geojson --output reports/osm-road-audit.json
+
+The default audit checks all 16 game city IDs and explicitly lists absent cities as `NOT_IMPORTED`. To audit a smaller subset, pass repeated `--expected-city` options, for example `--expected-city sahiwal --expected-city lahore`. A city with road features is marked `ROAD_FEATURES_PRESENT_NOT_COMPLETENESS_VERIFIED`; this is not a claim that its real road network is complete.
 ```
 
 Export one city to local metres and a directed graph:
