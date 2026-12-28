@@ -64,3 +64,22 @@ def test_bridge_layer_does_not_join_at_same_osm_node(tmp_path):
     ]}))
     report = MODULE.audit(path)["cities"]["sahiwal"]
     assert report["endpoint_connected_components"] == 2
+
+def test_expected_city_report_marks_absent_cities_not_imported(tmp_path):
+    path = tmp_path / "partial.geojson"
+    path.write_text(json.dumps({"type":"FeatureCollection","features":[
+        {"type":"Feature","properties":{"city_id":"sahiwal","osm_way_id":1},"geometry":{"type":"LineString","coordinates":[[73.0,30.0],[73.01,30.0]]}}
+    ]}))
+    report = MODULE.audit(path, expected_cities=("sahiwal", "lahore", "faisalabad"))
+    coverage = report["expected_city_coverage"]
+    assert coverage["status"] == "PARTIAL_CITY_ROAD_DATA"
+    assert coverage["missing_city_ids"] == ["faisalabad", "lahore"]
+    assert report["cities"]["lahore"]["coverage_status"] == "NOT_IMPORTED"
+    assert report["cities"]["sahiwal"]["coverage_status"] == "ROAD_FEATURES_PRESENT_NOT_COMPLETENESS_VERIFIED"
+
+def test_empty_dataset_marks_all_expected_cities_not_imported(tmp_path):
+    path = tmp_path / "empty_expected.geojson"
+    path.write_text('{"type":"FeatureCollection","features":[]}')
+    report = MODULE.audit(path, expected_cities=("sahiwal", "lahore"))
+    assert report["expected_city_coverage"]["status"] == "NO_EXPECTED_CITY_ROADS_IMPORTED"
+    assert report["cities"]["sahiwal"]["coverage_status"] == "NOT_IMPORTED"
