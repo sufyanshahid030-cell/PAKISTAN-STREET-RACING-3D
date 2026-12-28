@@ -27,3 +27,11 @@ def test_shortest_path_uses_precomputed_edge_lengths():
  d=sample();d["graph"]["edges"][0]["lengthMeters"]=8;d["graph"]["edges"][1]["lengthMeters"]=9
  result=auditmod.shortest_path(d,"a","c")
  assert result["distanceMeters"]==17
+
+
+def test_unity_runtime_uses_exported_metric_edge_cost_and_adjacency():
+ source=(ROOT/"Assets"/"Scripts"/"World"/"PakistanImportedRoadGraph.cs").read_text()
+ assert "public float lengthMeters" in source
+ assert "adjacency[from].Add" in source
+ assert "foreach (var nextEdge in adjacency[current])" in source
+ assert "float candidate = costs[current] + nextEdge.Value" in source
