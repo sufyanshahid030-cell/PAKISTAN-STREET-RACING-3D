@@ -67,3 +67,19 @@ def test_required_city_boundaries_accept_exact_verified_selection():
  from shapely.geometry import Polygon
  boundaries={"sahiwal":Polygon([(73,30),(74,30),(74,31),(73,31)])}
  assert mod.require_city_boundaries(boundaries,["sahiwal"]) is boundaries
+
+
+def test_city_coverage_report_marks_zero_feature_city_without_fabricating_roads(tmp_path):
+ from shapely.geometry import Polygon
+ boundaries={"sahiwal":Polygon([(73,30),(74,30),(74,31),(73,31)])}
+ report=mod.build_city_coverage_report(tmp_path/"pakistan-latest.osm.pbf",boundaries,{"road_features_by_city":{"sahiwal":0},"extraction_stats":{"ways_seen":10,"road_features_written":0}})
+ assert report["cities"]["sahiwal"]["status"]=="BOUNDARY_SUPPLIED_NO_ROAD_FEATURES_EXTRACTED"
+ assert report["cities"]["sahiwal"]["road_feature_count"]==0
+ assert "does not prove complete" in report["warnings"][1]
+
+def test_city_coverage_report_marks_features_as_unverified_not_complete(tmp_path):
+ from shapely.geometry import Polygon
+ boundaries={"sahiwal":Polygon([(73,30),(74,30),(74,31),(73,31)])}
+ report=mod.build_city_coverage_report(tmp_path/"pakistan-latest.osm.pbf",boundaries,{"road_features_by_city":{"sahiwal":12},"extraction_stats":{"ways_seen":20,"road_features_written":12}})
+ assert report["cities"]["sahiwal"]["road_feature_count"]==12
+ assert report["cities"]["sahiwal"]["status"]=="ROAD_FEATURES_EXTRACTED_COMPLETENESS_UNVERIFIED"
