@@ -20,3 +20,5 @@ Do not replace greybox roads until verified boundaries, origin, scale and covera
 
 
 The importer validates every supplied boundary as a non-empty valid Polygon/MultiPolygon with finite WGS84 longitude/latitude bounds, rejects duplicate/unknown city IDs, and rejects malformed/out-of-range road coordinates rather than exporting them. The output metadata records selected boundary city IDs and extraction counters (`ways_seen`, `road_ways_considered`, `ways_with_invalid_locations`, `road_features_written`). A way with an invalid source-node location is skipped as a whole to avoid drawing a false straight connection across missing geometry. These counters are diagnostics, not a completeness claim.
+
+The Unity-road exporter also rejects non-finite/out-of-range WGS84 origins and malformed, non-finite or out-of-range source coordinates before converting degrees to local metres. Use a verified city origin in the same WGS84 coordinate reference as the extracted GeoJSON; do not estimate an origin from a greybox scene.
