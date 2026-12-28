@@ -50,6 +50,7 @@ def _graph(roads):
                 seen.add(key)
                 edges.append({
                     "fromNode": start, "toNode": end,
+                    "lengthMeters": round(math.hypot(nodes[start]["x"]-nodes[end]["x"], nodes[start]["z"]-nodes[end]["z"]), 3),
                     "osmWayId": road["osmWayId"], "name": road["name"],
                     "highway": road["highway"], "widthMeters": road["widthMeters"],
                     "surface": road["surface"], "layer": level,
