@@ -92,3 +92,14 @@ def test_require_road_features_rejects_zero_count_before_output_write():
 
 def test_require_road_features_accepts_positive_counts():
  assert mod.validate_city_road_counts({"sahiwal":4},require_road_features=True)=={"sahiwal":4}
+
+
+def test_prepared_boundary_filter_matches_regular_polygon_intersection():
+ from shapely.geometry import LineString,Polygon
+ from shapely.prepared import prep
+ polygon=Polygon([(73,30),(74,30),(74,31),(73,31)])
+ inside=LineString([(73.2,30.2),(73.8,30.8)])
+ outside=LineString([(75,30),(76,31)])
+ prepared=prep(polygon)
+ assert prepared.intersects(inside)==polygon.intersects(inside)
+ assert prepared.intersects(outside)==polygon.intersects(outside)
