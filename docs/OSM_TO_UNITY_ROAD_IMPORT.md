@@ -1,7 +1,7 @@
 # OSM road pipeline and Unity import
 
 Use a verified GeoJSON city boundary and local OSM PBF. Extract:
-`python tools/import_osm_city_roads.py --pbf pakistan-latest.osm.pbf --boundaries data/osm/city_boundaries.geojson --output roads.geojson`
+`python tools/import_osm_city_roads.py --pbf pakistan-latest.osm.pbf --boundaries data/osm/city_boundaries.geojson --require-city sahiwal --output roads-sahiwal.geojson`
 
 Export:
 `python tools/export_unity_roads.py roads.geojson --city sahiwal --origin-lon <verified-longitude> --origin-lat <verified-latitude> --output sahiwal.roads.json`
@@ -22,3 +22,5 @@ Do not replace greybox roads until verified boundaries, origin, scale and covera
 The importer validates every supplied boundary as a non-empty valid Polygon/MultiPolygon with finite WGS84 longitude/latitude bounds, rejects duplicate/unknown city IDs, and rejects malformed/out-of-range road coordinates rather than exporting them. The output metadata records selected boundary city IDs and extraction counters (`ways_seen`, `road_ways_considered`, `ways_with_invalid_locations`, `road_features_written`). A way with an invalid source-node location is skipped as a whole to avoid drawing a false straight connection across missing geometry. These counters are diagnostics, not a completeness claim.
 
 The Unity-road exporter also rejects non-finite/out-of-range WGS84 origins and malformed, non-finite or out-of-range source coordinates before converting degrees to local metres. Use a verified city origin in the same WGS84 coordinate reference as the extracted GeoJSON; do not estimate an origin from a greybox scene.
+
+The importer supports repeated `--require-city` flags. It exits before processing the PBF if a requested city has no supplied verified polygon. The audit also rejects coordinates outside WGS84 longitude/latitude ranges. For Sahiwal, distinguish the District Sahiwal polygon from the Municipal Corporation city boundary and keep proposed planning roads separate from existing mapped roads.
