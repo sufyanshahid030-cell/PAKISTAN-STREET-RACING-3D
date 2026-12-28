@@ -27,8 +27,9 @@ public static class PakistanCarShowroomBuilder
         range.isTrigger = true;
         range.size = new Vector3(34f, 5f, 28f);
         CarShowroom showroom = root.AddComponent<CarShowroom>();
-        int firstIndex = cityIndex * 9 + showroomIndex * CarsPerShowroom;
-        showroom.Configure(city.displayName + " Showroom " + (showroomIndex + 1), firstIndex);
+        string make = ShowroomMakeForIndex(showroomIndex);
+        int firstIndex = cityIndex * CarsPerShowroom;
+        showroom.ConfigureByMake(city.displayName + " " + make + " Showroom " + (showroomIndex + 1), make, firstIndex);
 
         GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
         floor.name = "Showroom Glass Display Floor"; floor.transform.SetParent(root.transform, false);
@@ -60,7 +61,7 @@ public static class PakistanCarShowroomBuilder
 
         for (int i = 0; i < CarsPerShowroom; i++)
         {
-            int vehicleIndex = CarShowroom.VehicleIndexForSlot(firstIndex + i);
+            int vehicleIndex = showroom.VehicleIndices[i];
             VehicleDefinition definition = GarageCatalog.GetVehicle(vehicleIndex);
             GameObject display = new GameObject("NEW CAR - " + definition.displayName);
             display.transform.SetParent(root.transform, false);
@@ -91,6 +92,16 @@ public static class PakistanCarShowroomBuilder
         Collider collider = panel.GetComponent<Collider>();
         if (collider != null) Object.DestroyImmediate(collider);
         SetColor(panel, color);
+    }
+
+    private static string ShowroomMakeForIndex(int index)
+    {
+        switch (index)
+        {
+            case 0: return "Suzuki";
+            case 1: return "Toyota";
+            default: return "Honda";
+        }
     }
 
     private static int CityIndex(string id)

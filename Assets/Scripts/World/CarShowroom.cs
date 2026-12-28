@@ -21,6 +21,18 @@ namespace PakistanStreetRacing
             for (int i = 0; i < DisplaySlotCount; i++) vehicleIndices[i] = VehicleIndexForSlot(firstVehicleIndex + i);
         }
 
+        public bool ConfigureByMake(string name, string make, int firstModelOffset)
+        {
+            VehicleDefinition[] models = GarageCatalog.GetVehiclesByMake(make);
+            if (models == null || models.Length < DisplaySlotCount) return false;
+            showroomName = string.IsNullOrWhiteSpace(name) ? make + " Showroom" : name.Trim();
+            vehicleIndices = new int[DisplaySlotCount];
+            int start = (firstModelOffset % models.Length + models.Length) % models.Length;
+            for (int i = 0; i < DisplaySlotCount; i++)
+                vehicleIndices[i] = GarageCatalog.GetVehicleIndex(models[(start + i) % models.Length].id);
+            return vehicleIndices[0] != vehicleIndices[1] && vehicleIndices[1] != vehicleIndices[2] && vehicleIndices[0] != vehicleIndices[2];
+        }
+
         private void OnTriggerEnter(Collider other)
         {
             PlayerOnFootController player = other.GetComponentInParent<PlayerOnFootController>();

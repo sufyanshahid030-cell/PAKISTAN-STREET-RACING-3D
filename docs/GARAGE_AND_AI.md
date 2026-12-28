@@ -508,3 +508,10 @@
 - Successful purchases emit a slot-state event so scene/UI presenters can refresh their labels. The on-foot interaction reads the live state on each GUI refresh, including after cash or ownership changes.
 - The procedural showroom mesh labels are still generated as static scene objects; the player interaction overlay is the live status source until a dedicated world-space showroom display presenter is wired in Unity.
 - Automated source-contract tests cover slot bounds, affordability, duplicate purchase prevention, ownership selection, and city showroom generation. Unity trigger behaviour and in-scene visual layout still require Play Mode validation.
+
+## Make-specific city showroom network
+- Each city's three dealership buildings are now brand-specific: Suzuki, Toyota and Honda, with three vehicles from that make in each building.
+- The 30 named Pakistani-market vehicles are sourced directly from GarageCatalog.GetVehiclesByMake; the showroom builder no longer accidentally mixes fictional catalogue vehicles into the three local-brand dealership fronts.
+- City offsets rotate the three displayed models within each make's catalog. Every showroom keeps three distinct models even when the model list wraps for later cities.
+- The existing generic 90-car showroom/garage catalog remains available through GarageSelection and GarageCatalogBrowser; this brand-specific layout only governs the three physical dealership buildings generated per city.
+- Make allocation is Suzuki 12, Toyota 10, Honda 8. With 16 city hubs this creates 48 branded dealership buildings and 144 display positions, with catalog models rotating across cities rather than claiming 144 unique real-world models.
