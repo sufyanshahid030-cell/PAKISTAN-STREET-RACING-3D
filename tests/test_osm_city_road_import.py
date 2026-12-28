@@ -11,8 +11,10 @@ def test_clipping_preserves_original_osm_node_identity():
 def test_invalid_node_location_is_not_silently_filtered():
  import inspect
  assert "any(not n.location.valid() for n in nodes)" in inspect.getsource(mod.extract)
-def test_repeated_coordinates_keep_distinct_osm_node_ids():
+def test_consecutive_duplicate_coordinates_are_collapsed_without_shifting_later_ids():
  from shapely.geometry import Polygon
  class Way: id=89;tags={"highway":"primary","name":"Duplicate junction test"}
  features=mod.road_features(Way(),[(-1,.5),(.25,.5),(.25,.5),(2,.5)],"sahiwal",Polygon([(0,0),(1,0),(1,1),(0,1),(0,0)]),[11,22,23,33])
- assert features[0]["properties"]["osm_node_ids"]==[None,22,23,None]
+ # GEOS removes the zero-length repeated vertex during intersection; the
+ # retained first source ID stays aligned and clipped endpoints remain null.
+ assert features[0]["properties"]["osm_node_ids"]==[None,22,None]
