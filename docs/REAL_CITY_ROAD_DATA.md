@@ -1,20 +1,23 @@
-## Real Pakistan road-network ingestion (OSM)
+# Verified-boundary OSM to Unity road pipeline
 
-City road geometry must come from a real geospatial road dataset, not from the procedural greybox grid. `tools/import_osm_city_roads.py` extracts OSM road ways and preserves OSM IDs, names, road classes, refs, one-way, lanes, surface, speed, bridge/tunnel and access tags.
+Download the free public Pakistan OSM PBF from [Geofabrik](https://download.geofabrik.de/asia/pakistan/). Public extract is stripped of contributor personal metadata; OSM-derived data is ODbL 1.0 and needs attribution.
 
-### Required inputs
-- A local Pakistan/regional `.osm.pbf` extract from Geofabrik or another legally usable OSM distribution.
-- A verified GeoJSON `FeatureCollection` of city boundary polygons. Every feature must have `properties.city_id` matching one of the 16 catalog IDs. The repository includes an empty example only; it intentionally does not invent city boundaries.
-- Python dependencies: `python -m pip install -r tools/requirements-osm.txt`.
+1. Supply a verified GeoJSON FeatureCollection with one valid polygon per selected city and `properties.city_id` matching the game catalog.
+2. Install dependencies: `python -m pip install -r tools/requirements-osm.txt`.
+3. Extract and clip roads:
 
-### Run
 ```bash
-python tools/import_osm_city_roads.py --pbf pakistan-latest.osm.pbf --boundaries data/osm/city_boundaries.geojson --output Assets/StreamingAssets/Maps/PakistanCityRoads.geojson
+python tools/import_osm_city_roads.py --pbf pakistan-latest.osm.pbf --boundaries data/osm/city_boundaries.geojson --output roads.geojson
 ```
 
-### Data integrity and limits
-- The importer rejects empty, invalid, duplicate or unknown city boundary polygons; it never falls back to hand-drawn rectangles.
-- Road ways are selected by intersection with each supplied boundary and retain OSM metadata. A way intersecting multiple city polygons can appear in more than one city output; final production processing should clip/split at city boundaries and build a connected node/edge graph.
-- This creates source GeoJSON only. It does not yet generate Unity meshes, colliders, lane-level driving graphs, or verified city scenes.
-- OpenStreetMap data is community-maintained and may be incomplete. Verify important roads and boundaries against authoritative/local sources. Preserve attribution and comply with ODbL 1.0 when distributing derived databases.
-- Existing procedural city grids, Railway Road connectors and village feeder greyboxes are placeholders, not verified real roads; do not present them as final geography.
+4. Export a city:
+
+```bash
+python tools/export_unity_roads.py roads.geojson --city sahiwal --origin-lon <verified-longitude> --origin-lat <verified-latitude> --output sahiwal.roads.json
+```
+
+5. In Unity run **PSR > Maps > Import OSM Roads From Unity JSON...**.
+
+Importer now clips/splits road ways at supplied polygon boundaries. Export schema v3 keeps multiple segments from the same OSM way, creates local-metre road strips and directed graph edges. Geometry coordinate nodes are snapped to 0.1m. `oneway=yes` is forward, `oneway=-1` reverse, other values bidirectional.
+
+Important limitations: coordinate snapping is not equivalent to OSM node identity; grade-separated bridge/tunnel crossings need topology rules; turn restrictions, lane-level routing, signals, sidewalks, markings, terrain conformity and streaming are not implemented. Component counts are diagnostics only. Verify boundaries, origin, scale, coverage and graph topology in Unity before replacing greybox roads. Existing/proposed planning roads must remain separate. OSM attribution and ODbL obligations apply to distributed derived databases.
