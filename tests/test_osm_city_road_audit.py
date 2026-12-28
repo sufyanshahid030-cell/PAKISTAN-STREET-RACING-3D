@@ -26,3 +26,32 @@ def test_empty_dataset_does_not_claim_city_coverage(tmp_path):
     path = tmp_path / "empty.geojson"
     path.write_text('{"type":"FeatureCollection","features":[]}')
     assert MODULE.audit(path)["cities"] == {}
+
+def test_endpoint_components_use_osm_node_identity(tmp_path):
+    path = tmp_path / "components.geojson"
+    path.write_text(json.dumps({"type":"FeatureCollection","features":[
+        {"type":"Feature","properties":{"city_id":"sahiwal","osm_way_id":1,"layer":"0","osm_node_ids":[10,11]},"geometry":{"type":"LineString","coordinates":[[73.0,30.0],[73.01,30.0]]}},
+        {"type":"Feature","properties":{"city_id":"sahiwal","osm_way_id":2,"layer":"0","osm_node_ids":[11,12]},"geometry":{"type":"LineString","coordinates":[[73.01,30.0],[73.02,30.0]]}},
+        {"type":"Feature","properties":{"city_id":"sahiwal","osm_way_id":3,"layer":"0","osm_node_ids":[20,21]},"geometry":{"type":"LineString","coordinates":[[73.01,30.0],[73.03,30.0]]}}
+    ]}))
+    report = MODULE.audit(path)["cities"]["sahiwal"]
+    assert report["endpoint_connected_components"] == 2
+    assert report["largest_endpoint_component_road_features"] == 2
+
+def test_same_coordinate_with_distinct_osm_nodes_is_not_joined(tmp_path):
+    path = tmp_path / "separate_nodes.geojson"
+    path.write_text(json.dumps({"type":"FeatureCollection","features":[
+        {"type":"Feature","properties":{"city_id":"sahiwal","osm_way_id":1,"osm_node_ids":[1,2]},"geometry":{"type":"LineString","coordinates":[[73.0,30.0],[73.01,30.0]]}},
+        {"type":"Feature","properties":{"city_id":"sahiwal","osm_way_id":2,"osm_node_ids":[3,4]},"geometry":{"type":"LineString","coordinates":[[73.01,30.0],[73.02,30.0]]}}
+    ]}))
+    report = MODULE.audit(path)["cities"]["sahiwal"]
+    assert report["endpoint_connected_components"] == 2
+
+def test_non_finite_coordinates_are_rejected(tmp_path):
+    path = tmp_path / "bad.geojson"
+    path.write_text(json.dumps({"type":"FeatureCollection","features":[
+        {"type":"Feature","properties":{"city_id":"sahiwal"},"geometry":{"type":"LineString","coordinates":[[73.0,30.0],[float("nan"),30.0]]}}
+    ]}))
+    import pytest
+    with pytest.raises(ValueError, match="Non-finite"):
+        MODULE.audit(path)
