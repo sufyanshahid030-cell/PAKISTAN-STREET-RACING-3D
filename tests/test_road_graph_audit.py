@@ -35,3 +35,11 @@ def test_unity_runtime_uses_exported_metric_edge_cost_and_adjacency():
  assert "adjacency[from].Add" in source
  assert "foreach (var nextEdge in adjacency[current])" in source
  assert "float candidate = costs[current] + nextEdge.Value" in source
+
+
+def test_unity_runtime_uses_heap_based_dijkstra_for_large_city_graphs():
+ source=(ROOT/"Assets"/"Scripts"/"World"/"PakistanImportedRoadGraph.cs").read_text()
+ assert "private sealed class MinHeap" in source
+ assert "frontier.Push(start, 0f)" in source
+ assert "HeapEntry current = frontier.Pop()" in source
+ assert "if (current.Cost > costs[current.Node]) continue" in source
