@@ -46,6 +46,14 @@ def load_boundaries(path:Path):
     if not boundaries:raise ValueError("No city boundaries supplied; do not substitute invented rectangles")
     return boundaries
 
+def require_city_boundaries(boundaries, required_city_ids):
+    required=sorted({str(city).strip().lower() for city in required_city_ids})
+    unknown=sorted(set(required)-CITY_IDS)
+    if unknown:raise ValueError("Unknown required city IDs: " + ", ".join(unknown))
+    missing=sorted(set(required)-set(boundaries))
+    if missing:raise ValueError("Missing verified boundary polygons for required cities: " + ", ".join(missing))
+    return boundaries
+
 def road_features(way,coords,city_id,polygon,node_ids=None):
     from shapely.geometry import LineString
     if len(coords)<2:return []
@@ -100,8 +108,9 @@ def extract(pbf:Path,boundaries:dict,output:Path):
     return {"road_features_by_city":{city:sum(1 for f in features if f["properties"]["city_id"]==city) for city in boundaries},"extraction_stats":stats}
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--pbf",required=True,type=Path);p.add_argument("--boundaries",required=True,type=Path);p.add_argument("--output",required=True,type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--pbf",required=True,type=Path);p.add_argument("--boundaries",required=True,type=Path);p.add_argument("--output",required=True,type=Path);p.add_argument("--require-city",action="append",default=[],help="Require a verified boundary for this city ID; repeat for multiple cities.");a=p.parse_args()
     if not a.pbf.is_file():raise SystemExit(f"PBF not found: {a.pbf}")
-    result=extract(a.pbf,load_boundaries(a.boundaries),a.output)
+    boundaries=require_city_boundaries(load_boundaries(a.boundaries),a.require_city)
+    result=extract(a.pbf,boundaries,a.output)
     print(json.dumps({"output":str(a.output),**result},indent=2))
 if __name__=="__main__":main()
