@@ -16,3 +16,14 @@ def test_missing_endpoint_and_bad_edge_count_fail():
 def test_disconnected_graph_is_reported():
  d=sample();d["graph"]["edges"]=d["graph"]["edges"][:1];d["graph"]["directedEdgeCount"]=1
  r=auditmod.audit(d);assert r["componentCount"]==2 and r["warnings"]
+
+
+def test_audit_rejects_invalid_edge_length():
+ d=sample();d["graph"]["edges"][0]["lengthMeters"]=-1
+ result=auditmod.audit(d)
+ assert not result["valid"] and any("invalid lengthMeters" in e for e in result["errors"])
+
+def test_shortest_path_uses_precomputed_edge_lengths():
+ d=sample();d["graph"]["edges"][0]["lengthMeters"]=8;d["graph"]["edges"][1]["lengthMeters"]=9
+ result=auditmod.shortest_path(d,"a","c")
+ assert result["distanceMeters"]==17
