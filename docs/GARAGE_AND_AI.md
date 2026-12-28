@@ -537,3 +537,7 @@
 - Generated six interactive storefronts: auto parts, tyre/puncture, car accessories, general store, tea hotel and workshop. Each storefront uses the existing RoadsideShop stock/inventory transaction; workshop and tyre businesses also expose the existing VehicleWorkshopService.
 - Added a visual railway crossing prototype with rails, sleepers, crossing deck and a caution sign. This is an illustrative greybox layout, not surveyed Railway Road geometry or a verified station-side map.
 - The builder deletes its previous generated root before rebuilding to avoid duplicate storefronts. Unity editor scene regeneration and runtime interaction testing remain required.
+## Sahiwal 89/6.R village feeder-road greybox
+- Added a Sahiwal-only generated feeder road named 89/6.R, with lane marker dashes, a village direction board, simple village-house frontage, agricultural plots/crop furrows and an irrigation-drain representation.
+- Generation is idempotent for this feature: the prior named root is removed before the replacement is built.
+- The location name follows the user's requested example; the road alignment, field placement and drain are illustrative greybox coordinates, not surveyed real-world mapping. Unity scene regeneration and device performance remain unverified.
