@@ -613,15 +613,19 @@ namespace PakistanStreetRacing
 
             bool pickup = Has(name, "Ravi Pickup", "Hilux Revo");
             bool van = Has(name, "Bolan", "N-Box");
+            bool tallHatch = Has(name, "Wagon R", "Bolan", "N-Box");
+            bool compactHatch = Has(name, "Mehran", "Alto", "Khyber", "Passo");
             bool suv = pickup || van || type.Contains("SUV") || type.Contains("Offroad") || Has(name, "Fortuner", "Land Cruiser", "Prado", "Vezel", "BR-V", "Jimny", "Vitara");
             bool hatch = Has(name, "Mehran", "Alto", "Cultus", "Swift", "Wagon R", "Khyber", "Passo", "Aqua", "Prius", "N-Box");
             bool sedan = Has(name, "Corolla", "Yaris", "Civic", "City", "Baleno", "Liana", "Accord");
             bool sport = type.Contains("Sport") || type.Contains("Super") || type.Contains("Hyper") || Has(name, "Swift", "Civic RS", "Civic X");
-            float length = pickup ? 4.35f : (suv ? 4.05f : (hatch ? 3.35f : (sedan ? 3.85f : 3.7f)));
-            float width = suv || pickup ? 1.92f : (hatch ? 1.68f : 1.80f);
-            float cabinHeight = van ? 1.12f : (suv ? 0.92f : (hatch ? 0.68f : (sport ? 0.56f : 0.62f)));
-            float cabinLength = van ? 0.68f : (hatch ? 0.55f : (sport ? 0.42f : 0.48f));
-            float cabinZ = van ? -0.02f : (hatch ? -0.08f : -0.16f);
+            // Named Pakistani-market profiles refine the shared procedural base without claiming exact OEM meshes.
+            bool longSedan = Has(name, "Corolla", "Civic", "Accord", "City Aspire", "Yaris");
+            float length = pickup ? 4.35f : (suv ? 4.05f : (longSedan ? 3.98f : (tallHatch ? 3.55f : (compactHatch ? 3.18f : (hatch ? 3.35f : (sedan ? 3.85f : 3.7f))))));
+            float width = suv || pickup ? 1.92f : (compactHatch ? 1.58f : (tallHatch ? 1.66f : (hatch ? 1.68f : (longSedan ? 1.82f : 1.80f))));
+            float cabinHeight = van ? 1.12f : (tallHatch ? 0.94f : (suv ? 0.92f : (compactHatch ? 0.60f : (hatch ? 0.68f : (sport ? 0.56f : 0.62f)))));
+            float cabinLength = van ? 0.68f : (tallHatch ? 0.61f : (compactHatch ? 0.50f : (hatch ? 0.55f : (sport ? 0.42f : 0.48f))));
+            float cabinZ = van || tallHatch ? -0.02f : (hatch ? -0.08f : -0.16f);
             bodyWidth = width;
             bodyLength = length;
 
