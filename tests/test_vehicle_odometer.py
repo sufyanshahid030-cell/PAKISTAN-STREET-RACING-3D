@@ -61,5 +61,14 @@ class VehicleOdometerTests(unittest.TestCase):
         self.assertIn('drivingVehicle.TripDistanceKm.ToString("0.00") + " km"', self.visual)
 
 
+    def test_vehicle_switch_does_not_charge_new_vehicle_mileage_to_old_oil_profile(self):
+        update = self.condition.split("private void Update()", 1)[1].split("public void ApplyImpact", 1)[0]
+        self.assertIn("bool selectedVehicleChanged = garage != null", update)
+        self.assertIn("if (vehicle != null && !selectedVehicleChanged)", update)
+        self.assertIn("selectedVehicleChanged)", update)
+        self.assertIn("oilHealth = Mathf.Max(0f, oilHealth - travelled * Mathf.Max(0.001f, oilWearPerKm))", update)
+
+
+
 if __name__ == "__main__":
     unittest.main()

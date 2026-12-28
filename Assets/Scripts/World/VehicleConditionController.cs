@@ -75,7 +75,12 @@ namespace PakistanStreetRacing
         private void Update()
         {
             UpdateEngineCooling();
-            if (vehicle != null)
+            bool selectedVehicleChanged = garage != null && garage.SelectedVehicle != null &&
+                !string.IsNullOrWhiteSpace(garage.SelectedVehicle.id) &&
+                garage.SelectedVehicle.id != vehicleId;
+            // GarageSelection changes the controller's odometer before this Update runs.
+            // Do not apply the newly selected car's mileage to the previous car's oil profile.
+            if (vehicle != null && !selectedVehicleChanged)
             {
                 float authoritativeOdometer = vehicle.OdometerKm;
                 if (!odometerBaselineReady)
