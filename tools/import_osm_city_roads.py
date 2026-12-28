@@ -77,6 +77,12 @@ def road_features(way,coords,city_id,polygon,node_ids=None):
         output.append({"type":"Feature","geometry":part.__geo_interface__,"properties":{"city_id":city_id,"osm_way_id":int(way.id),"segment_index":segment_index,"osm_node_ids":retained_ids,"name":tags.get("name",""),"name_en":tags.get("name:en",""),"name_ur":tags.get("name:ur",""),"highway":highway,"ref":tags.get("ref",""),"oneway":tags.get("oneway","no"),"lanes":tags.get("lanes",""),"surface":tags.get("surface",""),"maxspeed":tags.get("maxspeed",""),"bridge":tags.get("bridge","no"),"tunnel":tags.get("tunnel","no"),"layer":tags.get("layer",""),"access":tags.get("access",""),"service":tags.get("service",""),"source":"OpenStreetMap"}})
     return output
 
+def validate_city_road_counts(per_city, require_road_features=False):
+    if require_road_features:
+        empty=[city for city,count in per_city.items() if count==0]
+        if empty:raise ValueError("No road features extracted for required city boundaries: "+", ".join(sorted(empty)))
+    return per_city
+
 def extract(pbf:Path,boundaries:dict,output:Path,require_road_features=False):
     try:import osmium
     except ImportError as exc:raise SystemExit("Missing dependency: install tools/requirements-osm.txt") from exc
@@ -103,9 +109,7 @@ def extract(pbf:Path,boundaries:dict,output:Path,require_road_features=False):
                 stats["road_features_written"]+=len(extracted)
     Handler().apply_file(str(pbf),locations=True)
     per_city={city:sum(1 for f in features if f["properties"]["city_id"]==city) for city in sorted(boundaries)}
-    if require_road_features:
-        empty=[city for city,count in per_city.items() if count==0]
-        if empty:raise ValueError("No road features extracted for required city boundaries: "+", ".join(empty))
+    validate_city_road_counts(per_city,require_road_features)
     output.parent.mkdir(parents=True,exist_ok=True)
     collection={"type":"FeatureCollection","name":"PakistanCityRoads","features":features,"metadata":{"source":"OpenStreetMap contributors","license":"ODbL 1.0","attribution":"© OpenStreetMap contributors","boundary_source":"User-supplied verified GeoJSON","boundary_city_ids":sorted(boundaries),"coordinate_reference":"WGS84 longitude/latitude (GeoJSON coordinates)","geometry_note":"Road ways are clipped and split at supplied city polygon boundaries; intersection topology still requires node-aware validation.","extraction_stats":stats}}
     output.write_text(json.dumps(collection,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
