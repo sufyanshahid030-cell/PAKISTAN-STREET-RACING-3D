@@ -74,10 +74,12 @@ public static class PakistanCarShowroomBuilder
             label.text = definition.displayName + "\nRs " + definition.unlockCost;
             label.fontSize = 42; label.characterSize = 0.075f; label.anchor = TextAnchor.MiddleCenter; label.alignment = TextAlignment.Center;
             label.color = Color.white;
+            CarShowroomDisplayLabel displayLabel = display.AddComponent<CarShowroomDisplayLabel>();
+            displayLabel.Configure(showroom, label, i);
         }
         TextMesh sign = new GameObject("SHOWROOM SIGN").AddComponent<TextMesh>();
         sign.transform.SetParent(root.transform, false); sign.transform.localPosition = new Vector3(0f, 6.1f, 0f);
-        sign.text = city.displayName.ToUpperInvariant() + " - NEW CARS"; sign.fontSize = 56; sign.characterSize = 0.12f;
+        sign.text = city.displayName.ToUpperInvariant() + " - " + make.ToUpperInvariant() + " MOTORS"; sign.fontSize = 56; sign.characterSize = 0.12f;
         sign.anchor = TextAnchor.MiddleCenter; sign.alignment = TextAlignment.Center; sign.color = Color.white;
         sign.transform.localPosition = new Vector3(0f, 5.45f, -11.72f);
     }

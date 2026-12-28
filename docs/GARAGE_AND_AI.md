@@ -518,3 +518,8 @@
 ## Showroom validation contract update
 - Updated the source validator to recognize the make-specific showroom generation path (ConfigureByMake plus the configured VehicleIndices array) instead of requiring the older generic VehicleIndexForSlot builder path.
 - Added a regression test ensuring the validator and builder stay aligned, while retaining the generic slot mapping API for existing callers and older tests.
+## Live 3D showroom display placards
+- Each generated display car now receives a world-space TextMesh presenter bound to its showroom and slot.
+- Placards refresh twice per second and immediately after a successful slot purchase/selection event. They show make/model, price, live affordability/ownership state and acceleration/handling/speed ratings.
+- Status colors distinguish owned, affordable and currently unaffordable cars. The exterior showroom fascia now identifies the Suzuki, Toyota or Honda dealership instead of using a generic sign.
+- The presenter subscribes/unsubscribes with its enabled lifecycle and cancels its refresh invoke when disabled. Unity scene rendering and visual readability remain subject to Play Mode validation.
