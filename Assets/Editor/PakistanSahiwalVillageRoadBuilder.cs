@@ -169,7 +169,7 @@ public static class PakistanSahiwalVillageRoadBuilder
     {
         GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
         part.name = name; part.transform.SetParent(parent, false);
-        part.transform.position = position; part.transform.localScale = scale;
+        part.transform.localPosition = position; part.transform.localScale = scale;
         Renderer renderer = part.GetComponent<Renderer>();
         if (renderer != null)
         {
