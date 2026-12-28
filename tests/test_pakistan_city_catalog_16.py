@@ -10,6 +10,8 @@ class PakistanCityCatalogTests(unittest.TestCase):
         ids = re.findall(r'new PakistanCityDefinition\("([^"]+)"', source)
         self.assertEqual(len(ids), 16)
         self.assertEqual(len(set(ids)), 16)
+        self.assertIn('"Sethi House" }, 920f, 18f),', source)
+        self.assertIn('new PakistanCityDefinition("rawalpindi"', source)
         contract = (ROOT / "Assets/Scripts/World/PakistanCityExperienceContract.cs").read_text(encoding="utf-8")
         self.assertIn("RequiredCityCount = 16", contract)
         self.assertIn("DistrictsPerCity = 9", contract)

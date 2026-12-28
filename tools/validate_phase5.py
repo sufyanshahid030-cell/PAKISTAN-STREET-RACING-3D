@@ -193,17 +193,18 @@ if ai_driver_path.is_file():
             errors.append(f"AI progressive corner control is missing: {token}")
 
 
-# Nine city profiles must remain distinct and individually addressable.
+# All sixteen city profiles must remain distinct and individually addressable.
 city_catalog_path = root / "Assets/Scripts/World/PakistanCityCatalog.cs"
 if city_catalog_path.is_file():
     city_catalog = city_catalog_path.read_text(encoding="utf-8")
     city_ids = ("lahore", "islamabad", "karachi", "faisalabad", "sahiwal",
-                "samundri", "murree", "multan", "peshawar")
+                "samundri", "murree", "multan", "peshawar", "rawalpindi",
+                "gujranwala", "hyderabad", "quetta", "bahawalpur", "sialkot", "abbottabad")
     for city_id in city_ids:
         if '"'+city_id+'"' not in city_catalog:
             errors.append(f"Pakistan city catalog is missing city id: {city_id}")
-    if "RequiredCityCount = 9" not in city_catalog or "public static readonly PakistanCityDefinition[] Cities" not in city_catalog:
-        errors.append("Pakistan city catalog does not declare the nine-city collection.")
+    if "RequiredCityCount = 16" not in city_catalog or "public static readonly PakistanCityDefinition[] Cities" not in city_catalog:
+        errors.append("Pakistan city catalog does not declare the sixteen-city collection.")
     for token in ("visualIdentity", "terrainStyle", "mainRoadCharacter", "districts", "landmarks", "worldSize", "roadWidth", "IndexOf(string cityId)"):
         if token not in city_catalog:
             errors.append(f"Pakistan city profile is missing data field or lookup: {token}")
