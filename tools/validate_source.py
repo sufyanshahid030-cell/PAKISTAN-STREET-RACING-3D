@@ -63,6 +63,9 @@ required = [
     "tools/audit_settlement_coverage.py",
     "tests/test_settlement_database.py",
     "tests/test_settlement_coverage_audit.py",
+    "tools/audit_road_graph.py",
+    "tests/test_road_graph_audit.py",
+    "tests/test_export_unity_roads.py",
     "docs/PAKISTAN_SETTLEMENT_DATA.md",
     "docs/NINE_REGION_SETTLEMENT_ROLLOUT.md",
     "Assets/Editor/PakistanCityWorldBuilder.cs",
@@ -149,6 +152,13 @@ if city_builder_path.is_file():
         if token not in city_builder:
             errors.append(f"city scene builder does not enforce shared content parity: {token}")
 
+# Road graph tooling must validate endpoints and provide directed routing diagnostics.
+road_audit_path = root / "tools/audit_road_graph.py"
+if road_audit_path.is_file():
+    road_audit = road_audit_path.read_text(encoding="utf-8")
+    for token in ("def audit(data):", "missing endpoint", "duplicate directed edge", "def shortest_path(data,start,end):", "reachable"):
+        if token not in road_audit:
+            errors.append(f"road graph audit is missing: {token}")
 # Unverified or ungeocoded research records must never be sent to world placement.
 settlement_loader_path = root / "Assets/Scripts/World/PakistanSettlementDatabase.cs"
 if settlement_loader_path.is_file():

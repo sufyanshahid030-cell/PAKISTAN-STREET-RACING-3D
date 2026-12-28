@@ -19,6 +19,8 @@ jobs:
           python-version: "3.x"
       - name: Install OSM importer test dependencies
         run: python -m pip install -r tools/requirements-osm.txt
+      - name: Install Python test runner
+        run: python -m pip install pytest
       - name: Validate C# source hygiene
         run: python tools/validate_source.py
       - name: Validate Phase 1 foundation contract
@@ -43,5 +45,7 @@ jobs:
         run: python tools/final_preflight.py
       - name: Compile Python validation tools
         run: python -m py_compile tools/*.py tests/*.py
+      - name: Run automated Python regression tests
+        run: python -m pytest -q
       - name: Test APK architecture verifier
         run: python -m unittest discover -s tests -v
