@@ -547,3 +547,11 @@
 - Added a visual speed-table prototype with reflective stripes, four solar-streetlight assemblies and a small 89/6.R bus shelter with bench and name board.
 - Kept farm plots, furrows, irrigation drain, village frontage and the direction sign in the same rebuild-safe generated root.
 - Added source-contract tests for alignment, bounds, roadside features and existing farm/frontage generation. Unity scene regeneration, collider behaviour, lighting at night and Android performance still require Unity/device validation.
+
+
+## Sahiwal Railway Road market access network
+- Added two local access streets linking the Railway Road market strip to the central east-west arterial in the Sahiwal greybox.
+- Each connection includes footpaths, kerbs, marked pedestrian crossings at both ends, stop lines and direction boards.
+- Added eight marked roadside parking bays beside the market corridor.
+- The access builder is Sahiwal-only and removes its prior generated root before rebuilding, avoiding duplicate geometry on repeated city generation.
+- Road placement is an illustrative city-grid connection, not surveyed Railway Road cadastral/GPS alignment. Junction traffic priority, vehicle turning paths, Unity scene generation and Android performance still require runtime verification.
