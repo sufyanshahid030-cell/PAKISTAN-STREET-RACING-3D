@@ -8,3 +8,7 @@ The maintenance profile reads distance from the vehicle controller's authoritati
 ## Workshop vehicle presence and collider tracking
 
 Workshop trigger presence now tracks every vehicle collider separately. A vehicle with multiple body/bumper colliders remains available for servicing until its final collider leaves the trigger. Trigger-stay refreshes presence, the nearest eligible stopped vehicle is selected when more than one vehicle is in range, and destroyed vehicle references are pruned. Disabling the workshop clears its cached references. This is source-level regression coverage; actual Unity trigger behavior still needs Play Mode validation with compound vehicle colliders.
+
+## Mobile workshop HUD trigger tracking
+
+The player's roadside HUD now keeps a collider-to-workshop map rather than clearing the active workshop on the first collider exit. Compound workshop meshes remain interactable while any child collider is still overlapping. Trigger-stay refreshes contacts, the nearest overlapping workshop is displayed, destroyed references are pruned, and disabling the HUD clears its cached workshop references. Source regression tests cover these paths; Unity compound-trigger behavior remains pending Play Mode verification.

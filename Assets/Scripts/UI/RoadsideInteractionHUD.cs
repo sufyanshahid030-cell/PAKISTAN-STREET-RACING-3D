@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PakistanStreetRacing
@@ -11,6 +12,8 @@ namespace PakistanStreetRacing
         private TollPlaza nearbyToll;
         private HospitalFacility nearbyHospital;
         private VehicleWorkshopService nearbyWorkshop;
+        private readonly Dictionary<int, VehicleWorkshopService> nearbyWorkshopColliders = new Dictionary<int, VehicleWorkshopService>();
+        private readonly List<int> staleWorkshopColliderIds = new List<int>();
         private VehicleConditionController vehicleCondition;
         private PoliceStationFacility nearbyPoliceStation;
         private PlayerProgression progression;
@@ -48,8 +51,7 @@ namespace PakistanStreetRacing
             if (checkpoint != null) nearbyCheckpoint = checkpoint;
             TollPlaza toll = other.GetComponentInParent<TollPlaza>();
             if (toll != null) nearbyToll = toll;
-            VehicleWorkshopService workshop = other.GetComponentInParent<VehicleWorkshopService>();
-            if (workshop != null) nearbyWorkshop = workshop;
+            TrackWorkshopCollider(other);
             HospitalFacility hospital = other.GetComponentInParent<HospitalFacility>();
             if (hospital != null) nearbyHospital = hospital;
             PoliceStationFacility stationFacility = other.GetComponentInParent<PoliceStationFacility>();
@@ -66,8 +68,8 @@ namespace PakistanStreetRacing
             if (checkpoint != null && checkpoint == nearbyCheckpoint) nearbyCheckpoint = null;
             TollPlaza toll = other.GetComponentInParent<TollPlaza>();
             if (toll != null && toll == nearbyToll) nearbyToll = null;
-            VehicleWorkshopService workshop = other.GetComponentInParent<VehicleWorkshopService>();
-            if (workshop != null && workshop == nearbyWorkshop) nearbyWorkshop = null;
+            if (other != null) nearbyWorkshopColliders.Remove(other.GetInstanceID());
+            RefreshNearbyWorkshop();
             HospitalFacility hospital = other.GetComponentInParent<HospitalFacility>();
             if (hospital != null && hospital == nearbyHospital) nearbyHospital = null;
             PoliceStationFacility stationFacility = other.GetComponentInParent<PoliceStationFacility>();
@@ -76,6 +78,41 @@ namespace PakistanStreetRacing
                 nearbyHospital == null && nearbyPoliceStation == null && nearbyWorkshop == null) feedback = "";
         }
 
+        private void OnTriggerStay(Collider other)
+        {
+            TrackWorkshopCollider(other);
+        }
+
+        private void TrackWorkshopCollider(Collider other)
+        {
+            if (other == null) return;
+            int colliderId = other.GetInstanceID();
+            VehicleWorkshopService workshop = other.GetComponentInParent<VehicleWorkshopService>();
+            if (workshop == null) nearbyWorkshopColliders.Remove(colliderId);
+            else nearbyWorkshopColliders[colliderId] = workshop;
+            RefreshNearbyWorkshop();
+        }
+
+        private void RefreshNearbyWorkshop()
+        {
+            nearbyWorkshop = null;
+            float nearestDistance = float.PositiveInfinity;
+            staleWorkshopColliderIds.Clear();
+            foreach (KeyValuePair<int, VehicleWorkshopService> entry in nearbyWorkshopColliders)
+            {
+                VehicleWorkshopService candidate = entry.Value;
+                if (candidate == null) { staleWorkshopColliderIds.Add(entry.Key); continue; }
+                float distance = (candidate.transform.position - transform.position).sqrMagnitude;
+                if (distance < nearestDistance) { nearestDistance = distance; nearbyWorkshop = candidate; }
+            }
+            for (int i = 0; i < staleWorkshopColliderIds.Count; i++) nearbyWorkshopColliders.Remove(staleWorkshopColliderIds[i]);
+        }
+
+        private void OnDisable()
+        {
+            nearbyWorkshopColliders.Clear();
+            nearbyWorkshop = null;
+        }
         private void OnGUI()
         {
             if (drivingVehicle != null)
