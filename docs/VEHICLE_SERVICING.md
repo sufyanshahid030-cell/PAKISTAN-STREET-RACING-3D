@@ -20,3 +20,7 @@ The on-screen service history distinguishes the bounded recent receipt window (u
 ## Tow-truck destination obstacle filtering
 
 During the outbound tow route, the disabled vehicle is the dispatch destination. Its own body colliders are now excluded from the tow truck's traffic sphere-cast, so the truck can reach the winch loading radius instead of treating the vehicle it came to rescue as blocking traffic. Other vehicle colliders remain traffic obstacles. The target reference is retained until the loading sequence begins. Source regression tests cover this filter; road graph movement, traffic interactions and winch loading still require Unity Play Mode validation.
+
+## On-foot workshop trigger presence
+
+The on-foot service HUD now tracks every overlapping workshop collider independently and refreshes contacts on trigger enter, stay and exit. A compound workshop trigger no longer disappears from the HUD when only one child collider exits while another remains overlapping. When multiple workshops overlap, the nearest active workshop is selected; destroyed or disabled workshop references are pruned, and cached contacts are cleared when the HUD is disabled. Source regression tests cover the lifecycle; compound-trigger behavior still needs Unity Play Mode verification.

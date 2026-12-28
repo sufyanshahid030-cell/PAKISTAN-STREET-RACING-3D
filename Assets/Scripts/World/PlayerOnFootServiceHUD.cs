@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PakistanStreetRacing
@@ -9,6 +10,9 @@ namespace PakistanStreetRacing
         private PoliceStationFacility policeStation;
         private RoadsideShop shop;
         private VehicleWorkshopService workshop;
+        private readonly Dictionary<int, VehicleWorkshopService> workshopsInRange =
+            new Dictionary<int, VehicleWorkshopService>();
+        private readonly List<int> staleWorkshopColliderIds = new List<int>();
         private VehicleConditionController parkedVehicleCondition;
         private Transform playerVehicleRoot;
         private PlayerProgression wallet;
@@ -45,8 +49,12 @@ namespace PakistanStreetRacing
             if (foundStation != null) policeStation = foundStation;
             RoadsideShop foundShop = other.GetComponentInParent<RoadsideShop>();
             if (foundShop != null) shop = foundShop;
-            VehicleWorkshopService foundWorkshop = other.GetComponentInParent<VehicleWorkshopService>();
-            if (foundWorkshop != null) workshop = foundWorkshop;
+            TrackWorkshopCollider(other);
+        }
+
+        private void OnTriggerStay(Collider other)
+        {
+            TrackWorkshopCollider(other);
         }
 
         private void OnTriggerExit(Collider other)
@@ -57,8 +65,48 @@ namespace PakistanStreetRacing
             if (foundStation != null && foundStation == policeStation) policeStation = null;
             RoadsideShop foundShop = other.GetComponentInParent<RoadsideShop>();
             if (foundShop != null && foundShop == shop) shop = null;
-            VehicleWorkshopService foundWorkshop = other.GetComponentInParent<VehicleWorkshopService>();
-            if (foundWorkshop != null && foundWorkshop == workshop) workshop = null;
+            if (other != null) workshopsInRange.Remove(other.GetInstanceID());
+            RefreshNearestWorkshop();
+        }
+
+        private void TrackWorkshopCollider(Collider other)
+        {
+            if (other == null) return;
+            VehicleWorkshopService found = other.GetComponentInParent<VehicleWorkshopService>();
+            int colliderId = other.GetInstanceID();
+            if (found == null) workshopsInRange.Remove(colliderId);
+            else workshopsInRange[colliderId] = found;
+            RefreshNearestWorkshop();
+        }
+
+        private void RefreshNearestWorkshop()
+        {
+            workshop = null;
+            float nearestDistance = float.PositiveInfinity;
+            staleWorkshopColliderIds.Clear();
+            foreach (KeyValuePair<int, VehicleWorkshopService> entry in workshopsInRange)
+            {
+                VehicleWorkshopService candidate = entry.Value;
+                if (candidate == null || !candidate.isActiveAndEnabled)
+                {
+                    staleWorkshopColliderIds.Add(entry.Key);
+                    continue;
+                }
+                float distance = (candidate.transform.position - transform.position).sqrMagnitude;
+                if (distance < nearestDistance)
+                {
+                    nearestDistance = distance;
+                    workshop = candidate;
+                }
+            }
+            for (int i = 0; i < staleWorkshopColliderIds.Count; i++)
+                workshopsInRange.Remove(staleWorkshopColliderIds[i]);
+        }
+
+        private void OnDisable()
+        {
+            workshopsInRange.Clear();
+            workshop = null;
         }
 
         private void OnGUI()
