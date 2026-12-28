@@ -1,0 +1,18 @@
+import importlib.util,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+spec=importlib.util.spec_from_file_location("road_graph_audit",ROOT/"tools"/"audit_road_graph.py")
+auditmod=importlib.util.module_from_spec(spec);sys.modules[spec.name]=auditmod;spec.loader.exec_module(auditmod)
+def sample():
+ return {"cityId":"sahiwal","graph":{"nodes":[{"id":"a","x":0,"z":0},{"id":"b","x":3,"z":4},{"id":"c","x":9,"z":4}],"edges":[{"fromNode":"a","toNode":"b","osmWayId":"1"},{"fromNode":"b","toNode":"c","osmWayId":"2"}],"directedEdgeCount":2,"connectedComponentCount":1}}
+def test_valid_graph_and_route_distance():
+ d=sample();r=auditmod.audit(d);assert r["valid"] and r["componentCount"]==1
+ route=auditmod.shortest_path(d,"a","c");assert route["reachable"] and route["nodePath"]==["a","b","c"] and route["distanceMeters"]==11
+def test_one_way_direction_is_respected():
+ d=sample();assert auditmod.shortest_path(d,"c","a")["reachable"] is False
+def test_missing_endpoint_and_bad_edge_count_fail():
+ d=sample();d["graph"]["edges"][0]["toNode"]="missing";d["graph"]["directedEdgeCount"]=99
+ r=auditmod.audit(d);assert not r["valid"] and any("missing endpoint" in e for e in r["errors"])
+def test_disconnected_graph_is_reported():
+ d=sample();d["graph"]["edges"]=d["graph"]["edges"][:1];d["graph"]["directedEdgeCount"]=1
+ r=auditmod.audit(d);assert r["componentCount"]==2 and r["warnings"]
