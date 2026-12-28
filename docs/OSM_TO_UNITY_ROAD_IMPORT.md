@@ -38,3 +38,8 @@ The report lists every supplied boundary, its extracted feature count, and a del
 ## Large-PBF extraction performance
 
 The importer prepares each verified city polygon once and reuses the prepared geometry for repeated way-intersection filtering while scanning the PBF. The extraction statistics include `boundary_intersection_checks`, making the number of city-boundary tests visible. Prepared geometry is only a performance optimization: exact polygon intersection and clipping are still used, and it does not alter boundary selection or imply complete road coverage.
+
+
+## Unity runtime graph cost consistency and import preflight
+
+The Unity runtime graph now reads each exported edge's lengthMeters rather than silently recomputing every edge cost from endpoint coordinates. It builds outgoing adjacency lists once per route query and only scans a settled node's outgoing edges. For older schema-v3 files where the new field deserializes as zero, it falls back to endpoint distance. Invalid endpoints, duplicate node IDs, non-finite node coordinates and invalid edge costs cause route failure rather than a fabricated route. The Editor importer also preflights the coordinate-system identifier, attribution, graph arrays, road widths and every road point before accepting the map. This is source-level and CI-tested; a Unity Editor import and Android runtime test still require a Unity environment and real source dataset.
