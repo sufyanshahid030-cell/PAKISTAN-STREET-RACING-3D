@@ -85,3 +85,12 @@ def test_empty_dataset_marks_all_expected_cities_not_imported(tmp_path):
     report = MODULE.audit(path, expected_cities=("sahiwal", "lahore"))
     assert report["expected_city_coverage"]["status"] == "NO_EXPECTED_CITY_ROADS_IMPORTED"
     assert report["cities"]["sahiwal"]["coverage_status"] == "NOT_IMPORTED"
+
+def test_out_of_range_geographic_coordinates_are_rejected(tmp_path):
+    path = tmp_path / "out_of_range.geojson"
+    path.write_text(json.dumps({"type":"FeatureCollection","features":[
+        {"type":"Feature","properties":{"city_id":"sahiwal"},"geometry":{"type":"LineString","coordinates":[[73.0,30.0],[190.0,30.0]]}}
+    ]}))
+    import pytest
+    with pytest.raises(ValueError, match="outside WGS84"):
+        MODULE.audit(path)
