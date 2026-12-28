@@ -30,7 +30,7 @@ def load_boundaries(path:Path):
         boundaries[city_id]=polygon
     if not boundaries:raise ValueError("No city boundaries supplied; do not substitute invented rectangles")
     return boundaries
-def road_features(way,coords,city_id,polygon):
+def road_features(way,coords,city_id,polygon,node_ids=None):
     from shapely.geometry import LineString
     if len(coords)<2:return []
     line=LineString(coords)
@@ -38,8 +38,9 @@ def road_features(way,coords,city_id,polygon):
     tags=way.tags; highway=tags.get("highway","")
     if highway not in ROAD_CLASSES:return []
     clipped=line.intersection(polygon); parts=_line_parts(clipped); output=[]
+    source_nodes={(round(float(x),10),round(float(y),10)):int(node_id) for (x,y),node_id in zip(coords,node_ids or []) if node_id is not None}
     for segment_index,part in enumerate(parts):
-        output.append({"type":"Feature","geometry":part.__geo_interface__,"properties":{"city_id":city_id,"osm_way_id":int(way.id),"segment_index":segment_index,"name":tags.get("name",""),"name_en":tags.get("name:en",""),"name_ur":tags.get("name:ur",""),"highway":highway,"ref":tags.get("ref",""),"oneway":tags.get("oneway","no"),"lanes":tags.get("lanes",""),"surface":tags.get("surface",""),"maxspeed":tags.get("maxspeed",""),"bridge":tags.get("bridge","no"),"tunnel":tags.get("tunnel","no"),"layer":tags.get("layer",""),"access":tags.get("access",""),"service":tags.get("service",""),"source":"OpenStreetMap"}})
+        output.append({"type":"Feature","geometry":part.__geo_interface__,"properties":{"city_id":city_id,"osm_way_id":int(way.id),"segment_index":segment_index,"osm_node_ids":[source_nodes.get((round(float(x),10),round(float(y),10))) for x,y in part.coords],"name":tags.get("name",""),"name_en":tags.get("name:en",""),"name_ur":tags.get("name:ur",""),"highway":highway,"ref":tags.get("ref",""),"oneway":tags.get("oneway","no"),"lanes":tags.get("lanes",""),"surface":tags.get("surface",""),"maxspeed":tags.get("maxspeed",""),"bridge":tags.get("bridge","no"),"tunnel":tags.get("tunnel","no"),"layer":tags.get("layer",""),"access":tags.get("access",""),"service":tags.get("service",""),"source":"OpenStreetMap"}})
     return output
 def extract(pbf:Path,boundaries:dict,output:Path):
     try:import osmium
@@ -48,9 +49,13 @@ def extract(pbf:Path,boundaries:dict,output:Path):
     class Handler(osmium.SimpleHandler):
         def way(self,way):
             if way.tags.get("highway","") not in ROAD_CLASSES or not way.nodes:return
-            try:coords=[(float(n.lon),float(n.lat)) for n in way.nodes if n.location.valid()]
+            try:
+                nodes=list(way.nodes)
+                if any(not n.location.valid() for n in nodes):return
+                coords=[(float(n.lon),float(n.lat)) for n in nodes]
+                node_ids=[int(n.ref) for n in nodes]
             except Exception:return
-            for city_id,polygon in boundaries.items():features.extend(road_features(way,coords,city_id,polygon))
+            for city_id,polygon in boundaries.items():features.extend(road_features(way,coords,city_id,polygon,node_ids))
     Handler().apply_file(str(pbf),locations=True)
     output.parent.mkdir(parents=True,exist_ok=True)
     collection={"type":"FeatureCollection","name":"PakistanCityRoads","features":features,"metadata":{"source":"OpenStreetMap contributors","license":"ODbL 1.0","attribution":"© OpenStreetMap contributors","boundary_source":"User-supplied verified GeoJSON","geometry_note":"Road ways are clipped and split at supplied city polygon boundaries; intersection topology still requires node-aware validation."}}
