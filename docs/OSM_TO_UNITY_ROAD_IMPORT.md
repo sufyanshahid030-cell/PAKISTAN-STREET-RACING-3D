@@ -24,3 +24,12 @@ The importer validates every supplied boundary as a non-empty valid Polygon/Mult
 The Unity-road exporter also rejects non-finite/out-of-range WGS84 origins and malformed, non-finite or out-of-range source coordinates before converting degrees to local metres. Use a verified city origin in the same WGS84 coordinate reference as the extracted GeoJSON; do not estimate an origin from a greybox scene.
 
 The importer supports repeated `--require-city` flags. It exits before processing the PBF if a requested city has no supplied verified polygon. The audit also rejects coordinates outside WGS84 longitude/latitude ranges. For Sahiwal, distinguish the District Sahiwal polygon from the Municipal Corporation city boundary and keep proposed planning roads separate from existing mapped roads.
+
+
+## Per-city extraction report
+
+Optionally create a machine-readable report alongside the clipped GeoJSON:
+
+    python tools/import_osm_city_roads.py --pbf pakistan-latest.osm.pbf --boundaries data/osm/city_boundaries.geojson --require-city sahiwal --output roads-sahiwal.geojson --report reports/sahiwal-road-extraction.json
+
+The report lists every supplied boundary, its extracted feature count, and a deliberately cautious status. BOUNDARY_SUPPLIED_NO_ROAD_FEATURES_EXTRACTED is a warning to inspect the boundary and PBF coverage; it is not proof that the city has no roads. ROAD_FEATURES_EXTRACTED_COMPLETENESS_UNVERIFIED means only that matching features were exported. Add --require-road-features to fail the command if any selected boundary produces zero road features. This check does not replace geographic completeness review or the road-graph audit.
