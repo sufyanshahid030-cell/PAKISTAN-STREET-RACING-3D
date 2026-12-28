@@ -24,3 +24,14 @@ def test_export_keeps_node_identity_and_layers():
  data={"type":"FeatureCollection","features":[{"type":"Feature","properties":{"city_id":"sahiwal","osm_way_id":7,"segment_index":0,"osm_node_ids":[101,102],"highway":"primary","oneway":"yes","layer":"1"},"geometry":{"type":"LineString","coordinates":[[73.1,30.67],[73.101,30.67]]}}]}
  out=mod.export(data,"sahiwal",73.1,30.67)
  assert out["roads"][0]["osmNodeIds"]==[101,102] and out["graph"]["nodes"][0]["id"]=="osm_101_l1"
+def test_near_duplicate_coordinate_does_not_shift_osm_node_ids():
+ data={"type":"FeatureCollection","features":[{"type":"Feature","properties":{"city_id":"sahiwal","osm_way_id":9,"segment_index":0,"osm_node_ids":[501,999,502],"highway":"primary","oneway":"no","layer":"0"},"geometry":{"type":"LineString","coordinates":[[73.1,30.67],[73.1000001,30.67],[73.101,30.67]]}}]}
+ out=mod.export(data,"sahiwal",73.1,30.67)
+ road_out=out["roads"][0]
+ assert road_out["osmNodeIds"]==[501,502]
+ assert [n["id"] for n in out["graph"]["nodes"]]==["osm_501_l0","osm_502_l0"]
+def test_export_rejects_non_positive_scale():
+ data={"type":"FeatureCollection","features":[]}
+ try: mod.export(data,"sahiwal",73.1,30.67,0)
+ except ValueError as exc: assert "positive" in str(exc)
+ else: raise AssertionError("Non-positive scale must be rejected")

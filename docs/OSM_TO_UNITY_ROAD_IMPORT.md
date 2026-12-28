@@ -8,7 +8,7 @@ Export:
 
 Import in Unity Editor: **PSR > Maps > Import OSM Roads From Unity JSON...**. Runtime graph component is in `Assets/Scripts/World`.
 
-The importer clips road ways to supplied verified polygons and preserves original OSM node IDs for retained source vertices. Exporter uses OSM node identity plus vertical layer for topology; synthetic boundary-cut endpoints fall back to 0.1m coordinate snapping. This prevents unrelated nearby source nodes being merged only because they are close, and prevents differently layered overpasses/tunnels being joined in 2D. Ways with any invalid node location are skipped rather than silently joining across missing coordinates.
+The importer clips road ways to supplied verified polygons and preserves original OSM node IDs for retained source vertices. The exporter keeps node IDs aligned with their coordinates when near-duplicate vertices are removed; this prevents an index shift from connecting a road vertex to the wrong source junction. Exporter uses OSM node identity plus vertical layer for topology; synthetic boundary-cut endpoints fall back to 0.1m coordinate snapping. This prevents unrelated nearby source nodes being merged only because they are close, and prevents differently layered overpasses/tunnels being joined in 2D. Ways with any invalid node location are skipped rather than silently joining across missing coordinates.
 
 Edges remain directed for one-way rules. Weak connected components are reported separately. Runtime `FindShortestPath(startNodeId, endNodeId, out path, out distance)` calculates a basic shortest-distance directed path. It is not traffic-aware and does not yet apply turn restrictions, access profiles, speed limits or turn penalties.
 
