@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 EARTH_RADIUS_M = 6371008.8
+EXPECTED_CITY_IDS = ("lahore", "islamabad", "karachi", "faisalabad", "sahiwal", "samundri", "murree", "multan", "peshawar", "rawalpindi", "gujranwala", "hyderabad", "quetta", "bahawalpur", "sialkot", "abbottabad")
 
 def haversine(a, b):
     lon1, lat1 = map(math.radians, a[:2]); lon2, lat2 = map(math.radians, b[:2])
@@ -43,7 +44,7 @@ def _component_summary(endpoint_pairs):
         sizes.append(size)
     return len(sizes), max(sizes, default=0)
 
-def audit(path):
+def audit(path, expected_cities=EXPECTED_CITY_IDS):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if data.get("type") != "FeatureCollection":
         raise ValueError("Input must be a GeoJSON FeatureCollection")
@@ -81,6 +82,7 @@ def audit(path):
     report = {"source": "OpenStreetMap contributors", "input": str(path), "cities": {}}
     for city, row in sorted(by_city.items()):
         components, largest = _component_summary(row["endpoint_pairs"])
+        row["coverage_status"] = "ROAD_FEATURES_PRESENT_NOT_COMPLETENESS_VERIFIED"
         row["unique_endpoint_count"] = len(row["endpoint_keys"])
         row["endpoint_connected_components"] = components
         row["largest_endpoint_component_road_features"] = largest
@@ -90,14 +92,28 @@ def audit(path):
         row["notes"] = ["Endpoint connectivity uses OSM endpoint node IDs where available and coordinate fallback for clipped endpoints.", "This is not a full intersection/turn-restriction topology analysis; roads may connect at interior vertices."]
         for key in ("classes", "endpoint_keys", "way_ids", "endpoint_pairs"): row.pop(key, None)
         report["cities"][city] = row
+    expected = sorted({str(city).lower() for city in expected_cities})
+    missing = [city for city in expected if city not in report["cities"]]
+    report["expected_city_coverage"] = {
+        "expected_city_ids": expected,
+        "missing_city_ids": missing,
+        "present_city_count": len(expected) - len(missing),
+        "missing_city_count": len(missing),
+        "status": "NO_EXPECTED_CITY_ROADS_IMPORTED" if len(missing) == len(expected) else "PARTIAL_CITY_ROAD_DATA" if missing else "ALL_EXPECTED_CITIES_HAVE_FEATURES_COMPLETENESS_UNVERIFIED",
+        "important": "Feature presence does not prove complete or geographically accurate city coverage."
+    }
+    for city in missing:
+        report["cities"][city] = {"coverage_status": "NOT_IMPORTED", "features": 0, "named": 0, "unnamed": 0, "length_km_approx": 0.0, "notes": ["No road features found for this expected city; no roads were fabricated."]}
+    report["cities"] = dict(sorted(report["cities"].items()))
     return report
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("geojson", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--expected-city", action="append", dest="expected_cities", help="Expected city ID; repeat to override the built-in 16-city catalog.")
     args = parser.parse_args()
-    report = audit(args.geojson)
+    report = audit(args.geojson, args.expected_cities or EXPECTED_CITY_IDS)
     rendered = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output: args.output.write_text(rendered + "\n", encoding="utf-8")
     print(rendered)
