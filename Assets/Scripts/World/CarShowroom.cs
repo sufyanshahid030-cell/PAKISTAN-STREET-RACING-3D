@@ -1,22 +1,24 @@
-using System.Collections.Generic;
+using System;
 using UnityEngine;
 
 namespace PakistanStreetRacing
 {
-    /// <summary>Walk-up showroom: three display vehicles, persistent purchases and no duplicate ownership.</summary>
+    /// <summary>Walk-up city showroom with three persistent catalog display slots and atomic purchases.</summary>
     public sealed class CarShowroom : MonoBehaviour
     {
+        public const int DisplaySlotCount = 3;
         [SerializeField] private string showroomName = "City Car Showroom";
-        [SerializeField] private int[] vehicleIndices = new int[3];
+        [SerializeField] private int[] vehicleIndices = new int[DisplaySlotCount];
         private PlayerOnFootController visitor;
+        public event Action<int, VehicleDefinition, bool> SlotStateChanged;
         public string ShowroomName => showroomName;
         public int[] VehicleIndices => vehicleIndices;
 
         public void Configure(string name, int firstVehicleIndex)
         {
-            showroomName = name;
-            vehicleIndices = new int[3];
-            for (int i = 0; i < 3; i++) vehicleIndices[i] = VehicleIndexForSlot(firstVehicleIndex + i);
+            showroomName = string.IsNullOrWhiteSpace(name) ? "City Car Showroom" : name.Trim();
+            vehicleIndices = new int[DisplaySlotCount];
+            for (int i = 0; i < DisplaySlotCount; i++) vehicleIndices[i] = VehicleIndexForSlot(firstVehicleIndex + i);
         }
 
         private void OnTriggerEnter(Collider other)
@@ -28,28 +30,63 @@ namespace PakistanStreetRacing
         private void OnTriggerExit(Collider other)
         {
             PlayerOnFootController player = other.GetComponentInParent<PlayerOnFootController>();
-            if (player != null && visitor == player) { player.SetNearbyShowroom(null); visitor = null; }
+            if (player != null && visitor == player) { visitor = null; player.SetNearbyShowroom(null); }
         }
 
         public static int VehicleIndexForSlot(int slot)
         {
-            // Skip the two starter vehicles, then wrap the remaining 88 purchasable catalog entries.
-            // Wrapping keeps all three cars in every city showroom distinct as the hub count grows.
             const int purchasableEntries = GarageCatalog.VehicleCount - 2;
+            if (purchasableEntries <= 0) return 0;
             int normalizedSlot = (slot % purchasableEntries + purchasableEntries) % purchasableEntries;
             return normalizedSlot < 59 ? normalizedSlot + 1 : normalizedSlot + 2;
         }
 
+        public bool TryGetVehicle(int slot, out VehicleDefinition vehicle)
+        {
+            vehicle = null;
+            if (vehicleIndices == null || slot < 0 || slot >= vehicleIndices.Length) return false;
+            int index = vehicleIndices[slot];
+            if (index < 0 || index >= GarageCatalog.VehicleCount) return false;
+            vehicle = GarageCatalog.GetVehicle(index);
+            return vehicle != null;
+        }
+
+        public bool IsOwned(int slot, GarageSelection garage)
+        {
+            return garage != null && TryGetVehicle(slot, out VehicleDefinition vehicle) && garage.IsOwned(vehicleIndices[slot]);
+        }
+
+        public bool CanAfford(int slot, GarageSelection garage)
+        {
+            return garage != null && TryGetVehicle(slot, out VehicleDefinition vehicle) && !garage.IsOwned(vehicleIndices[slot]) && garage.Cash >= vehicle.unlockCost;
+        }
+
+        public string GetSlotStatus(int slot, GarageSelection garage)
+        {
+            if (!TryGetVehicle(slot, out VehicleDefinition vehicle)) return "UNAVAILABLE";
+            if (garage == null) return "SHOWROOM";
+            if (garage.IsOwned(vehicleIndices[slot])) return "OWNED - SELECT";
+            return garage.Cash >= vehicle.unlockCost ? "BUY NOW" : "NEED Rs " + (vehicle.unlockCost - garage.Cash);
+        }
+
         public bool BuyVehicle(int slot, GarageSelection garage)
         {
-            if (slot < 0 || slot >= vehicleIndices.Length || garage == null) return false;
+            if (garage == null || !TryGetVehicle(slot, out VehicleDefinition vehicle)) return false;
             int index = vehicleIndices[slot];
-            VehicleDefinition vehicle = GarageCatalog.GetVehicle(index);
-            if (garage.IsOwned(index)) { garage.SelectVehicle(index); return true; }
-            // GarageSelection owns the canonical PlayerPrefs key and cash transaction.
+            if (garage.IsOwned(index))
+            {
+                garage.SelectVehicle(index);
+                SlotStateChanged?.Invoke(slot, vehicle, true);
+                return true;
+            }
+            // GarageSelection is the single source of truth for wallet debit and persistent ownership.
             garage.SelectVehicle(index);
             bool bought = garage.BuySelectedVehicle();
-            if (bought) garage.SelectVehicle(index);
+            if (bought)
+            {
+                garage.SelectVehicle(index);
+                SlotStateChanged?.Invoke(slot, vehicle, true);
+            }
             return bought;
         }
     }

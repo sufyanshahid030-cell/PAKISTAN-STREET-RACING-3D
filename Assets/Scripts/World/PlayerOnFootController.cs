@@ -162,17 +162,18 @@ namespace PakistanStreetRacing
                 SetDive(!diving);
             if (nearbyShowroom != null && garage != null)
             {
-                GUI.Label(new Rect(28f, Screen.height - 110f, width - 24f, 22f), nearbyShowroom.ShowroomName);
+                GUI.Label(new Rect(28f, Screen.height - 110f, width - 24f, 22f), nearbyShowroom.ShowroomName + "  |  CASH Rs " + garage.Cash);
                 int[] indices = nearbyShowroom.VehicleIndices;
                 for (int i = 0; i < indices.Length; i++)
                 {
-                    VehicleDefinition car = GarageCatalog.GetVehicle(indices[i]);
-                    string label = garage.IsOwned(indices[i]) ? "OWNED - SELECT" : "BUY";
-                    if (GUI.Button(new Rect(28f + i * ((width - 42f) / 3f), Screen.height - 82f, (width - 48f) / 3f, 48f),
-                        car.displayName + "\nRs " + car.unlockCost + "\n" + label))
+                    if (!nearbyShowroom.TryGetVehicle(i, out VehicleDefinition car)) continue;
+                    bool owned = garage.IsOwned(indices[i]);
+                    string status = nearbyShowroom.GetSlotStatus(i, garage);
+                    string label = car.displayName + "\nRs " + car.unlockCost + "\n" + status;
+                    if (GUI.Button(new Rect(28f + i * ((width - 42f) / 3f), Screen.height - 82f, (width - 48f) / 3f, 48f), label))
                     {
-                        if (nearbyShowroom.BuyVehicle(i, garage)) message = car.displayName + " added to your garage";
-                        else message = "Purchase failed";
+                        if (nearbyShowroom.BuyVehicle(i, garage)) message = owned ? car.displayName + " selected from your garage" : car.displayName + " purchased - added to garage";
+                        else message = "Purchase failed - check cash and ownership";
                     }
                 }
             }

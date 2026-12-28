@@ -499,3 +499,12 @@
 - Added a comparison result that reports second-versus-first deltas for acceleration, handling, top speed and listed purchase price; null or same-vehicle comparisons are rejected.
 - The query reuses the existing GarageCatalog and GarageSelection ownership state. It does not create a second wallet, ownership database, or purchase path; actual purchases continue through the existing atomic GarageSelection/PlayerProgression transaction.
 - UI scene wiring, real-world vehicle pricing/spec accuracy, Unity Play Mode and Android performance still require validation.
+
+
+## City showroom purchasing and live slot state
+- Each city showroom now exposes exactly three validated catalog slots through a single safe lookup API. Invalid slot indices or invalid catalog references return unavailable instead of indexing outside the catalog.
+- The walk-up display now reports live ownership and affordability: BUY NOW, NEED Rs amount, or OWNED - SELECT. Cash balance is visible beside the showroom name.
+- Purchasing still runs through GarageSelection and PlayerProgression, preserving the existing atomic wallet debit and PlayerPrefs ownership key. A previously owned display car is selected without charging again.
+- Successful purchases emit a slot-state event so scene/UI presenters can refresh their labels. The on-foot interaction reads the live state on each GUI refresh, including after cash or ownership changes.
+- The procedural showroom mesh labels are still generated as static scene objects; the player interaction overlay is the live status source until a dedicated world-space showroom display presenter is wired in Unity.
+- Automated source-contract tests cover slot bounds, affordability, duplicate purchase prevention, ownership selection, and city showroom generation. Unity trigger behaviour and in-scene visual layout still require Play Mode validation.
