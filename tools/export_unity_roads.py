@@ -84,8 +84,12 @@ def _graph(roads):
 def export(data, city, origin_lon, origin_lat, scale=1.0):
     if data.get("type") != "FeatureCollection":
         raise ValueError("Expected GeoJSON FeatureCollection")
-    if scale <= 0:
-        raise ValueError("meters scale must be positive")
+    if not math.isfinite(scale) or scale <= 0:
+        raise ValueError("meters scale must be finite and positive")
+    if not math.isfinite(origin_lon) or not math.isfinite(origin_lat):
+        raise ValueError("origin longitude/latitude must be finite")
+    if not (-180 <= origin_lon <= 180 and -90 <= origin_lat <= 90):
+        raise ValueError("origin longitude/latitude must be within WGS84 ranges")
 
     cos_lat = math.cos(math.radians(origin_lat))
     roads = []
@@ -102,7 +106,13 @@ def export(data, city, origin_lon, origin_lat, scale=1.0):
         points = []
         aligned_node_ids = []
         for index, coordinate in enumerate(coordinates):
-            lon, lat = coordinate[:2]
+            if len(coordinate) < 2:
+                raise ValueError(f"Malformed coordinate in OSM way {properties.get('osm_way_id', '')}")
+            lon, lat = float(coordinate[0]), float(coordinate[1])
+            if not math.isfinite(lon) or not math.isfinite(lat):
+                raise ValueError(f"Non-finite coordinate in OSM way {properties.get('osm_way_id', '')}")
+            if not (-180 <= lon <= 180 and -90 <= lat <= 90):
+                raise ValueError(f"Coordinate outside WGS84 range in OSM way {properties.get('osm_way_id', '')}")
             point = [
                 round((float(lon) - origin_lon) * 111320 * cos_lat * scale, 3),
                 round((float(lat) - origin_lat) * 110540 * scale, 3),
