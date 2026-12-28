@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 [Serializable] public class PakistanRoadMapData{public int schemaVersion;public string cityId;public string coordinateSystem;public string source;public string attribution;public int roadCount;public PakistanRoadFeature[] roads;public PakistanRoadGraph graph;}
 [Serializable] public class PakistanRoadGraph{public PakistanRoadNode[] nodes;public PakistanRoadEdge[] edges;public int directedEdgeCount;public int connectedComponentCount;public int largestComponentNodes;}
-[Serializable] public class PakistanRoadNode{public string id;public float x;public float z;}
+[Serializable] public class PakistanRoadNode{public string id;public float x;public float z;public int layer;}
 [Serializable] public class PakistanRoadEdge{public string fromNode;public string toNode;public string osmWayId;public string name;public string highway;public float widthMeters;public string surface;public int layer;}
 [Serializable] public class PakistanRoadFeature{public string osmWayId;public int segmentIndex;public string name;public string highway;public float widthMeters;public string oneway;public string surface;public string bridge;public string tunnel;public int layer;public float[][] points;}
 public static class PakistanOsmRoadMapImporter{
@@ -14,5 +14,20 @@ public static class PakistanOsmRoadMapImporter{
  static GameObject BuildRoad(PakistanRoadFeature road){int n=road.points.Length;Vector3[] v=new Vector3[n*2];for(int i=0;i<n;i++){Vector2 prev=ToV2(road.points[Mathf.Max(0,i-1)]),next=ToV2(road.points[Mathf.Min(n-1,i+1)]);Vector2 dir=(next-prev).normalized;if(dir.sqrMagnitude<.0001f)dir=Vector2.right;Vector2 side=new Vector2(-dir.y,dir.x)*(Mathf.Max(2,road.widthMeters)*.5f);Vector2 p=ToV2(road.points[i]);v[i*2]=new Vector3(p.x+side.x,0,p.y+side.y);v[i*2+1]=new Vector3(p.x-side.x,0,p.y-side.y);}int[] t=new int[(n-1)*6];for(int i=0;i<n-1;i++){int k=i*6,j=i*2;t[k]=j;t[k+1]=j+2;t[k+2]=j+1;t[k+3]=j+1;t[k+4]=j+2;t[k+5]=j+3;}Mesh m=new Mesh();m.name="OSM Road "+road.osmWayId+" Segment "+road.segmentIndex;m.indexFormat=v.Length>65535?UnityEngine.Rendering.IndexFormat.UInt32:UnityEngine.Rendering.IndexFormat.UInt16;m.vertices=v;m.triangles=t;m.RecalculateNormals();m.RecalculateBounds();GameObject go=new GameObject("OSM "+road.highway+" - "+(string.IsNullOrEmpty(road.name)?road.osmWayId:road.name));go.AddComponent<MeshFilter>().sharedMesh=m;go.AddComponent<MeshRenderer>().sharedMaterial=GetRoadMaterial();go.AddComponent<MeshCollider>().sharedMesh=m;go.isStatic=true;return go;}
  static Vector2 ToV2(float[] p){return p==null||p.Length<2?Vector2.zero:new Vector2(p[0],p[1]);}static Material roadMaterial;static Material GetRoadMaterial(){if(roadMaterial!=null)return roadMaterial;Shader s=Shader.Find("Universal Render Pipeline/Lit");if(s==null)s=Shader.Find("Standard");roadMaterial=new Material(s);roadMaterial.name="OSM Road Asphalt - Imported";roadMaterial.color=new Color(.105f,.11f,.12f);return roadMaterial;}
 }
-public sealed class PakistanImportedRoadGraph:MonoBehaviour{[SerializeField]PakistanRoadGraph graph;public PakistanRoadNode[] Nodes=>graph==null?Array.Empty<PakistanRoadNode>():graph.nodes;public PakistanRoadEdge[] Edges=>graph==null?Array.Empty<PakistanRoadEdge>():graph.edges;public int ConnectedComponentCount=>graph==null?0:graph.connectedComponentCount;public void Initialize(PakistanRoadGraph value){graph=value;}}
+public sealed class PakistanImportedRoadGraph:MonoBehaviour{
+ [SerializeField]PakistanRoadGraph graph;
+ public PakistanRoadNode[] Nodes=>graph==null||graph.nodes==null?Array.Empty<PakistanRoadNode>():graph.nodes;
+ public PakistanRoadEdge[] Edges=>graph==null||graph.edges==null?Array.Empty<PakistanRoadEdge>():graph.edges;
+ public int ConnectedComponentCount=>graph==null?0:graph.connectedComponentCount;
+ public void Initialize(PakistanRoadGraph value){graph=value;}
+ public bool FindShortestPath(string startId,string endId,out string[] path,out float distance){
+  path=Array.Empty<string>();distance=0f;if(graph==null||graph.nodes==null||graph.edges==null||string.IsNullOrEmpty(startId)||string.IsNullOrEmpty(endId))return false;
+  int count=graph.nodes.Length,start=-1,end=-1;for(int i=0;i<count;i++){if(graph.nodes[i].id==startId)start=i;if(graph.nodes[i].id==endId)end=i;}
+  if(start<0||end<0)return false;float[] costs=new float[count];int[] previous=new int[count];bool[] visited=new bool[count];for(int i=0;i<count;i++){costs[i]=float.PositiveInfinity;previous[i]=-1;}costs[start]=0f;
+  for(int step=0;step<count;step++){int current=-1;float best=float.PositiveInfinity;for(int i=0;i<count;i++)if(!visited[i]&&costs[i]<best){best=costs[i];current=i;}if(current<0)break;if(current==end)break;visited[current]=true;
+   foreach(var edge in graph.edges){if(edge==null||edge.fromNode!=graph.nodes[current].id)continue;int next=-1;for(int i=0;i<count;i++)if(graph.nodes[i].id==edge.toNode){next=i;break;}if(next<0||visited[next])continue;float dx=graph.nodes[current].x-graph.nodes[next].x,dz=graph.nodes[current].z-graph.nodes[next].z;float candidate=costs[current]+Mathf.Sqrt(dx*dx+dz*dz);if(candidate<costs[next]){costs[next]=candidate;previous[next]=current;}}
+  }
+  if(float.IsInfinity(costs[end]))return false;var reverse=new System.Collections.Generic.List<string>();int cursor=end;while(cursor>=0){reverse.Add(graph.nodes[cursor].id);if(cursor==start)break;cursor=previous[cursor];}if(reverse.Count==0||reverse[reverse.Count-1]!=startId)return false;reverse.Reverse();path=reverse.ToArray();distance=costs[end];return true;
+ }
+}
 #endif
