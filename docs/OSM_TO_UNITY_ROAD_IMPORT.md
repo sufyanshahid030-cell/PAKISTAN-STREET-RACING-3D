@@ -43,3 +43,8 @@ The importer prepares each verified city polygon once and reuses the prepared ge
 ## Unity runtime graph cost consistency and import preflight
 
 The Unity runtime graph now reads each exported edge's lengthMeters rather than silently recomputing every edge cost from endpoint coordinates. It builds outgoing adjacency lists once per route query and only scans a settled node's outgoing edges. For older schema-v3 files where the new field deserializes as zero, it falls back to endpoint distance. Invalid endpoints, duplicate node IDs, non-finite node coordinates and invalid edge costs cause route failure rather than a fabricated route. The Editor importer also preflights the coordinate-system identifier, attribution, graph arrays, road widths and every road point before accepting the map. This is source-level and CI-tested; a Unity Editor import and Android runtime test still require a Unity environment and real source dataset.
+
+
+## Large city route-search complexity
+
+Unity's directed shortest-path search now uses a binary min-heap frontier with a prebuilt outgoing adjacency list and exported metric edge costs. This avoids repeated full-edge scans and the quadratic full-node minimum scan. Expected Dijkstra complexity is O((V + E) log V) for non-negative edge lengths. The heap skips stale frontier entries and preserves directed one-way routing. A Python CI source-contract test guards the Unity implementation shape; Unity compilation and device profiling remain outstanding.
