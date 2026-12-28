@@ -236,7 +236,7 @@ namespace PakistanStreetRacing
             {
                 string path = selectedPaths.Length > 0 ? selectedPaths[0] : string.Empty;
                 if (string.IsNullOrEmpty(path) || !File.Exists(path)) { status = "VIDEO FILE UNAVAILABLE"; return; }
-                if (audioSource != null) audioSource.Stop();
+                StopAudio();
                 videoPath = path;
                 PlayerPrefs.SetString(VideoPrefsKey, videoPath);
                 PlayerPrefs.Save();
@@ -256,6 +256,10 @@ namespace PakistanStreetRacing
         private void PlayAudioAt(int index)
         {
             if (audioPlaylist.Count == 0) { status = "ADD SONGS FROM PHONE STORAGE"; return; }
+            // Only the newest user selection may finish loading and start playback.
+            CancelAudioLoad();
+            if (videoPlayer != null && (videoPlayer.isPlaying || videoPlayer.isPrepared))
+                videoPlayer.Stop();
             audioIndex = (index % audioPlaylist.Count + audioPlaylist.Count) % audioPlaylist.Count;
             audioPaused = false;
             audioStopped = false;
@@ -433,6 +437,7 @@ namespace PakistanStreetRacing
 
         private void OnDestroy()
         {
+            CancelAudioLoad();
             if (videoTexture != null)
             {
                 videoTexture.Release();

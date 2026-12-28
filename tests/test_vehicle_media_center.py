@@ -98,5 +98,24 @@ class VehicleMediaCenterTests(unittest.TestCase):
         self.assertIn('"REMOVE SONG"', self.media)
 
 
+    def test_new_track_selection_cancels_previous_load_and_stops_video(self):
+        play = self.media.split("private void PlayAudioAt(int index)", 1)[1].split("public void NextSong()", 1)[0]
+        self.assertIn("CancelAudioLoad();", play)
+        self.assertIn("videoPlayer.Stop();", play)
+        self.assertIn("StartCoroutine(LoadAndPlayAudio(audioPlaylist[audioIndex]))", play)
+
+    def test_switching_to_video_cancels_audio_and_clears_playback_flags(self):
+        picked = self.media.split("public void OnMediaFilePicked(string result)", 1)[1].split("private void SaveAudioPlaylist()", 1)[0]
+        self.assertIn("StopAudio();", picked)
+        stop = self.media.split("public void StopAudio()", 1)[1].split("private void OnApplicationPause", 1)[0]
+        self.assertIn("CancelAudioLoad();", stop)
+        self.assertIn("audioStopped = true;", stop)
+
+    def test_media_destroy_cancels_pending_audio_load(self):
+        destroy = self.media.split("private void OnDestroy()", 1)[1]
+        self.assertIn("CancelAudioLoad();", destroy)
+
+
+
 if __name__ == "__main__":
     unittest.main()
