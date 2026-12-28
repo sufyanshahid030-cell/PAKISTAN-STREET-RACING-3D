@@ -1,23 +1,49 @@
 # Verified-boundary OSM to Unity road pipeline
 
-Download the free public Pakistan OSM PBF from [Geofabrik](https://download.geofabrik.de/asia/pakistan/). Public extract is stripped of contributor personal metadata; OSM-derived data is ODbL 1.0 and needs attribution.
+This repository contains the extraction/export/import tooling, but it does **not** currently contain a verified city-boundary dataset or a downloaded Pakistan OSM PBF. The example file `data/osm/city_boundaries.example.geojson` is intentionally empty. Therefore no city can honestly be marked as having complete imported real-world roads yet.
 
-1. Supply a verified GeoJSON FeatureCollection with one valid polygon per selected city and `properties.city_id` matching the game catalog.
-2. Install dependencies: `python -m pip install -r tools/requirements-osm.txt`.
-3. Extract and clip roads:
+## Required source data
+
+- Free public Pakistan OSM PBF: [Geofabrik Pakistan extract](https://download.geofabrik.de/asia/pakistan/).
+- A separately verified GeoJSON FeatureCollection containing one valid Polygon/MultiPolygon per selected city. Each feature must carry a `city_id` matching the game catalog. Do not use invented rectangles or generated city extents as official boundaries.
+- Verified origin longitude/latitude for each exported city, recorded with the boundary version and source date.
+
+## Extraction and import
+
+Install the Python dependencies:
+
+```bash
+python -m pip install -r tools/requirements-osm.txt
+```
+
+Extract roads only inside supplied city polygons:
 
 ```bash
 python tools/import_osm_city_roads.py --pbf pakistan-latest.osm.pbf --boundaries data/osm/city_boundaries.geojson --output roads.geojson
 ```
 
-4. Export a city:
+Audit the extracted coverage without padding missing cities:
+
+```bash
+python tools/audit_osm_city_roads.py roads.geojson --output reports/osm-road-audit.json
+```
+
+Export one city to local metres and a directed graph:
 
 ```bash
 python tools/export_unity_roads.py roads.geojson --city sahiwal --origin-lon <verified-longitude> --origin-lat <verified-latitude> --output sahiwal.roads.json
 ```
 
-5. In Unity run **PSR > Maps > Import OSM Roads From Unity JSON...**.
+In Unity run **PSR > Maps > Import OSM Roads From Unity JSON...**. Keep imported OSM roads under their own root and do not delete greybox roads until visual alignment, coverage, scale, topology and performance are accepted.
 
-Importer now clips/splits road ways at supplied polygon boundaries. Export schema v3 keeps multiple segments from the same OSM way, creates local-metre road strips and directed graph edges. Geometry coordinate nodes are snapped to 0.1m. `oneway=yes` is forward, `oneway=-1` reverse, other values bidirectional.
+## Topology guarantees and limits
 
-Important limitations: coordinate snapping is not equivalent to OSM node identity; grade-separated bridge/tunnel crossings need topology rules; turn restrictions, lane-level routing, signals, sidewalks, markings, terrain conformity and streaming are not implemented. Component counts are diagnostics only. Verify boundaries, origin, scale, coverage and graph topology in Unity before replacing greybox roads. Existing/proposed planning roads must remain separate. OSM attribution and ODbL obligations apply to distributed derived databases.
+- Original OSM node IDs are preserved for retained source vertices.
+- The exporter keeps IDs aligned when near-duplicate local-metre vertices are removed.
+- Graph identity uses OSM node ID plus vertical layer, avoiding false joins of unrelated nearby nodes and grade-separated roads.
+- One-way direction is retained: `oneway=yes` is forward, `oneway=-1` is reverse, and other values are treated as bidirectional.
+- Clipped synthetic endpoints have no source OSM node ID and use coordinate fallback for joining.
+- Consecutive zero-length duplicate vertices may be collapsed by the geometry engine during clipping; the retained first vertex ID remains aligned.
+- Bridge/tunnel separation depends on OSM layer tagging. Turn restrictions, traffic signals, lane-level routing, turn penalties, traffic-aware routing, sidewalks, markings, terrain conformance and streaming are not fully implemented.
+
+Connected-component counts are diagnostics, not proof of geographic completeness. Road length and named-road ratios are also not proof of full coverage. Preserve OSM attribution and ODbL 1.0 obligations in every distributed derived map package. Record source, extract date, boundary version and verification status.
