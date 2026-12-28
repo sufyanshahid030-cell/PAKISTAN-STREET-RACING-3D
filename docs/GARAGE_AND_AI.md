@@ -523,3 +523,8 @@
 - Placards refresh twice per second and immediately after a successful slot purchase/selection event. They show make/model, price, live affordability/ownership state and acceleration/handling/speed ratings.
 - Status colors distinguish owned, affordable and currently unaffordable cars. The exterior showroom fascia now identifies the Suzuki, Toyota or Honda dealership instead of using a generic sign.
 - The presenter subscribes/unsubscribes with its enabled lifecycle and cancels its refresh invoke when disabled. Unity scene rendering and visual readability remain subject to Play Mode validation.
+## City navigation and roadside signage
+- Corrected the editor menu label to Generate All 16 Pakistan Cities, matching the actual catalog and validation contract.
+- The city scene builder now places a named roadside sign for each of the nine catalog districts/areas and a separate named sign for each of the six landmarks.
+- Signs use reusable procedural post, board and TextMesh construction, with city/area identity kept in the generated object names. These are editor-generated scene objects; existing scenes must be regenerated in Unity to receive them.
+- Added source regression tests for the city-count menu, per-district signage and landmark labels.

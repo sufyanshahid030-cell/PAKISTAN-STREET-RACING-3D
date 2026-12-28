@@ -15,7 +15,7 @@ public static class PakistanCityWorldBuilder
         new Color(0.57f, 0.48f, 0.39f)
     };
 
-    [MenuItem("PSR/Worlds/Generate All 9 Pakistan Cities")]
+    [MenuItem("PSR/Worlds/Generate All 16 Pakistan Cities")]
     public static void GenerateAllCities()
     {
         string[] contractErrors = PakistanCityExperienceContract.ValidateCatalog();
@@ -112,6 +112,7 @@ public static class PakistanCityWorldBuilder
             float cell = city.worldSize / 3f;
             Vector3 centre = new Vector3((col - 1) * cell, 0f, (1 - row) * cell);
             BuildDistrict(city, d, centre, cell * 0.72f);
+            CreateDistrictSign(city, d, centre, cell);
         }
         PakistanCityVisualDetailBuilder.BuildCity(city);
         PakistanRegionalRouteBuilder.BuildSahiwal(city);
@@ -155,6 +156,41 @@ public static class PakistanCityWorldBuilder
     }
 
 
+
+    private static void CreateDistrictSign(PakistanCityDefinition city, int index, Vector3 centre, float cellSize)
+    {
+        if (city.districts == null || index < 0 || index >= city.districts.Length) return;
+        float side = (index % 2 == 0) ? -1f : 1f;
+        Vector3 position = centre + new Vector3(side * cellSize * 0.36f, 0f, -cellSize * 0.34f);
+        CreateWorldSign(city.displayName + " - " + city.districts[index], position, city.districts[index]);
+    }
+
+    private static void CreateWorldSign(string objectName, Vector3 position, string text)
+    {
+        GameObject root = new GameObject("Roadside Sign - " + objectName);
+        root.transform.position = position;
+        GameObject post = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        post.name = "Sign Support";
+        post.transform.SetParent(root.transform, false);
+        post.transform.localPosition = new Vector3(0f, 1.35f, 0f);
+        post.transform.localScale = new Vector3(0.18f, 2.7f, 0.18f);
+        SetColor(post, new Color(0.22f, 0.24f, 0.25f));
+        GameObject board = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        board.name = "Sign Board";
+        board.transform.SetParent(root.transform, false);
+        board.transform.localPosition = new Vector3(0f, 2.65f, 0f);
+        board.transform.localScale = new Vector3(5.4f, 1.15f, 0.16f);
+        SetColor(board, new Color(0.055f, 0.23f, 0.18f));
+        TextMesh label = new GameObject("Sign Text").AddComponent<TextMesh>();
+        label.transform.SetParent(root.transform, false);
+        label.transform.localPosition = new Vector3(0f, 2.65f, -0.095f);
+        label.text = text.ToUpperInvariant();
+        label.fontSize = 40;
+        label.characterSize = 0.075f;
+        label.anchor = TextAnchor.MiddleCenter;
+        label.alignment = TextAlignment.Center;
+        label.color = Color.white;
+    }
     private static void BuildRegionalFeatures(PakistanCityDefinition city, float half)
     {
         if (city.id == "karachi")
@@ -219,6 +255,7 @@ public static class PakistanCityWorldBuilder
             tower.transform.position = position + Vector3.up * 9f;
             tower.transform.localScale = city.id == "islamabad" ? new Vector3(5f, 14f, 5f) : new Vector3(8f, 13f, 8f);
             SetColor(tower, new Color(0.79f, 0.73f, 0.61f));
+            CreateWorldSign(city.landmarks[i], position + new Vector3(0f, 0f, 16f), city.landmarks[i]);
             if (city.id == "multan" || city.id == "peshawar")
             {
                 GameObject dome = GameObject.CreatePrimitive(PrimitiveType.Sphere);
