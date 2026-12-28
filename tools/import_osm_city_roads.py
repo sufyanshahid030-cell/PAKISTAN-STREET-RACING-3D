@@ -105,12 +105,29 @@ def extract(pbf:Path,boundaries:dict,output:Path):
     output.parent.mkdir(parents=True,exist_ok=True)
     collection={"type":"FeatureCollection","name":"PakistanCityRoads","features":features,"metadata":{"source":"OpenStreetMap contributors","license":"ODbL 1.0","attribution":"© OpenStreetMap contributors","boundary_source":"User-supplied verified GeoJSON","boundary_city_ids":sorted(boundaries),"coordinate_reference":"WGS84 longitude/latitude (GeoJSON coordinates)","geometry_note":"Road ways are clipped and split at supplied city polygon boundaries; intersection topology still requires node-aware validation.","extraction_stats":stats}}
     output.write_text(json.dumps(collection,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
-    return {"road_features_by_city":{city:sum(1 for f in features if f["properties"]["city_id"]==city) for city in boundaries},"extraction_stats":stats}
+    per_city={city:sum(1 for f in features if f["properties"]["city_id"]==city) for city in sorted(boundaries)}
+    return {"road_features_by_city":per_city,"extraction_stats":stats}
+
+def build_city_coverage_report(pbf:Path, boundaries:dict, extraction_result:dict):
+    """Describe extraction output without claiming that feature presence is complete coverage."""
+    counts=extraction_result["road_features_by_city"]
+    cities={}
+    for city in sorted(boundaries):
+        count=int(counts.get(city,0))
+        cities[city]={"boundary_supplied":True,"road_feature_count":count,"status":"ROAD_FEATURES_EXTRACTED_COMPLETENESS_UNVERIFIED" if count else "BOUNDARY_SUPPLIED_NO_ROAD_FEATURES_EXTRACTED"}
+    return {"source_pbf":pbf.name,"source":"OpenStreetMap contributors","license":"ODbL 1.0","attribution":"© OpenStreetMap contributors","boundary_city_ids":sorted(boundaries),"cities":cities,"extraction_stats":extraction_result["extraction_stats"],"warnings":["A zero-feature city may indicate a boundary mismatch, missing PBF coverage, or no matching highway features.","A positive feature count does not prove complete or geographically accurate city-road coverage.","Review boundary identity, feature counts, topology audit, and Unity placement before replacing greybox roads."]}
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--pbf",required=True,type=Path);p.add_argument("--boundaries",required=True,type=Path);p.add_argument("--output",required=True,type=Path);p.add_argument("--require-city",action="append",default=[],help="Require a verified boundary for this city ID; repeat for multiple cities.");a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--pbf",required=True,type=Path);p.add_argument("--boundaries",required=True,type=Path);p.add_argument("--output",required=True,type=Path);p.add_argument("--require-city",action="append",default=[],help="Require a verified boundary for this city ID; repeat for multiple cities.");p.add_argument("--report",type=Path,help="Write a per-city extraction coverage report JSON.");p.add_argument("--require-road-features",action="store_true",help="Fail if any selected city extracts zero road features.");a=p.parse_args()
     if not a.pbf.is_file():raise SystemExit(f"PBF not found: {a.pbf}")
     boundaries=require_city_boundaries(load_boundaries(a.boundaries),a.require_city)
     result=extract(a.pbf,boundaries,a.output)
-    print(json.dumps({"output":str(a.output),**result},indent=2))
+    report=build_city_coverage_report(a.pbf,boundaries,result)
+    if a.report:
+        a.report.parent.mkdir(parents=True,exist_ok=True)
+        a.report.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    if a.require_road_features:
+        empty=[city for city,row in report["cities"].items() if row["road_feature_count"]==0]
+        if empty:raise SystemExit("No road features extracted for required city boundaries: "+", ".join(empty))
+    print(json.dumps({"output":str(a.output),"report":str(a.report) if a.report else None,**result},indent=2))
 if __name__=="__main__":main()
