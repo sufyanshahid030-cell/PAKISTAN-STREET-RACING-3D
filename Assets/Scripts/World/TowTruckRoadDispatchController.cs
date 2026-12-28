@@ -249,7 +249,11 @@ namespace PakistanStreetRacing
             for (int i = 0; i < count; i++)
             {
                 Collider collider = hits[i].collider;
-                if (collider == null || collider.transform.IsChildOf(transform)) continue;
+                if (collider == null || collider.transform == transform || collider.transform.IsChildOf(transform)) continue;
+                // The stranded vehicle is the destination, not an obstacle. Treating its
+                // own body colliders as traffic stops the tow truck just outside winch range.
+                if (target != null &&
+                    (collider.transform == target || collider.transform.IsChildOf(target))) continue;
                 if (collider.GetComponentInParent<ArcadeVehicleController>() == null) continue;
                 if (hits[i].distance >= best) continue;
                 best = hits[i].distance;
