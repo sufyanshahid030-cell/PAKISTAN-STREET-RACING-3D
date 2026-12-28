@@ -8,7 +8,7 @@ ROUTES = ROOT / "Assets/Scripts/World/PakistanRouteCatalog.cs"
 
 
 class PakistanRouteConnectivityTests(unittest.TestCase):
-    def test_all_nine_city_hubs_are_connected(self):
+    def test_all_sixteen_city_hubs_are_connected(self):
         source = ROUTES.read_text(encoding="utf-8")
         pattern = re.compile(
             r'new PakistanTravelRoute\("([^"]+)",\s*"([^"]+)",\s*"([^"]+)"'
@@ -18,7 +18,8 @@ class PakistanRouteConnectivityTests(unittest.TestCase):
 
         hubs = {
             "lahore", "islamabad", "karachi", "faisalabad", "sahiwal",
-            "samundri", "murree", "multan", "peshawar",
+            "samundri", "murree", "multan", "peshawar", "rawalpindi", "gujranwala",
+            "hyderabad", "quetta", "bahawalpur", "sialkot", "abbottabad",
         }
         graph = {hub: set() for hub in hubs}
         for route_id, origin, destination in edges:

@@ -33,9 +33,11 @@ namespace PakistanStreetRacing
 
         public static int VehicleIndexForSlot(int slot)
         {
-            // Skip the starter Mehran and the already-owned default car; showroom stock stays unowned.
-            int mapped = slot < 59 ? slot + 1 : slot + 2;
-            return Mathf.Clamp(mapped, 0, GarageCatalog.VehicleCount - 1);
+            // Skip the two starter vehicles, then wrap the remaining 88 purchasable catalog entries.
+            // Wrapping keeps all three cars in every city showroom distinct as the hub count grows.
+            const int purchasableEntries = GarageCatalog.VehicleCount - 2;
+            int normalizedSlot = (slot % purchasableEntries + purchasableEntries) % purchasableEntries;
+            return normalizedSlot < 59 ? normalizedSlot + 1 : normalizedSlot + 2;
         }
 
         public bool BuyVehicle(int slot, GarageSelection garage)

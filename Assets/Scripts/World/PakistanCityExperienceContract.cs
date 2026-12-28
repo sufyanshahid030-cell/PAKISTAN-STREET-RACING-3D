@@ -10,7 +10,7 @@ namespace PakistanStreetRacing
     /// </summary>
     public static class PakistanCityExperienceContract
     {
-        public const int RequiredCityCount = 9;
+        public const int RequiredCityCount = 16;
         public const int DistrictsPerCity = 9;
         public const int LandmarksPerCity = 6;
         public const int BuildingsPerDistrict = 8;

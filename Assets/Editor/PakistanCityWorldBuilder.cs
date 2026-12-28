@@ -47,6 +47,13 @@ public static class PakistanCityWorldBuilder
     [MenuItem("PSR/Worlds/Generate Selected City/Murree")] private static void Murree() { GenerateCity(6); }
     [MenuItem("PSR/Worlds/Generate Selected City/Multan")] private static void Multan() { GenerateCity(7); }
     [MenuItem("PSR/Worlds/Generate Selected City/Peshawar")] private static void Peshawar() { GenerateCity(8); }
+    [MenuItem("PSR/Worlds/Generate Selected City/Rawalpindi")] private static void Rawalpindi() { GenerateCity(9); }
+    [MenuItem("PSR/Worlds/Generate Selected City/Gujranwala")] private static void Gujranwala() { GenerateCity(10); }
+    [MenuItem("PSR/Worlds/Generate Selected City/Hyderabad")] private static void Hyderabad() { GenerateCity(11); }
+    [MenuItem("PSR/Worlds/Generate Selected City/Quetta")] private static void Quetta() { GenerateCity(12); }
+    [MenuItem("PSR/Worlds/Generate Selected City/Bahawalpur")] private static void Bahawalpur() { GenerateCity(13); }
+    [MenuItem("PSR/Worlds/Generate Selected City/Sialkot")] private static void Sialkot() { GenerateCity(14); }
+    [MenuItem("PSR/Worlds/Generate Selected City/Abbottabad")] private static void Abbottabad() { GenerateCity(15); }
 
     private static void GenerateCity(int cityIndex)
     {
