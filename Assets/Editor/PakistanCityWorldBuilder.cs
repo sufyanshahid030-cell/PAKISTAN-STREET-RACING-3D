@@ -118,6 +118,7 @@ public static class PakistanCityWorldBuilder
         PakistanRegionalRouteBuilder.BuildSahiwal(city);
         PakistanRegionalHighwayTrafficBuilder.BuildSahiwal(city);
         PakistanRoadsideServiceBuilder.BuildCity(city);
+        PakistanSahiwalRailwayRoadBuilder.BuildCity(city);
         PakistanAmbulanceRoadNetworkBuilder.BuildCity(city);
         PakistanCityTrafficSignalBuilder.BuildCity(city);
         // Pedestrian crossing walkers bind to these already-authored signal phases.

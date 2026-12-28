@@ -532,3 +532,8 @@
 - The two primary arterials and all ten district arterials now generate a yellow centre stripe plus two light edge stripes.
 - Markings are thin visual-only primitives; their colliders are removed so they do not create extra collision surfaces or interfere with vehicle physics.
 - The helper handles north-south and east-west road orientation from the road dimensions. Existing scenes need regeneration through the Unity editor city builder to receive the new markings.
+## Sahiwal Railway Road market and crossing greybox
+- Added a Sahiwal-only editor builder for a named Railway Road market corridor with asphalt, lane/edge markings, footpaths, kerbs, street lamps and wayfinding boards.
+- Generated six interactive storefronts: auto parts, tyre/puncture, car accessories, general store, tea hotel and workshop. Each storefront uses the existing RoadsideShop stock/inventory transaction; workshop and tyre businesses also expose the existing VehicleWorkshopService.
+- Added a visual railway crossing prototype with rails, sleepers, crossing deck and a caution sign. This is an illustrative greybox layout, not surveyed Railway Road geometry or a verified station-side map.
+- The builder deletes its previous generated root before rebuilding to avoid duplicate storefronts. Unity editor scene regeneration and runtime interaction testing remain required.
