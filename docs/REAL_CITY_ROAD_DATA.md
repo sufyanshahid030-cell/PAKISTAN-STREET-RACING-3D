@@ -70,3 +70,8 @@ Two Overpass QL templates are committed under `data/osm/queries/`:
 - `sahiwal_roads_for_verified_relation.overpassql` previews highway ways inside a relation area after a human replaces the placeholder with a verified relation ID. Never use an unreviewed candidate ID.
 
 The candidate extent is published by the Paintmaps Sahiwal sample page (30.165903–30.933878 N, 72.393281–73.377608 E), which also suggests searching OSM boundary relations. It may cover the wider district/region and must not be used as the municipal boundary. Cross-check candidates against the official District Sahiwal planning report, which distinguishes Municipal Corporation Sahiwal and district planning geography. The official plan is a cartographic reference, not a committed vector boundary. References: https://tools.paintmaps.com/map-cropping/PK/4-1108692363/samples and https://pmu-lgcdd.gop.pk/wp-content/uploads/2025/03/District-Sahiwal-Land-Use-and-Zoning-Plan-Report.pdf.
+
+
+## Metric edge lengths and routing audit
+
+Unity road graph exports now store a precomputed `lengthMeters` on every directed edge. This avoids repeatedly looking up endpoint coordinates during route search and makes the route cost explicit in the exported graph. The graph audit rejects non-finite, zero or negative supplied edge lengths. Legacy graph files without this field remain readable by the audit, which derives their edge cost from node coordinates. These lengths represent planar local-metre segment distance only; they do not account for traffic, turn penalties, elevation or travel time.
