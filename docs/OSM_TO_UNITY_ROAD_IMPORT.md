@@ -1,23 +1,15 @@
-# Verified-boundary OSM to Unity road pipeline
+# OSM road pipeline and Unity import
 
-Download the free public Pakistan OSM PBF from [Geofabrik](https://download.geofabrik.de/asia/pakistan/). Public extract is stripped of contributor personal metadata; OSM-derived data is ODbL 1.0 and needs attribution.
+Use a verified GeoJSON city boundary and a local OSM PBF. Extract roads with:
+`python tools/import_osm_city_roads.py --pbf pakistan-latest.osm.pbf --boundaries data/osm/city_boundaries.geojson --output roads.geojson`
 
-1. Supply a verified GeoJSON FeatureCollection with one valid polygon per selected city and `properties.city_id` matching the game catalog.
-2. Install dependencies: `python -m pip install -r tools/requirements-osm.txt`.
-3. Extract and clip roads:
+Export local-metre Unity data:
+`python tools/export_unity_roads.py roads.geojson --city sahiwal --origin-lon <verified-longitude> --origin-lat <verified-latitude> --output sahiwal.roads.json`
 
-```bash
-python tools/import_osm_city_roads.py --pbf pakistan-latest.osm.pbf --boundaries data/osm/city_boundaries.geojson --output roads.geojson
-```
+Import from Unity Editor: **PSR > Maps > Import OSM Roads From Unity JSON...**.
 
-4. Export a city:
+The exporter retains clipped parts of the same OSM way, one-way direction, names, road classes, surface, lanes, speed, access, bridge/tunnel and layer. Graph nodes include vertical layer, so grade-separated crossings at different layer values are not falsely joined. Connected-component diagnostics now use weak/undirected connectivity, while edges remain directed. The audit tool `tools/audit_road_graph.py` checks graph references, duplicates, isolated nodes and components; it can calculate shortest directed paths by node ID.
 
-```bash
-python tools/export_unity_roads.py roads.geojson --city sahiwal --origin-lon <verified-longitude> --origin-lat <verified-latitude> --output sahiwal.roads.json
-```
+OSM's `layer=*` describes vertical ordering at crossings; bridge/tunnel ways commonly use positive/negative layers. This does not encode absolute elevation. Missing or incorrect tags can still produce incorrect junctions. Geometry is coordinate-snapped (0.1 m), not yet joined using original OSM node IDs. Turn restrictions, traffic signals, lane-level routing, terrain conformance, road markings, sidewalks and streaming remain future work.
 
-5. In Unity run **PSR > Maps > Import OSM Roads From Unity JSON...**.
-
-Importer now clips/splits road ways at supplied polygon boundaries. Export schema v3 keeps multiple segments from the same OSM way, creates local-metre road strips and directed graph edges. Geometry coordinate nodes are snapped to 0.1m. `oneway=yes` is forward, `oneway=-1` reverse, other values bidirectional.
-
-Important limitations: coordinate snapping is not equivalent to OSM node identity; grade-separated bridge/tunnel crossings need topology rules; turn restrictions, lane-level routing, signals, sidewalks, markings, terrain conformity and streaming are not implemented. Component counts are diagnostics only. Verify boundaries, origin, scale, coverage and graph topology in Unity before replacing greybox roads. Existing/proposed planning roads must remain separate. OSM attribution and ODbL obligations apply to distributed derived databases.
+Never replace placeholder greybox roads until verified boundaries, origin, scale and imported road coverage have been checked in Unity. Preserve © OpenStreetMap contributors attribution and ODbL 1.0 obligations.
