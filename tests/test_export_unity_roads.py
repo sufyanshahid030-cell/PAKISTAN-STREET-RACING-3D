@@ -35,3 +35,23 @@ def test_export_rejects_non_positive_scale():
  try: mod.export(data,"sahiwal",73.1,30.67,0)
  except ValueError as exc: assert "positive" in str(exc)
  else: raise AssertionError("Non-positive scale must be rejected")
+
+def test_export_rejects_out_of_range_origin():
+ data={"type":"FeatureCollection","features":[]}
+ try: mod.export(data,"sahiwal",190,30)
+ except ValueError as exc: assert "WGS84" in str(exc)
+ else: raise AssertionError("Invalid origin must be rejected")
+
+def test_export_rejects_non_finite_origin():
+ data={"type":"FeatureCollection","features":[]}
+ try: mod.export(data,"sahiwal",float("nan"),30)
+ except ValueError as exc: assert "finite" in str(exc)
+ else: raise AssertionError("Non-finite origin must be rejected")
+
+def test_export_rejects_non_finite_road_coordinate():
+ data={"type":"FeatureCollection","features":[
+  {"type":"Feature","properties":{"city_id":"sahiwal","osm_way_id":92,"osm_node_ids":[1,2],"highway":"primary"},"geometry":{"type":"LineString","coordinates":[[73.1,30.67],[float("nan"),30.68]]}}
+ ]}
+ try: mod.export(data,"sahiwal",73.1,30.67)
+ except ValueError as exc: assert "Non-finite coordinate" in str(exc)
+ else: raise AssertionError("Non-finite road coordinate must be rejected")
