@@ -26,9 +26,9 @@ Audit the extracted coverage without padding missing cities:
 
 ```bash
 python tools/audit_osm_city_roads.py roads.geojson --output reports/osm-road-audit.json
+```
 
 The default audit checks all 16 game city IDs and explicitly lists absent cities as `NOT_IMPORTED`. To audit a smaller subset, pass repeated `--expected-city` options, for example `--expected-city sahiwal --expected-city lahore`. A city with road features is marked `ROAD_FEATURES_PRESENT_NOT_COMPLETENESS_VERIFIED`; this is not a claim that its real road network is complete.
-```
 
 Export one city to local metres and a directed graph:
 
@@ -49,3 +49,14 @@ In Unity run **PSR > Maps > Import OSM Roads From Unity JSON...**. Keep imported
 - Bridge/tunnel separation depends on OSM layer tagging. Turn restrictions, traffic signals, lane-level routing, turn penalties, traffic-aware routing, sidewalks, markings, terrain conformance and streaming are not fully implemented.
 
 The coverage audit reports endpoint-connected components and the largest component size. It joins endpoints by OSM node identity and vertical layer when available, with coordinate fallback for synthetic clipped endpoints. This is an endpoint-only diagnostic, not proof of full intersection or turn-restriction topology. Road length and named-road ratios are also not proof of full coverage. Preserve OSM attribution and ODbL 1.0 obligations in every distributed derived map package. Record source, extract date, boundary version and verification status.
+
+
+## Sahiwal reference material and boundary-selection warning
+
+The Punjab Local Government & Community Development Department's District Sahiwal Land Use & Zoning Plan contains separate Municipal Corporation Sahiwal and District Sahiwal maps. It identifies existing roads, railway, canals, built-up areas and administrative/planning boundaries. Use the map edition and boundary type that matches the game area; do not confuse the district polygon with the municipal-city polygon, and do not treat proposed ring/structure-plan roads as existing roads.
+
+- District Sahiwal Land Use & Zoning Plan (official report): https://pmu-lgcdd.gop.pk/wp-content/uploads/2025/03/District-Sahiwal-Land-Use-and-Zoning-Plan-Report.pdf
+- Urban Unit Sahiwal Regional Plan: https://urbanunit.gov.pk/Download/publications/Files/19/2024/Sahiwal%20Regional%20Plan_Urban%20Planning_28%20June_%202024%20.pdf
+- OSM Sahiwal boundary candidate discovery (not a pre-approved boundary): https://tools.paintmaps.com/map-cropping/PK/4-1108692363/samples
+
+These references are source leads, not vector boundary data committed to this repository. The Paintmaps page suggests a broad Sahiwal-area bounding box, not a verified municipal polygon. A human/GIS review must identify the correct OSM relation or digitized official polygon and record its source, administrative level, retrieval date and geometry checksum before import. Do not use the separate Sahiwal in Sargodha district.
