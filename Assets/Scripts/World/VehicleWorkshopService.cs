@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PakistanStreetRacing
@@ -8,6 +9,10 @@ namespace PakistanStreetRacing
         [SerializeField] private string serviceName = "Roadside Auto Workshop";
         [SerializeField] private bool offersTyres = true;
         private VehicleConditionController nearbyVehicle;
+        // Track every collider independently because vehicles use compound colliders.
+        private readonly Dictionary<int, VehicleConditionController> vehiclesInZone =
+            new Dictionary<int, VehicleConditionController>();
+        private readonly List<int> staleColliderIds = new List<int>();
         public string ServiceName => serviceName;
         public bool OffersTyres => offersTyres;
         public VehicleConditionController NearbyVehicle => nearbyVehicle;
@@ -33,16 +38,50 @@ namespace PakistanStreetRacing
             if (trigger != null) trigger.isTrigger = true;
         }
 
-        private void OnTriggerEnter(Collider other)
-        {
-            VehicleConditionController found = other.GetComponentInParent<VehicleConditionController>();
-            if (found != null) nearbyVehicle = found;
-        }
+        private void OnTriggerEnter(Collider other) => TrackVehicleCollider(other);
+        private void OnTriggerStay(Collider other) => TrackVehicleCollider(other);
 
         private void OnTriggerExit(Collider other)
         {
+            if (other != null) vehiclesInZone.Remove(other.GetInstanceID());
+            RefreshNearbyVehicle();
+        }
+
+        private void TrackVehicleCollider(Collider other)
+        {
+            if (other == null) return;
+            int colliderId = other.GetInstanceID();
             VehicleConditionController found = other.GetComponentInParent<VehicleConditionController>();
-            if (found != null && found == nearbyVehicle) nearbyVehicle = null;
+            if (found == null) vehiclesInZone.Remove(colliderId);
+            else vehiclesInZone[colliderId] = found;
+            RefreshNearbyVehicle();
+        }
+
+        private void RefreshNearbyVehicle()
+        {
+            nearbyVehicle = null;
+            float nearestDistance = float.PositiveInfinity;
+            staleColliderIds.Clear();
+            foreach (KeyValuePair<int, VehicleConditionController> entry in vehiclesInZone)
+            {
+                VehicleConditionController candidate = entry.Value;
+                if (candidate == null) { staleColliderIds.Add(entry.Key); continue; }
+                if (!CanServiceVehicle(candidate)) continue;
+                float distance = (candidate.transform.position - transform.position).sqrMagnitude;
+                if (distance < nearestDistance)
+                {
+                    nearestDistance = distance;
+                    nearbyVehicle = candidate;
+                }
+            }
+            for (int i = 0; i < staleColliderIds.Count; i++)
+                vehiclesInZone.Remove(staleColliderIds[i]);
+        }
+
+        private void OnDisable()
+        {
+            vehiclesInZone.Clear();
+            nearbyVehicle = null;
         }
 
         public bool TryRepair(PlayerProgression wallet) => TryRepairVehicle(nearbyVehicle, wallet);

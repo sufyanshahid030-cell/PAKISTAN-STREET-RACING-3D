@@ -4,3 +4,7 @@
 ## Vehicle-switch mileage isolation
 
 The maintenance profile reads distance from the vehicle controller's authoritative odometer. During a garage vehicle change, the controller may already have loaded the newly selected vehicle's odometer before the condition component processes its selection change. The condition component now detects that transition first and skips the mileage/oil-wear delta for that frame; it then loads the new vehicle's saved condition profile and resets its odometer baseline. This prevents one vehicle's accumulated mileage from being charged as oil wear to the previously selected vehicle. Regression coverage was added. Garage switching and oil-wear behavior still require Unity Play Mode verification.
+
+## Workshop vehicle presence and collider tracking
+
+Workshop trigger presence now tracks every vehicle collider separately. A vehicle with multiple body/bumper colliders remains available for servicing until its final collider leaves the trigger. Trigger-stay refreshes presence, the nearest eligible stopped vehicle is selected when more than one vehicle is in range, and destroyed vehicle references are pruned. Disabling the workshop clears its cached references. This is source-level regression coverage; actual Unity trigger behavior still needs Play Mode validation with compound vehicle colliders.
