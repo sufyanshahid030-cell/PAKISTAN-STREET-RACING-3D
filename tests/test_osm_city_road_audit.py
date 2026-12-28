@@ -55,3 +55,12 @@ def test_non_finite_coordinates_are_rejected(tmp_path):
     import pytest
     with pytest.raises(ValueError, match="Non-finite"):
         MODULE.audit(path)
+
+def test_bridge_layer_does_not_join_at_same_osm_node(tmp_path):
+    path = tmp_path / "grade_separated.geojson"
+    path.write_text(json.dumps({"type":"FeatureCollection","features":[
+        {"type":"Feature","properties":{"city_id":"sahiwal","osm_way_id":1,"osm_node_ids":[1,99]},"geometry":{"type":"LineString","coordinates":[[73.0,30.0],[73.01,30.0]]}},
+        {"type":"Feature","properties":{"city_id":"sahiwal","osm_way_id":2,"bridge":"yes","osm_node_ids":[99,2]},"geometry":{"type":"LineString","coordinates":[[73.01,30.0],[73.02,30.0]]}}
+    ]}))
+    report = MODULE.audit(path)["cities"]["sahiwal"]
+    assert report["endpoint_connected_components"] == 2
