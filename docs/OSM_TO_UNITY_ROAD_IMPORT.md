@@ -33,3 +33,8 @@ Optionally create a machine-readable report alongside the clipped GeoJSON:
     python tools/import_osm_city_roads.py --pbf pakistan-latest.osm.pbf --boundaries data/osm/city_boundaries.geojson --require-city sahiwal --output roads-sahiwal.geojson --report reports/sahiwal-road-extraction.json
 
 The report lists every supplied boundary, its extracted feature count, and a deliberately cautious status. BOUNDARY_SUPPLIED_NO_ROAD_FEATURES_EXTRACTED is a warning to inspect the boundary and PBF coverage; it is not proof that the city has no roads. ROAD_FEATURES_EXTRACTED_COMPLETENESS_UNVERIFIED means only that matching features were exported. Add --require-road-features to fail the command if any selected boundary produces zero road features. This check happens before the GeoJSON output is written, so a failed zero-feature import cannot leave a misleading empty roads file at the requested output path. The CLI also rejects a zero-byte PBF before starting extraction. These checks do not replace geographic completeness review or the road-graph audit.
+
+
+## Large-PBF extraction performance
+
+The importer prepares each verified city polygon once and reuses the prepared geometry for repeated way-intersection filtering while scanning the PBF. The extraction statistics include `boundary_intersection_checks`, making the number of city-boundary tests visible. Prepared geometry is only a performance optimization: exact polygon intersection and clipping are still used, and it does not alter boundary selection or imply complete road coverage.
