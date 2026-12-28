@@ -68,7 +68,11 @@ def audit(path):
         if way_id in row["way_ids"]: row["duplicate_way_ids"] += 1
         row["way_ids"].add(way_id)
         node_ids = props.get("osm_node_ids") or []
-        layer = props.get("layer", "0")
+        layer = props.get("layer")
+        if layer in (None, ""):
+            bridge = str(props.get("bridge", "no")).lower()
+            tunnel = str(props.get("tunnel", "no")).lower()
+            layer = 1 if bridge not in ("", "no", "false", "0") else -1 if tunnel not in ("", "no", "false", "0") else 0
         start = _endpoint_key(coords[0], node_ids[0] if node_ids else None, layer)
         end = _endpoint_key(coords[-1], node_ids[-1] if len(node_ids) >= len(coords) else None, layer)
         row["endpoint_pairs"].append((start, end))
