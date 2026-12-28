@@ -1,25 +1,17 @@
 # OSM road pipeline and Unity import
 
-Use a verified GeoJSON city boundary and a local OSM PBF. Extract roads with:
+Use a verified GeoJSON city boundary and local OSM PBF. Extract:
 `python tools/import_osm_city_roads.py --pbf pakistan-latest.osm.pbf --boundaries data/osm/city_boundaries.geojson --output roads.geojson`
 
-Export local-metre Unity data:
+Export:
 `python tools/export_unity_roads.py roads.geojson --city sahiwal --origin-lon <verified-longitude> --origin-lat <verified-latitude> --output sahiwal.roads.json`
 
-Import from Unity Editor: **PSR > Maps > Import OSM Roads From Unity JSON...**.
+In Unity Editor choose **PSR > Maps > Import OSM Roads From Unity JSON...**.
 
-The exporter retains clipped parts of the same OSM way, one-way direction, names, road classes, surface, lanes, speed, access, bridge/tunnel and layer. Graph nodes include vertical layer, so grade-separated crossings at different layer values are not falsely joined. Connected-component diagnostics now use weak/undirected connectivity, while edges remain directed. The audit tool `tools/audit_road_graph.py` checks graph references, duplicates, isolated nodes and components; it can calculate shortest directed paths by node ID.
+The importer is editor-only, but serializable road models and `PakistanImportedRoadGraph` now live under `Assets/Scripts/World`, so the imported directed graph and shortest-path API are available in player builds. `FindShortestPath(startNodeId, endNodeId, out path, out distance)` respects directed edges and returns a metre distance. It uses a basic shortest-distance Dijkstra implementation, not traffic-aware navigation.
 
-OSM's `layer=*` describes vertical ordering at crossings; bridge/tunnel ways commonly use positive/negative layers. This does not encode absolute elevation. Missing or incorrect tags can still produce incorrect junctions. Geometry is coordinate-snapped (0.1 m), not yet joined using original OSM node IDs. Turn restrictions, traffic signals, lane-level routing, terrain conformance, road markings, sidewalks and streaming remain future work.
+The graph preserves OSM road layer metadata, so differently layered overpasses/tunnels are not joined merely because their 2D coordinates cross. This relies on accurate OSM tagging. Geometry is coordinate-snapped to 0.1m, not yet connected using original OSM node identity; turn restrictions, access profiles, signals, lane routing, terrain conformance, markings, sidewalks and streaming are not yet implemented.
 
-Never replace placeholder greybox roads until verified boundaries, origin, scale and imported road coverage have been checked in Unity. Preserve © OpenStreetMap contributors attribution and ODbL 1.0 obligations.
+Run focused road regression tests with `python -m pytest -q tests/test_road_graph_audit.py tests/test_export_unity_roads.py tests/test_osm_city_road_import.py`. The full legacy pytest discovery currently has unrelated failures in older feature-contract tests; the CI road suite is scoped to the road pipeline while existing validator and unittest steps remain enabled.
 
-## Runtime routing and graph integrity
-
-The imported Unity graph component exposes `FindShortestPath(startNodeId, endNodeId, out path, out distance)`. It searches directed edges, so one-way restrictions are respected. It returns false when either endpoint is absent or no directed route exists. Distances are calculated from local-metre node coordinates. This is a basic shortest-distance route, not a production traffic-aware navigation engine; it does not yet apply turn restrictions, access profiles, speed limits or turn penalties.
-
-The Python graph audit can be run with:
-```bash
-python tools/audit_road_graph.py sahiwal.roads.json
-python tools/audit_road_graph.py sahiwal.roads.json --route <start-node-id> <end-node-id>
-```
+Do not replace greybox roads until verified boundaries, origin, scale and coverage have been checked in Unity. Preserve © OpenStreetMap contributors attribution and ODbL 1.0 obligations.
