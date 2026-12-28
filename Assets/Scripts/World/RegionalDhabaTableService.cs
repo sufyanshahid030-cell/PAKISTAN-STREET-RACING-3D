@@ -25,6 +25,9 @@ namespace PakistanStreetRacing
         private bool servedMeal;
         private PlayerProgression paidOrderPlayer;
         private int paidOrderPrice;
+        private RegionalDhabaBusinessManager paidOrderBusiness;
+        private bool paidOrderMeal;
+        private string paidOrderBusinessDate;
 
         public void BindWaiter(RegionalDhabaWorkerAnimation worker, int index)
         {
@@ -84,6 +87,9 @@ namespace PakistanStreetRacing
             else if (!player.TrySpendCash(price)) { status = "Not enough cash."; return; }
             paidOrderPlayer = player;
             paidOrderPrice = price;
+            paidOrderBusiness = business;
+            paidOrderMeal = meal;
+            paidOrderBusinessDate = business != null ? business.StockDate : null;
             orderPending = true;
             status = meal ? "Meal ordered. Preparing and bringing it to your table..." : "Chai ordered. Preparing and bringing it to your table...";
             if (waiter == null || !waiter.EnqueueOrder(this, tableIndex, meal))
@@ -102,8 +108,18 @@ namespace PakistanStreetRacing
         {
             if (paidOrderPlayer != null && paidOrderPrice > 0)
                 paidOrderPlayer.RefundCash(paidOrderPrice);
+            if (paidOrderBusiness != null && paidOrderPrice > 0)
+                paidOrderBusiness.RefundSale(paidOrderMeal, paidOrderPrice, paidOrderBusinessDate);
+            ClearPaidOrder();
+        }
+
+        private void ClearPaidOrder()
+        {
             paidOrderPlayer = null;
             paidOrderPrice = 0;
+            paidOrderBusiness = null;
+            paidOrderBusinessDate = null;
+            paidOrderMeal = false;
         }
 
         public bool CompleteDelivery(bool meal)
@@ -125,8 +141,7 @@ namespace PakistanStreetRacing
             ShowServedFood(meal);
             servedMeal = meal;
             hasServedFood = true;
-            paidOrderPlayer = null;
-            paidOrderPrice = 0;
+            ClearPaidOrder();
             orderPending = false;
             status = meal ? "Meal delivered to your table!" : "Chai delivered to your table!";
             return true;

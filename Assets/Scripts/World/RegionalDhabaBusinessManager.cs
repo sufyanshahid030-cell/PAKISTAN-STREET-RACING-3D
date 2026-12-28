@@ -68,6 +68,8 @@ namespace PakistanStreetRacing
             EnsureLoaded();
             return meal ? mealStock > 0 : chaiStock > 0;
         }
+        public string StockDate { get { EnsureLoaded(); return stockDate; } }
+
         public bool TrySell(PlayerProgression player, bool meal, int price)
         {
             EnsureLoaded();
@@ -76,6 +78,33 @@ namespace PakistanStreetRacing
             if (meal) { mealStock--; mealsSoldToday++; operatingCosts += 165; }
             else { chaiStock--; chaiSoldToday++; operatingCosts += 48; }
             grossRevenue += price; cashBalance += price; Save(); return true;
+        }
+
+        /// <summary>Reverses the business side of an accepted sale when delivery is cancelled.</summary>
+        public void RefundSale(bool meal, int price, string saleDate)
+        {
+            EnsureLoaded();
+            if (price < 1) return;
+
+            grossRevenue = Mathf.Max(0, grossRevenue - price);
+            cashBalance = Mathf.Max(0, cashBalance - price);
+            operatingCosts = Mathf.Max(0, operatingCosts - (meal ? 165 : 48));
+
+            // Never add yesterday's returned stock to today's replenished inventory.
+            if (!string.IsNullOrEmpty(saleDate) && saleDate == stockDate)
+            {
+                if (meal)
+                {
+                    mealStock = Mathf.Min(mealStockLimit, mealStock + 1);
+                    mealsSoldToday = Mathf.Max(0, mealsSoldToday - 1);
+                }
+                else
+                {
+                    chaiStock = Mathf.Min(chaiStockLimit, chaiStock + 1);
+                    chaiSoldToday = Mathf.Max(0, chaiSoldToday - 1);
+                }
+            }
+            Save();
         }
         private void Save()
         {

@@ -192,5 +192,25 @@ class RegionalDhabaLifeTests(unittest.TestCase):
         self.assertIn("ResetLimbPose()", self.customer)
 
 
+    def test_interrupted_table_order_reverses_business_ledger_and_stock(self):
+        self.assertIn("paidOrderBusiness = business", self.table_service)
+        self.assertIn("paidOrderBusinessDate = business.StockDate", self.table_service)
+        self.assertIn("paidOrderBusiness.RefundSale(paidOrderMeal, paidOrderPrice, paidOrderBusinessDate)", self.table_service)
+        self.assertIn("public void RefundSale(bool meal, int price, string saleDate)", self.business)
+        self.assertIn("grossRevenue = Mathf.Max(0, grossRevenue - price)", self.business)
+        self.assertIn("cashBalance = Mathf.Max(0, cashBalance - price)", self.business)
+        self.assertIn("operatingCosts = Mathf.Max(0, operatingCosts - (meal ? 165 : 48))", self.business)
+        self.assertIn("mealStock = Mathf.Min(mealStockLimit, mealStock + 1)", self.business)
+        self.assertIn("chaiStock = Mathf.Min(chaiStockLimit, chaiStock + 1)", self.business)
+
+    def test_refund_after_utc_stock_rollover_does_not_restore_old_stock_to_new_day(self):
+        self.assertIn("saleDate == stockDate", self.business)
+        self.assertIn("Never add yesterday's returned stock", self.business)
+
+    def test_successful_delivery_clears_refund_transaction_without_reversing_sale(self):
+        self.assertIn("ClearPaidOrder();", self.table_service)
+        self.assertIn("private void ClearPaidOrder()", self.table_service)
+        self.assertIn("paidOrderBusiness = null;", self.table_service)
+
 if __name__ == "__main__":
     unittest.main()
