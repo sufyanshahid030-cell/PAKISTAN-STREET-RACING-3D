@@ -25,7 +25,9 @@ def test_audit_reports_named_unnamed_classes_and_length(tmp_path):
 def test_empty_dataset_does_not_claim_city_coverage(tmp_path):
     path = tmp_path / "empty.geojson"
     path.write_text('{"type":"FeatureCollection","features":[]}')
-    assert MODULE.audit(path)["cities"] == {}
+    report = MODULE.audit(path)
+    assert report["expected_city_coverage"]["status"] == "NO_EXPECTED_CITY_ROADS_IMPORTED"
+    assert report["cities"]["sahiwal"]["coverage_status"] == "NOT_IMPORTED"
 
 def test_endpoint_components_use_osm_node_identity(tmp_path):
     path = tmp_path / "components.geojson"
