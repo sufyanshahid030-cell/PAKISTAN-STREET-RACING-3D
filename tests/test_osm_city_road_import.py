@@ -18,3 +18,37 @@ def test_consecutive_duplicate_coordinates_are_collapsed_without_shifting_later_
  # GEOS removes the zero-length repeated vertex during intersection; the
  # retained first source ID stays aligned and clipped endpoints remain null.
  assert features[0]["properties"]["osm_node_ids"]==[None,22,None]
+
+def test_boundary_loader_rejects_out_of_range_wgs84_coordinates(tmp_path):
+ import json,pytest
+ path=tmp_path/"bad_boundary.geojson"
+ path.write_text(json.dumps({"type":"FeatureCollection","features":[
+  {"type":"Feature","properties":{"city_id":"sahiwal"},"geometry":{"type":"Polygon","coordinates":[[[200,30],[201,30],[201,31],[200,31],[200,30]]]}}
+ ]}))
+ with pytest.raises(ValueError,match="outside WGS84"):
+  mod.load_boundaries(path)
+
+def test_boundary_loader_rejects_duplicate_city_boundary(tmp_path):
+ import json,pytest
+ path=tmp_path/"duplicate_boundary.geojson"
+ polygon={"type":"Polygon","coordinates":[[[73,30],[74,30],[74,31],[73,31],[73,30]]]}
+ path.write_text(json.dumps({"type":"FeatureCollection","features":[
+  {"type":"Feature","properties":{"city_id":"sahiwal"},"geometry":polygon},
+  {"type":"Feature","properties":{"city_id":"sahiwal"},"geometry":polygon}
+ ]}))
+ with pytest.raises(ValueError,match="Duplicate boundary"):
+  mod.load_boundaries(path)
+
+def test_road_feature_rejects_non_finite_coordinates():
+ import pytest
+ from shapely.geometry import Polygon
+ class Way: id=90;tags={"highway":"primary"}
+ with pytest.raises(ValueError,match="Malformed or non-finite"):
+  mod.road_features(Way(),[(73,30),(float("nan"),30)],"sahiwal",Polygon([(72,29),(74,29),(74,31),(72,31)]),[1,2])
+
+def test_road_feature_rejects_coordinates_outside_wgs84():
+ import pytest
+ from shapely.geometry import Polygon
+ class Way: id=91;tags={"highway":"primary"}
+ with pytest.raises(ValueError,match="outside WGS84"):
+  mod.road_features(Way(),[(73,30),(190,30)],"sahiwal",Polygon([(72,29),(74,29),(74,31),(72,31)]),[1,2])
