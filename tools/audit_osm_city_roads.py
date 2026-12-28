@@ -57,6 +57,8 @@ def audit(path, expected_cities=EXPECTED_CITY_IDS):
         if len(coords) < 2: continue
         if any(len(point) < 2 or not all(math.isfinite(float(v)) for v in point[:2]) for point in coords):
             raise ValueError(f"Non-finite or malformed coordinates in city {city!r}")
+        if any(not (-180 <= float(point[0]) <= 180 and -90 <= float(point[1]) <= 90) for point in coords):
+            raise ValueError(f"Coordinates outside WGS84 longitude/latitude ranges in city {city!r}")
         row = by_city.setdefault(city, {"features": 0, "named": 0, "unnamed": 0, "classes": Counter(), "oneway_yes": 0, "bridges": 0, "tunnels": 0, "length_km_approx": 0.0, "endpoint_keys": set(), "way_ids": set(), "duplicate_way_ids": 0, "endpoint_pairs": []})
         row["features"] += 1
         if props.get("name") or props.get("name_en") or props.get("name_ur"): row["named"] += 1
