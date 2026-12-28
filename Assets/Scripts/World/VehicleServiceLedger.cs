@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using UnityEngine;
 
 namespace PakistanStreetRacing
@@ -24,6 +25,8 @@ namespace PakistanStreetRacing
     public static class VehicleServiceLedger
     {
         private const string StorageKey = "PSR_VEHICLE_SERVICE_LEDGER_V1";
+        private const string LifetimeCountKey = "PSR_VEHICLE_SERVICE_LIFETIME_COUNT_V1";
+        private const string LifetimeTotalKey = "PSR_VEHICLE_SERVICE_LIFETIME_TOTAL_V1";
         private const int MaximumReceipts = 40;
         private static VehicleServiceStore cached;
 
@@ -43,15 +46,46 @@ namespace PakistanStreetRacing
         public static int Count => Store.receipts.Length;
         public static VehicleServiceReceipt Latest =>
             Store.receipts.Length == 0 ? null : Store.receipts[Store.receipts.Length - 1];
+        public static long LifetimeCount
+        {
+            get
+            {
+                EnsureLifetimeCounters();
+                return ReadLong(LifetimeCountKey);
+            }
+        }
+
         public static long TotalSpent
         {
             get
             {
-                long total = 0;
-                for (int i = 0; i < Store.receipts.Length; i++)
-                    if (Store.receipts[i] != null) total += Math.Max(0, Store.receipts[i].amount);
-                return total;
+                EnsureLifetimeCounters();
+                return ReadLong(LifetimeTotalKey);
             }
+        }
+
+        private static long ReadLong(string key)
+        {
+            long value;
+            return long.TryParse(PlayerPrefs.GetString(key, "0"), NumberStyles.Integer,
+                CultureInfo.InvariantCulture, out value) ? Math.Max(0L, value) : 0L;
+        }
+
+        private static void WriteLong(string key, long value)
+        {
+            PlayerPrefs.SetString(key, Math.Max(0L, value).ToString(CultureInfo.InvariantCulture));
+        }
+
+        private static void EnsureLifetimeCounters()
+        {
+            if (PlayerPrefs.HasKey(LifetimeCountKey) && PlayerPrefs.HasKey(LifetimeTotalKey)) return;
+            long count = Store.receipts.Length;
+            long total = 0;
+            for (int i = 0; i < Store.receipts.Length; i++)
+                if (Store.receipts[i] != null) total += Math.Max(0, Store.receipts[i].amount);
+            if (!PlayerPrefs.HasKey(LifetimeCountKey)) WriteLong(LifetimeCountKey, count);
+            if (!PlayerPrefs.HasKey(LifetimeTotalKey)) WriteLong(LifetimeTotalKey, total);
+            PlayerPrefs.Save();
         }
 
         public static VehicleServiceReceipt Recent(int newestFirstIndex)
@@ -68,8 +102,9 @@ namespace PakistanStreetRacing
             int count = old.Length - start;
             VehicleServiceReceipt[] next = new VehicleServiceReceipt[count + 1];
             for (int i = 0; i < count; i++) next[i] = old[start + i];
-            int nextNumber = old.Length == 0 || old[old.Length - 1] == null ? 1 :
-                old[old.Length - 1].receiptNumber + 1;
+            EnsureLifetimeCounters();
+            long lifetimeCount = LifetimeCount;
+            int nextNumber = lifetimeCount >= int.MaxValue ? int.MaxValue : (int)lifetimeCount + 1;
             next[next.Length - 1] = new VehicleServiceReceipt
             {
                 receiptNumber = nextNumber,
@@ -81,6 +116,8 @@ namespace PakistanStreetRacing
             };
             Store.receipts = next;
             PlayerPrefs.SetString(StorageKey, JsonUtility.ToJson(Store));
+            WriteLong(LifetimeCountKey, lifetimeCount + 1);
+            WriteLong(LifetimeTotalKey, TotalSpent + amount);
             PlayerPrefs.Save();
         }
     }

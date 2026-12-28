@@ -228,8 +228,8 @@ namespace PakistanStreetRacing
             }
             if (VehicleServiceLedger.Count > 0)
             {
-                GUILayout.Label("VEHICLE SERVICE HISTORY: " + VehicleServiceLedger.Count +
-                    " receipts | Total Rs " + VehicleServiceLedger.TotalSpent);
+                GUILayout.Label("RECENT RECEIPTS: " + VehicleServiceLedger.Count + "/40 | LIFETIME SERVICES: " +
+                    VehicleServiceLedger.LifetimeCount + " | TOTAL SPENT Rs " + VehicleServiceLedger.TotalSpent);
                 int serviceRows = Mathf.Min(3, VehicleServiceLedger.Count);
                 for (int serviceIndex = 0; serviceIndex < serviceRows; serviceIndex++)
                 {

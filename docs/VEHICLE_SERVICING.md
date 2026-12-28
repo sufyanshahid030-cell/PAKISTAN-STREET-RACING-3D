@@ -12,3 +12,7 @@ Workshop trigger presence now tracks every vehicle collider separately. A vehicl
 ## Mobile workshop HUD trigger tracking
 
 The player's roadside HUD now keeps a collider-to-workshop map rather than clearing the active workshop on the first collider exit. Compound workshop meshes remain interactable while any child collider is still overlapping. Trigger-stay refreshes contacts, the nearest overlapping workshop is displayed, destroyed references are pruned, and disabling the HUD clears its cached workshop references. Source regression tests cover these paths; Unity compound-trigger behavior remains pending Play Mode verification.
+
+## Lifetime service ledger accounting
+
+The on-screen service history distinguishes the bounded recent receipt window (up to 40 records) from lifetime service count and lifetime money spent. Lifetime counters persist separately and continue increasing after old receipts are trimmed; receipt numbers use the lifetime count so they do not restart when the rolling receipt window is full. Existing installs migrate by summing/counting the receipts currently stored on first access. Historical transactions already trimmed before this migration cannot be reconstructed. This persistence behavior has source regression coverage and still needs Unity PlayerPrefs/device validation.
