@@ -60,3 +60,13 @@ The Punjab Local Government & Community Development Department's District Sahiwa
 - OSM Sahiwal boundary candidate discovery (not a pre-approved boundary): https://tools.paintmaps.com/map-cropping/PK/4-1108692363/samples
 
 These references are source leads, not vector boundary data committed to this repository. The Paintmaps page suggests a broad Sahiwal-area bounding box, not a verified municipal polygon. A human/GIS review must identify the correct OSM relation or digitized official polygon and record its source, administrative level, retrieval date and geometry checksum before import. Do not use the separate Sahiwal in Sargodha district.
+
+
+## Sahiwal OSM candidate discovery (not yet verified)
+
+Two Overpass QL templates are committed under `data/osm/queries/`:
+
+- `sahiwal_boundary_candidates.overpassql` lists administrative boundary relation candidates in a broad Sahiwal-area bounding box. The box is only a discovery extent; it is not the city boundary.
+- `sahiwal_roads_for_verified_relation.overpassql` previews highway ways inside a relation area after a human replaces the placeholder with a verified relation ID. Never use an unreviewed candidate ID.
+
+The candidate extent is published by the Paintmaps Sahiwal sample page (30.165903–30.933878 N, 72.393281–73.377608 E), which also suggests searching OSM boundary relations. It may cover the wider district/region and must not be used as the municipal boundary. Cross-check candidates against the official District Sahiwal planning report, which distinguishes Municipal Corporation Sahiwal and district planning geography. The official plan is a cartographic reference, not a committed vector boundary. References: https://tools.paintmaps.com/map-cropping/PK/4-1108692363/samples and https://pmu-lgcdd.gop.pk/wp-content/uploads/2025/03/District-Sahiwal-Land-Use-and-Zoning-Plan-Report.pdf.
