@@ -18,7 +18,9 @@ def test_every_city_builds_three_showrooms_with_three_display_cars():
 def test_showroom_stock_skips_starter_cars_and_maps_distinct_catalog_entries():
     showroom = read("Assets/Scripts/World/CarShowroom.cs")
     assert "VehicleIndexForSlot" in showroom
-    assert "slot < 59 ? slot + 1 : slot + 2" in showroom
+    assert "purchasableEntries = GarageCatalog.VehicleCount - 2" in showroom
+    assert "slot % purchasableEntries" in showroom
+    assert "return normalizedSlot < 59 ? normalizedSlot + 1 : normalizedSlot + 2" in showroom
     assert "garage.BuySelectedVehicle()" in showroom
 
 def test_player_can_exit_walk_and_reenter_vehicle():

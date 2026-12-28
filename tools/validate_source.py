@@ -99,12 +99,12 @@ for relative in required:
     if not (root / relative).is_file():
         errors.append(f"missing required source: {relative}")
 
-# All nine hubs must use one shared minimum city-content contract.
+# All sixteen hubs must use one shared minimum city-content contract.
 city_contract_path = root / "Assets/Scripts/World/PakistanCityExperienceContract.cs"
 city_builder_path = root / "Assets/Editor/PakistanCityWorldBuilder.cs"
 if city_contract_path.is_file():
     city_contract = city_contract_path.read_text(encoding="utf-8")
-    for token in ("RequiredCityCount = 9", "DistrictsPerCity = 9", "LandmarksPerCity = 6", "BuildingsPerDistrict = 8", "SharedGameplaySystems", "ValidateCatalog()"):
+    for token in ("RequiredCityCount = 16", "DistrictsPerCity = 9", "LandmarksPerCity = 6", "BuildingsPerDistrict = 8", "SharedGameplaySystems", "ValidateCatalog()"):
         if token not in city_contract:
             errors.append(f"shared city experience contract is missing: {token}")
 showroom_builder_path = root / "Assets/Editor/PakistanCarShowroomBuilder.cs"
@@ -562,8 +562,8 @@ if city_catalog_path.is_file():
     for city_id in city_ids:
         if '"'+city_id+'"' not in city_catalog:
             errors.append(f"Pakistan city catalog is missing city id: {city_id}")
-    if "RequiredCityCount = 9" not in city_catalog or "public static readonly PakistanCityDefinition[] Cities" not in city_catalog:
-        errors.append("Pakistan city catalog does not declare the nine-city collection.")
+    if "RequiredCityCount = 16" not in city_catalog or "public static readonly PakistanCityDefinition[] Cities" not in city_catalog:
+        errors.append("Pakistan city catalog does not declare the sixteen-city collection.")
     for token in ("visualIdentity", "terrainStyle", "mainRoadCharacter", "districts", "landmarks", "worldSize", "roadWidth", "IndexOf(string cityId)"):
         if token not in city_catalog:
             errors.append(f"Pakistan city profile is missing data field or lookup: {token}")
