@@ -18,7 +18,7 @@ public static class PakistanSahiwalMarketAccessBuilder
         GameObject root = new GameObject(RootName);
         float marketZ = -city.worldSize * 0.105f;
         float arterialZ = 0f;
-        float connectorLength = Mathf.Abs(marketZ - arterialZ) - 15f;
+        float connectorLength = Mathf.Abs(marketZ - arterialZ) + 8f;
         float midZ = (marketZ + arterialZ) * 0.5f;
         float[] xPositions = { -72f, 72f };
         for (int i = 0; i < xPositions.Length; i++)
@@ -46,7 +46,7 @@ public static class PakistanSahiwalMarketAccessBuilder
     {
         for (int stripe = -3; stripe <= 3; stripe++)
             CreatePart(parent, label + " Zebra Crossing Stripe " + stripe,
-                new Vector3(x + stripe * 1.05f, -0.395f, z), new Vector3(0.58f, 0.025f, 5.2f), Color.white, false);
+                new Vector3(x + stripe * 1.05f, -0.395f, z), new Vector3(8.2f, 0.025f, 0.42f), Color.white, false);
         CreatePart(parent, label + " Stop Line", new Vector3(x, -0.385f, z + 4.1f),
             new Vector3(8.2f, 0.025f, 0.18f), Marking, false);
     }

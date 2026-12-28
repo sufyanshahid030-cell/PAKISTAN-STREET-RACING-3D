@@ -21,12 +21,14 @@ def test_two_access_roads_connect_railway_market_and_arterial():
     assert 'Railway Market Access Road ' in source
     assert 'float arterialZ = 0f;' in source
     assert 'float marketZ = -city.worldSize * 0.105f;' in source
+    assert 'Mathf.Abs(marketZ - arterialZ) + 8f' in source
 
 def test_crossings_signage_and_parking_are_generated():
     source = read("Assets/Editor/PakistanSahiwalMarketAccessBuilder.cs")
     assert 'BuildCrossing(root.transform, x, arterialZ' in source
     assert 'BuildCrossing(root.transform, x, marketZ' in source
     assert 'Zebra Crossing Stripe' in source
+    assert 'new Vector3(8.2f, 0.025f, 0.42f)' in source
     assert 'BuildDirectionSign(root.transform' in source
     assert 'BuildParkingBays(root.transform, marketZ)' in source
     assert 'Railway Road Parking Bay' in source
