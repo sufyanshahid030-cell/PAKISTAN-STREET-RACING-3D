@@ -528,3 +528,7 @@
 - The city scene builder now places a named roadside sign for each of the nine catalog districts/areas and a separate named sign for each of the six landmarks.
 - Signs use reusable procedural post, board and TextMesh construction, with city/area identity kept in the generated object names. These are editor-generated scene objects; existing scenes must be regenerated in Unity to receive them.
 - Added source regression tests for the city-count menu, per-district signage and landmark labels.
+## City arterial road-marking pass
+- The two primary arterials and all ten district arterials now generate a yellow centre stripe plus two light edge stripes.
+- Markings are thin visual-only primitives; their colliders are removed so they do not create extra collision surfaces or interfere with vehicle physics.
+- The helper handles north-south and east-west road orientation from the road dimensions. Existing scenes need regeneration through the Unity editor city builder to receive the new markings.

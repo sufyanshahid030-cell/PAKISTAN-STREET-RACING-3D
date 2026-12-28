@@ -93,15 +93,15 @@ public static class PakistanCityWorldBuilder
         ground.transform.localScale = new Vector3(city.worldSize, 1f, city.worldSize);
         SetColor(ground, city.id == "murree" ? new Color(0.19f, 0.28f, 0.19f) : new Color(0.28f, 0.31f, 0.24f));
 
-        CreateRoad("Primary North South Arterial", new Vector3(0f, -0.52f, 0f), new Vector3(city.roadWidth * 1.45f, 0.12f, city.worldSize), new Color(0.12f, 0.13f, 0.15f));
-        CreateRoad("Primary East West Arterial", new Vector3(0f, -0.50f, 0f), new Vector3(city.worldSize, 0.12f, city.roadWidth * 1.45f), new Color(0.12f, 0.13f, 0.15f));
+        CreateMarkedRoad("Primary North South Arterial", new Vector3(0f, -0.52f, 0f), new Vector3(city.roadWidth * 1.45f, 0.12f, city.worldSize), true);
+        CreateMarkedRoad("Primary East West Arterial", new Vector3(0f, -0.50f, 0f), new Vector3(city.worldSize, 0.12f, city.roadWidth * 1.45f), false);
         for (int lane = -2; lane <= 2; lane++)
         {
             float offset = lane * city.worldSize * 0.115f;
-            CreateRoad("North South District Road " + lane, new Vector3(offset, -0.54f, 0f),
-                new Vector3(city.roadWidth * 0.72f, 0.1f, city.worldSize), new Color(0.16f, 0.17f, 0.18f));
-            CreateRoad("East West District Road " + lane, new Vector3(0f, -0.53f, offset),
-                new Vector3(city.worldSize, 0.1f, city.roadWidth * 0.72f), new Color(0.16f, 0.17f, 0.18f));
+            CreateMarkedRoad("North South District Road " + lane, new Vector3(offset, -0.54f, 0f),
+                new Vector3(city.roadWidth * 0.72f, 0.1f, city.worldSize), true);
+            CreateMarkedRoad("East West District Road " + lane, new Vector3(0f, -0.53f, offset),
+                new Vector3(city.worldSize, 0.1f, city.roadWidth * 0.72f), false);
         }
 
         int districtCount = city.districts == null ? 0 : city.districts.Length;
@@ -274,6 +274,38 @@ public static class PakistanCityWorldBuilder
         label.AddComponent<CitySceneIdentity>().Configure(city.id, city.displayName);
     }
 
+
+    private static void CreateMarkedRoad(string label, Vector3 position, Vector3 scale, bool northSouth)
+    {
+        Color asphalt = new Color(0.12f, 0.13f, 0.15f);
+        CreateRoad(label, position, scale, asphalt);
+        float top = position.y + scale.y * 0.5f + 0.008f;
+        float roadWidth = northSouth ? scale.x : scale.z;
+        float roadLength = northSouth ? scale.z : scale.x;
+        float edgeOffset = roadWidth * 0.40f;
+        Vector3 lineScale = northSouth
+            ? new Vector3(0.16f, 0.018f, roadLength * 0.96f)
+            : new Vector3(roadLength * 0.96f, 0.018f, 0.16f);
+        Vector3 centre = new Vector3(position.x, top, position.z);
+        CreateRoadStripe(label + " - Yellow Centre Line", centre,
+            northSouth ? new Vector3(0.22f, 0.02f, roadLength * 0.96f) : new Vector3(roadLength * 0.96f, 0.02f, 0.22f),
+            new Color(0.95f, 0.73f, 0.20f));
+        Vector3 sideA = centre + (northSouth ? Vector3.right : Vector3.forward) * edgeOffset;
+        Vector3 sideB = centre - (northSouth ? Vector3.right : Vector3.forward) * edgeOffset;
+        CreateRoadStripe(label + " - Left Edge Line", sideA, lineScale, new Color(0.86f, 0.87f, 0.82f));
+        CreateRoadStripe(label + " - Right Edge Line", sideB, lineScale, new Color(0.86f, 0.87f, 0.82f));
+    }
+
+    private static void CreateRoadStripe(string label, Vector3 position, Vector3 scale, Color color)
+    {
+        GameObject stripe = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        stripe.name = label;
+        stripe.transform.position = position;
+        stripe.transform.localScale = scale;
+        Collider collider = stripe.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
+        SetColor(stripe, color);
+    }
     private static void CreateRoad(string label, Vector3 position, Vector3 scale, Color color)
     {
         GameObject road = GameObject.CreatePrimitive(PrimitiveType.Cube);
