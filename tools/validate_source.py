@@ -113,7 +113,7 @@ on_foot_path = root / "Assets/Scripts/World/PlayerOnFootController.cs"
 vehicle_exit_path = root / "Assets/Scripts/World/PlayerVehicleExitController.cs"
 if showroom_builder_path.is_file():
     showroom_builder = showroom_builder_path.read_text(encoding="utf-8")
-    for token in ("ShowroomsPerCity = 3", "CarsPerShowroom = 3", "CarShowroom.VehicleIndexForSlot", "NEW CAR -"):
+    for token in ("ShowroomsPerCity = 3", "CarsPerShowroom = 3", "showroom.ConfigureByMake", "showroom.VehicleIndices[i]", "NEW CAR -"):
         if token not in showroom_builder:
             errors.append(f"city showroom generation is missing: {token}")
 if showroom_path.is_file():

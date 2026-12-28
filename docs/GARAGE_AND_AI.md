@@ -515,3 +515,6 @@
 - City offsets rotate the three displayed models within each make's catalog. Every showroom keeps three distinct models even when the model list wraps for later cities.
 - The existing generic 90-car showroom/garage catalog remains available through GarageSelection and GarageCatalogBrowser; this brand-specific layout only governs the three physical dealership buildings generated per city.
 - Make allocation is Suzuki 12, Toyota 10, Honda 8. With 16 city hubs this creates 48 branded dealership buildings and 144 display positions, with catalog models rotating across cities rather than claiming 144 unique real-world models.
+## Showroom validation contract update
+- Updated the source validator to recognize the make-specific showroom generation path (ConfigureByMake plus the configured VehicleIndices array) instead of requiring the older generic VehicleIndexForSlot builder path.
+- Added a regression test ensuring the validator and builder stay aligned, while retaining the generic slot mapping API for existing callers and older tests.
