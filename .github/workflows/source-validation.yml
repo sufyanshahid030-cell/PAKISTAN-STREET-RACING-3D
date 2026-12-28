@@ -17,6 +17,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Install OSM importer test dependencies
+        run: python -m pip install -r tools/requirements-osm.txt
       - name: Validate C# source hygiene
         run: python tools/validate_source.py
       - name: Validate Phase 1 foundation contract
