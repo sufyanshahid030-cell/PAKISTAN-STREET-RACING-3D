@@ -55,3 +55,8 @@ def test_export_rejects_non_finite_road_coordinate():
  try: mod.export(data,"sahiwal",73.1,30.67)
  except ValueError as exc: assert "Non-finite coordinate" in str(exc)
  else: raise AssertionError("Non-finite road coordinate must be rejected")
+
+
+def test_graph_edges_include_precomputed_metric_lengths():
+ graph=mod._graph([road([[0,0],[3,4]],1,[101,102])])
+ assert graph["edges"][0]["lengthMeters"]==5.0
