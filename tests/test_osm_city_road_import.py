@@ -83,3 +83,12 @@ def test_city_coverage_report_marks_features_as_unverified_not_complete(tmp_path
  report=mod.build_city_coverage_report(tmp_path/"pakistan-latest.osm.pbf",boundaries,{"road_features_by_city":{"sahiwal":12},"extraction_stats":{"ways_seen":20,"road_features_written":12}})
  assert report["cities"]["sahiwal"]["road_feature_count"]==12
  assert report["cities"]["sahiwal"]["status"]=="ROAD_FEATURES_EXTRACTED_COMPLETENESS_UNVERIFIED"
+
+
+def test_require_road_features_fails_before_writing_empty_output(tmp_path):
+ import pytest
+ from shapely.geometry import Polygon
+ output=tmp_path/"roads.geojson"
+ with pytest.raises(ValueError,match="No road features extracted.*sahiwal"):
+  mod.extract(tmp_path/"not-used.pbf",{"sahiwal":Polygon([(73,30),(74,30),(74,31),(73,31)])},output,require_road_features=True)
+ assert not output.exists()
