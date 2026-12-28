@@ -52,3 +52,18 @@ def test_road_feature_rejects_coordinates_outside_wgs84():
  class Way: id=91;tags={"highway":"primary"}
  with pytest.raises(ValueError,match="outside WGS84"):
   mod.road_features(Way(),[(73,30),(190,30)],"sahiwal",Polygon([(72,29),(74,29),(74,31),(72,31)]),[1,2])
+
+def test_required_city_boundaries_reject_missing_city():
+ import pytest
+ with pytest.raises(ValueError,match="Missing verified boundary polygons.*sahiwal"):
+  mod.require_city_boundaries({},["sahiwal"])
+
+def test_required_city_boundaries_reject_unknown_city():
+ import pytest
+ with pytest.raises(ValueError,match="Unknown required city IDs"):
+  mod.require_city_boundaries({},["imaginary_city"])
+
+def test_required_city_boundaries_accept_exact_verified_selection():
+ from shapely.geometry import Polygon
+ boundaries={"sahiwal":Polygon([(73,30),(74,30),(74,31),(73,31)])}
+ assert mod.require_city_boundaries(boundaries,["sahiwal"]) is boundaries
