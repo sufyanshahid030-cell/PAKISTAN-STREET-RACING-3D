@@ -32,7 +32,7 @@ def test_shortest_path_uses_precomputed_edge_lengths():
 def test_unity_runtime_uses_exported_metric_edge_cost_and_adjacency():
  source=(ROOT/"Assets"/"Scripts"/"World"/"PakistanImportedRoadGraph.cs").read_text()
  assert "public float lengthMeters" in source
- assert "adjacency[from].Add" in source
+ assert "builtAdjacency[from].Add" in source
  assert "foreach (var nextEdge in adjacency[current.Node])" in source
  assert "float candidate = current.Cost + nextEdge.Value" in source
 
@@ -47,8 +47,8 @@ def test_unity_runtime_uses_heap_based_dijkstra_for_large_city_graphs():
 
 def test_unity_runtime_rejects_missing_edge_endpoint_ids_before_dictionary_lookup():
  source=(ROOT/"Assets"/"Scripts"/"World"/"PakistanImportedRoadGraph.cs").read_text()
- assert "string.IsNullOrEmpty(edge.fromNode)" in source
- assert "string.IsNullOrEmpty(edge.toNode)" in source
+ assert "string.IsNullOrWhiteSpace(edge.fromNode)" in source
+ assert "string.IsNullOrWhiteSpace(edge.toNode)" in source
 
 
 def test_unity_runtime_caches_validated_adjacency_between_route_queries():
