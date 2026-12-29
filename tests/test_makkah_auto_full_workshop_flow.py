@@ -239,5 +239,17 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn('PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerJobs"', queue)
 
 
+    def test_delivered_customer_sees_itemized_final_payment_receipt(self):
+        queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+        self.assertIn('customerState[nearest] == 4', queue)
+        self.assertIn('MAKKAH AUTO - PAYMENT RECEIPT', queue)
+        self.assertIn('int partsAmount = Mathf.RoundToInt(receiptTotal * 0.65f)', queue)
+        self.assertIn('int fittingAmount = receiptTotal - partsAmount', queue)
+        self.assertIn('Discount / tax: Rs 0', queue)
+        self.assertIn('TOTAL PAID: Rs ', queue)
+        self.assertIn('Payment status: RECEIVED', queue)
+        self.assertIn('Delivery status: COMPLETED', queue)
+
+
 if __name__ == "__main__":
     unittest.main()
