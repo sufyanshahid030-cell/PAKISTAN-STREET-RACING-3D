@@ -34,11 +34,30 @@ public static class PakistanOsmRoadMapImporter
         int created = 0;
         try
         {
+            // Batch roads by highway class to reduce scene objects and collider count.
+            var roadsByType = new Dictionary<string, List<PakistanRoadFeature>>();
             foreach (var road in data.roads)
             {
-                var go = BuildRoad(road, material);
-                go.transform.SetParent(root.transform, false);
-                created++;
+                string highway = string.IsNullOrEmpty(road.highway) ? "road" : road.highway;
+                if (!roadsByType.TryGetValue(highway, out var group))
+                {
+                    group = new List<PakistanRoadFeature>();
+                    roadsByType.Add(highway, group);
+                }
+                group.Add(road);
+            }
+
+            const int roadsPerChunk = 128;
+            foreach (var group in roadsByType)
+            {
+                for (int start = 0; start < group.Value.Count; start += roadsPerChunk)
+                {
+                    int count = Mathf.Min(roadsPerChunk, group.Value.Count - start);
+                    var chunk = group.Value.GetRange(start, count);
+                    var go = BuildRoadBatch(chunk, material, group.Key, created);
+                    go.transform.SetParent(root.transform, false);
+                    created++;
+                }
             }
             var graphRoot = new GameObject("Directed Road Graph - " + data.cityId);
             graphRoot.transform.SetParent(root.transform, false);
@@ -105,31 +124,44 @@ public static class PakistanOsmRoadMapImporter
         return null;
     }
 
-    static GameObject BuildRoad(PakistanRoadFeature road, Material material)
+    // One mesh and collider per bounded road chunk instead of one per OSM way.
+    static GameObject BuildRoadBatch(List<PakistanRoadFeature> roads, Material material, string highway, int batchIndex)
     {
-        int n = road.points.Length;
-        Vector3[] v = new Vector3[n * 2];
-        for (int i = 0; i < n; i++)
+        var vertices = new List<Vector3>();
+        var triangles = new List<int>();
+        foreach (var road in roads)
         {
-            Vector2 prev = ToV2(road.points[Mathf.Max(0, i - 1)]), next = ToV2(road.points[Mathf.Min(n - 1, i + 1)]);
-            Vector2 dir = (next - prev).normalized;
-            if (dir.sqrMagnitude < .0001f) dir = Vector2.right;
-            Vector2 side = new Vector2(-dir.y, dir.x) * (Mathf.Max(2, road.widthMeters) * .5f);
-            Vector2 point = ToV2(road.points[i]);
-            v[i * 2] = new Vector3(point.x + side.x, 0, point.y + side.y);
-            v[i * 2 + 1] = new Vector3(point.x - side.x, 0, point.y - side.y);
+            int n = road.points.Length;
+            int vertexOffset = vertices.Count;
+            for (int i = 0; i < n; i++)
+            {
+                Vector2 prev = ToV2(road.points[Mathf.Max(0, i - 1)]);
+                Vector2 next = ToV2(road.points[Mathf.Min(n - 1, i + 1)]);
+                Vector2 dir = (next - prev).normalized;
+                if (dir.sqrMagnitude < .0001f) dir = Vector2.right;
+                Vector2 side = new Vector2(-dir.y, dir.x) * (Mathf.Max(2, road.widthMeters) * .5f);
+                Vector2 point = ToV2(road.points[i]);
+                vertices.Add(new Vector3(point.x + side.x, 0, point.y + side.y));
+                vertices.Add(new Vector3(point.x - side.x, 0, point.y - side.y));
+            }
+            for (int i = 0; i < n - 1; i++)
+            {
+                int j = vertexOffset + i * 2;
+                triangles.Add(j); triangles.Add(j + 2); triangles.Add(j + 1);
+                triangles.Add(j + 1); triangles.Add(j + 2); triangles.Add(j + 3);
+            }
         }
-        int[] triangles = new int[(n - 1) * 6];
-        for (int i = 0; i < n - 1; i++)
-        {
-            int k = i * 6, j = i * 2;
-            triangles[k] = j; triangles[k + 1] = j + 2; triangles[k + 2] = j + 1;
-            triangles[k + 3] = j + 1; triangles[k + 4] = j + 2; triangles[k + 5] = j + 3;
-        }
-        Mesh mesh = new Mesh { name = "OSM Road " + road.osmWayId + " Segment " + road.segmentIndex };
-        mesh.indexFormat = v.Length > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
-        mesh.vertices = v; mesh.triangles = triangles; mesh.RecalculateNormals(); mesh.RecalculateBounds();
-        GameObject go = new GameObject("OSM " + road.highway + " - " + (string.IsNullOrEmpty(road.name) ? road.osmWayId : road.name));
+
+        Mesh mesh = new Mesh { name = "OSM " + highway + " road batch " + batchIndex };
+        mesh.indexFormat = vertices.Count > 65535
+            ? UnityEngine.Rendering.IndexFormat.UInt32
+            : UnityEngine.Rendering.IndexFormat.UInt16;
+        mesh.SetVertices(vertices);
+        mesh.SetTriangles(triangles, 0, true);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+
+        GameObject go = new GameObject("OSM " + highway + " road chunk " + batchIndex);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         go.AddComponent<MeshRenderer>().sharedMaterial = material;
         go.AddComponent<MeshCollider>().sharedMesh = mesh;
