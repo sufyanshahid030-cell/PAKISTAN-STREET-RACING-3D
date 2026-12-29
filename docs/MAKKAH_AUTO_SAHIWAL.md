@@ -37,3 +37,8 @@ All five shop NPC blockouts now include a restrained shalwar-kameez detail pass:
 ## NPC hands, shalwar and footwear pass
 
 The five shop NPC blockouts now have visible palm/finger/thumb geometry, kameez sleeve cuffs, separate shalwar trouser legs and ankle cuffs, plus dark traditional Peshawari-style shoes with soles. Fitter tools remain parented to Hamza and Ahmar's arm transforms. These are low-poly readable shapes, not articulated hand rigs or detailed footwear assets; the Unity Editor scene still needs a visual pass to check hand/tool alignment and floor contact. Source-contract tests cover the added geometry names.
+
+
+## Fitter vehicle-facing interaction pass
+
+Hamza and Ahmar now receive the transform of the customer car assigned to their fitting job. While working, each fitter smoothly turns toward that vehicle in the shop's local coordinate frame; when the job ends or the fitter is taken off duty, the target is cleared and the NPC returns to its rest facing. This is a procedural orientation cue layered on the existing arm/tool animation, not a full IK hand-to-part system. Source tests cover assignment, facing and reset paths; scene-level visual verification remains pending.
