@@ -128,6 +128,13 @@ def test_unity_importer_rejects_empty_or_invalid_road_geometry():
     assert "float.IsInfinity(point[1])" in source
 
 
+def test_unity_importer_rejects_consecutive_duplicate_road_vertices():
+    source=(ROOT/"Assets"/"Editor"/"PakistanOsmRoadMapImporter.cs").read_text()
+    assert "Consecutive duplicate points" in source
+    assert "dx * dx + dz * dz < 0.000001f" in source
+    assert "zero-area triangles and unstable colliders" in source
+
+
 def test_unity_importer_rolls_back_partial_scene_objects_on_build_failure():
     source=(ROOT/"Assets"/"Editor"/"PakistanOsmRoadMapImporter.cs").read_text()
     assert "DestroyImmediate(root);" in source
