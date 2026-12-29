@@ -265,22 +265,23 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("receiptNumber[index] = 0;", queue)
 
 
-    def test_inventory_restock_cost_never_charges_for_stock_cap_overflow(self):
+    def test_inventory_supplier_order_cost_never_charges_for_stock_cap_overflow(self):
         manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
         self.assertIn("public int GetRestockQuantityAvailable(int index, int requestedQuantity)", manager)
-        self.assertIn("return Mathf.Min(requestedQuantity, 99 - stock[index])", manager)
+        self.assertIn("99 - stock[index] - supplierPending[index]", manager)
         self.assertIn("public int GetRestockCost(int index, int requestedQuantity)", manager)
         self.assertIn("(long)Wholesale[index] * actualQuantity", manager)
-        self.assertIn("stock[index] += actualQuantity", manager)
+        self.assertIn("supplierPending[index] = actualQuantity", manager)
         self.assertIn("if (businessCash < cost) return false", manager)
 
-    def test_business_office_has_low_stock_alerts_and_multi_quantity_restock(self):
+    def test_business_office_has_stock_alerts_and_supplier_order_controls(self):
         manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
-        self.assertIn('"OUT OF STOCK" : onHand <= 2 ? "LOW STOCK" : "IN STOCK"', manager)
-        self.assertIn('GUILayout.Button("BUY +1 | Rs "', manager)
-        self.assertIn('GUILayout.Button("BUY +3 | Rs "', manager)
-        self.assertIn('GUILayout.Button("BUY +5 | Rs "', manager)
-        self.assertIn('GUILayout.Button("RESTOCK TO 5")', manager)
+        self.assertIn('"OUT OF STOCK" : onHand + pending <= 2 ? "LOW STOCK" : "IN STOCK"', manager)
+        self.assertIn('GUILayout.Button("ORDER +1 | Rs "', manager)
+        self.assertIn('GUILayout.Button("ORDER +3 | Rs "', manager)
+        self.assertIn('GUILayout.Button("ORDER +5 | Rs "', manager)
+        self.assertIn('GUILayout.Button("ORDER TO 5")', manager)
+        self.assertIn('GUILayout.Label("SUPPLIER DELIVERY ETA: "', manager)
 
 
     def test_supplier_purchase_orders_reserve_cash_and_stock_capacity(self):
