@@ -63,3 +63,8 @@ The Unity Editor importer now resolves its road shader before creating scene obj
 ## Batched Unity road geometry
 
 The Unity importer groups road features by OSM highway class and combines up to 128 features into each generated mesh/collider chunk. This reduces the number of scene GameObjects, MeshRenderers and MeshColliders compared with creating one object per road feature. Large chunks switch to 32-bit mesh indices when required. The batching preserves the exported road geometry and highway grouping; it does not add lane markings, sidewalks, terrain conformance, or visual road materials by class. The batch size is a conservative starting point and still needs profiling in Unity on the target Android device. CI source-contract tests check batching and index-format selection; actual Unity mesh/collider performance is not yet device-verified.
+
+
+## Degenerate road geometry rejection
+
+The Editor preflight also rejects consecutive duplicate X/Z vertices in a road polyline. Such zero-length segments can produce zero-area triangles and unstable MeshCollider geometry even when the point arrays are finite. The check runs before scene mutation and is covered by a CI source-contract test. It does not replace visual inspection of imported roads or Unity physics testing.
