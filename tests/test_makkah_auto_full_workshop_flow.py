@@ -17,6 +17,18 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertNotIn(r'\\nAge', builder)
         self.assertNotIn(r'\\nWITH CUSTOMER', nameplate)
 
+    def test_shop_npc_blockout_has_face_landmarks_and_uses_shared_materials(self):
+        builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+        self.assertIn("AddFaceDetails(person.transform)", builder)
+        self.assertIn('AddSpherePart(parent, "Left eye white"', builder)
+        self.assertIn('AddSpherePart(parent, "Right eye white"', builder)
+        self.assertIn('AddSpherePart(parent, "Left pupil"', builder)
+        self.assertIn('AddSpherePart(parent, "Right pupil"', builder)
+        self.assertIn('AddSpherePart(parent, "Nose"', builder)
+        self.assertIn('AddSpherePart(parent, "Mouth"', builder)
+        self.assertIn("lifetime.GetOrCreate(color)", builder)
+        self.assertIn("Object.DestroyImmediate(collider)", builder)
+
     def test_generated_shop_materials_are_shared_cached_and_destroyed_with_root(self):
         builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
         lifetime = source("Assets/Scripts/World/PakistanGeneratedMaterialLifetime.cs")
