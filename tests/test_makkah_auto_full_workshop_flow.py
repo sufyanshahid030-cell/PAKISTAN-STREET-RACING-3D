@@ -304,5 +304,23 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn('GUILayout.Button("ORDER TO 5")', manager)
 
 
+    def test_supplier_delivery_bay_builder_creates_van_cartons_shelves_and_pallet_jack(self):
+        builder = source("Assets/Editor/PakistanMakkahAutoSupplierDeliveryBuilder.cs")
+        self.assertIn('Build Makkah Auto Supplier Delivery Bay', builder)
+        self.assertIn('Makkah Auto supplier delivery van', builder)
+        self.assertIn('Delivery Cartons', builder)
+        self.assertIn('Auto accessories receiving shelves', builder)
+        self.assertIn('Manual pallet jack', builder)
+        self.assertIn('no duplicate was created', builder)
+
+    def test_supplier_delivery_cartons_animate_to_storage_near_saved_delivery_eta(self):
+        delivery = source("Assets/Scripts/World/MakkahAutoSupplierDeliveryBay.cs")
+        self.assertIn("GetSupplierDeliverySecondsRemaining(i) <= UnloadDuration", delivery)
+        self.assertIn("Vector3.Lerp(vanParkedPosition, vanArrivalPosition, smooth)", delivery)
+        self.assertIn("Vector3.Lerp(cartonStart[i], cartonEnd[i], smooth)", delivery)
+        self.assertIn("GetSupplierPendingQuantity(unloadingPackage)", delivery)
+        self.assertIn("private const float UnloadDuration = 12f", delivery)
+
+
 if __name__ == "__main__":
     unittest.main()
