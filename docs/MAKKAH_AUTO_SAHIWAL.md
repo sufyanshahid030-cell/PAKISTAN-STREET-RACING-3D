@@ -135,3 +135,9 @@ Supplier ETA completion now moves cartons into a separate persisted receiving-do
 
 
 Receiving capacity is reserved while a shipment is pending or waiting at the dock. A second order for the same category is blocked until the arrived quantity has been fully accepted or reported short, preventing the receiving queue from overbooking the 99-unit stock cap.
+
+
+## Receiving inspection bench, quarantine cage and accepted-stock staging
+
+The supplier bay builder now adds three visually separated work areas: a stainless-style inspection bench with checklist clipboard, sample part and scale; a red rail-and-mesh quarantine cage labelled HOLD / REJECTED; and a green two-level accepted-stock staging rack labelled ACCEPTED / PUT-AWAY. The inspection prompt reminds the receiving worker to check the purchase order, count quantities and inspect damage. The new geometry is grouped under named transforms so it can be located and refined in the Unity hierarchy. These are static low-poly scene props only: they do not independently change inventory status, scan barcodes, validate a purchase order or move individual cartons between zones. The business manager's existing accept/reject controls remain the source of truth for usable stock. Automated source-contract tests cover the builder anchors; Unity Editor layout, text orientation, material rendering and collision/clearance checks remain outstanding.
+
