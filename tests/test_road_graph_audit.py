@@ -33,7 +33,7 @@ def test_unity_runtime_uses_exported_metric_edge_cost_and_adjacency():
  source=(ROOT/"Assets"/"Scripts"/"World"/"PakistanImportedRoadGraph.cs").read_text()
  assert "public float lengthMeters" in source
  assert "builtAdjacency[from].Add" in source
- assert "foreach (var nextEdge in adjacency[current.Node])" in source
+ assert "foreach (KeyValuePair<int, float> nextEdge in adjacency[current.Node])" in source
  assert "float candidate = current.Cost + nextEdge.Value" in source
 
 
