@@ -32,6 +32,7 @@ public static class PakistanMakkahAutoDecorationBuilder
     {
         GameObject root = new GameObject("MAKKAH AUTO - Railway Road Flagship Decoration Centre");
         root.transform.position = new Vector3(38f, 0f, -18f);
+        root.AddComponent<PakistanStreetRacing.PakistanGeneratedMaterialLifetime>();
         GameObject shell = GameObject.CreatePrimitive(PrimitiveType.Cube);
         shell.name = "Large Decoration Showroom";
         shell.transform.SetParent(root.transform, false);
@@ -478,9 +479,11 @@ public static class PakistanMakkahAutoDecorationBuilder
     {
         Renderer renderer = target.GetComponent<Renderer>();
         if (renderer == null) return;
-        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-        if (shader == null) shader = Shader.Find("Standard");
-        if (shader != null) { Material material = new Material(shader); material.color = color; renderer.sharedMaterial = material; }
+        PakistanStreetRacing.PakistanGeneratedMaterialLifetime lifetime =
+            target.GetComponentInParent<PakistanStreetRacing.PakistanGeneratedMaterialLifetime>();
+        if (lifetime == null)
+            throw new System.InvalidOperationException("Generated Makkah Auto geometry must belong to a material lifetime root.");
+        renderer.sharedMaterial = lifetime.GetOrCreate(color);
     }
 }
 #endif
