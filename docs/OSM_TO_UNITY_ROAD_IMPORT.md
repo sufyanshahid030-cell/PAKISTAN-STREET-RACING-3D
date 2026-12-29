@@ -58,3 +58,8 @@ The Editor importer validates the complete map payload before creating any GameO
 ## Transactional scene import
 
 The Unity Editor importer now resolves its road shader before creating scene objects. It then builds the road meshes and graph under a temporary root; if any mesh/component creation throws, the entire temporary root is destroyed and the user is told that the import was rolled back. The Undo entry is registered only after all road meshes, the directed graph component and attribution object have been created successfully. This prevents a failed import from leaving a partially populated city in the scene. Source-contract tests cover the preflight, rollback and shader-resolution ordering; an actual Unity Editor import is still required to verify rendering and collider behaviour.
+
+
+## Batched Unity road geometry
+
+The Unity importer groups road features by OSM highway class and combines up to 128 features into each generated mesh/collider chunk. This reduces the number of scene GameObjects, MeshRenderers and MeshColliders compared with creating one object per road feature. Large chunks switch to 32-bit mesh indices when required. The batching preserves the exported road geometry and highway grouping; it does not add lane markings, sidewalks, terrain conformance, or visual road materials by class. The batch size is a conservative starting point and still needs profiling in Unity on the target Android device. CI source-contract tests check batching and index-format selection; actual Unity mesh/collider performance is not yet device-verified.
