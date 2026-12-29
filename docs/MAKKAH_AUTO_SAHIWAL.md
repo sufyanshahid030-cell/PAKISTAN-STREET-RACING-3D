@@ -57,3 +57,8 @@ Hamza and Ahmar now receive a fitting stage derived from the assigned customer's
 ## Component-targeted fitting pass
 
 During an active customer job, each fitter's look target now advances through the actual child transforms of that car's pending decoration package. The target follows the next component being installed (LED, spoiler, seat accent, HD panel or ambient strip), and the animation pose category is selected from that component type. When no package target exists, the fitter safely falls back to the vehicle transform. This is target-point aiming only: the hands/tools are not yet attached to the component by IK, and visual alignment requires Unity scene verification.
+
+
+## Smooth fitter pose transitions
+
+Fitter arm, upper-body and hand-tool rotations now blend toward each stage's procedural pose using a frame-rate-independent exponential interpolation factor. This reduces abrupt snapping when a job advances from inspection to exterior/interior fitting or final checks. The off-duty reset remains immediate so tools hide and the NPC returns to its saved rest pose. This is still procedural animation without skeletal hand IK or collision-aware contact; confirm the result in Unity Editor before treating it as final visual polish.
