@@ -1,0 +1,17 @@
+# Makkah Auto — Sahiwal Railway Road
+
+## Unity Editor entry point
+
+Open the Unity project and use **PSR → Businesses → Build Makkah Auto - Sahiwal Railway Road**. The builder creates the flagship shop, two fitting bays, service desk, Railway Road commercial frontage and the five named shop NPCs. If the named flagship root already exists in the active scene, the menu selects it and does not create a duplicate. A newly created root is registered with Unity Undo and marks its scene dirty.
+
+## Existing gameplay systems
+
+The generated root receives the decoration shop, customer queue and business manager components. The shop supports package selection, price negotiation, payment, fitting jobs and persisted pending work. The customer queue uses the two fitting bays and available fitter capacity. Hamza and Ahmar are the fitter roles; the owner, Mahad and the shop worker are not counted as fitter capacity. The service desk supports wash, detailing and tyre inspection services.
+
+## Current visual fidelity boundary
+
+This is a procedural Unity blockout made from primitive geometry and TextMesh labels. It is not a photorealistic scan or a verified real-world survey of the actual Makkah Auto premises. NPCs are procedural placeholder characters, not finished human models or likeness-accurate scans. The Railway Road commercial strip is illustrative dressing and must not be treated as authoritative road geometry or a verified business directory.
+
+## Verification status
+
+Python source-contract tests check the menu entry, duplicate guard, Undo registration and the existing workshop systems. The menu must still be run in the Unity Editor to verify component dependencies, materials, scene placement and Undo behaviour. No APK or Android-device validation is implied by these tests.
