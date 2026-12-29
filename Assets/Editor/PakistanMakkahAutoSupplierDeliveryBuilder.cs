@@ -87,6 +87,29 @@ public static class PakistanMakkahAutoSupplierDeliveryBuilder
         Part(palletJack.transform, "Pallet jack forks", new Vector3(0f, 0.22f, -0.9f), new Vector3(0.22f, 0.12f, 2.2f), new Color(0.75f, 0.12f, 0.08f));
         Part(palletJack.transform, "Pallet jack handle", new Vector3(0f, 0.85f, 0.45f), new Vector3(0.12f, 1.3f, 0.12f), new Color(0.75f, 0.12f, 0.08f));
 
+        GameObject driver = new GameObject("Supplier Delivery Driver");
+        driver.transform.SetParent(bay.transform, false);
+        driver.transform.localPosition = new Vector3(-6.2f, 0f, 1.8f);
+        Part(driver.transform, "Driver torso - navy work shirt", new Vector3(0f, 1.15f, 0f), new Vector3(0.72f, 1.05f, 0.42f), new Color(0.08f, 0.18f, 0.28f));
+        GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        head.name = "Driver head";
+        head.transform.SetParent(driver.transform, false);
+        head.transform.localPosition = new Vector3(0f, 2.0f, 0f);
+        head.transform.localScale = new Vector3(0.48f, 0.55f, 0.46f);
+        RemoveCollider(head);
+        Paint(head, new Color(0.55f, 0.36f, 0.25f));
+        Part(driver.transform, "Driver left arm", new Vector3(-0.48f, 1.25f, 0.12f), new Vector3(0.22f, 0.9f, 0.24f), new Color(0.08f, 0.18f, 0.28f));
+        Part(driver.transform, "Driver right arm", new Vector3(0.48f, 1.25f, 0.12f), new Vector3(0.22f, 0.9f, 0.24f), new Color(0.08f, 0.18f, 0.28f));
+        Part(driver.transform, "Driver left trouser leg", new Vector3(-0.2f, 0.42f, 0f), new Vector3(0.27f, 0.85f, 0.32f), new Color(0.12f, 0.14f, 0.18f));
+        Part(driver.transform, "Driver right trouser leg", new Vector3(0.2f, 0.42f, 0f), new Vector3(0.27f, 0.85f, 0.32f), new Color(0.12f, 0.14f, 0.18f));
+        GameObject cap = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        cap.name = "Driver dark work cap";
+        cap.transform.SetParent(driver.transform, false);
+        cap.transform.localPosition = new Vector3(0f, 2.28f, 0f);
+        cap.transform.localScale = new Vector3(0.5f, 0.18f, 0.48f);
+        RemoveCollider(cap);
+        Paint(cap, new Color(0.04f, 0.06f, 0.08f));
+
         PakistanStreetRacing.MakkahAutoSupplierDeliveryBay delivery = bay.AddComponent<PakistanStreetRacing.MakkahAutoSupplierDeliveryBay>();
         delivery.Configure(van.transform, cartons.transform, storage.transform);
         Selection.activeGameObject = bay;
