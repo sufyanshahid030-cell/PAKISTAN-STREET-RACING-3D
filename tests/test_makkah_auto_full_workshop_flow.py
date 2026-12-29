@@ -24,6 +24,7 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("Existing shop selected; no duplicate was created.", builder)
         self.assertIn('Undo.RegisterCreatedObjectUndo(created, "Build Makkah Auto Sahiwal")', builder)
         self.assertIn("EditorSceneManager.MarkSceneDirty(created.scene)", builder)
+        self.assertIn("using UnityEditor;\\nusing UnityEditor.SceneManagement;", builder)
 
     def test_makkah_auto_customer_jobs_reserve_two_distinct_bays(self):
         queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
