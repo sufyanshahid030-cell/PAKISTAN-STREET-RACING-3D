@@ -425,5 +425,21 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("Bin code label", builder)
 
 
+    def test_supplier_delivery_waits_for_inspection_before_becoming_usable_stock(self):
+        manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+        self.assertIn("private readonly int[] supplierArrived = new int[6]", manager)
+        self.assertIn('Prefix + "SupplierArrived" + i', manager)
+        self.assertIn("supplierArrived[i] = Mathf.Min(99, supplierArrived[i] + receivedQuantity)", manager)
+        self.assertIn("public int GetSupplierArrivedQuantity(int index)", manager)
+        self.assertIn("public bool TryAcceptSupplierDelivery(int index, int acceptedQuantity)", manager)
+        self.assertIn("stock[index] += acceptedQuantity", manager)
+        self.assertIn("public bool ReportArrivedSupplierShortage(int index, int quantity)", manager)
+        self.assertIn('"Supplier GRN accepted"', manager)
+        self.assertIn('"Supplier delivery shortage / rejected"', manager)
+        self.assertIn('GUILayout.Button("ACCEPT ALL (" + arrived + ")")', manager)
+        self.assertIn('GUILayout.Button("REPORT SHORT / REJECT 1")', manager)
+        self.assertIn('"At receiving dock: " + arrived', manager)
+
+
 if __name__ == "__main__":
     unittest.main()
