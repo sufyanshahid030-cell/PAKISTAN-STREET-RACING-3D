@@ -68,3 +68,8 @@ The Unity importer groups road features by OSM highway class and combines up to 
 ## Degenerate road geometry rejection
 
 The Editor preflight also rejects consecutive duplicate X/Z vertices in a road polyline. Such zero-length segments can produce zero-area triangles and unstable MeshCollider geometry even when the point arrays are finite. The check runs before scene mutation and is covered by a CI source-contract test. It does not replace visual inspection of imported roads or Unity physics testing.
+
+
+## Generated mesh ownership and cleanup
+
+Each imported road-map root now owns the transient Mesh objects created for its batched road chunks. Destroying the imported root (including a failed transactional import rollback or an Undo removal) destroys those generated meshes in edit mode; play-mode destruction uses Unity's deferred Destroy path. This prevents transient native mesh objects from being orphaned when imported map objects are removed. CI checks the ownership registration and cleanup contract; Unity Editor Undo/scene-unload behaviour still requires an Editor test.
