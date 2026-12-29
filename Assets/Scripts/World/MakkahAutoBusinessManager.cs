@@ -459,7 +459,7 @@ namespace PakistanStreetRacing
         public int GetRestockQuantityAvailable(int index, int requestedQuantity)
         {
             if (index < 0 || index >= stock.Length || requestedQuantity < 1) return 0;
-            return Mathf.Min(requestedQuantity, 99 - stock[index] - supplierPending[index]);
+            return Mathf.Max(0, Mathf.Min(requestedQuantity, 99 - stock[index] - supplierPending[index] - supplierArrived[index]));
         }
 
         public int GetRestockCost(int index, int requestedQuantity)
@@ -472,7 +472,7 @@ namespace PakistanStreetRacing
 
         public bool TryPlaceSupplierOrder(int index, int quantity)
         {
-            if (index < 0 || index >= stock.Length || supplierPending[index] > 0) return false;
+            if (index < 0 || index >= stock.Length || supplierPending[index] > 0 || supplierArrived[index] > 0) return false;
             int actualQuantity = GetRestockQuantityAvailable(index, quantity);
             if (actualQuantity <= 0) return false;
             int cost = GetRestockCost(index, actualQuantity);
