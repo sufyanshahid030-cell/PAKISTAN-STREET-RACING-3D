@@ -19,6 +19,7 @@ namespace PakistanStreetRacing
         private readonly int[] stock = new int[6];
         private readonly int[] sold = new int[6];
         private readonly int[] damagedStock = new int[6];
+        private readonly int[] overflowBinStock = new int[6];
         private readonly int[] supplierShortage = new int[6];
         private const int StockAdjustmentHistoryCapacity = 20;
         private readonly int[] adjustmentItem = new int[StockAdjustmentHistoryCapacity];
@@ -111,6 +112,7 @@ namespace PakistanStreetRacing
                 stock[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Stock" + i, i == 0 ? 3 : 2));
                 sold[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Sold" + i, 0));
                 damagedStock[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Damaged" + i, 0), 0, 99);
+                overflowBinStock[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "OverflowBin" + i, 0), 0, stock[i]);
                 supplierShortage[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Shortage" + i, 0));
                 supplierPending[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "SupplierPending" + i, 0), 0, 99);
                 long.TryParse(PlayerPrefs.GetString(Prefix + "SupplierDeliveryTicks" + i, "0"), out supplierDeliveryUtcTicks[i]);
@@ -299,7 +301,47 @@ namespace PakistanStreetRacing
             return packageIndex >= 0 && packageIndex < stock.Length && stock[packageIndex] > 0;
         }
 
-        public int GetSupplierShortage(int index)\n        {\n            return index >= 0 && index < supplierShortage.Length ? supplierShortage[index] : 0;\n        }\n\n        private void RecordStockAdjustment(int index, int delta, string reason)\n        {\n            if (delta == 0) return;\n            int slot = adjustmentSequence % StockAdjustmentHistoryCapacity;\n            adjustmentItem[slot] = index;\n            adjustmentDelta[slot] = delta;\n            adjustmentReason[slot] = reason;\n            adjustmentUtc[slot] = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");\n            adjustmentSequence++;\n        }\n\n        public bool ReportSupplierShortage(int index, int quantity)\n        {\n            if (index < 0 || index >= stock.Length || quantity < 1 || stock[index] < quantity) return false;\n            stock[index] -= quantity;\n            supplierShortage[index] = Mathf.Min(2000000000, supplierShortage[index] + quantity);\n            RecordStockAdjustment(index, -quantity, "Supplier shortage claim");\n            SaveAll();\n            return true;\n        }\n\n        public bool AdjustPhysicalStockCount(int index, int countedQuantity)\n        {\n            if (index < 0 || index >= stock.Length || countedQuantity < 0 || countedQuantity > 99) return false;\n            int delta = countedQuantity - stock[index];\n            if (delta == 0) return false;\n            stock[index] = countedQuantity;\n            RecordStockAdjustment(index, delta, "Physical stock count");\n            SaveAll();\n            return true;\n        }\n\n        public int GetStockAdjustmentCount() { return adjustmentSequence; }\n\n        public int GetDamagedStock(int index)
+        public int GetSupplierShortage(int index)
+        {
+            return index >= 0 && index < supplierShortage.Length ? supplierShortage[index] : 0;
+        }
+
+        private void RecordStockAdjustment(int index, int delta, string reason)
+        {
+            int slot = adjustmentSequence % StockAdjustmentHistoryCapacity;
+            adjustmentItem[slot] = index;
+            adjustmentDelta[slot] = delta;
+            adjustmentReason[slot] = reason;
+            adjustmentUtc[slot] = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+            adjustmentSequence++;
+        }
+
+        public bool ReportSupplierShortage(int index, int quantity)
+        {
+            if (index < 0 || index >= stock.Length || quantity < 1 || stock[index] < quantity) return false;
+            stock[index] -= quantity;
+            overflowBinStock[index] = Mathf.Max(0, overflowBinStock[index] - quantity);
+            supplierShortage[index] = Mathf.Min(2000000000, supplierShortage[index] + quantity);
+            RecordStockAdjustment(index, -quantity, "Supplier shortage claim");
+            SaveAll();
+            return true;
+        }
+
+        public int GetPrimaryBinStock(int index)\n        {\n            return index >= 0 && index < stock.Length ? stock[index] - overflowBinStock[index] : 0;\n        }\n\n        public int GetOverflowBinStock(int index)\n        {\n            return index >= 0 && index < overflowBinStock.Length ? overflowBinStock[index] : 0;\n        }\n\n        public bool TryTransferStockToOverflowBin(int index, int quantity)\n        {\n            if (index < 0 || index >= stock.Length || quantity < 1 || GetPrimaryBinStock(index) < quantity) return false;\n            overflowBinStock[index] += quantity;\n            RecordStockAdjustment(index, 0, "Bin transfer " + BinCodes[index] + " -> " + BinCodes[index] + "-OVR");\n            SaveAll();\n            return true;\n        }\n\n        public bool TryReturnStockFromOverflowBin(int index, int quantity)\n        {\n            if (index < 0 || index >= stock.Length || quantity < 1 || overflowBinStock[index] < quantity) return false;\n            overflowBinStock[index] -= quantity;\n            RecordStockAdjustment(index, 0, "Bin transfer " + BinCodes[index] + "-OVR -> " + BinCodes[index]);\n            SaveAll();\n            return true;\n        }\n\n        public bool AdjustPhysicalStockCount(int index, int countedQuantity)
+        {
+            if (index < 0 || index >= stock.Length || countedQuantity < 0 || countedQuantity > 99) return false;
+            int delta = countedQuantity - stock[index];
+            if (delta == 0) return false;
+            stock[index] = countedQuantity;
+            overflowBinStock[index] = Mathf.Min(overflowBinStock[index], countedQuantity);
+            RecordStockAdjustment(index, delta, "Physical stock count");
+            SaveAll();
+            return true;
+        }
+
+        public int GetStockAdjustmentCount() { return adjustmentSequence; }
+
+        public int GetDamagedStock(int index)
         {
             return index >= 0 && index < damagedStock.Length ? damagedStock[index] : 0;
         }
@@ -308,6 +350,7 @@ namespace PakistanStreetRacing
         {
             if (index < 0 || index >= stock.Length || quantity < 1 || stock[index] < quantity) return false;
             stock[index] -= quantity;
+            overflowBinStock[index] = Mathf.Max(0, overflowBinStock[index] - quantity);
             damagedStock[index] = Mathf.Min(99, damagedStock[index] + quantity);
             SaveAll();
             return true;
@@ -339,6 +382,7 @@ namespace PakistanStreetRacing
         {
             if (!CanFulfilPackage(packageIndex)) return false;
             stock[packageIndex]--;
+            if (overflowBinStock[packageIndex] > 0 && stock[packageIndex] < overflowBinStock[packageIndex]) overflowBinStock[packageIndex]--;
             SaveAll();
             return true;
         }
@@ -487,6 +531,7 @@ namespace PakistanStreetRacing
                 PlayerPrefs.SetInt(Prefix + "Stock" + i, stock[i]);
                 PlayerPrefs.SetInt(Prefix + "Sold" + i, sold[i]);
                 PlayerPrefs.SetInt(Prefix + "Damaged" + i, damagedStock[i]);
+                PlayerPrefs.SetInt(Prefix + "OverflowBin" + i, overflowBinStock[i]);
                 PlayerPrefs.SetInt(Prefix + "Shortage" + i, supplierShortage[i]);
                 PlayerPrefs.SetInt(Prefix + "SupplierPending" + i, supplierPending[i]);
                 PlayerPrefs.SetString(Prefix + "SupplierDeliveryTicks" + i, supplierDeliveryUtcTicks[i].ToString());
@@ -550,10 +595,12 @@ namespace PakistanStreetRacing
                 string stockState = onHand == 0 && pending == 0 ? "OUT OF STOCK" : onHand + pending <= 2 ? "LOW STOCK" : "IN STOCK";
                 GUILayout.BeginVertical(GUI.skin.box);
                 GUILayout.Label(Items[i] + " | " + stockState + " | BIN " + BinCodes[i]);
-                GUILayout.Label("On hand: " + onHand + " | Damaged: " + damagedStock[i] + " | Supplier shortage claims: " + supplierShortage[i] + " | On order: " + pending + " | Sold: " + sold[i] + " | Wholesale/unit: Rs " + unitCost.ToString("N0"));
+                GUILayout.Label("On hand: " + onHand + " | Main bin: " + GetPrimaryBinStock(i) + " | Overflow bin: " + overflowBinStock[i] + " | Damaged: " + damagedStock[i] + " | Supplier shortage claims: " + supplierShortage[i] + " | On order: " + pending + " | Sold: " + sold[i] + " | Wholesale/unit: Rs " + unitCost.ToString("N0"));
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("QUARANTINE DAMAGED -1") && stock[i] > 0) TryQuarantineDamagedStock(i, 1);
                 if (GUILayout.Button("RELEASE CHECKED -1") && damagedStock[i] > 0) TryReleaseQuarantinedStock(i, 1);
+                if (GUILayout.Button("TRANSFER TO OVERFLOW +1") && GetPrimaryBinStock(i) > 0) TryTransferStockToOverflowBin(i, 1);
+                if (GUILayout.Button("RETURN TO MAIN +1") && overflowBinStock[i] > 0) TryReturnStockFromOverflowBin(i, 1);
                 if (GUILayout.Button("REPORT SUPPLIER SHORT -1") && stock[i] > 0) ReportSupplierShortage(i, 1);
                 GUILayout.EndHorizontal();
                 GUILayout.BeginHorizontal();
