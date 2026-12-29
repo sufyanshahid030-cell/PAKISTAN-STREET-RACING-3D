@@ -402,7 +402,12 @@ public static class PakistanMakkahAutoDecorationBuilder
         {
             AddPart(person.transform, "Hair", new Vector3(0f, 2.08f, 0f), new Vector3(0.40f, 0.13f, 0.38f), new Color(0.08f, 0.06f, 0.045f));
         }
-        if (cap) AddPart(person.transform, "Traditional cap", new Vector3(0f, 2.12f, 0f), new Vector3(0.48f, 0.13f, 0.44f), new Color(0.12f, 0.12f, 0.13f));
+        if (cap)
+        {
+            Color prayerCap = new Color(0.88f, 0.86f, 0.79f);
+            AddSpherePart(person.transform, "Mirza Maqsood - traditional white prayer topi", new Vector3(0f, 2.105f, 0f), new Vector3(0.49f, 0.15f, 0.46f), prayerCap);
+            AddPart(person.transform, "Mirza Maqsood - prayer topi lower woven band", new Vector3(0f, 2.055f, -0.005f), new Vector3(0.43f, 0.035f, 0.40f), new Color(0.76f, 0.73f, 0.65f));
+        }
         AddNpcNameplate(person.transform, label, age);
         PakistanStreetRacing.MakkahAutoNpcIdentity identity = person.AddComponent<PakistanStreetRacing.MakkahAutoNpcIdentity>();
         string role = label.Contains("Mirza Maqsood") ? "owner" : label.Contains("Mahad") ? "son" : label.Contains("Shop worker") ? "worker" : label.Contains("Hamza") ? "hamza" : "ahmar";
