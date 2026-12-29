@@ -411,5 +411,19 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("RecordStockAdjustment(index, 0, " + '"Bin transfer "', manager)
 
 
+    def test_supplier_delivery_worker_and_pallet_jack_perform_putaway_animation(self):
+        controller = source("Assets/Scripts/World/MakkahAutoSupplierDeliveryBay.cs")
+        builder = source("Assets/Editor/PakistanMakkahAutoSupplierDeliveryBuilder.cs")
+        self.assertIn('palletJack = transform.Find("Manual pallet jack")', controller)
+        self.assertIn("palletJackStartPosition", controller)
+        self.assertIn("palletJackEndPosition", controller)
+        self.assertIn("Vector3.Lerp(palletJackStartPosition, palletJackEndPosition, smooth)", controller)
+        self.assertIn("palletJack.localPosition + new Vector3(-1.0f, 0f, -0.45f)", controller)
+        self.assertIn("Driver high visibility yellow safety vest", builder)
+        self.assertIn("RECEIVING / PUT-AWAY", builder)
+        self.assertIn("Pallet jack wheel", builder)
+        self.assertIn("Bin code label", builder)
+
+
 if __name__ == "__main__":
     unittest.main()
