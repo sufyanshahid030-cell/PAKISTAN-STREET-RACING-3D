@@ -159,8 +159,10 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("public void SetWorkTarget(Transform target)", fitter)
         self.assertIn("workTarget.position - transform.position", fitter)
         self.assertIn("Quaternion.LookRotation(localDirection, Vector3.up)", fitter)
-        self.assertIn("fitters[firstFitter].SetWorkTarget(firstCar)", queue)
-        self.assertIn("fitters[secondFitter].SetWorkTarget(secondCar)", queue)
+        self.assertIn("Transform firstWorkPoint = GetDecorationWorkTarget(firstJob)", queue)
+        self.assertIn("SetWorkTarget(firstWorkPoint != null ? firstWorkPoint : firstCar)", queue)
+        self.assertIn("Transform secondWorkPoint = GetDecorationWorkTarget(secondJob)", queue)
+        self.assertIn("SetWorkTarget(secondWorkPoint != null ? secondWorkPoint : secondCar)", queue)
         self.assertIn("fitters[i].SetWorkTarget(null)", queue)
 
     def test_fitter_animation_changes_pose_for_inspection_exterior_interior_and_final_check(self):
