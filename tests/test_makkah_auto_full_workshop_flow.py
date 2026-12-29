@@ -163,6 +163,17 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("fitters[secondFitter].SetWorkTarget(secondCar)", queue)
         self.assertIn("fitters[i].SetWorkTarget(null)", queue)
 
+    def test_fitter_animation_changes_pose_for_inspection_exterior_interior_and_final_check(self):
+        fitter = source("Assets/Scripts/World/MakkahAutoFitterAnimation.cs")
+        queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+        self.assertIn("public void SetWorkStage(int stage)", fitter)
+        self.assertIn("case 1: // Exterior lights and trim", fitter)
+        self.assertIn("case 2: // Interior accessories", fitter)
+        self.assertIn("case 3: // Final inspection", fitter)
+        self.assertIn("GetDecorationWorkStage(firstJob)", queue)
+        self.assertIn("GetDecorationWorkStage(secondJob)", queue)
+        self.assertIn("private int GetDecorationWorkStage(int jobIndex)", queue)
+
     def test_customer_decoration_parts_install_in_stages_during_fitting(self):
         queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
         self.assertIn("private readonly float[] serviceTotal = new float[3]", queue)
