@@ -97,3 +97,8 @@ A separate Unity Editor menu command, **PSR → Businesses → Build Makkah Auto
 ## Supplier driver and unloading animation pass
 
 The receiving-bay blockout now includes a low-poly delivery driver with work shirt, trousers and cap. During the final supplier ETA window, the driver turns toward the van, bobs subtly and alternates arm lift motions while the van approaches and cartons move toward the storage shelves. This is a readable animation placeholder only: there is no skeletal rig, hand-to-carton IK, real carrying path, facial detail or photorealistic uniform. Source-contract tests cover the driver geometry and arm animation hooks; confirm timing and transforms in Unity Editor before calling it complete.
+
+
+## Supplier goods-received note (GRN)
+
+When a timed supplier order reaches its delivery deadline, the business manager transfers the pending quantity into on-hand stock and creates a persisted local Goods Received Note. The latest note contains a monotonically increasing GRN number, item name, received quantity and UTC receipt timestamp; the business office displays it above inventory controls. The latest note and sequence survive application restarts through PlayerPrefs. This is an in-game bookkeeping record only: it is not a tax invoice, supplier-confirmed document, cloud-synced ledger or real-world purchasing integration. The system currently retains the latest GRN snapshot, not a searchable multi-page receipt archive.
