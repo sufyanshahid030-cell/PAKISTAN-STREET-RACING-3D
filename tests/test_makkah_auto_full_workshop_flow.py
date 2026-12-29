@@ -355,5 +355,20 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn('"GRN-" + receiptSequence.ToString("D5")', manager)
 
 
+    def test_inventory_bin_codes_and_damaged_stock_quarantine_are_persisted(self):
+        manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+        self.assertIn('private static readonly string[] BinCodes = { "LED-A01", "INT-B02", "ELE-C03", "CAB-D04", "EXT-E05", "KIT-F06" }', manager)
+        self.assertIn("private readonly int[] damagedStock = new int[6]", manager)
+        self.assertIn('Prefix + "Damaged" + i', manager)
+        self.assertIn("public bool TryQuarantineDamagedStock(int index, int quantity)", manager)
+        self.assertIn("public bool TryReleaseQuarantinedStock(int index, int quantity)", manager)
+        self.assertIn("stock[index] -= quantity", manager)
+        self.assertIn("damagedStock[index] = Mathf.Min(99, damagedStock[index] + quantity)", manager)
+        self.assertIn("damagedStock[index] -= quantity", manager)
+        self.assertIn('GUILayout.Button("QUARANTINE DAMAGED -1")', manager)
+        self.assertIn('GUILayout.Button("RELEASE CHECKED -1")', manager)
+        self.assertIn('" | BIN " + BinCodes[i]', manager)
+
+
 if __name__ == "__main__":
     unittest.main()
