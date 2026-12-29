@@ -14,7 +14,7 @@ This is a procedural Unity blockout made from primitive geometry and TextMesh la
 
 ## NPC face-detail pass
 
-The five shop staff blockout characters now receive simple sphere-based eye whites, pupils, eyebrows, nose, mouth and ears. These details use the root-owned shared colour materials and have their primitive colliders removed. This improves facial readability at gameplay distance but does not turn the placeholder characters into realistic scanned or rigged human models; skin shading, hair cards, clothing folds, facial animation and full-body animation remain outstanding.
+The five shop staff blockout characters now receive simple sphere-based eye whites, pupils, eyebrows, nose, mouth and ears. Mirza Maqsood's Dari has been extended into layered upper, middle and tapered chin sections with subtle grey streaks. The 25-year-old worker now also has a neat Dari and is labelled as lightly healthy-built rather than heavily overweight. These details use the root-owned shared colour materials and have their primitive colliders removed. This improves facial readability at gameplay distance but does not turn the placeholder characters into realistic scanned or rigged human models; skin shading, hair cards, detailed clothing folds, facial animation and full-body animation remain outstanding.
 
 ## Generated material ownership
 
