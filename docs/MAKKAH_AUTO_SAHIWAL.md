@@ -112,3 +112,8 @@ The goods-received workflow now keeps a rolling local history of the latest 30 d
 ## Inventory bins and damaged-stock quarantine
 
 The six stock categories now display fixed shelf/bin identifiers (LED-A01, INT-B02, ELE-C03, CAB-D04, EXT-E05 and KIT-F06). Business Office controls can move one on-hand unit into a separate damaged/quarantine count, or release one checked unit back into usable stock. Damaged quantities persist locally and are excluded from the usable stock count, so the customer package reservation continues to use only usable on-hand stock. This is a manual bookkeeping control: it does not automatically detect carton damage, inspect photos/barcodes, calculate supplier shortage claims or create a supplier debit note. Unity runtime and interaction layout testing remain outstanding.
+
+
+## Supplier shortage claims and physical stocktake audit
+
+The business office can file a simulated supplier-shortage claim against usable on-hand stock. The claimed quantity is removed from usable stock, accumulated in a per-category shortage counter, and recorded as a negative stock adjustment with a UTC timestamp. The office also has physical stocktake +/-1 controls, bounded to 0–99 units; the adjustment log records the item, signed variance, reason and timestamp. The latest 20 adjustments persist locally in PlayerPrefs, and the latest five are shown in the business office. This is a local game ledger only: it does not contact suppliers, submit a real claim, issue a refund/credit note, or provide multi-user audit identity. Stocktake +/-1 is a simple operator control, not barcode scanning or a blind-count workflow. Unity Editor and device interaction tests remain outstanding.
