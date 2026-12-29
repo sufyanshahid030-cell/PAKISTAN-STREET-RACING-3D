@@ -38,6 +38,17 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("Kameez left chest pocket", builder)
         self.assertIn("Kameez lower hem piping", builder)
 
+    def test_npc_hands_shalwar_cuffs_and_peshawari_shoes_are_built(self):
+        builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+        self.assertIn('Hand palm', builder)
+        self.assertIn('Hand finger " + (finger + 1)', builder)
+        self.assertIn('Hand thumb', builder)
+        self.assertIn('Kameez sleeve cuff', builder)
+        self.assertIn('Shalwar trouser leg', builder)
+        self.assertIn('Shalwar ankle cuff', builder)
+        self.assertIn('Traditional dark Peshawari shoe', builder)
+        self.assertIn('Shoe sole', builder)
+
     def test_mirza_maqsood_wears_traditional_prayer_topi(self):
         builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
         self.assertIn("Mirza Maqsood - fully round white prayer topi crown", builder)
