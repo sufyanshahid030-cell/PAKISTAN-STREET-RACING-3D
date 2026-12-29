@@ -9,6 +9,10 @@ namespace PakistanStreetRacing
         [SerializeField] private Transform cartons;
         [SerializeField] private Transform storageShelves;
         [SerializeField] private Transform deliveryWorker;
+        private Transform workerLeftArm;
+        private Transform workerRightArm;
+        private Quaternion leftArmRest;
+        private Quaternion rightArmRest;
         private MakkahAutoBusinessManager business;
         private Vector3 vanParkedPosition;
         private Vector3 vanArrivalPosition;
@@ -35,7 +39,15 @@ namespace PakistanStreetRacing
             if (cartons == null) cartons = transform.Find("Delivery Cartons");
             if (storageShelves == null) storageShelves = transform.Find("Auto accessories receiving shelves");
             if (deliveryWorker == null) deliveryWorker = transform.Find("Supplier Delivery Driver");
-            if (deliveryWorker != null) { workerRestPosition = deliveryWorker.localPosition; workerRestRotation = deliveryWorker.localRotation; }
+            if (deliveryWorker != null)
+            {
+                workerRestPosition = deliveryWorker.localPosition;
+                workerRestRotation = deliveryWorker.localRotation;
+                workerLeftArm = deliveryWorker.Find("Driver left arm");
+                workerRightArm = deliveryWorker.Find("Driver right arm");
+                if (workerLeftArm != null) leftArmRest = workerLeftArm.localRotation;
+                if (workerRightArm != null) rightArmRest = workerRightArm.localRotation;
+            }
             if (deliveryVan != null)
             {
                 vanParkedPosition = deliveryVan.localPosition;
@@ -74,6 +86,9 @@ namespace PakistanStreetRacing
                 float walk = Mathf.Sin(unloadElapsed * 5f) * 0.06f * (1f - progress);
                 deliveryWorker.localPosition = workerRestPosition + new Vector3(0f, Mathf.Abs(walk), 0f);
                 deliveryWorker.localRotation = Quaternion.Slerp(workerRestRotation, Quaternion.LookRotation(deliveryVan.position - deliveryWorker.position), smooth);
+                float lift = Mathf.Sin(unloadElapsed * 4.2f) * 24f;
+                if (workerLeftArm != null) workerLeftArm.localRotation = Quaternion.Euler(-18f - lift, 0f, -12f);
+                if (workerRightArm != null) workerRightArm.localRotation = Quaternion.Euler(-18f + lift, 0f, 12f);
             }
             int pending = business.GetSupplierPendingQuantity(unloadingPackage);
             int visibleBoxes = Mathf.Clamp(pending, 1, cartons.childCount);
@@ -90,7 +105,7 @@ namespace PakistanStreetRacing
                 unloading = false;
                 unloadingPackage = -1;
                 deliveryVan.localPosition = vanParkedPosition;
-                if (deliveryWorker != null) { deliveryWorker.localPosition = workerRestPosition; deliveryWorker.localRotation = workerRestRotation; }
+                if (deliveryWorker != null) { deliveryWorker.localPosition = workerRestPosition; deliveryWorker.localRotation = workerRestRotation; if (workerLeftArm != null) workerLeftArm.localRotation = leftArmRest; if (workerRightArm != null) workerRightArm.localRotation = rightArmRest; }
             }
         }
 
