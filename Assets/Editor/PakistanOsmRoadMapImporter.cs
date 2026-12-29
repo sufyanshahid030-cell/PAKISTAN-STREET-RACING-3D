@@ -89,7 +89,7 @@ public static class PakistanOsmRoadMapImporter
         return null;
     }
 
-    static GameObject BuildRoad(PakistanRoadFeature road)
+    static GameObject BuildRoad(PakistanRoadFeature road, Material material)
     {
         int n = road.points.Length;
         Vector3[] v = new Vector3[n * 2];
@@ -115,7 +115,7 @@ public static class PakistanOsmRoadMapImporter
         mesh.vertices = v; mesh.triangles = triangles; mesh.RecalculateNormals(); mesh.RecalculateBounds();
         GameObject go = new GameObject("OSM " + road.highway + " - " + (string.IsNullOrEmpty(road.name) ? road.osmWayId : road.name));
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
-        go.AddComponent<MeshRenderer>().sharedMaterial = GetRoadMaterial();
+        go.AddComponent<MeshRenderer>().sharedMaterial = material;
         go.AddComponent<MeshCollider>().sharedMesh = mesh;
         go.isStatic = true;
         return go;
@@ -128,6 +128,7 @@ public static class PakistanOsmRoadMapImporter
         if (roadMaterial != null) return roadMaterial;
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
+        if (shader == null) throw new InvalidOperationException("No supported URP/Lit or Standard shader is available for imported roads.");
         roadMaterial = new Material(shader) { name = "OSM Road Asphalt - Imported", color = new Color(.105f, .11f, .12f) };
         return roadMaterial;
     }
