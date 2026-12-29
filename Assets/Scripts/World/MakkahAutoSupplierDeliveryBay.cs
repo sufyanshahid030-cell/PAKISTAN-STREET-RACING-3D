@@ -1,0 +1,94 @@
+using UnityEngine;
+
+namespace PakistanStreetRacing
+{
+    /// <summary>Visual receiving-bay sequence synchronized to the business manager's saved supplier delivery ETA.</summary>
+    public sealed class MakkahAutoSupplierDeliveryBay : MonoBehaviour
+    {
+        [SerializeField] private Transform deliveryVan;
+        [SerializeField] private Transform cartons;
+        [SerializeField] private Transform storageShelves;
+        private MakkahAutoBusinessManager business;
+        private Vector3 vanParkedPosition;
+        private Vector3 vanArrivalPosition;
+        private Vector3[] cartonStart = new Vector3[6];
+        private Vector3[] cartonEnd = new Vector3[6];
+        private bool unloading;
+        private float unloadElapsed;
+        private int unloadingPackage = -1;
+        private const float UnloadDuration = 12f;
+
+        public void Configure(Transform van, Transform boxes, Transform shelves)
+        {
+            deliveryVan = van;
+            cartons = boxes;
+            storageShelves = shelves;
+        }
+
+        private void Start()
+        {
+            business = GetComponentInParent<MakkahAutoBusinessManager>();
+            if (deliveryVan == null) deliveryVan = transform.Find("Makkah Auto supplier delivery van");
+            if (cartons == null) cartons = transform.Find("Delivery Cartons");
+            if (storageShelves == null) storageShelves = transform.Find("Auto accessories receiving shelves");
+            if (deliveryVan != null)
+            {
+                vanParkedPosition = deliveryVan.localPosition;
+                vanArrivalPosition = vanParkedPosition + new Vector3(0f, 0f, -2.4f);
+            }
+            if (cartons != null)
+            {
+                for (int i = 0; i < Mathf.Min(cartonStart.Length, cartons.childCount); i++)
+                {
+                    cartonStart[i] = cartons.GetChild(i).localPosition;
+                    cartonEnd[i] = new Vector3(5.3f, 0.55f + (i / 4) * 1.35f, 1.3f) +
+                                   new Vector3(-1.65f + (i % 4) * 1.1f, 0f, 0f);
+                }
+            }
+        }
+
+        private void Update()
+        {
+            if (business == null || deliveryVan == null || cartons == null) return;
+            if (!unloading)
+            {
+                int selected = FindDeliveryNearArrival();
+                if (selected < 0) return;
+                unloadingPackage = selected;
+                unloading = true;
+                unloadElapsed = 0f;
+                cartons.gameObject.SetActive(true);
+            }
+
+            unloadElapsed += Time.deltaTime;
+            float progress = Mathf.Clamp01(unloadElapsed / UnloadDuration);
+            float smooth = progress * progress * (3f - 2f * progress);
+            deliveryVan.localPosition = Vector3.Lerp(vanParkedPosition, vanArrivalPosition, smooth);
+            int pending = business.GetSupplierPendingQuantity(unloadingPackage);
+            int visibleBoxes = Mathf.Clamp(pending, 1, cartons.childCount);
+            for (int i = 0; i < cartons.childCount; i++)
+            {
+                Transform box = cartons.GetChild(i);
+                box.gameObject.SetActive(i < visibleBoxes);
+                if (i >= visibleBoxes) continue;
+                box.localPosition = Vector3.Lerp(cartonStart[i], cartonEnd[i], smooth);
+            }
+
+            if (progress >= 1f)
+            {
+                unloading = false;
+                unloadingPackage = -1;
+                deliveryVan.localPosition = vanParkedPosition;
+            }
+        }
+
+        private int FindDeliveryNearArrival()
+        {
+            for (int i = 0; i < 6; i++)
+                if (business.GetSupplierPendingQuantity(i) > 0 &&
+                    business.GetSupplierDeliverySecondsRemaining(i) <= UnloadDuration)
+                    return i;
+            return -1;
+        }
+    }
+}
