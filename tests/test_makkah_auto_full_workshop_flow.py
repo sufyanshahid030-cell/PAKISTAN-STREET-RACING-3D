@@ -395,5 +395,21 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn('RECENT STOCK ADJUSTMENT / SHORTAGE LOG', manager)
 
 
+    def test_stock_can_transfer_between_main_and_overflow_bins_with_persisted_slips(self):
+        manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+        self.assertIn("private readonly int[] overflowBinStock = new int[6]", manager)
+        self.assertIn('Prefix + "OverflowBin" + i', manager)
+        self.assertIn("public bool TryTransferStockToOverflowBin(int index, int quantity)", manager)
+        self.assertIn("public bool TryReturnStockFromOverflowBin(int index, int quantity)", manager)
+        self.assertIn("GetPrimaryBinStock(index) < quantity", manager)
+        self.assertIn("overflowBinStock[index] < quantity", manager)
+        self.assertIn('"-OVR"', manager)
+        self.assertIn('GUILayout.Button("TRANSFER TO OVERFLOW +1")', manager)
+        self.assertIn('GUILayout.Button("RETURN TO MAIN +1")', manager)
+        self.assertIn("Main bin: " + '" + GetPrimaryBinStock(i)', manager)
+        self.assertIn("Overflow bin: " + '" + overflowBinStock[i]', manager)
+        self.assertIn("RecordStockAdjustment(index, 0, " + '"Bin transfer "', manager)
+
+
 if __name__ == "__main__":
     unittest.main()
