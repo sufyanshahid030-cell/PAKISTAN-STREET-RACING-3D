@@ -12,6 +12,10 @@ The generated root receives the decoration shop, customer queue and business man
 
 This is a procedural Unity blockout made from primitive geometry and TextMesh labels. It is not a photorealistic scan or a verified real-world survey of the actual Makkah Auto premises. NPCs are procedural placeholder characters, not finished human models or likeness-accurate scans. The Railway Road commercial strip is illustrative dressing and must not be treated as authoritative road geometry or a verified business directory.
 
+## Generated material ownership
+
+Procedural shop geometry now shares one generated Material per distinct colour under the shop root instead of allocating a separate Material for every primitive. The root owns those generated materials and destroys them when the root is destroyed. Missing URP/Lit and Standard shaders produce an explicit builder error instead of silently leaving unconfigured geometry. Source-contract tests cover cache reuse and cleanup; actual Unity scene teardown and shader availability still require an Editor run.
+
 ## Verification status
 
 Python source-contract tests check the menu entry, duplicate guard, Undo registration and the existing workshop systems. The menu must still be run in the Unity Editor to verify component dependencies, materials, scene placement and Undo behaviour. No APK or Android-device validation is implied by these tests.
