@@ -103,3 +103,26 @@ def test_prepared_boundary_filter_matches_regular_polygon_intersection():
  prepared=prep(polygon)
  assert prepared.intersects(inside)==polygon.intersects(inside)
  assert prepared.intersects(outside)==polygon.intersects(outside)
+
+
+def test_unity_importer_preflights_entire_file_before_creating_scene_objects():
+    source=(ROOT/"Assets"/"Editor"/"PakistanOsmRoadMapImporter.cs").read_text()
+    assert "internal static string ValidateData(PakistanRoadMapData data)" in source
+    assert "string validationError = ValidateData(data);" in source
+    assert source.index("string validationError = ValidateData(data);") < source.index('GameObject root = new GameObject(')
+    assert "roadCount does not match" in source
+    assert "directedEdgeCount does not match" in source
+
+def test_unity_importer_rejects_duplicate_or_missing_graph_node_references():
+    source=(ROOT/"Assets"/"Editor"/"PakistanOsmRoadMapImporter.cs").read_text()
+    assert "var nodeIds = new HashSet<string>();" in source
+    assert "if (!nodeIds.Add(node.id))" in source
+    assert "!nodeIds.Contains(edge.fromNode)" in source
+    assert "!nodeIds.Contains(edge.toNode)" in source
+
+def test_unity_importer_rejects_empty_or_invalid_road_geometry():
+    source=(ROOT/"Assets"/"Editor"/"PakistanOsmRoadMapImporter.cs").read_text()
+    assert "data.roads.Length == 0 || data.graph.nodes.Length == 0 || data.graph.edges.Length == 0" in source
+    assert "road.points.Length < 2" in source
+    assert "float.IsNaN(point[0])" in source
+    assert "float.IsInfinity(point[1])" in source
