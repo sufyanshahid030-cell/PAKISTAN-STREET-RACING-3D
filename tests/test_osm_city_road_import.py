@@ -141,3 +141,20 @@ def test_unity_importer_resolves_supported_road_shader_before_scene_mutation():
     assert source.index("material = GetRoadMaterial();") < source.index('GameObject root = new GameObject(')
     assert "No supported URP/Lit or Standard shader is available" in source
     assert "BuildRoad(PakistanRoadFeature road, Material material)" in source
+
+
+def test_unity_importer_batches_road_meshes_and_colliders():
+    source=(ROOT/"Assets"/"Editor"/"PakistanOsmRoadMapImporter.cs").read_text()
+    assert "const int roadsPerChunk = 128;" in source
+    assert "BuildRoadBatch(chunk, material, group.Key, created)" in source
+    assert "Dictionary<string, List<PakistanRoadFeature>>" in source
+    assert "mesh.SetVertices(vertices);" in source
+    assert "mesh.SetTriangles(triangles, 0, true);" in source
+    assert "go.AddComponent<MeshCollider>().sharedMesh = mesh;" in source
+    assert "BuildRoad(PakistanRoadFeature road" not in source
+
+
+def test_unity_importer_uses_32_bit_indices_for_large_road_chunks():
+    source=(ROOT/"Assets"/"Editor"/"PakistanOsmRoadMapImporter.cs").read_text()
+    assert "vertices.Count > 65535" in source
+    assert "UnityEngine.Rendering.IndexFormat.UInt32" in source
