@@ -58,6 +58,8 @@ public static class PakistanOsmRoadMapImporter
         Debug.Log("Imported " + created + " road segments, " + data.graph.nodes.Length + " nodes and " + data.graph.edges.Length + " directed edges for " + data.cityId + ". Attribution: " + data.attribution);
         EditorUtility.DisplayDialog("OSM import complete", "Road segments: " + created + "\nGraph nodes: " + data.graph.nodes.Length + "\nDirected edges: " + data.graph.edges.Length + "\nConnected components: " + data.graph.connectedComponentCount + "\nVisual/topology validation still required.", "OK");
 
+    }
+
     // Fail closed: reject the complete file before creating any Unity objects.
     internal static string ValidateData(PakistanRoadMapData data)
     {
