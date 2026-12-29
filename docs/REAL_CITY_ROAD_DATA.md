@@ -80,3 +80,8 @@ Unity road graph exports now store a precomputed `lengthMeters` on every directe
 ## Unity runtime route safety
 
 The Unity runtime uses a binary min-heap for Dijkstra frontier selection and skips stale queue entries. Before building adjacency, it rejects null edges, empty endpoint IDs, unknown nodes, self-loops and invalid/non-positive edge costs. This prevents null dictionary-key exceptions and malformed directed edges from entering a route search. Automated source-contract tests cover the heap path and endpoint guards; Unity compilation and device play tests are still separate release gates.
+
+
+## Cached Unity route graph
+
+The runtime now builds and validates its node-index dictionary and directed adjacency lists once, on the first route query after initialization. Subsequent path searches reuse that immutable cache and allocate only their per-query Dijkstra cost/predecessor arrays and heap. Calling `Initialize` with a new graph invalidates the cache so the next route query rebuilds it. Invalid graph data is cached as invalid until reinitialization, avoiding repeated expensive validation of the same broken payload. This optimization reduces repeated dictionary construction and edge traversal for GPS/routing requests; it does not change one-way direction or route costs. Automated source-contract tests cover cache reuse, invalidation and empty-graph rejection.
