@@ -450,5 +450,18 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("Mathf.Max(0, Mathf.Min(requestedQuantity", manager)
 
 
+
+    def test_supplier_receiving_has_separate_inspection_quarantine_and_accepted_staging_zones(self):
+        builder = source("Assets/Editor/PakistanMakkahAutoSupplierDeliveryBuilder.cs")
+        self.assertIn('INCOMING PARTS INSPECTION STATION', builder)
+        self.assertIn('Inspection worktop stainless steel', builder)
+        self.assertIn('CHECK PO  /  COUNT QTY  /  CHECK DAMAGE', builder)
+        self.assertIn('RED QUARANTINE AND REJECTED STOCK CAGE', builder)
+        self.assertIn('Quarantine mesh vertical bar', builder)
+        self.assertIn('HOLD  /  REJECTED', builder)
+        self.assertIn('GREEN ACCEPTED STOCK STAGING RACK', builder)
+        self.assertIn('ACCEPTED  /  PUT-AWAY', builder)
+        self.assertIn('private static void Label(Transform parent', builder)
+
 if __name__ == "__main__":
     unittest.main()
