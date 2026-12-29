@@ -24,25 +24,39 @@ public static class PakistanOsmRoadMapImporter
             return;
         }
 
-        // No scene objects are created until the entire file has passed validation.
+        // Resolve shaders before mutating the scene. Import is transactional:
+        // if any road mesh fails, remove the complete temporary root.
+        Material material;
+        try { material = GetRoadMaterial(); }
+        catch (Exception ex) { EditorUtility.DisplayDialog("Map import failed", ex.Message, "OK"); return; }
+
         GameObject root = new GameObject("OSM Verified Road Data - " + data.cityId);
         int created = 0;
-        foreach (var road in data.roads)
+        try
         {
-            var go = BuildRoad(road);
-            go.transform.SetParent(root.transform, false);
-            created++;
+            foreach (var road in data.roads)
+            {
+                var go = BuildRoad(road, material);
+                go.transform.SetParent(root.transform, false);
+                created++;
+            }
+            var graphRoot = new GameObject("Directed Road Graph - " + data.cityId);
+            graphRoot.transform.SetParent(root.transform, false);
+            graphRoot.AddComponent<PakistanImportedRoadGraph>().Initialize(data.graph);
+            var note = new GameObject("Map Attribution - © OpenStreetMap contributors");
+            note.transform.SetParent(root.transform, false);
         }
-        var graphRoot = new GameObject("Directed Road Graph - " + data.cityId);
-        graphRoot.transform.SetParent(root.transform, false);
-        graphRoot.AddComponent<PakistanImportedRoadGraph>().Initialize(data.graph);
-        var note = new GameObject("Map Attribution - © OpenStreetMap contributors");
-        note.transform.SetParent(root.transform, false);
+        catch (Exception ex)
+        {
+            DestroyImmediate(root);
+            EditorUtility.DisplayDialog("Map import rolled back", "No partial map objects were kept. " + ex.Message, "OK");
+            return;
+        }
+
         Undo.RegisterCreatedObjectUndo(root, "Import OSM city roads");
         Selection.activeGameObject = root;
         Debug.Log("Imported " + created + " road segments, " + data.graph.nodes.Length + " nodes and " + data.graph.edges.Length + " directed edges for " + data.cityId + ". Attribution: " + data.attribution);
         EditorUtility.DisplayDialog("OSM import complete", "Road segments: " + created + "\nGraph nodes: " + data.graph.nodes.Length + "\nDirected edges: " + data.graph.edges.Length + "\nConnected components: " + data.graph.connectedComponentCount + "\nVisual/topology validation still required.", "OK");
-    }
 
     // Fail closed: reject the complete file before creating any Unity objects.
     internal static string ValidateData(PakistanRoadMapData data)
