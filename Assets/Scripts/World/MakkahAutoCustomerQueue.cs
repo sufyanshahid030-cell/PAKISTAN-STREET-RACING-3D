@@ -15,6 +15,12 @@ namespace PakistanStreetRacing
         private readonly int[] customerPackage = { 0, 2, 4 };
         private readonly int[] customerQuote = { 10300, 21500, 13800 };
         private readonly bool[] customerSaleRecorded = new bool[3];
+        private readonly int[] receiptNumber = new int[3];
+        private readonly int[] receiptAmount = new int[3];
+        private readonly int[] receiptPackage = new int[3];
+        private const string ReceiptSequenceKey = "PSR_MakkahAuto_ReceiptSequence";
+        private const string ReceiptHistoryPrefix = "PSR_MakkahAuto_ReceiptHistory_";
+        private const int ReceiptHistoryCapacity = 30;
         private readonly float[] serviceRemaining = new float[3];
         private readonly float[] serviceTotal = new float[3];
         private readonly int[] vehicleRouteStep = new int[3];
@@ -168,7 +174,7 @@ namespace PakistanStreetRacing
             serviceScroll = GUILayout.BeginScrollView(serviceScroll);
             GUILayout.Label("MAKKAH AUTO - CUSTOMER DESK");
             GUILayout.Label(Names[nearest].Replace("Customer - ", "") + " | " + StateLabel(customerState[nearest]));
-            GUILayout.Label("Package: " + PackageNames[customerPackage[nearest]]);
+            GUILayout.Label("Package: " + PackageNames[Mathf.Clamp(receiptPackage[nearest], 0, PackageNames.Length - 1)]);
             GUILayout.Label("Workshop bays: " + (GetComponent<MakkahAutoBusinessManager>() != null ? GetComponent<MakkahAutoBusinessManager>().ActiveFitterCount : 2) + " fitter(s) available");
             GUILayout.Label("Customer offer: Rs " + customerQuote[nearest]);
             GUILayout.Label("Shop reputation: " + reputation + " reviews");
@@ -257,11 +263,11 @@ namespace PakistanStreetRacing
             }
             else if (customerState[nearest] == 4)
             {
-                int receiptTotal = Mathf.Max(0, customerQuote[nearest]);
+                int receiptTotal = Mathf.Max(0, receiptAmount[nearest]);
                 int partsAmount = Mathf.RoundToInt(receiptTotal * 0.65f);
                 int fittingAmount = receiptTotal - partsAmount;
                 GUILayout.Label("MAKKAH AUTO - PAYMENT RECEIPT", GUI.skin.box);
-                GUILayout.Label("Receipt: MA-" + (nearest + 1).ToString("00") + "-" + PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerJobs", 0).ToString("0000"));
+                GUILayout.Label("Receipt: MA-" + Mathf.Max(1, receiptNumber[nearest]).ToString("000000"));
                 GUILayout.Label("Customer: " + Names[nearest].Replace("Customer - ", ""));
                 GUILayout.Label("Package: " + PackageNames[customerPackage[nearest]]);
                 GUILayout.Label("Decoration parts: Rs " + partsAmount);
@@ -273,6 +279,19 @@ namespace PakistanStreetRacing
                 GUILayout.Label("Review recorded | Shop reputation: " + reputation);
                 if (GUILayout.Button("NEXT CUSTOMER ORDER"))
                     StartNextCustomerOrder(nearest);
+            }
+            int latestReceipt = Mathf.Max(0, PlayerPrefs.GetInt(ReceiptSequenceKey, 0));
+            if (latestReceipt > 0)
+            {
+                GUILayout.Label("RECENT DELIVERY RECEIPTS", GUI.skin.box);
+                int firstReceipt = Mathf.Max(1, latestReceipt - 4);
+                for (int receipt = latestReceipt; receipt >= firstReceipt; receipt--)
+                {
+                    string historyKey = ReceiptHistoryPrefix + (receipt % ReceiptHistoryCapacity);
+                    if (PlayerPrefs.GetInt(historyKey + "Number", 0) != receipt) continue;
+                    int historyPackage = Mathf.Clamp(PlayerPrefs.GetInt(historyKey + "Package", 0), 0, PackageNames.Length - 1);
+                    GUILayout.Label("MA-" + receipt.ToString("000000") + " | " + PlayerPrefs.GetString(historyKey + "Customer", "Customer") + " | " + PackageNames[historyPackage] + " | Rs " + PlayerPrefs.GetInt(historyKey + "Amount", 0));
+                }
             }
             GUILayout.Label("Completed customer jobs: " + PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerJobs", 0));
             GUILayout.EndScrollView();
@@ -293,6 +312,9 @@ namespace PakistanStreetRacing
             serviceRemaining[index] = 0f;
             serviceTotal[index] = 0f;
             customerSaleRecorded[index] = false;
+            receiptNumber[index] = 0;
+            receiptAmount[index] = 0;
+            receiptPackage[index] = customerPackage[index];
             customerState[index] = 0;
             vehicleRouteStep[index] = 0;
             if (car != null)
@@ -311,6 +333,9 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(key + "Package", customerPackage[index]);
             PlayerPrefs.SetInt(key + "Quote", customerQuote[index]);
             PlayerPrefs.SetInt(key + "SaleRecorded", customerSaleRecorded[index] ? 1 : 0);
+            PlayerPrefs.SetInt(key + "ReceiptNumber", receiptNumber[index]);
+            PlayerPrefs.SetInt(key + "ReceiptAmount", receiptAmount[index]);
+            PlayerPrefs.SetInt(key + "ReceiptPackage", receiptPackage[index]);
             PlayerPrefs.SetInt(key + "Bay", Mathf.Clamp(fittingBayIndex[index], 0, 1));
             PlayerPrefs.SetFloat(key + "Duration", Mathf.Max(1f, serviceTotal[index]));
             long finish = customerState[index] == 2 ? DateTime.UtcNow.AddSeconds(Mathf.Max(0f, serviceRemaining[index])).Ticks : 0L;
@@ -330,6 +355,9 @@ namespace PakistanStreetRacing
             customerPackage[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "Package", customerPackage[index]), 0, PackageNames.Length - 1);
             customerQuote[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "Quote", customerQuote[index]), 5000, 1000000);
             customerSaleRecorded[index] = PlayerPrefs.GetInt(key + "SaleRecorded", 0) == 1;
+            receiptNumber[index] = Mathf.Max(0, PlayerPrefs.GetInt(key + "ReceiptNumber", 0));
+            receiptAmount[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "ReceiptAmount", 0), 0, 1000000);
+            receiptPackage[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "ReceiptPackage", customerPackage[index]), 0, PackageNames.Length - 1);
             if (customerState[index] == 2)
             {
                 long ticks = 0L;
@@ -563,6 +591,21 @@ namespace PakistanStreetRacing
                     PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerReputation", reputation);
                     PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerRevenue", shopRevenue);
                     PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerJobs", PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerJobs", 0) + 1);
+                    PlayerPrefs.Save();
+                }
+                if (receiptNumber[index] <= 0)
+                {
+                    int nextReceipt = Mathf.Max(0, PlayerPrefs.GetInt(ReceiptSequenceKey, 0)) + 1;
+                    receiptNumber[index] = nextReceipt;
+                    receiptAmount[index] = Mathf.Max(0, customerQuote[index]);
+                    receiptPackage[index] = customerPackage[index];
+                    PlayerPrefs.SetInt(ReceiptSequenceKey, nextReceipt);
+                    string historyKey = ReceiptHistoryPrefix + (nextReceipt % ReceiptHistoryCapacity);
+                    PlayerPrefs.SetInt(historyKey + "Number", nextReceipt);
+                    PlayerPrefs.SetString(historyKey + "Customer", Names[index].Replace("Customer - ", ""));
+                    PlayerPrefs.SetInt(historyKey + "Package", receiptPackage[index]);
+                    PlayerPrefs.SetInt(historyKey + "Amount", receiptAmount[index]);
+                    PlayerPrefs.SetString(historyKey + "Utc", DateTime.UtcNow.ToString("o"));
                     PlayerPrefs.Save();
                 }
                 customerState[index] = 4;
