@@ -25,6 +25,10 @@ namespace PakistanStreetRacing
         private int latestReceivingItem = -1;
         private int latestReceivingQuantity;
         private string latestReceivingUtc = "";
+        private const int ReceivingHistoryCapacity = 30;
+        private readonly int[] receivingHistoryItem = new int[ReceivingHistoryCapacity];
+        private readonly int[] receivingHistoryQuantity = new int[ReceivingHistoryCapacity];
+        private readonly string[] receivingHistoryUtc = new string[ReceivingHistoryCapacity];
         private const string Prefix = "PSR_MakkahBusiness_";
         private const string CashKey = Prefix + "Cash";
         private const string ExpenseKey = Prefix + "Expenses";
@@ -79,6 +83,12 @@ namespace PakistanStreetRacing
             if (latestReceivingItem < -1 || latestReceivingItem >= Items.Length) latestReceivingItem = -1;
             latestReceivingQuantity = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "LatestReceivingQuantity", 0));
             latestReceivingUtc = PlayerPrefs.GetString(Prefix + "LatestReceivingUtc", "");
+            for (int i = 0; i < ReceivingHistoryCapacity; i++)
+            {
+                receivingHistoryItem[i] = PlayerPrefs.GetInt(Prefix + "GRNItem" + i, -1);
+                receivingHistoryQuantity[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "GRNQuantity" + i, 0));
+                receivingHistoryUtc[i] = PlayerPrefs.GetString(Prefix + "GRNUtc" + i, "");
+            }
             for (int i = 0; i < stock.Length; i++)
             {
                 stock[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Stock" + i, i == 0 ? 3 : 2));
@@ -377,6 +387,10 @@ namespace PakistanStreetRacing
                 latestReceivingItem = i;
                 latestReceivingQuantity = receivedQuantity;
                 latestReceivingUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+                int historySlot = receivingNoteNumber % ReceivingHistoryCapacity;
+                receivingHistoryItem[historySlot] = i;
+                receivingHistoryQuantity[historySlot] = receivedQuantity;
+                receivingHistoryUtc[historySlot] = latestReceivingUtc;
                 supplierPending[i] = 0;
                 supplierDeliveryUtcTicks[i] = 0;
                 deliveredAny = true;
@@ -408,6 +422,12 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(Prefix + "LatestReceivingItem", latestReceivingItem);
             PlayerPrefs.SetInt(Prefix + "LatestReceivingQuantity", latestReceivingQuantity);
             PlayerPrefs.SetString(Prefix + "LatestReceivingUtc", latestReceivingUtc);
+            for (int i = 0; i < ReceivingHistoryCapacity; i++)
+            {
+                PlayerPrefs.SetInt(Prefix + "GRNItem" + i, receivingHistoryItem[i]);
+                PlayerPrefs.SetInt(Prefix + "GRNQuantity" + i, receivingHistoryQuantity[i]);
+                PlayerPrefs.SetString(Prefix + "GRNUtc" + i, receivingHistoryUtc[i] ?? "");
+            }
             PlayerPrefs.SetInt(PayrollPayableKey, payrollPayable);
             PlayerPrefs.SetString(PayrollDayKey, payrollDay);
             PlayerPrefs.SetInt(Prefix + "DailyJobs", dailyJobs);
@@ -457,6 +477,15 @@ namespace PakistanStreetRacing
             GUILayout.Label("GOODS RECEIVED NOTE (GRN)");
             GUILayout.Label(LatestReceivingNote);
             GUILayout.Label("Total supplier receipts recorded: " + receivingNoteNumber);
+            int visibleReceipts = Mathf.Min(receivingNoteNumber, 5);
+            for (int receiptOffset = 0; receiptOffset < visibleReceipts; receiptOffset++)
+            {
+                int receiptSequence = receivingNoteNumber - receiptOffset;
+                int receiptSlot = receiptSequence % ReceivingHistoryCapacity;
+                int receiptItem = receivingHistoryItem[receiptSlot];
+                if (receiptItem < 0 || receiptItem >= Items.Length) continue;
+                GUILayout.Label("GRN-" + receiptSequence.ToString("D5") + " | " + Items[receiptItem] + " | Qty " + receivingHistoryQuantity[receiptSlot] + " | " + receivingHistoryUtc[receiptSlot] + " UTC");
+            }
             GUILayout.Space(4f);
             GUILayout.Label("INVENTORY / STOCK CONTROL");
             GUILayout.Label("Green = healthy stock | Amber = reorder soon | Red = out of stock");
