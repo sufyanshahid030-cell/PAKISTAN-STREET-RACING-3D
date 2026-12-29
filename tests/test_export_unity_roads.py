@@ -60,3 +60,18 @@ def test_export_rejects_non_finite_road_coordinate():
 def test_graph_edges_include_precomputed_metric_lengths():
  graph=mod._graph([road([[0,0],[3,4]],1,[101,102])])
  assert graph["edges"][0]["lengthMeters"]==5.0
+
+
+def test_reverse_oneway_creates_only_reverse_directed_edge():
+ graph=mod._graph([dict(road([[0,0],[10,0]],71,[710,720]),oneway="-1")])
+ assert graph["directedEdgeCount"]==1
+ assert graph["edges"][0]["fromNode"]=="osm_720_l0"
+ assert graph["edges"][0]["toNode"]=="osm_710_l0"
+
+def test_export_graph_edge_counts_match_actual_directed_edges():
+ data={"type":"FeatureCollection","features":[
+  {"type":"Feature","properties":{"city_id":"sahiwal","osm_way_id":72,"osm_node_ids":[721,722],"highway":"primary","oneway":"no"},"geometry":{"type":"LineString","coordinates":[[73.1,30.67],[73.101,30.67]]}}
+ ]}
+ out=mod.export(data,"sahiwal",73.1,30.67)
+ assert out["graph"]["directedEdgeCount"]==len(out["graph"]["edges"])==2
+ assert out["graph"]["connectedComponentCount"]==1
