@@ -47,3 +47,8 @@ Hamza and Ahmar now receive the transform of the customer car assigned to their 
 ## Staged customer-car decoration installation
 
 Customer package parts are now created as pending workshop components and revealed progressively as the fitting timer advances. The customer desk displays an installed-parts counter, and the original fitting duration is saved so the visual progress can be reconstructed after loading. Completion forces the remaining parts visible before the job changes to ready-for-delivery. This is a staged visual installation sequence using the existing low-poly parts; it does not yet animate a fitter's hands attaching each individual component or provide photorealistic parts.
+
+
+## Stage-aware fitter work animation
+
+Hamza and Ahmar now receive a fitting stage derived from the assigned customer's remaining service time: initial inspection, exterior fitting, interior fitting, and final checks. Their arm reach, upper-body lean and tool rotation patterns change by stage, and each fitter receives the stage for their own assigned bay. This remains procedural low-poly animation; actual hand-to-component IK, collision-aware contact and Unity scene playback have not been verified.
