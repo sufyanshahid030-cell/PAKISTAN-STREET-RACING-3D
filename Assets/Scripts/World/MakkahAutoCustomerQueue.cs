@@ -636,34 +636,54 @@ namespace PakistanStreetRacing
             float firstX = FittingBayX[firstBay];
             fitters[firstFitter].transform.localPosition = new Vector3(firstX - 1.7f, fitterRestPositions[firstFitter].y, 21.4f);
             Transform firstCar = queueRoot != null ? queueRoot.Find(Cars[firstJob]) : null;
-            fitters[firstFitter].SetWorkTarget(firstCar);
+            Transform firstWorkPoint = GetDecorationWorkTarget(firstJob);
+            fitters[firstFitter].SetWorkTarget(firstWorkPoint != null ? firstWorkPoint : firstCar);
             fitters[firstFitter].SetWorkStage(GetDecorationWorkStage(firstJob));
             if (secondJob >= 0 && secondFitter >= 0)
             {
                 int secondBay = Mathf.Clamp(fittingBayIndex[secondJob], 0, 1);
                 fitters[secondFitter].transform.localPosition = new Vector3(FittingBayX[secondBay] - 1.7f, fitterRestPositions[secondFitter].y, 21.4f);
                 Transform secondCar = queueRoot != null ? queueRoot.Find(Cars[secondJob]) : null;
-                fitters[secondFitter].SetWorkTarget(secondCar);
+                Transform secondWorkPoint = GetDecorationWorkTarget(secondJob);
+                fitters[secondFitter].SetWorkTarget(secondWorkPoint != null ? secondWorkPoint : secondCar);
                 fitters[secondFitter].SetWorkStage(GetDecorationWorkStage(secondJob));
             }
             else if (secondFitter >= 0)
             {
                 fitters[secondFitter].transform.localPosition = new Vector3(firstX + 1.7f, fitterRestPositions[secondFitter].y, 21.4f);
-                fitters[secondFitter].SetWorkTarget(firstCar);
+                Transform sharedWorkPoint = GetDecorationWorkTarget(firstJob);
+                fitters[secondFitter].SetWorkTarget(sharedWorkPoint != null ? sharedWorkPoint : firstCar);
                 fitters[secondFitter].SetWorkStage(GetDecorationWorkStage(firstJob));
             }
             fittersAtVehicle = true;
+        }
+
+        private Transform GetDecorationWorkTarget(int jobIndex)
+        {
+            if (queueRoot == null || jobIndex < 0 || jobIndex >= customerState.Length) return null;
+            Transform car = queueRoot.Find(Cars[jobIndex]);
+            Transform package = car != null ? car.Find("Customer Decoration Package " + customerPackage[jobIndex]) : null;
+            if (package == null || package.childCount == 0) return car;
+
+            float duration = Mathf.Max(1f, serviceTotal[jobIndex]);
+            float elapsed = Mathf.Clamp01(1f - serviceRemaining[jobIndex] / duration);
+            int partIndex = Mathf.Clamp(Mathf.FloorToInt(elapsed * package.childCount), 0, package.childCount - 1);
+            return package.GetChild(partIndex);
         }
 
         private int GetDecorationWorkStage(int jobIndex)
         {
             if (jobIndex < 0 || jobIndex >= serviceTotal.Length) return 0;
             float duration = Mathf.Max(1f, serviceTotal[jobIndex]);
-            float progress = Mathf.Clamp01(1f - serviceRemaining[jobIndex] / duration);
-            if (progress < 0.25f) return 0; // inspection
-            if (progress < 0.55f) return 1; // exterior
-            if (progress < 0.85f) return 2; // interior
-            return 3; // final checks
+            Transform target = GetDecorationWorkTarget(jobIndex);
+            string partName = target != null ? target.name : string.Empty;
+            if (partName.IndexOf("LED", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                partName.IndexOf("Spoiler", System.StringComparison.OrdinalIgnoreCase) >= 0) return 1;
+            if (partName.IndexOf("Seat", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                partName.IndexOf("Ambient", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                partName.IndexOf("Panel", System.StringComparison.OrdinalIgnoreCase) >= 0) return 2;
+            if (customerState[jobIndex] == 2 && serviceRemaining[jobIndex] <= 2f) return 3;
+            return 0;
         }
 
         private void RestoreFitterPositions()
