@@ -29,6 +29,15 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("lifetime.GetOrCreate(color)", builder)
         self.assertIn("Object.DestroyImmediate(collider)", builder)
 
+    def test_shop_staff_kameez_has_collar_placket_buttons_and_pocket_details(self):
+        builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+        self.assertIn("BuildNpcShalwarKameezDetails(person.transform, shirt)", builder)
+        self.assertIn("Kameez standing collar", builder)
+        self.assertIn("Kameez front button placket", builder)
+        self.assertIn('Kameez button " + (i + 1)', builder)
+        self.assertIn("Kameez left chest pocket", builder)
+        self.assertIn("Kameez lower hem piping", builder)
+
     def test_mirza_maqsood_wears_traditional_prayer_topi(self):
         builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
         self.assertIn("Mirza Maqsood - fully round white prayer topi crown", builder)
