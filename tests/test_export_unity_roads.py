@@ -75,3 +75,14 @@ def test_export_graph_edge_counts_match_actual_directed_edges():
  out=mod.export(data,"sahiwal",73.1,30.67)
  assert out["graph"]["directedEdgeCount"]==len(out["graph"]["edges"])==2
  assert out["graph"]["connectedComponentCount"]==1
+
+
+def test_ambiguous_time_dependent_oneway_is_rejected_not_made_bidirectional():
+ import pytest
+ with pytest.raises(ValueError,match="refusing to invent bidirectional routing"):
+  mod._graph([dict(road([[0,0],[10,0]],73,[731,732]),oneway="reversible")])
+
+def test_false_and_zero_oneway_values_remain_bidirectional():
+ for value in ("no","false","0",""):
+  graph=mod._graph([dict(road([[0,0],[10,0]],74,[741,742]),oneway=value)])
+  assert graph["directedEdgeCount"]==2
