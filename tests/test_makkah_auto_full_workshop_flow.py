@@ -14,8 +14,8 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         nameplate = source("Assets/Scripts/World/MakkahAutoNpcNameplate.cs")
         self.assertIn(r'displayName + "\nAge "', builder)
         self.assertIn(r'baseLabel + "\nWITH CUSTOMER"', nameplate)
-        self.assertNotIn(r'\\\\nAge', builder)
-        self.assertNotIn(r'\\\\nWITH CUSTOMER', nameplate)
+        self.assertNotIn(r'\\nAge', builder)
+        self.assertNotIn(r'\\nWITH CUSTOMER', nameplate)
 
     def test_makkah_auto_has_unity_menu_builder_with_duplicate_guard_and_undo(self):
         builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
