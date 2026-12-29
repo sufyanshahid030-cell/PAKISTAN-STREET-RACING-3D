@@ -31,8 +31,10 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
 
     def test_mirza_maqsood_wears_traditional_prayer_topi(self):
         builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
-        self.assertIn("Mirza Maqsood - traditional white prayer topi", builder)
-        self.assertIn("Mirza Maqsood - prayer topi lower woven band", builder)
+        self.assertIn("Mirza Maqsood - fully round white prayer topi crown", builder)
+        self.assertIn("Mirza Maqsood - circular woven topi rim", builder)
+        self.assertIn("new Vector3(0.455f, 0.235f, 0.455f)", builder)
+        self.assertIn("new Vector3(0.458f, 0.055f, 0.458f)", builder)
         self.assertIn("Color prayerCap = new Color(0.88f, 0.86f, 0.79f)", builder)
         self.assertIn('1.0f, new Color(0.22f, 0.25f, 0.28f), true)', builder)
 
