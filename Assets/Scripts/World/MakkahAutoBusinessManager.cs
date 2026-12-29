@@ -19,6 +19,13 @@ namespace PakistanStreetRacing
         private readonly int[] stock = new int[6];
         private readonly int[] sold = new int[6];
         private readonly int[] damagedStock = new int[6];
+        private readonly int[] supplierShortage = new int[6];
+        private const int StockAdjustmentHistoryCapacity = 20;
+        private readonly int[] adjustmentItem = new int[StockAdjustmentHistoryCapacity];
+        private readonly int[] adjustmentDelta = new int[StockAdjustmentHistoryCapacity];
+        private readonly string[] adjustmentReason = new string[StockAdjustmentHistoryCapacity];
+        private readonly string[] adjustmentUtc = new string[StockAdjustmentHistoryCapacity];
+        private int adjustmentSequence;
         private static readonly string[] BinCodes = { "LED-A01", "INT-B02", "ELE-C03", "CAB-D04", "EXT-E05", "KIT-F06" };
         private readonly int[] supplierPending = new int[6];
         private readonly long[] supplierDeliveryUtcTicks = new long[6];
@@ -85,6 +92,14 @@ namespace PakistanStreetRacing
             if (latestReceivingItem < -1 || latestReceivingItem >= Items.Length) latestReceivingItem = -1;
             latestReceivingQuantity = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "LatestReceivingQuantity", 0));
             latestReceivingUtc = PlayerPrefs.GetString(Prefix + "LatestReceivingUtc", "");
+            adjustmentSequence = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "AdjustmentSequence", 0));
+            for (int i = 0; i < StockAdjustmentHistoryCapacity; i++)
+            {
+                adjustmentItem[i] = PlayerPrefs.GetInt(Prefix + "AdjustmentItem" + i, -1);
+                adjustmentDelta[i] = PlayerPrefs.GetInt(Prefix + "AdjustmentDelta" + i, 0);
+                adjustmentReason[i] = PlayerPrefs.GetString(Prefix + "AdjustmentReason" + i, "");
+                adjustmentUtc[i] = PlayerPrefs.GetString(Prefix + "AdjustmentUtc" + i, "");
+            }
             for (int i = 0; i < ReceivingHistoryCapacity; i++)
             {
                 receivingHistoryItem[i] = PlayerPrefs.GetInt(Prefix + "GRNItem" + i, -1);
@@ -96,6 +111,7 @@ namespace PakistanStreetRacing
                 stock[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Stock" + i, i == 0 ? 3 : 2));
                 sold[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Sold" + i, 0));
                 damagedStock[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Damaged" + i, 0), 0, 99);
+                supplierShortage[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Shortage" + i, 0));
                 supplierPending[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "SupplierPending" + i, 0), 0, 99);
                 long.TryParse(PlayerPrefs.GetString(Prefix + "SupplierDeliveryTicks" + i, "0"), out supplierDeliveryUtcTicks[i]);
             }
@@ -167,6 +183,14 @@ namespace PakistanStreetRacing
             expenses = Mathf.Min(2000000000, expenses + due);
             payrollDay = today;
             PlayerPrefs.SetString(PayrollDayKey, payrollDay);
+            PlayerPrefs.SetInt(Prefix + "AdjustmentSequence", adjustmentSequence);
+            for (int i = 0; i < StockAdjustmentHistoryCapacity; i++)
+            {
+                PlayerPrefs.SetInt(Prefix + "AdjustmentItem" + i, adjustmentItem[i]);
+                PlayerPrefs.SetInt(Prefix + "AdjustmentDelta" + i, adjustmentDelta[i]);
+                PlayerPrefs.SetString(Prefix + "AdjustmentReason" + i, adjustmentReason[i] ?? "");
+                PlayerPrefs.SetString(Prefix + "AdjustmentUtc" + i, adjustmentUtc[i] ?? "");
+            }
             PlayerPrefs.SetInt(PayrollPayableKey, payrollPayable);
             SaveAll();
         }
@@ -275,7 +299,7 @@ namespace PakistanStreetRacing
             return packageIndex >= 0 && packageIndex < stock.Length && stock[packageIndex] > 0;
         }
 
-        public int GetDamagedStock(int index)
+        public int GetSupplierShortage(int index)\n        {\n            return index >= 0 && index < supplierShortage.Length ? supplierShortage[index] : 0;\n        }\n\n        private void RecordStockAdjustment(int index, int delta, string reason)\n        {\n            if (delta == 0) return;\n            int slot = adjustmentSequence % StockAdjustmentHistoryCapacity;\n            adjustmentItem[slot] = index;\n            adjustmentDelta[slot] = delta;\n            adjustmentReason[slot] = reason;\n            adjustmentUtc[slot] = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");\n            adjustmentSequence++;\n        }\n\n        public bool ReportSupplierShortage(int index, int quantity)\n        {\n            if (index < 0 || index >= stock.Length || quantity < 1 || stock[index] < quantity) return false;\n            stock[index] -= quantity;\n            supplierShortage[index] = Mathf.Min(2000000000, supplierShortage[index] + quantity);\n            RecordStockAdjustment(index, -quantity, "Supplier shortage claim");\n            SaveAll();\n            return true;\n        }\n\n        public bool AdjustPhysicalStockCount(int index, int countedQuantity)\n        {\n            if (index < 0 || index >= stock.Length || countedQuantity < 0 || countedQuantity > 99) return false;\n            int delta = countedQuantity - stock[index];\n            if (delta == 0) return false;\n            stock[index] = countedQuantity;\n            RecordStockAdjustment(index, delta, "Physical stock count");\n            SaveAll();\n            return true;\n        }\n\n        public int GetStockAdjustmentCount() { return adjustmentSequence; }\n\n        public int GetDamagedStock(int index)
         {
             return index >= 0 && index < damagedStock.Length ? damagedStock[index] : 0;
         }
@@ -463,6 +487,7 @@ namespace PakistanStreetRacing
                 PlayerPrefs.SetInt(Prefix + "Stock" + i, stock[i]);
                 PlayerPrefs.SetInt(Prefix + "Sold" + i, sold[i]);
                 PlayerPrefs.SetInt(Prefix + "Damaged" + i, damagedStock[i]);
+                PlayerPrefs.SetInt(Prefix + "Shortage" + i, supplierShortage[i]);
                 PlayerPrefs.SetInt(Prefix + "SupplierPending" + i, supplierPending[i]);
                 PlayerPrefs.SetString(Prefix + "SupplierDeliveryTicks" + i, supplierDeliveryUtcTicks[i].ToString());
             }
@@ -525,10 +550,15 @@ namespace PakistanStreetRacing
                 string stockState = onHand == 0 && pending == 0 ? "OUT OF STOCK" : onHand + pending <= 2 ? "LOW STOCK" : "IN STOCK";
                 GUILayout.BeginVertical(GUI.skin.box);
                 GUILayout.Label(Items[i] + " | " + stockState + " | BIN " + BinCodes[i]);
-                GUILayout.Label("On hand: " + onHand + " | Damaged/quarantine: " + damagedStock[i] + " | On order: " + pending + " | Sold: " + sold[i] + " | Wholesale/unit: Rs " + unitCost.ToString("N0"));
+                GUILayout.Label("On hand: " + onHand + " | Damaged: " + damagedStock[i] + " | Supplier shortage claims: " + supplierShortage[i] + " | On order: " + pending + " | Sold: " + sold[i] + " | Wholesale/unit: Rs " + unitCost.ToString("N0"));
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("QUARANTINE DAMAGED -1") && stock[i] > 0) TryQuarantineDamagedStock(i, 1);
                 if (GUILayout.Button("RELEASE CHECKED -1") && damagedStock[i] > 0) TryReleaseQuarantinedStock(i, 1);
+                if (GUILayout.Button("REPORT SUPPLIER SHORT -1") && stock[i] > 0) ReportSupplierShortage(i, 1);
+                GUILayout.EndHorizontal();
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("STOCKTAKE -1") && stock[i] > 0) AdjustPhysicalStockCount(i, stock[i] - 1);
+                if (GUILayout.Button("STOCKTAKE +1") && stock[i] < 99) AdjustPhysicalStockCount(i, stock[i] + 1);
                 GUILayout.EndHorizontal();
                 if (pending > 0)
                     GUILayout.Label("SUPPLIER DELIVERY ETA: " + GetSupplierDeliverySecondsRemaining(i) + " sec");
@@ -549,6 +579,18 @@ namespace PakistanStreetRacing
                     else GUILayout.Label("Stock target reached.");
                 }
                 GUILayout.EndVertical();
+            }
+            GUILayout.Space(8f);
+            GUILayout.Label("RECENT STOCK ADJUSTMENT / SHORTAGE LOG");
+            int visibleAdjustments = Mathf.Min(adjustmentSequence, 5);
+            for (int offset = 0; offset < visibleAdjustments; offset++)
+            {
+                int sequence = adjustmentSequence - 1 - offset;
+                int slot = sequence % StockAdjustmentHistoryCapacity;
+                int item = adjustmentItem[slot];
+                if (item < 0 || item >= Items.Length) continue;
+                string sign = adjustmentDelta[slot] > 0 ? "+" : "";
+                GUILayout.Label(Items[item] + " | " + sign + adjustmentDelta[slot] + " | " + adjustmentReason[slot] + " | " + adjustmentUtc[slot] + " UTC");
             }
             GUILayout.Space(8f);
             if (upgradeLevel < 3)
