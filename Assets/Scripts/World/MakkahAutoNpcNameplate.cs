@@ -24,7 +24,7 @@ namespace PakistanStreetRacing
             if (label != null)
             {
                 if (string.IsNullOrEmpty(baseLabel)) baseLabel = label.text;
-                string desired = behaviour != null && behaviour.IsInteracting ? baseLabel + "\\nWITH CUSTOMER" : baseLabel;
+                string desired = behaviour != null && behaviour.IsInteracting ? baseLabel + "\nWITH CUSTOMER" : baseLabel;
                 if (label.text != desired) label.text = desired;
             }
             if (cachedCamera == null || !cachedCamera.isActiveAndEnabled)
