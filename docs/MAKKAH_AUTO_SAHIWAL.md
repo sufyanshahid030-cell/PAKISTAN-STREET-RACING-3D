@@ -26,4 +26,4 @@ Python source-contract tests check the menu entry, duplicate guard, Undo registr
 
 
 ### Mirza Maqsood prayer topi
-Mirza Maqsood's owner character now wears a traditional off-white prayer topi with a softly rounded crown and a subtle lower woven band. It is generated as lightweight primitive geometry and uses the shared generated-material lifetime. This remains a stylized blockout, not a photorealistic cloth asset; Unity Editor visual validation is still required.
+Mirza Maqsood's owner character wears a fully round off-white prayer topi: its crown has equal X/Z radius and a visibly taller rounded dome, with a circular woven rim. It is generated as lightweight primitive geometry and uses the shared generated-material lifetime. It is intentionally not a flat oval or Jinnah-style cap. This remains a stylized blockout, not a photorealistic cloth asset; Unity Editor visual validation is still required.
