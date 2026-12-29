@@ -405,8 +405,9 @@ public static class PakistanMakkahAutoDecorationBuilder
         if (cap)
         {
             Color prayerCap = new Color(0.88f, 0.86f, 0.79f);
-            AddSpherePart(person.transform, "Mirza Maqsood - traditional white prayer topi", new Vector3(0f, 2.105f, 0f), new Vector3(0.49f, 0.15f, 0.46f), prayerCap);
-            AddPart(person.transform, "Mirza Maqsood - prayer topi lower woven band", new Vector3(0f, 2.055f, -0.005f), new Vector3(0.43f, 0.035f, 0.40f), new Color(0.76f, 0.73f, 0.65f));
+            // A circular, rounded prayer cap (not a flat oval or Jinnah-style cap).
+            AddSpherePart(person.transform, "Mirza Maqsood - fully round white prayer topi crown", new Vector3(0f, 2.105f, 0f), new Vector3(0.455f, 0.235f, 0.455f), prayerCap);
+            AddSpherePart(person.transform, "Mirza Maqsood - circular woven topi rim", new Vector3(0f, 2.035f, 0f), new Vector3(0.458f, 0.055f, 0.458f), new Color(0.76f, 0.73f, 0.65f));
         }
         AddNpcNameplate(person.transform, label, age);
         PakistanStreetRacing.MakkahAutoNpcIdentity identity = person.AddComponent<PakistanStreetRacing.MakkahAutoNpcIdentity>();
