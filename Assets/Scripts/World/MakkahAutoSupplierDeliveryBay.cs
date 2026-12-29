@@ -11,6 +11,10 @@ namespace PakistanStreetRacing
         [SerializeField] private Transform deliveryWorker;
         private Transform workerLeftArm;
         private Transform workerRightArm;
+        private Transform palletJack;
+        private Vector3 palletJackStartPosition;
+        private Vector3 palletJackEndPosition;
+        private Quaternion palletJackStartRotation;
         private Quaternion leftArmRest;
         private Quaternion rightArmRest;
         private MakkahAutoBusinessManager business;
@@ -39,6 +43,13 @@ namespace PakistanStreetRacing
             if (cartons == null) cartons = transform.Find("Delivery Cartons");
             if (storageShelves == null) storageShelves = transform.Find("Auto accessories receiving shelves");
             if (deliveryWorker == null) deliveryWorker = transform.Find("Supplier Delivery Driver");
+            palletJack = transform.Find("Manual pallet jack");
+            if (palletJack != null)
+            {
+                palletJackStartPosition = palletJack.localPosition;
+                palletJackEndPosition = new Vector3(3.7f, palletJackStartPosition.y, 1.3f);
+                palletJackStartRotation = palletJack.localRotation;
+            }
             if (deliveryWorker != null)
             {
                 workerRestPosition = deliveryWorker.localPosition;
@@ -81,8 +92,20 @@ namespace PakistanStreetRacing
             float progress = Mathf.Clamp01(unloadElapsed / UnloadDuration);
             float smooth = progress * progress * (3f - 2f * progress);
             deliveryVan.localPosition = Vector3.Lerp(vanParkedPosition, vanArrivalPosition, smooth);
+            if (palletJack != null)
+            {
+                palletJack.localPosition = Vector3.Lerp(palletJackStartPosition, palletJackEndPosition, smooth);
+                palletJack.localRotation = Quaternion.Slerp(palletJackStartRotation, palletJackStartRotation * Quaternion.Euler(0f, 8f * Mathf.Sin(progress * Mathf.PI), 0f), smooth);
+            }
             if (deliveryWorker != null)
             {
+                if (palletJack != null)
+                {
+                    Vector3 follow = Vector3.Lerp(workerRestPosition, palletJack.localPosition + new Vector3(-1.0f, 0f, -0.45f), smooth);
+                    deliveryWorker.localPosition = follow + new Vector3(0f, Mathf.Abs(Mathf.Sin(unloadElapsed * 5f)) * 0.035f * (1f - progress), 0f);
+                    Vector3 look = palletJack.position - deliveryWorker.position;
+                    if (look.sqrMagnitude > 0.001f) deliveryWorker.localRotation = Quaternion.Slerp(workerRestRotation, Quaternion.LookRotation(look), smooth);
+                }
                 float walk = Mathf.Sin(unloadElapsed * 5f) * 0.06f * (1f - progress);
                 deliveryWorker.localPosition = workerRestPosition + new Vector3(0f, Mathf.Abs(walk), 0f);
                 deliveryWorker.localRotation = Quaternion.Slerp(workerRestRotation, Quaternion.LookRotation(deliveryVan.position - deliveryWorker.position), smooth);
@@ -105,7 +128,7 @@ namespace PakistanStreetRacing
                 unloading = false;
                 unloadingPackage = -1;
                 deliveryVan.localPosition = vanParkedPosition;
-                if (deliveryWorker != null) { deliveryWorker.localPosition = workerRestPosition; deliveryWorker.localRotation = workerRestRotation; if (workerLeftArm != null) workerLeftArm.localRotation = leftArmRest; if (workerRightArm != null) workerRightArm.localRotation = rightArmRest; }
+                if (deliveryWorker != null) { deliveryWorker.localPosition = workerRestPosition; deliveryWorker.localRotation = workerRestRotation; if (palletJack != null) { palletJack.localPosition = palletJackStartPosition; palletJack.localRotation = palletJackStartRotation; } if (workerLeftArm != null) workerLeftArm.localRotation = leftArmRest; if (workerRightArm != null) workerRightArm.localRotation = rightArmRest; }
             }
         }
 
