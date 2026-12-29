@@ -33,6 +33,8 @@ namespace PakistanStreetRacing
         private readonly long[] supplierDeliveryUtcTicks = new long[6];
         private const int SupplierDeliverySeconds = 45;
         private int receivingNoteNumber;
+        private int acceptedReceivingActionCount;
+        private int rejectedReceivingActionCount;
         private int latestReceivingItem = -1;
         private int latestReceivingQuantity;
         private string latestReceivingUtc = "";
@@ -78,6 +80,8 @@ namespace PakistanStreetRacing
         public int UpgradeLevel { get { return upgradeLevel; } }
         public int AverageReview { get { return reviews == 0 ? 0 : Mathf.Clamp(Mathf.RoundToInt((float)ratingTotal / reviews), 1, 5); } }
         public int LatestReceivingNoteNumber { get { return receivingNoteNumber; } }
+        public int AcceptedReceivingActionCount { get { return acceptedReceivingActionCount; } }
+        public int RejectedReceivingActionCount { get { return rejectedReceivingActionCount; } }
         public string LatestReceivingNote { get { return latestReceivingItem < 0 ? "No supplier delivery received yet." : "GRN-" + receivingNoteNumber.ToString("D5") + " | " + Items[latestReceivingItem] + " | Qty " + latestReceivingQuantity + " | " + latestReceivingUtc + " UTC"; } }
 
         private void Awake()
@@ -90,6 +94,8 @@ namespace PakistanStreetRacing
             ratingTotal = Mathf.Max(0, PlayerPrefs.GetInt(RatingKey, 0));
             upgradeLevel = Mathf.Clamp(PlayerPrefs.GetInt(UpgradeKey, 0), 0, 3);
             receivingNoteNumber = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "ReceivingNoteNumber", 0));
+            acceptedReceivingActionCount = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "AcceptedReceivingActions", 0));
+            rejectedReceivingActionCount = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "RejectedReceivingActions", 0));
             latestReceivingItem = PlayerPrefs.GetInt(Prefix + "LatestReceivingItem", -1);
             if (latestReceivingItem < -1 || latestReceivingItem >= Items.Length) latestReceivingItem = -1;
             latestReceivingQuantity = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "LatestReceivingQuantity", 0));
@@ -501,6 +507,7 @@ namespace PakistanStreetRacing
                 acceptedQuantity > supplierArrived[index] || stock[index] + acceptedQuantity > 99) return false;
             stock[index] += acceptedQuantity;
             supplierArrived[index] -= acceptedQuantity;
+            acceptedReceivingActionCount = Mathf.Min(2000000000, acceptedReceivingActionCount + 1);
             receivingNoteNumber = Mathf.Min(2000000000, receivingNoteNumber + 1);
             latestReceivingItem = index;
             latestReceivingQuantity = acceptedQuantity;
@@ -518,6 +525,7 @@ namespace PakistanStreetRacing
         {
             if (index < 0 || index >= supplierArrived.Length || quantity < 1 || supplierArrived[index] < quantity) return false;
             supplierArrived[index] -= quantity;
+            rejectedReceivingActionCount = Mathf.Min(2000000000, rejectedReceivingActionCount + 1);
             supplierShortage[index] = Mathf.Min(2000000000, supplierShortage[index] + quantity);
             RecordStockAdjustment(index, -quantity, "Supplier delivery shortage / rejected");
             SaveAll();
@@ -569,6 +577,8 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(RatingKey, ratingTotal);
             PlayerPrefs.SetInt(UpgradeKey, upgradeLevel);
             PlayerPrefs.SetInt(Prefix + "ReceivingNoteNumber", receivingNoteNumber);
+            PlayerPrefs.SetInt(Prefix + "AcceptedReceivingActions", acceptedReceivingActionCount);
+            PlayerPrefs.SetInt(Prefix + "RejectedReceivingActions", rejectedReceivingActionCount);
             PlayerPrefs.SetInt(Prefix + "LatestReceivingItem", latestReceivingItem);
             PlayerPrefs.SetInt(Prefix + "LatestReceivingQuantity", latestReceivingQuantity);
             PlayerPrefs.SetString(Prefix + "LatestReceivingUtc", latestReceivingUtc);
