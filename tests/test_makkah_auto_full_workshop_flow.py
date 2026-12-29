@@ -228,5 +228,16 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("Quaternion.Slerp(handTools[i].transform.localRotation", fitter)
 
 
+    def test_customer_delivery_sale_and_reputation_are_guarded_per_order(self):
+        queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+        self.assertIn("private readonly bool[] customerSaleRecorded = new bool[3]", queue)
+        self.assertIn('key + "SaleRecorded"', queue)
+        self.assertIn("if (!customerSaleRecorded[index])", queue)
+        self.assertIn("customerSaleRecorded[index] = true;\n                    SaveCustomer(index);", queue)
+        self.assertIn("customerSaleRecorded[index] = false;", queue)
+        self.assertIn("business.RecordCustomerSale(customerPackage[index]", queue)
+        self.assertIn('PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerJobs"', queue)
+
+
 if __name__ == "__main__":
     unittest.main()
