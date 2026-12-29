@@ -62,3 +62,8 @@ During an active customer job, each fitter's look target now advances through th
 ## Smooth fitter pose transitions
 
 Fitter arm, upper-body and hand-tool rotations now blend toward each stage's procedural pose using a frame-rate-independent exponential interpolation factor. This reduces abrupt snapping when a job advances from inspection to exterior/interior fitting or final checks. The off-duty reset remains immediate so tools hide and the NPC returns to its saved rest pose. This is still procedural animation without skeletal hand IK or collision-aware contact; confirm the result in Unity Editor before treating it as final visual polish.
+
+
+## Idempotent customer delivery accounting
+
+Each customer order now persists a sale-recorded guard. When the vehicle finishes its exit route, the queue writes the guard before applying the business ledger, shop revenue, reputation and completed-job counters. Re-entering the same delivery-completion path therefore cannot apply those customer-side counters a second time. Starting the next order clears the guard; loading restores it from PlayerPrefs. This protects the queue's own delivery accounting against route re-entry, but it is not a transactional database across every independent PlayerPrefs/business-ledger write. Device interruption testing and a full save migration test remain outstanding.
