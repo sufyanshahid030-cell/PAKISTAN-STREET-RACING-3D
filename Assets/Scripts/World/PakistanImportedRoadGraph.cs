@@ -48,7 +48,7 @@ public sealed class PakistanImportedRoadGraph : MonoBehaviour
         var adjacency = new List<KeyValuePair<int, float>>[count];
         for (int i = 0; i < count; i++) adjacency[i] = new List<KeyValuePair<int, float>>();
         foreach (var edge in graph.edges) {
-            if (edge == null || !indices.TryGetValue(edge.fromNode, out int from) || !indices.TryGetValue(edge.toNode, out int to) || from == to) return false;
+            if (edge == null || string.IsNullOrEmpty(edge.fromNode) || string.IsNullOrEmpty(edge.toNode) || !indices.TryGetValue(edge.fromNode, out int from) || !indices.TryGetValue(edge.toNode, out int to) || from == to) return false;
             float cost = edge.lengthMeters;
             if (cost == 0f) { float dx = graph.nodes[from].x - graph.nodes[to].x, dz = graph.nodes[from].z - graph.nodes[to].z; cost = Mathf.Sqrt(dx * dx + dz * dz); }
             if (float.IsNaN(cost) || float.IsInfinity(cost) || cost <= 0f) return false;
