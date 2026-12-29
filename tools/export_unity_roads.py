@@ -37,12 +37,18 @@ def _graph(roads):
         for start_node, end_node in zip(ids, ids[1:]):
             if start_node == end_node:
                 continue
-            direction = road["oneway"].strip().lower()
-            pairs = (
-                [(start_node, end_node)] if direction in ("yes", "1", "true")
-                else [(end_node, start_node)] if direction == "-1"
-                else [(start_node, end_node), (end_node, start_node)]
-            )
+            direction = str(road.get("oneway", "no")).strip().lower()
+            if direction in ("yes", "1", "true"):
+                pairs = [(start_node, end_node)]
+            elif direction == "-1":
+                pairs = [(end_node, start_node)]
+            elif direction in ("no", "0", "false", ""):
+                pairs = [(start_node, end_node), (end_node, start_node)]
+            else:
+                raise ValueError(
+                    f"Unsupported time-dependent or ambiguous OSM oneway value {direction!r} "
+                    f"on way {road.get('osmWayId', '')}; refusing to invent bidirectional routing"
+                )
             for start, end in pairs:
                 key = (start, end, road["osmWayId"])
                 if key in seen:
