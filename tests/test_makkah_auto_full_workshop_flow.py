@@ -163,6 +163,16 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("fitters[secondFitter].SetWorkTarget(secondCar)", queue)
         self.assertIn("fitters[i].SetWorkTarget(null)", queue)
 
+    def test_customer_decoration_parts_install_in_stages_during_fitting(self):
+        queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+        self.assertIn("private readonly float[] serviceTotal = new float[3]", queue)
+        self.assertIn("UpdateDecorationInstallProgress(i)", queue)
+        self.assertIn("SetActive(false)", queue)
+        self.assertIn("Mathf.CeilToInt(elapsed * total)", queue)
+        self.assertIn("Parts installed:", queue)
+        self.assertIn('key + "Duration"', queue)
+        self.assertIn("GetInstalledDecorationPartCount", queue)
+
     def test_completed_customer_car_keeps_bay_reserved_until_delivery(self):
         queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
         self.assertIn("customerState[i] == 2 || customerState[i] == 3 || customerState[i] == 5", queue)
