@@ -174,6 +174,15 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("GetDecorationWorkStage(secondJob)", queue)
         self.assertIn("private int GetDecorationWorkStage(int jobIndex)", queue)
 
+    def test_fitters_aim_at_the_next_uninstalled_decoration_component(self):
+        queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
+        self.assertIn("private Transform GetDecorationWorkTarget(int jobIndex)", queue)
+        self.assertIn("package.GetChild(partIndex)", queue)
+        self.assertIn("SetWorkTarget(firstWorkPoint != null ? firstWorkPoint : firstCar)", queue)
+        self.assertIn("SetWorkTarget(secondWorkPoint != null ? secondWorkPoint : secondCar)", queue)
+        self.assertIn('partName.IndexOf("Spoiler"', queue)
+        self.assertIn('partName.IndexOf("Ambient"', queue)
+
     def test_customer_decoration_parts_install_in_stages_during_fitting(self):
         queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
         self.assertIn("private readonly float[] serviceTotal = new float[3]", queue)
