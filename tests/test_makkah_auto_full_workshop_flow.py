@@ -283,5 +283,25 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn('GUILayout.Button("RESTOCK TO 5")', manager)
 
 
+    def test_supplier_purchase_orders_reserve_cash_and_stock_capacity(self):
+        manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+        self.assertIn("public bool TryPlaceSupplierOrder(int index, int quantity)", manager)
+        self.assertIn("supplierPending[index] > 0", manager)
+        self.assertIn("99 - stock[index] - supplierPending[index]", manager)
+        self.assertIn("businessCash -= cost", manager)
+        self.assertIn("supplierPending[index] = actualQuantity", manager)
+        self.assertIn("DateTime.UtcNow.AddSeconds(SupplierDeliverySeconds).Ticks", manager)
+
+    def test_supplier_delivery_persists_and_adds_stock_after_eta(self):
+        manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+        self.assertIn('Prefix + "SupplierPending" + i', manager)
+        self.assertIn('Prefix + "SupplierDeliveryTicks" + i', manager)
+        self.assertIn("public int GetSupplierDeliverySecondsRemaining(int index)", manager)
+        self.assertIn("nowTicks < supplierDeliveryUtcTicks[i]", manager)
+        self.assertIn("stock[i] = Mathf.Min(99, stock[i] + supplierPending[i])", manager)
+        self.assertIn('GUILayout.Label("SUPPLIER DELIVERY ETA: "', manager)
+        self.assertIn('GUILayout.Button("ORDER TO 5")', manager)
+
+
 if __name__ == "__main__":
     unittest.main()
