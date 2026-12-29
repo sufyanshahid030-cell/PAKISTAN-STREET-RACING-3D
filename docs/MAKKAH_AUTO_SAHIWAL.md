@@ -102,3 +102,8 @@ The receiving-bay blockout now includes a low-poly delivery driver with work shi
 ## Supplier goods-received note (GRN)
 
 When a timed supplier order reaches its delivery deadline, the business manager transfers the pending quantity into on-hand stock and creates a persisted local Goods Received Note. The latest note contains a monotonically increasing GRN number, item name, received quantity and UTC receipt timestamp; the business office displays it above inventory controls. The latest note and sequence survive application restarts through PlayerPrefs. This is an in-game bookkeeping record only: it is not a tax invoice, supplier-confirmed document, cloud-synced ledger or real-world purchasing integration. The system currently retains the latest GRN snapshot, not a searchable multi-page receipt archive.
+
+
+### Supplier GRN history
+
+The goods-received workflow now keeps a rolling local history of the latest 30 deliveries. Each record stores its GRN sequence, product category, quantity and UTC timestamp. The business office shows the latest five records; older entries rotate out of the fixed-capacity ring buffer. History is stored in PlayerPrefs and is not cloud-synced or an accounting/tax-compliant ledger. The automated source checks cover the ring-buffer persistence and visible recent-history rows; Unity runtime validation remains outstanding.
