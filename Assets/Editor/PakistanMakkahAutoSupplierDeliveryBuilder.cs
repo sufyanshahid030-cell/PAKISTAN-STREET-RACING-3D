@@ -115,6 +115,17 @@ public static class PakistanMakkahAutoSupplierDeliveryBuilder
         driver.transform.SetParent(bay.transform, false);
         driver.transform.localPosition = new Vector3(-6.2f, 0f, 1.8f);
         Part(driver.transform, "Driver torso - navy work shirt", new Vector3(0f, 1.15f, 0f), new Vector3(0.72f, 1.05f, 0.42f), new Color(0.08f, 0.18f, 0.28f));
+        Part(driver.transform, "Driver high visibility yellow safety vest", new Vector3(0f, 1.22f, -0.225f), new Vector3(0.78f, 0.78f, 0.055f), new Color(0.88f, 0.9f, 0.12f));
+        GameObject dutyTag = new GameObject("Receiving and put-away staff duty label");
+        dutyTag.transform.SetParent(driver.transform, false);
+        dutyTag.transform.localPosition = new Vector3(0f, 2.55f, 0f);
+        TextMesh dutyText = dutyTag.AddComponent<TextMesh>();
+        dutyText.text = "RECEIVING / PUT-AWAY";
+        dutyText.fontSize = 42;
+        dutyText.characterSize = 0.045f;
+        dutyText.anchor = TextAnchor.MiddleCenter;
+        dutyText.alignment = TextAlignment.Center;
+        dutyText.color = new Color(0.95f, 0.95f, 0.88f);
         GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         head.name = "Driver head";
         head.transform.SetParent(driver.transform, false);
