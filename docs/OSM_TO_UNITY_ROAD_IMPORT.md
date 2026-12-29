@@ -53,3 +53,8 @@ Unity's directed shortest-path search now uses a binary min-heap frontier with a
 ## Fail-closed Unity import validation
 
 The Editor importer validates the complete map payload before creating any GameObjects. It checks the exported road and directed-edge counts against their arrays, requires non-empty road/node/edge arrays, rejects duplicate or blank graph node IDs, verifies every directed edge references two distinct existing nodes and has a finite positive metric length, and checks every road has at least two finite X/Z points and a finite positive width. A rejected file leaves the Unity scene unchanged; it is not partially imported. This is guarded by source-contract tests in `tests/test_osm_city_road_import.py`. These tests do not replace a Unity Editor compilation/import using an actual verified city export.
+
+
+## Transactional scene import
+
+The Unity Editor importer now resolves its road shader before creating scene objects. It then builds the road meshes and graph under a temporary root; if any mesh/component creation throws, the entire temporary root is destroyed and the user is told that the import was rolled back. The Undo entry is registered only after all road meshes, the directed graph component and attribution object have been created successfully. This prevents a failed import from leaving a partially populated city in the scene. Source-contract tests cover the preflight, rollback and shader-resolution ordering; an actual Unity Editor import is still required to verify rendering and collider behaviour.
