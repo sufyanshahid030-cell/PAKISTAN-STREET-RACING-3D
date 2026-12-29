@@ -49,3 +49,27 @@ def test_unity_runtime_rejects_missing_edge_endpoint_ids_before_dictionary_looku
  source=(ROOT/"Assets"/"Scripts"/"World"/"PakistanImportedRoadGraph.cs").read_text()
  assert "string.IsNullOrEmpty(edge.fromNode)" in source
  assert "string.IsNullOrEmpty(edge.toNode)" in source
+
+
+def test_unity_runtime_caches_validated_adjacency_between_route_queries():
+    source=(ROOT/"Assets"/"Scripts"/"World"/"PakistanImportedRoadGraph.cs").read_text()
+    assert "private bool cacheBuilt;" in source
+    assert "private bool cacheValid;" in source
+    assert "private bool EnsureGraphCache()" in source
+    assert "if (cacheBuilt) return cacheValid;" in source
+    assert "nodeIndices = indices;" in source
+    assert "adjacency = builtAdjacency;" in source
+    assert "if (string.IsNullOrEmpty(startId) || string.IsNullOrEmpty(endId) || !EnsureGraphCache()) return false;" in source
+    assert "foreach (KeyValuePair<int, float> nextEdge in adjacency[current.Node])" in source
+
+def test_unity_runtime_invalidates_cached_graph_when_reinitialized():
+    source=(ROOT/"Assets"/"Scripts"/"World"/"PakistanImportedRoadGraph.cs").read_text()
+    initialize=source[source.index("public void Initialize("):source.index("private bool EnsureGraphCache()")]
+    assert "nodeIndices = null;" in initialize
+    assert "adjacency = null;" in initialize
+    assert "cacheBuilt = false;" in initialize
+    assert "cacheValid = false;" in initialize
+
+def test_unity_runtime_rejects_empty_graph_before_cache_creation():
+    source=(ROOT/"Assets"/"Scripts"/"World"/"PakistanImportedRoadGraph.cs").read_text()
+    assert "graph.nodes.Length == 0 || graph.edges.Length == 0" in source
