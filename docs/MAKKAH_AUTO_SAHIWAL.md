@@ -67,3 +67,8 @@ Fitter arm, upper-body and hand-tool rotations now blend toward each stage's pro
 ## Idempotent customer delivery accounting
 
 Each customer order now persists a sale-recorded guard. When the vehicle finishes its exit route, the queue writes the guard before applying the business ledger, shop revenue, reputation and completed-job counters. Re-entering the same delivery-completion path therefore cannot apply those customer-side counters a second time. Starting the next order clears the guard; loading restores it from PlayerPrefs. This protects the queue's own delivery accounting against route re-entry, but it is not a transactional database across every independent PlayerPrefs/business-ledger write. Device interruption testing and a full save migration test remain outstanding.
+
+
+## Customer delivery receipt
+
+After the customer vehicle completes its exit route and the sale is recorded, the customer desk switches to an itemized receipt. It shows customer, package, a 65/35 parts-versus-fitting allocation of the agreed quote, zero additional discount/tax, total paid, payment status, delivery status and review/reputation status. The split is a transparent presentation estimate, not a supplier-backed inventory cost calculation; the negotiated quote remains the authoritative amount. Receipt numbering is a simple display identifier based on customer slot and completed-job count, not a globally unique invoice sequence. Verify legibility and safe-area layout in Unity on the target phone.
