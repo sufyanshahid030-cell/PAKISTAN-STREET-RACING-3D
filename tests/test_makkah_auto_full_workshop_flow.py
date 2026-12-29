@@ -219,5 +219,14 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("if (completeOnStart) CompleteService()", service)
 
 
+    def test_fitter_arm_body_and_tool_poses_blend_smoothly_between_work_stages(self):
+        fitter = source("Assets/Scripts/World/MakkahAutoFitterAnimation.cs")
+        self.assertIn("float poseBlend = 1f - Mathf.Exp(-8f * Time.deltaTime)", fitter)
+        self.assertIn("Quaternion.Slerp(leftArm.localRotation", fitter)
+        self.assertIn("Quaternion.Slerp(rightArm.localRotation", fitter)
+        self.assertIn("Quaternion.Slerp(upperBody.localRotation", fitter)
+        self.assertIn("Quaternion.Slerp(handTools[i].transform.localRotation", fitter)
+
+
 if __name__ == "__main__":
     unittest.main()
