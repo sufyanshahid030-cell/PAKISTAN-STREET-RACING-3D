@@ -327,7 +327,35 @@ namespace PakistanStreetRacing
             return true;
         }
 
-        public int GetPrimaryBinStock(int index)\n        {\n            return index >= 0 && index < stock.Length ? stock[index] - overflowBinStock[index] : 0;\n        }\n\n        public int GetOverflowBinStock(int index)\n        {\n            return index >= 0 && index < overflowBinStock.Length ? overflowBinStock[index] : 0;\n        }\n\n        public bool TryTransferStockToOverflowBin(int index, int quantity)\n        {\n            if (index < 0 || index >= stock.Length || quantity < 1 || GetPrimaryBinStock(index) < quantity) return false;\n            overflowBinStock[index] += quantity;\n            RecordStockAdjustment(index, 0, "Bin transfer " + BinCodes[index] + " -> " + BinCodes[index] + "-OVR");\n            SaveAll();\n            return true;\n        }\n\n        public bool TryReturnStockFromOverflowBin(int index, int quantity)\n        {\n            if (index < 0 || index >= stock.Length || quantity < 1 || overflowBinStock[index] < quantity) return false;\n            overflowBinStock[index] -= quantity;\n            RecordStockAdjustment(index, 0, "Bin transfer " + BinCodes[index] + "-OVR -> " + BinCodes[index]);\n            SaveAll();\n            return true;\n        }\n\n        public bool AdjustPhysicalStockCount(int index, int countedQuantity)
+        public int GetPrimaryBinStock(int index)
+        {
+            return index >= 0 && index < stock.Length ? stock[index] - overflowBinStock[index] : 0;
+        }
+
+        public int GetOverflowBinStock(int index)
+        {
+            return index >= 0 && index < overflowBinStock.Length ? overflowBinStock[index] : 0;
+        }
+
+        public bool TryTransferStockToOverflowBin(int index, int quantity)
+        {
+            if (index < 0 || index >= stock.Length || quantity < 1 || GetPrimaryBinStock(index) < quantity) return false;
+            overflowBinStock[index] += quantity;
+            RecordStockAdjustment(index, 0, "Bin transfer " + BinCodes[index] + " -> " + BinCodes[index] + "-OVR");
+            SaveAll();
+            return true;
+        }
+
+        public bool TryReturnStockFromOverflowBin(int index, int quantity)
+        {
+            if (index < 0 || index >= stock.Length || quantity < 1 || overflowBinStock[index] < quantity) return false;
+            overflowBinStock[index] -= quantity;
+            RecordStockAdjustment(index, 0, "Bin transfer " + BinCodes[index] + "-OVR -> " + BinCodes[index]);
+            SaveAll();
+            return true;
+        }
+
+        public bool AdjustPhysicalStockCount(int index, int countedQuantity)
         {
             if (index < 0 || index >= stock.Length || countedQuantity < 0 || countedQuantity > 99) return false;
             int delta = countedQuantity - stock[index];
