@@ -29,6 +29,13 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("lifetime.GetOrCreate(color)", builder)
         self.assertIn("Object.DestroyImmediate(collider)", builder)
 
+    def test_mirza_maqsood_wears_traditional_prayer_topi(self):
+        builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+        self.assertIn("Mirza Maqsood - traditional white prayer topi", builder)
+        self.assertIn("Mirza Maqsood - prayer topi lower woven band", builder)
+        self.assertIn("Color prayerCap = new Color(0.88f, 0.86f, 0.79f)", builder)
+        self.assertIn('1.0f, new Color(0.22f, 0.25f, 0.28f), true)', builder)
+
     def test_mirza_has_long_tapered_dari_and_worker_has_neat_dari(self):
         builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
         self.assertIn('"worker-dari"', builder)
