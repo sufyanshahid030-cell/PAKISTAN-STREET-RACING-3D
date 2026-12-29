@@ -27,3 +27,8 @@ Python source-contract tests check the menu entry, duplicate guard, Undo registr
 
 ### Mirza Maqsood prayer topi
 Mirza Maqsood's owner character wears a fully round off-white prayer topi: its crown has equal X/Z radius and a visibly taller rounded dome, with a circular woven rim. It is generated as lightweight primitive geometry and uses the shared generated-material lifetime. It is intentionally not a flat oval or Jinnah-style cap. This remains a stylized blockout, not a photorealistic cloth asset; Unity Editor visual validation is still required.
+
+
+## NPC clothing detail pass
+
+All five shop NPC blockouts now include a restrained shalwar-kameez detail pass: a standing collar, front button placket, four buttons, chest pocket with top seam and lower hem piping. Details use the existing root-owned shared material cache and are intentionally low-poly so they do not multiply unique materials. This improves clothing readability only; the characters remain primitive blockouts without cloth simulation, fabric textures or rigged garment deformation. Source-contract tests cover the expected detail anchors; Unity visual inspection is still required.
