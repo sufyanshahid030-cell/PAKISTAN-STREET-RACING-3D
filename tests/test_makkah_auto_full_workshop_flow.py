@@ -311,6 +311,8 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn('Delivery Cartons', builder)
         self.assertIn('Auto accessories receiving shelves', builder)
         self.assertIn('Manual pallet jack', builder)
+        self.assertIn('Supplier Delivery Driver', builder)
+        self.assertIn('Driver torso - navy work shirt', builder)
         self.assertIn('no duplicate was created', builder)
 
     def test_supplier_delivery_cartons_animate_to_storage_near_saved_delivery_eta(self):
@@ -320,6 +322,8 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("Vector3.Lerp(cartonStart[i], cartonEnd[i], smooth)", delivery)
         self.assertIn("GetSupplierPendingQuantity(unloadingPackage)", delivery)
         self.assertIn("private const float UnloadDuration = 12f", delivery)
+        self.assertIn("workerLeftArm.localRotation = Quaternion.Euler", delivery)
+        self.assertIn("workerRightArm.localRotation = Quaternion.Euler", delivery)
 
 
 if __name__ == "__main__":
