@@ -368,6 +368,7 @@ public static class PakistanMakkahAutoDecorationBuilder
         person.transform.localScale = Vector3.one * scale;
         AddPart(person.transform, "Body", new Vector3(0f, 1.0f, 0f), new Vector3(0.58f, 1.0f, 0.32f), shirt);
         AddPart(person.transform, "Head", new Vector3(0f, 1.85f, 0f), new Vector3(0.42f, 0.48f, 0.40f), new Color(0.62f, 0.42f, 0.30f));
+        AddFaceDetails(person.transform);
         if (beardStyle == "owner-dari")
         {
             Color saltPepper = new Color(0.20f, 0.19f, 0.17f);
@@ -409,6 +410,41 @@ public static class PakistanMakkahAutoDecorationBuilder
         }
         if (label.Contains("fitter"))
             person.AddComponent<PakistanStreetRacing.MakkahAutoFitterAnimation>();
+    }
+
+    private static void AddFaceDetails(Transform parent)
+    {
+        Color skin = new Color(0.62f, 0.42f, 0.30f);
+        Color dark = new Color(0.08f, 0.055f, 0.04f);
+        Color white = new Color(0.88f, 0.86f, 0.80f);
+        AddSpherePart(parent, "Left ear", new Vector3(-0.215f, 1.86f, -0.005f), new Vector3(0.075f, 0.12f, 0.07f), skin);
+        AddSpherePart(parent, "Right ear", new Vector3(0.215f, 1.86f, -0.005f), new Vector3(0.075f, 0.12f, 0.07f), skin);
+        AddSpherePart(parent, "Left eye white", new Vector3(-0.095f, 1.91f, -0.185f), new Vector3(0.075f, 0.052f, 0.025f), white);
+        AddSpherePart(parent, "Right eye white", new Vector3(0.095f, 1.91f, -0.185f), new Vector3(0.075f, 0.052f, 0.025f), white);
+        AddSpherePart(parent, "Left pupil", new Vector3(-0.095f, 1.91f, -0.211f), new Vector3(0.027f, 0.037f, 0.014f), dark);
+        AddSpherePart(parent, "Right pupil", new Vector3(0.095f, 1.91f, -0.211f), new Vector3(0.027f, 0.037f, 0.014f), dark);
+        AddSpherePart(parent, "Left eyebrow", new Vector3(-0.095f, 1.995f, -0.183f), new Vector3(0.095f, 0.025f, 0.025f), dark);
+        AddSpherePart(parent, "Right eyebrow", new Vector3(0.095f, 1.995f, -0.183f), new Vector3(0.095f, 0.025f, 0.025f), dark);
+        AddSpherePart(parent, "Nose", new Vector3(0f, 1.82f, -0.205f), new Vector3(0.065f, 0.10f, 0.075f), skin);
+        AddSpherePart(parent, "Mouth", new Vector3(0f, 1.735f, -0.185f), new Vector3(0.09f, 0.025f, 0.022f), dark);
+    }
+
+    private static GameObject AddSpherePart(Transform parent, string name, Vector3 localPosition, Vector3 localScale, Color color)
+    {
+        GameObject part = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        part.name = name;
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = localPosition;
+        part.transform.localScale = localScale;
+        Renderer renderer = part.GetComponent<Renderer>();
+        PakistanStreetRacing.PakistanGeneratedMaterialLifetime lifetime =
+            parent.GetComponentInParent<PakistanStreetRacing.PakistanGeneratedMaterialLifetime>();
+        if (lifetime == null)
+            throw new System.InvalidOperationException("Generated Makkah Auto character parts must belong to a material lifetime root.");
+        renderer.sharedMaterial = lifetime.GetOrCreate(color);
+        Collider collider = part.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
+        return part;
     }
 
     private static void AddFitterTool(Transform arm, string toolName)
