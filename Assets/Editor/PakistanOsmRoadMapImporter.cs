@@ -1,12 +1,135 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
-public static class PakistanOsmRoadMapImporter{
- [MenuItem("PSR/Maps/Import OSM Roads From Unity JSON...")]
- public static void ImportRoads(){string path=EditorUtility.OpenFilePanel("Select converted OSM road map JSON",Application.dataPath,"json");if(string.IsNullOrEmpty(path))return;PakistanRoadMapData data;try{data=JsonUtility.FromJson<PakistanRoadMapData>(File.ReadAllText(path));}catch(Exception ex){EditorUtility.DisplayDialog("Map import failed",ex.Message,"OK");return;}if(data==null||data.schemaVersion!=3||data.roads==null||data.graph==null||data.graph.nodes==null||data.graph.edges==null||string.IsNullOrEmpty(data.cityId)||data.coordinateSystem!="local-meters-xz-equirectangular"||string.IsNullOrEmpty(data.attribution)){EditorUtility.DisplayDialog("Invalid map","Expected schemaVersion 3, local-metre coordinates, roads, graph arrays and OSM attribution.","OK");return;}GameObject root=new GameObject("OSM Verified Road Data - "+data.cityId);int created=0;foreach(var road in data.roads){if(road==null||road.points==null||road.points.Length<2)continue;if(road.widthMeters<=0||float.IsNaN(road.widthMeters)||float.IsInfinity(road.widthMeters)){EditorUtility.DisplayDialog("Invalid road feature","Road width must be finite and positive. Import cancelled.","OK");DestroyImmediate(root);return;}foreach(var point in road.points){if(point==null||point.Length<2||float.IsNaN(point[0])||float.IsInfinity(point[0])||float.IsNaN(point[1])||float.IsInfinity(point[1])){EditorUtility.DisplayDialog("Invalid road feature","Road coordinates must be finite X/Z pairs. Import cancelled.","OK");DestroyImmediate(root);return;}}var go=BuildRoad(road);if(go!=null){go.transform.SetParent(root.transform,false);created++;}}var graphRoot=new GameObject("Directed Road Graph - "+data.cityId);graphRoot.transform.SetParent(root.transform,false);graphRoot.AddComponent<PakistanImportedRoadGraph>().Initialize(data.graph);var note=new GameObject("Map Attribution - © OpenStreetMap contributors");note.transform.SetParent(root.transform,false);Undo.RegisterCreatedObjectUndo(root,"Import OSM city roads");Selection.activeGameObject=root;Debug.Log("Imported "+created+" road segments, "+data.graph.nodes.Length+" nodes and "+data.graph.edges.Length+" directed edges for "+data.cityId+". Attribution: "+data.attribution);EditorUtility.DisplayDialog("OSM import complete","Road segments: "+created+"\nGraph nodes: "+data.graph.nodes.Length+"\nDirected edges: "+data.graph.edges.Length+"\nConnected components: "+data.graph.connectedComponentCount+"\nVisual/topology validation still required.","OK");}
- static GameObject BuildRoad(PakistanRoadFeature road){int n=road.points.Length;Vector3[] v=new Vector3[n*2];for(int i=0;i<n;i++){Vector2 prev=ToV2(road.points[Mathf.Max(0,i-1)]),next=ToV2(road.points[Mathf.Min(n-1,i+1)]);Vector2 dir=(next-prev).normalized;if(dir.sqrMagnitude<.0001f)dir=Vector2.right;Vector2 side=new Vector2(-dir.y,dir.x)*(Mathf.Max(2,road.widthMeters)*.5f);Vector2 p=ToV2(road.points[i]);v[i*2]=new Vector3(p.x+side.x,0,p.y+side.y);v[i*2+1]=new Vector3(p.x-side.x,0,p.y-side.y);}int[] t=new int[(n-1)*6];for(int i=0;i<n-1;i++){int k=i*6,j=i*2;t[k]=j;t[k+1]=j+2;t[k+2]=j+1;t[k+3]=j+1;t[k+4]=j+2;t[k+5]=j+3;}Mesh m=new Mesh();m.name="OSM Road "+road.osmWayId+" Segment "+road.segmentIndex;m.indexFormat=v.Length>65535?UnityEngine.Rendering.IndexFormat.UInt32:UnityEngine.Rendering.IndexFormat.UInt16;m.vertices=v;m.triangles=t;m.RecalculateNormals();m.RecalculateBounds();GameObject go=new GameObject("OSM "+road.highway+" - "+(string.IsNullOrEmpty(road.name)?road.osmWayId:road.name));go.AddComponent<MeshFilter>().sharedMesh=m;go.AddComponent<MeshRenderer>().sharedMaterial=GetRoadMaterial();go.AddComponent<MeshCollider>().sharedMesh=m;go.isStatic=true;return go;}
- static Vector2 ToV2(float[] p){return p==null||p.Length<2?Vector2.zero:new Vector2(p[0],p[1]);}static Material roadMaterial;static Material GetRoadMaterial(){if(roadMaterial!=null)return roadMaterial;Shader s=Shader.Find("Universal Render Pipeline/Lit");if(s==null)s=Shader.Find("Standard");roadMaterial=new Material(s);roadMaterial.name="OSM Road Asphalt - Imported";roadMaterial.color=new Color(.105f,.11f,.12f);return roadMaterial;}
+
+public static class PakistanOsmRoadMapImporter
+{
+    [MenuItem("PSR/Maps/Import OSM Roads From Unity JSON...")]
+    public static void ImportRoads()
+    {
+        string path = EditorUtility.OpenFilePanel("Select converted OSM road map JSON", Application.dataPath, "json");
+        if (string.IsNullOrEmpty(path)) return;
+
+        PakistanRoadMapData data;
+        try { data = JsonUtility.FromJson<PakistanRoadMapData>(File.ReadAllText(path)); }
+        catch (Exception ex) { EditorUtility.DisplayDialog("Map import failed", ex.Message, "OK"); return; }
+
+        string validationError = ValidateData(data);
+        if (!string.IsNullOrEmpty(validationError))
+        {
+            EditorUtility.DisplayDialog("Invalid map - import blocked", validationError, "OK");
+            return;
+        }
+
+        // No scene objects are created until the entire file has passed validation.
+        GameObject root = new GameObject("OSM Verified Road Data - " + data.cityId);
+        int created = 0;
+        foreach (var road in data.roads)
+        {
+            var go = BuildRoad(road);
+            go.transform.SetParent(root.transform, false);
+            created++;
+        }
+        var graphRoot = new GameObject("Directed Road Graph - " + data.cityId);
+        graphRoot.transform.SetParent(root.transform, false);
+        graphRoot.AddComponent<PakistanImportedRoadGraph>().Initialize(data.graph);
+        var note = new GameObject("Map Attribution - © OpenStreetMap contributors");
+        note.transform.SetParent(root.transform, false);
+        Undo.RegisterCreatedObjectUndo(root, "Import OSM city roads");
+        Selection.activeGameObject = root;
+        Debug.Log("Imported " + created + " road segments, " + data.graph.nodes.Length + " nodes and " + data.graph.edges.Length + " directed edges for " + data.cityId + ". Attribution: " + data.attribution);
+        EditorUtility.DisplayDialog("OSM import complete", "Road segments: " + created + "\nGraph nodes: " + data.graph.nodes.Length + "\nDirected edges: " + data.graph.edges.Length + "\nConnected components: " + data.graph.connectedComponentCount + "\nVisual/topology validation still required.", "OK");
+    }
+
+    // Fail closed: reject the complete file before creating any Unity objects.
+    internal static string ValidateData(PakistanRoadMapData data)
+    {
+        if (data == null || data.schemaVersion != 3 || string.IsNullOrEmpty(data.cityId) ||
+            data.coordinateSystem != "local-meters-xz-equirectangular" || string.IsNullOrWhiteSpace(data.attribution) ||
+            data.roads == null || data.graph == null || data.graph.nodes == null || data.graph.edges == null)
+            return "Expected schemaVersion 3, city ID, local-metre coordinates, attribution, roads and graph arrays.";
+
+        if (data.roadCount != data.roads.Length)
+            return "roadCount does not match the supplied roads array.";
+        if (data.graph.directedEdgeCount != data.graph.edges.Length)
+            return "directedEdgeCount does not match the supplied graph edge array.";
+        if (data.roads.Length == 0 || data.graph.nodes.Length == 0 || data.graph.edges.Length == 0)
+            return "Road, node and directed-edge arrays must all be non-empty.";
+
+        var nodeIds = new HashSet<string>();
+        foreach (var node in data.graph.nodes)
+        {
+            if (node == null || string.IsNullOrWhiteSpace(node.id) ||
+                float.IsNaN(node.x) || float.IsInfinity(node.x) || float.IsNaN(node.z) || float.IsInfinity(node.z))
+                return "Graph nodes must have unique non-empty IDs and finite X/Z coordinates.";
+            if (!nodeIds.Add(node.id)) return "Duplicate graph node ID: " + node.id;
+        }
+
+        foreach (var edge in data.graph.edges)
+        {
+            if (edge == null || string.IsNullOrWhiteSpace(edge.fromNode) || string.IsNullOrWhiteSpace(edge.toNode) ||
+                edge.fromNode == edge.toNode || !nodeIds.Contains(edge.fromNode) || !nodeIds.Contains(edge.toNode) ||
+                float.IsNaN(edge.lengthMeters) || float.IsInfinity(edge.lengthMeters) || edge.lengthMeters <= 0f)
+                return "Every directed edge must reference two distinct existing nodes and have a finite positive length.";
+        }
+
+        foreach (var road in data.roads)
+        {
+            if (road == null || road.points == null || road.points.Length < 2 ||
+                float.IsNaN(road.widthMeters) || float.IsInfinity(road.widthMeters) || road.widthMeters <= 0f)
+                return "Every road must contain at least two points and a finite positive width.";
+            foreach (var point in road.points)
+                if (point == null || point.Length != 2 || float.IsNaN(point[0]) || float.IsInfinity(point[0]) ||
+                    float.IsNaN(point[1]) || float.IsInfinity(point[1]))
+                    return "Road coordinates must be finite X/Z pairs.";
+        }
+        return null;
+    }
+
+    static GameObject BuildRoad(PakistanRoadFeature road)
+    {
+        int n = road.points.Length;
+        Vector3[] v = new Vector3[n * 2];
+        for (int i = 0; i < n; i++)
+        {
+            Vector2 prev = ToV2(road.points[Mathf.Max(0, i - 1)]), next = ToV2(road.points[Mathf.Min(n - 1, i + 1)]);
+            Vector2 dir = (next - prev).normalized;
+            if (dir.sqrMagnitude < .0001f) dir = Vector2.right;
+            Vector2 side = new Vector2(-dir.y, dir.x) * (Mathf.Max(2, road.widthMeters) * .5f);
+            Vector2 point = ToV2(road.points[i]);
+            v[i * 2] = new Vector3(point.x + side.x, 0, point.y + side.y);
+            v[i * 2 + 1] = new Vector3(point.x - side.x, 0, point.y - side.y);
+        }
+        int[] triangles = new int[(n - 1) * 6];
+        for (int i = 0; i < n - 1; i++)
+        {
+            int k = i * 6, j = i * 2;
+            triangles[k] = j; triangles[k + 1] = j + 2; triangles[k + 2] = j + 1;
+            triangles[k + 3] = j + 1; triangles[k + 4] = j + 2; triangles[k + 5] = j + 3;
+        }
+        Mesh mesh = new Mesh { name = "OSM Road " + road.osmWayId + " Segment " + road.segmentIndex };
+        mesh.indexFormat = v.Length > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+        mesh.vertices = v; mesh.triangles = triangles; mesh.RecalculateNormals(); mesh.RecalculateBounds();
+        GameObject go = new GameObject("OSM " + road.highway + " - " + (string.IsNullOrEmpty(road.name) ? road.osmWayId : road.name));
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        go.AddComponent<MeshRenderer>().sharedMaterial = GetRoadMaterial();
+        go.AddComponent<MeshCollider>().sharedMesh = mesh;
+        go.isStatic = true;
+        return go;
+    }
+
+    static Vector2 ToV2(float[] p) { return new Vector2(p[0], p[1]); }
+    static Material roadMaterial;
+    static Material GetRoadMaterial()
+    {
+        if (roadMaterial != null) return roadMaterial;
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        roadMaterial = new Material(shader) { name = "OSM Road Asphalt - Imported", color = new Color(.105f, .11f, .12f) };
+        return roadMaterial;
+    }
 }
 #endif
