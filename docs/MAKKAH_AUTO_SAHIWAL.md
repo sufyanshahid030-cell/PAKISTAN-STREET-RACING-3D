@@ -92,3 +92,8 @@ The inventory office now creates a supplier purchase order instead of adding sto
 ## Supplier receiving bay blockout
 
 A separate Unity Editor menu command, **PSR → Businesses → Build Makkah Auto Supplier Delivery Bay**, creates a receiving pad, supplier van blockout, carton stack, parts shelves, safety markings and manual pallet jack. It refuses to create a duplicate bay. The runtime delivery-bay component watches the saved supplier order ETA and animates the van and pending cartons into the receiving/storage area during the final 12 seconds before the manager credits the order to stock. All geometry is a low-detail primitive blockout; no real van model, branded texture, forklift physics, NPC unloading rig or photorealistic assets are included. The scene builder and animation source have automated source-contract tests, but still require Unity Editor compilation and in-scene timing checks.
+
+
+## Supplier driver and unloading animation pass
+
+The receiving-bay blockout now includes a low-poly delivery driver with work shirt, trousers and cap. During the final supplier ETA window, the driver turns toward the van, bobs subtly and alternates arm lift motions while the van approaches and cartons move toward the storage shelves. This is a readable animation placeholder only: there is no skeletal rig, hand-to-carton IK, real carrying path, facial detail or photorealistic uniform. Source-contract tests cover the driver geometry and arm animation hooks; confirm timing and transforms in Unity Editor before calling it complete.
