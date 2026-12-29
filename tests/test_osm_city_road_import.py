@@ -140,7 +140,7 @@ def test_unity_importer_resolves_supported_road_shader_before_scene_mutation():
     assert "material = GetRoadMaterial();" in source
     assert source.index("material = GetRoadMaterial();") < source.index('GameObject root = new GameObject(')
     assert "No supported URP/Lit or Standard shader is available" in source
-    assert "BuildRoad(PakistanRoadFeature road, Material material)" in source
+    assert "BuildRoadBatch(List<PakistanRoadFeature> roads, Material material" in source
 
 
 def test_unity_importer_batches_road_meshes_and_colliders():
