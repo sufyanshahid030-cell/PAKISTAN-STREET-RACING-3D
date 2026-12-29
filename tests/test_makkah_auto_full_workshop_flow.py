@@ -441,5 +441,12 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn('"At receiving dock: " + arrived', manager)
 
 
+    def test_arrived_supplier_stock_reserves_capacity_until_inspection_is_closed(self):
+        manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+        self.assertIn("99 - stock[index] - supplierPending[index] - supplierArrived[index]", manager)
+        self.assertIn("supplierPending[index] > 0 || supplierArrived[index] > 0", manager)
+        self.assertIn("Mathf.Max(0, Mathf.Min(requestedQuantity", manager)
+
+
 if __name__ == "__main__":
     unittest.main()
