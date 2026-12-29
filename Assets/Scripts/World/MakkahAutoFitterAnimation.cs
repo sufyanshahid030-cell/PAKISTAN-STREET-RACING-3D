@@ -16,11 +16,14 @@ namespace PakistanStreetRacing
         private bool working;
         private float phase;
         private MakkahAutoNpcIdentity identity;
+        private Transform workTarget;
+        private Quaternion npcRestRotation;
         public bool IsOnDuty { get { return identity == null || (identity.isOnDuty && (identity.assignedDuty == "LED / electrical fitter" || identity.assignedDuty == "Interior & exterior fitter")); } }
 
         private void Awake()
         {
             identity = GetComponent<MakkahAutoNpcIdentity>();
+            npcRestRotation = transform.localRotation;
             Transform[] parts = GetComponentsInChildren<Transform>(true);
             int armIndex = 0;
             foreach (Transform part in parts)
@@ -58,9 +61,16 @@ namespace PakistanStreetRacing
             SetWorking(false);
         }
 
+        public void SetWorkTarget(Transform target)
+        {
+            workTarget = target;
+            if (workTarget == null) transform.localRotation = npcRestRotation;
+        }
+
         public void SetWorking(bool value)
         {
             working = value && IsOnDuty;
+            if (!working) SetWorkTarget(null);
             for (int i = 0; i < handTools.Length; i++)
                 if (handTools[i] != null) handTools[i].SetActive(working);
             if (!working)
@@ -77,6 +87,19 @@ namespace PakistanStreetRacing
         {
             if (!working) return;
             phase += Time.deltaTime * 7.5f;
+            if (workTarget != null)
+            {
+                Vector3 worldDirection = workTarget.position - transform.position;
+                worldDirection.y = 0f;
+                if (worldDirection.sqrMagnitude > 0.01f)
+                {
+                    Vector3 localDirection = transform.parent != null
+                        ? transform.parent.InverseTransformDirection(worldDirection.normalized)
+                        : worldDirection.normalized;
+                    Quaternion faceVehicle = Quaternion.LookRotation(localDirection, Vector3.up);
+                    transform.localRotation = Quaternion.Slerp(transform.localRotation, faceVehicle, Time.deltaTime * 5f);
+                }
+            }
             float swing = Mathf.Sin(phase) * 28f;
             if (leftArm != null) leftArm.localRotation = leftRest * Quaternion.Euler(swing, 0f, -12f);
             if (rightArm != null) rightArm.localRotation = rightRest * Quaternion.Euler(-swing, 0f, 12f);
