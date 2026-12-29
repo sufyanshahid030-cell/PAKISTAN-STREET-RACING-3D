@@ -31,7 +31,7 @@ public static class PakistanOsmRoadMapImporter
         catch (Exception ex) { EditorUtility.DisplayDialog("Map import failed", ex.Message, "OK"); return; }
 
         GameObject root = new GameObject("OSM Verified Road Data - " + data.cityId);
-        int created = 0;
+        int createdChunks = 0;
         try
         {
             // Batch roads by highway class to reduce scene objects and collider count.
@@ -54,9 +54,9 @@ public static class PakistanOsmRoadMapImporter
                 {
                     int count = Mathf.Min(roadsPerChunk, group.Value.Count - start);
                     var chunk = group.Value.GetRange(start, count);
-                    var go = BuildRoadBatch(chunk, material, group.Key, created);
+                    var go = BuildRoadBatch(chunk, material, group.Key, createdChunks);
                     go.transform.SetParent(root.transform, false);
-                    created++;
+                    createdChunks++;
                 }
             }
             var graphRoot = new GameObject("Directed Road Graph - " + data.cityId);
@@ -74,7 +74,7 @@ public static class PakistanOsmRoadMapImporter
 
         Undo.RegisterCreatedObjectUndo(root, "Import OSM city roads");
         Selection.activeGameObject = root;
-        Debug.Log("Imported " + created + " road segments, " + data.graph.nodes.Length + " nodes and " + data.graph.edges.Length + " directed edges for " + data.cityId + ". Attribution: " + data.attribution);
+        Debug.Log("Imported " + data.roadCount + " road features in " + createdChunks + " mesh/collider chunks, " + data.graph.nodes.Length + " nodes and " + data.graph.edges.Length + " directed edges for " + data.cityId + ". Attribution: " + data.attribution);
         EditorUtility.DisplayDialog("OSM import complete", "Road segments: " + created + "\nGraph nodes: " + data.graph.nodes.Length + "\nDirected edges: " + data.graph.edges.Length + "\nConnected components: " + data.graph.connectedComponentCount + "\nVisual/topology validation still required.", "OK");
 
     }
