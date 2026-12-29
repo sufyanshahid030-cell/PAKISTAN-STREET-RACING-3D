@@ -161,6 +161,18 @@ def test_unity_importer_batches_road_meshes_and_colliders():
     assert "BuildRoad(PakistanRoadFeature road" not in source
 
 
+
+def test_generated_road_meshes_are_owned_and_destroyed_with_import_root():
+    source=(ROOT/"Assets"/"Editor"/"PakistanOsmRoadMapImporter.cs").read_text()
+    lifetime=(ROOT/"Assets"/"Scripts"/"World"/"PakistanGeneratedRoadMeshLifetime.cs").read_text()
+    assert "root.AddComponent<PakistanGeneratedRoadMeshLifetime>()" in source
+    assert "meshLifetime.Register(mesh);" in source
+    assert "PakistanGeneratedRoadMeshLifetime meshLifetime" in source
+    assert "private void OnDestroy()" in lifetime
+    assert "DestroyImmediate(mesh)" in lifetime
+    assert "Destroy(mesh)" in lifetime
+    assert "ownedMeshes.Clear();" in lifetime
+
 def test_unity_importer_uses_32_bit_indices_for_large_road_chunks():
     source=(ROOT/"Assets"/"Editor"/"PakistanOsmRoadMapImporter.cs").read_text()
     assert "vertices.Count > 65535" in source
