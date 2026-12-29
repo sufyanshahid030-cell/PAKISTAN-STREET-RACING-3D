@@ -299,7 +299,8 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn('Prefix + "SupplierDeliveryTicks" + i', manager)
         self.assertIn("public int GetSupplierDeliverySecondsRemaining(int index)", manager)
         self.assertIn("nowTicks < supplierDeliveryUtcTicks[i]", manager)
-        self.assertIn("stock[i] = Mathf.Min(99, stock[i] + supplierPending[i])", manager)
+        self.assertIn("int receivedQuantity = supplierPending[i]", manager)
+        self.assertIn("stock[i] = Mathf.Min(99, stock[i] + receivedQuantity)", manager)
         self.assertIn('GUILayout.Label("SUPPLIER DELIVERY ETA: "', manager)
         self.assertIn('GUILayout.Button("ORDER TO 5")', manager)
 
@@ -338,6 +339,20 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn('latestReceivingUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss")', manager)
         self.assertIn('GUILayout.Label("GOODS RECEIVED NOTE (GRN)")', manager)
         self.assertIn('GUILayout.Label(LatestReceivingNote)', manager)
+
+
+    def test_supplier_goods_received_notes_keep_a_persisted_rolling_history(self):
+        manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+        self.assertIn("private const int ReceivingHistoryCapacity = 30", manager)
+        self.assertIn("receivingHistoryItem = new int[ReceivingHistoryCapacity]", manager)
+        self.assertIn("receivingHistoryQuantity = new int[ReceivingHistoryCapacity]", manager)
+        self.assertIn("receivingHistoryUtc = new string[ReceivingHistoryCapacity]", manager)
+        self.assertIn('Prefix + "GRNItem" + i', manager)
+        self.assertIn('Prefix + "GRNQuantity" + i', manager)
+        self.assertIn('Prefix + "GRNUtc" + i', manager)
+        self.assertIn("int historySlot = receivingNoteNumber % ReceivingHistoryCapacity", manager)
+        self.assertIn("int visibleReceipts = Mathf.Min(receivingNoteNumber, 5)", manager)
+        self.assertIn('"GRN-" + receiptSequence.ToString("D5")', manager)
 
 
 if __name__ == "__main__":
