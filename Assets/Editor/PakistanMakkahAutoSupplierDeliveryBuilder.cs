@@ -64,7 +64,20 @@ public static class PakistanMakkahAutoSupplierDeliveryBuilder
         {
             Part(storage.transform, "Steel shelf level " + (level + 1), new Vector3(0f, 0.8f + level * 1.35f, 0f), new Vector3(4.6f, 0.12f, 2.0f), new Color(0.25f, 0.31f, 0.36f));
             for (int bin = 0; bin < 4; bin++)
+            {
                 Part(storage.transform, "Parts storage bin " + level + "-" + bin, new Vector3(-1.65f + bin * 1.1f, 1.15f + level * 1.35f, -0.15f), new Vector3(0.82f, 0.55f, 1.25f), new Color(0.12f, 0.36f + 0.04f * level, 0.48f));
+                string[] binCodes = { "LED-A01", "INT-B02", "ELE-C03", "CAB-D04", "EXT-E05", "KIT-F06" };
+                GameObject codeLabel = new GameObject("Bin code label " + level + "-" + bin);
+                codeLabel.transform.SetParent(storage.transform, false);
+                codeLabel.transform.localPosition = new Vector3(-1.65f + bin * 1.1f, 1.15f + level * 1.35f, -0.81f);
+                TextMesh label = codeLabel.AddComponent<TextMesh>();
+                label.text = binCodes[(level * 4 + bin) % binCodes.Length];
+                label.fontSize = 38;
+                label.characterSize = 0.035f;
+                label.anchor = TextAnchor.MiddleCenter;
+                label.alignment = TextAlignment.Center;
+                label.color = Color.white;
+            }
         }
 
         GameObject cartons = new GameObject("Delivery Cartons");
@@ -86,6 +99,17 @@ public static class PakistanMakkahAutoSupplierDeliveryBuilder
         palletJack.transform.localPosition = new Vector3(-5.3f, 0f, 1.5f);
         Part(palletJack.transform, "Pallet jack forks", new Vector3(0f, 0.22f, -0.9f), new Vector3(0.22f, 0.12f, 2.2f), new Color(0.75f, 0.12f, 0.08f));
         Part(palletJack.transform, "Pallet jack handle", new Vector3(0f, 0.85f, 0.45f), new Vector3(0.12f, 1.3f, 0.12f), new Color(0.75f, 0.12f, 0.08f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            GameObject wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            wheel.name = "Pallet jack wheel";
+            wheel.transform.SetParent(palletJack.transform, false);
+            wheel.transform.localPosition = new Vector3(side * 0.28f, 0.16f, -0.72f);
+            wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            wheel.transform.localScale = new Vector3(0.32f, 0.12f, 0.32f);
+            RemoveCollider(wheel);
+            Paint(wheel, new Color(0.08f, 0.09f, 0.1f));
+        }
 
         GameObject driver = new GameObject("Supplier Delivery Driver");
         driver.transform.SetParent(bay.transform, false);
