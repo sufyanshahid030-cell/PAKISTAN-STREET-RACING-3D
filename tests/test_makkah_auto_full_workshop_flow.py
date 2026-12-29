@@ -326,5 +326,19 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("workerRightArm.localRotation = Quaternion.Euler", delivery)
 
 
+    def test_supplier_delivery_creates_persisted_goods_received_note(self):
+        manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+        self.assertIn("private int receivingNoteNumber", manager)
+        self.assertIn('Prefix + "ReceivingNoteNumber"', manager)
+        self.assertIn('Prefix + "LatestReceivingItem"', manager)
+        self.assertIn('Prefix + "LatestReceivingQuantity"', manager)
+        self.assertIn('Prefix + "LatestReceivingUtc"', manager)
+        self.assertIn('public string LatestReceivingNote', manager)
+        self.assertIn('int receivedQuantity = supplierPending[i]', manager)
+        self.assertIn('latestReceivingUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss")', manager)
+        self.assertIn('GUILayout.Label("GOODS RECEIVED NOTE (GRN)")', manager)
+        self.assertIn('GUILayout.Label(LatestReceivingNote)', manager)
+
+
 if __name__ == "__main__":
     unittest.main()
