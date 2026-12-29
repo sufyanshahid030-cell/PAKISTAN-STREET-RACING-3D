@@ -85,3 +85,6 @@ The Unity runtime uses a binary min-heap for Dijkstra frontier selection and ski
 ## Cached Unity route graph
 
 The runtime now builds and validates its node-index dictionary and directed adjacency lists once, on the first route query after initialization. Subsequent path searches reuse that immutable cache and allocate only their per-query Dijkstra cost/predecessor arrays and heap. Calling `Initialize` with a new graph invalidates the cache so the next route query rebuilds it. Invalid graph data is cached as invalid until reinitialization, avoiding repeated expensive validation of the same broken payload. This optimization reduces repeated dictionary construction and edge traversal for GPS/routing requests; it does not change one-way direction or route costs. Automated source-contract tests cover cache reuse, invalidation and empty-graph rejection.
+
+
+The Unity exporter now fails closed for ambiguous or time-dependent `oneway` values such as `reversible` and `alternating`. It only creates forward edges for `yes/1/true`, reverse edges for `-1`, and paired directed edges for explicit bidirectional values `no/0/false` or a missing value. Unsupported values are rejected with the OSM way ID rather than silently treated as two-way roads. Time-dependent access and conditional one-way rules require a separate time-aware routing implementation.
