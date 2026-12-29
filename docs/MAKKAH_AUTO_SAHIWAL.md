@@ -132,3 +132,6 @@ The supplier receiving bay now includes a high-visibility vest and a visible REC
 ## Supplier delivery receiving inspection and GRN acceptance
 
 Supplier ETA completion now moves cartons into a separate persisted receiving-dock quantity; it no longer silently adds them to usable stock. The business office shows the arrived quantity and offers ACCEPT ALL, ACCEPT 1, and REPORT SHORT / REJECT 1. Accepted quantities alone increase usable inventory and create a numbered GRN/history entry plus a stock audit entry. Rejected/short quantities are removed from the arrived balance and recorded in the shortage ledger. A partial receipt can be processed over multiple inspection actions. This remains a local game simulation: no real supplier claim, invoice matching, barcode scanning, photo evidence or external accounting integration is performed. Unity Editor/device verification is still required.
+
+
+Receiving capacity is reserved while a shipment is pending or waiting at the dock. A second order for the same category is blocked until the arrived quantity has been fully accepted or reported short, preventing the receiving queue from overbooking the 99-unit stock cap.
