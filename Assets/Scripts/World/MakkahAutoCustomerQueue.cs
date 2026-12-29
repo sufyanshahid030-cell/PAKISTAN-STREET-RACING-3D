@@ -255,9 +255,22 @@ namespace PakistanStreetRacing
             {
                 GUILayout.Label("Decoration complete. Customer car Railway Road par exit kar rahi hai...");
             }
-            else
+            else if (customerState[nearest] == 4)
             {
-                GUILayout.Label("Customer delivery complete. Naya order lene ke liye customer ko dobara bulayein.");
+                int receiptTotal = Mathf.Max(0, customerQuote[nearest]);
+                int partsAmount = Mathf.RoundToInt(receiptTotal * 0.65f);
+                int fittingAmount = receiptTotal - partsAmount;
+                GUILayout.Label("MAKKAH AUTO - PAYMENT RECEIPT", GUI.skin.box);
+                GUILayout.Label("Receipt: MA-" + (nearest + 1).ToString("00") + "-" + PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerJobs", 0).ToString("0000"));
+                GUILayout.Label("Customer: " + Names[nearest].Replace("Customer - ", ""));
+                GUILayout.Label("Package: " + PackageNames[customerPackage[nearest]]);
+                GUILayout.Label("Decoration parts: Rs " + partsAmount);
+                GUILayout.Label("Fitting / labour: Rs " + fittingAmount);
+                GUILayout.Label("Discount / tax: Rs 0");
+                GUILayout.Label("TOTAL PAID: Rs " + receiptTotal, GUI.skin.box);
+                GUILayout.Label("Payment status: RECEIVED");
+                GUILayout.Label("Delivery status: COMPLETED");
+                GUILayout.Label("Review recorded | Shop reputation: " + reputation);
                 if (GUILayout.Button("NEXT CUSTOMER ORDER"))
                     StartNextCustomerOrder(nearest);
             }
