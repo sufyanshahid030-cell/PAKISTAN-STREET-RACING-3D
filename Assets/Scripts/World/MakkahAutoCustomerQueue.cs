@@ -15,6 +15,7 @@ namespace PakistanStreetRacing
         private readonly int[] customerPackage = { 0, 2, 4 };
         private readonly int[] customerQuote = { 10300, 21500, 13800 };
         private readonly float[] serviceRemaining = new float[3];
+        private readonly float[] serviceTotal = new float[3];
         private readonly int[] vehicleRouteStep = new int[3];
         private readonly int[] fittingBayIndex = { -1, -1, -1 };
         private static readonly float[] FittingBayX = { 2.5f, 9.5f };
@@ -124,9 +125,11 @@ namespace PakistanStreetRacing
                 for (int earlier = 0; earlier < i; earlier++) if (customerState[earlier] == 2) jobOrder++;
                 if (jobOrder >= availableFitters) continue;
                 serviceRemaining[i] -= Time.deltaTime;
+                UpdateDecorationInstallProgress(i);
                 if (serviceRemaining[i] <= 0f)
                 {
                     serviceRemaining[i] = 0f;
+                    UpdateDecorationInstallProgress(i);
                     customerState[i] = 3;
                     SaveCustomer(i);
                 }
@@ -216,6 +219,7 @@ namespace PakistanStreetRacing
                 GUILayout.Label("Fitting Bay " + (fittingBayIndex[nearest] + 1) + " | " + (fittingBayIndex[nearest] == 0 ? "Left" : "Right"));
                 GUILayout.Label("Assigned fitters: " + (GetComponent<MakkahAutoBusinessManager>() != null ? GetComponent<MakkahAutoBusinessManager>().ActiveFitterCount : 2));
                 GUILayout.Label("Remaining: " + Mathf.CeilToInt(serviceRemaining[nearest]) + " sec");
+                GUILayout.Label("Parts installed: " + GetInstalledDecorationPartCount(nearest) + " / " + GetDecorationPartCount(nearest));
             }
             else if (customerState[nearest] == 3)
             {
@@ -291,6 +295,7 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(key + "Package", customerPackage[index]);
             PlayerPrefs.SetInt(key + "Quote", customerQuote[index]);
             PlayerPrefs.SetInt(key + "Bay", Mathf.Clamp(fittingBayIndex[index], 0, 1));
+            PlayerPrefs.SetFloat(key + "Duration", Mathf.Max(1f, serviceTotal[index]));
             long finish = customerState[index] == 2 ? DateTime.UtcNow.AddSeconds(Mathf.Max(0f, serviceRemaining[index])).Ticks : 0L;
             PlayerPrefs.SetString(key + "FinishUtc", finish.ToString());
             if (customerLabels[index] != null)
@@ -314,11 +319,16 @@ namespace PakistanStreetRacing
                 if (ticks > DateTime.MinValue.Ticks && ticks <= DateTime.MaxValue.Ticks)
                 {
                     serviceRemaining[index] = Mathf.Max(0f, (float)(new DateTime(ticks, DateTimeKind.Utc) - DateTime.UtcNow).TotalSeconds);
+                    serviceTotal[index] = Mathf.Max(serviceRemaining[index], PlayerPrefs.GetFloat(key + "Duration", 18f + customerPackage[index] * 2f));
                     if (serviceRemaining[index] <= 0f) customerState[index] = 3;
                 }
                 else customerState[index] = 1;
             }
-            if (customerState[index] >= 2 && customerState[index] != 5 && customerState[index] != 6) ApplyCustomerDecoration(index);
+            if (customerState[index] >= 2 && customerState[index] != 5 && customerState[index] != 6)
+            {
+                ApplyCustomerDecoration(index);
+                UpdateDecorationInstallProgress(index);
+            }
             if (customerState[index] == 5 || customerState[index] == 6 || customerState[index] == 2 || customerState[index] == 3)
             {
                 Transform movingCar = queueRoot != null ? queueRoot.Find(Cars[index]) : null;
@@ -513,7 +523,9 @@ namespace PakistanStreetRacing
                 MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
                 float baseDuration = 18f + customerPackage[index] * 2f;
                 serviceRemaining[index] = business != null ? business.GetFittingDuration(baseDuration) : baseDuration;
+                serviceTotal[index] = Mathf.Max(1f, serviceRemaining[index]);
                 ApplyCustomerDecoration(index);
+                UpdateDecorationInstallProgress(index);
                 UpdateFitterPositions();
                 SaveCustomer(index);
             }
@@ -679,6 +691,46 @@ namespace PakistanStreetRacing
             }
             if (package == 4 || package == 5)
                 AddCarPart(item.transform, "Sport Spoiler", new Vector3(0f, 0.95f, -1.55f), new Vector3(1.35f, 0.09f, 0.28f), new Color(0.08f, 0.09f, 0.1f));
+
+            for (int part = 0; part < item.transform.childCount; part++)
+                item.transform.GetChild(part).gameObject.SetActive(false);
+        }
+
+        private void UpdateDecorationInstallProgress(int index)
+        {
+            if (queueRoot == null || index < 0 || index >= customerState.Length) return;
+            Transform car = queueRoot.Find(Cars[index]);
+            Transform package = car != null ? car.Find("Customer Decoration Package " + customerPackage[index]) : null;
+            if (package == null) return;
+            int total = package.childCount;
+            if (total == 0) return;
+            float duration = Mathf.Max(1f, serviceTotal[index]);
+            float elapsed = Mathf.Clamp01(1f - serviceRemaining[index] / duration);
+            int visibleCount = Mathf.Clamp(Mathf.CeilToInt(elapsed * total), 0, total);
+            for (int part = 0; part < total; part++)
+            {
+                Transform component = package.GetChild(part);
+                bool installed = part < visibleCount || customerState[index] == 3 || customerState[index] == 4 || customerState[index] == 6;
+                if (component.gameObject.activeSelf != installed) component.gameObject.SetActive(installed);
+            }
+        }
+
+        private int GetInstalledDecorationPartCount(int index)
+        {
+            Transform car = queueRoot != null ? queueRoot.Find(Cars[index]) : null;
+            Transform package = car != null ? car.Find("Customer Decoration Package " + customerPackage[index]) : null;
+            if (package == null) return 0;
+            int installed = 0;
+            for (int i = 0; i < package.childCount; i++)
+                if (package.GetChild(i).gameObject.activeSelf) installed++;
+            return installed;
+        }
+
+        private int GetDecorationPartCount(int index)
+        {
+            Transform car = queueRoot != null ? queueRoot.Find(Cars[index]) : null;
+            Transform package = car != null ? car.Find("Customer Decoration Package " + customerPackage[index]) : null;
+            return package != null ? package.childCount : 0;
         }
 
         private static string StateLabel(int state)
