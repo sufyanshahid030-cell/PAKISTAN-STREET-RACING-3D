@@ -106,9 +106,14 @@ namespace PakistanStreetRacing
                     Vector3 look = palletJack.position - deliveryWorker.position;
                     if (look.sqrMagnitude > 0.001f) deliveryWorker.localRotation = Quaternion.Slerp(workerRestRotation, Quaternion.LookRotation(look), smooth);
                 }
-                float walk = Mathf.Sin(unloadElapsed * 5f) * 0.06f * (1f - progress);
-                deliveryWorker.localPosition = workerRestPosition + new Vector3(0f, Mathf.Abs(walk), 0f);
-                deliveryWorker.localRotation = Quaternion.Slerp(workerRestRotation, Quaternion.LookRotation(deliveryVan.position - deliveryWorker.position), smooth);
+                if (palletJack == null)
+                {
+                    float walk = Mathf.Sin(unloadElapsed * 5f) * 0.06f * (1f - progress);
+                    deliveryWorker.localPosition = workerRestPosition + new Vector3(0f, Mathf.Abs(walk), 0f);
+                    Vector3 vanDirection = deliveryVan.position - deliveryWorker.position;
+                    if (vanDirection.sqrMagnitude > 0.001f)
+                        deliveryWorker.localRotation = Quaternion.Slerp(workerRestRotation, Quaternion.LookRotation(vanDirection), smooth);
+                }
                 float lift = Mathf.Sin(unloadElapsed * 4.2f) * 24f;
                 if (workerLeftArm != null) workerLeftArm.localRotation = Quaternion.Euler(-18f - lift, 0f, -12f);
                 if (workerRightArm != null) workerRightArm.localRotation = Quaternion.Euler(-18f + lift, 0f, 12f);
