@@ -463,5 +463,29 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn('ACCEPTED  /  PUT-AWAY', builder)
         self.assertIn('private static void Label(Transform parent', builder)
 
+
+    def test_supplier_accept_and_reject_actions_persist_visual_event_counters(self):
+        manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+        self.assertIn("private int acceptedReceivingActionCount", manager)
+        self.assertIn("private int rejectedReceivingActionCount", manager)
+        self.assertIn('Prefix + "AcceptedReceivingActions"', manager)
+        self.assertIn('Prefix + "RejectedReceivingActions"', manager)
+        self.assertIn("acceptedReceivingActionCount = Mathf.Min(2000000000, acceptedReceivingActionCount + 1)", manager)
+        self.assertIn("rejectedReceivingActionCount = Mathf.Min(2000000000, rejectedReceivingActionCount + 1)", manager)
+        self.assertIn("public int AcceptedReceivingActionCount", manager)
+        self.assertIn("public int RejectedReceivingActionCount", manager)
+
+    def test_supplier_cartons_stage_at_inspection_then_move_on_accept_or_reject(self):
+        controller = source("Assets/Scripts/World/MakkahAutoSupplierDeliveryBay.cs")
+        self.assertIn('transform.Find("INCOMING PARTS INSPECTION STATION")', controller)
+        self.assertIn('transform.Find("GREEN ACCEPTED STOCK STAGING RACK")', controller)
+        self.assertIn('transform.Find("RED QUARANTINE AND REJECTED STOCK CAGE")', controller)
+        self.assertIn("QueueDispositionChanges()", controller)
+        self.assertIn("UpdateDispositionAnimation()", controller)
+        self.assertIn("business.AcceptedReceivingActionCount", controller)
+        self.assertIn("business.RejectedReceivingActionCount", controller)
+        self.assertIn("cartons.InverseTransformPoint(destination.TransformPoint(localTarget))", controller)
+        self.assertIn("private const float DispositionDuration = 1.15f", controller)
+
 if __name__ == "__main__":
     unittest.main()
