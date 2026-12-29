@@ -14,6 +14,7 @@ namespace PakistanStreetRacing
         private readonly int[] customerState = new int[3];
         private readonly int[] customerPackage = { 0, 2, 4 };
         private readonly int[] customerQuote = { 10300, 21500, 13800 };
+        private readonly bool[] customerSaleRecorded = new bool[3];
         private readonly float[] serviceRemaining = new float[3];
         private readonly float[] serviceTotal = new float[3];
         private readonly int[] vehicleRouteStep = new int[3];
@@ -277,6 +278,8 @@ namespace PakistanStreetRacing
             customerPackage[index] = (customerPackage[index] + 1) % PackageNames.Length;
             customerQuote[index] = 7500 + customerPackage[index] * 2400 + index * 1300;
             serviceRemaining[index] = 0f;
+            serviceTotal[index] = 0f;
+            customerSaleRecorded[index] = false;
             customerState[index] = 0;
             vehicleRouteStep[index] = 0;
             if (car != null)
@@ -294,6 +297,7 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(key + "State", customerState[index]);
             PlayerPrefs.SetInt(key + "Package", customerPackage[index]);
             PlayerPrefs.SetInt(key + "Quote", customerQuote[index]);
+            PlayerPrefs.SetInt(key + "SaleRecorded", customerSaleRecorded[index] ? 1 : 0);
             PlayerPrefs.SetInt(key + "Bay", Mathf.Clamp(fittingBayIndex[index], 0, 1));
             PlayerPrefs.SetFloat(key + "Duration", Mathf.Max(1f, serviceTotal[index]));
             long finish = customerState[index] == 2 ? DateTime.UtcNow.AddSeconds(Mathf.Max(0f, serviceRemaining[index])).Ticks : 0L;
@@ -312,6 +316,7 @@ namespace PakistanStreetRacing
             vehicleRouteStep[index] = 0;
             customerPackage[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "Package", customerPackage[index]), 0, PackageNames.Length - 1);
             customerQuote[index] = Mathf.Clamp(PlayerPrefs.GetInt(key + "Quote", customerQuote[index]), 5000, 1000000);
+            customerSaleRecorded[index] = PlayerPrefs.GetInt(key + "SaleRecorded", 0) == 1;
             if (customerState[index] == 2)
             {
                 long ticks = 0L;
@@ -531,14 +536,22 @@ namespace PakistanStreetRacing
             }
             else if (customerState[index] == 6 && vehicleRouteStep[index] >= 4)
             {
-                reputation = Mathf.Min(100, reputation + 1);
-                MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
-                if (business != null) business.RecordCustomerSale(customerPackage[index], customerQuote[index], business.CustomerReviewForPackage(customerPackage[index]));
-                shopRevenue = Mathf.Min(2000000000, shopRevenue + customerQuote[index]);
-                PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerReputation", reputation);
-                PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerRevenue", shopRevenue);
-                PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerJobs", PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerJobs", 0) + 1);
-                PlayerPrefs.Save();
+                if (!customerSaleRecorded[index])
+                {
+                    // Persist the per-order guard before applying ledger/reputation side effects.
+                    // This makes a restored delivery route idempotent if the exit sequence resumes.
+                    customerSaleRecorded[index] = true;
+                    SaveCustomer(index);
+                    MakkahAutoBusinessManager business = GetComponent<MakkahAutoBusinessManager>();
+                    if (business != null)
+                        business.RecordCustomerSale(customerPackage[index], customerQuote[index], business.CustomerReviewForPackage(customerPackage[index]));
+                    shopRevenue = Mathf.Min(2000000000, shopRevenue + customerQuote[index]);
+                    reputation = Mathf.Min(100, reputation + 1);
+                    PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerReputation", reputation);
+                    PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerRevenue", shopRevenue);
+                    PlayerPrefs.SetInt("PSR_MakkahAuto_CustomerJobs", PlayerPrefs.GetInt("PSR_MakkahAuto_CustomerJobs", 0) + 1);
+                    PlayerPrefs.Save();
+                }
                 customerState[index] = 4;
                 SaveCustomer(index);
             }
