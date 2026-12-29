@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using UnityEngine;
-using UnityEditor;\nusing UnityEditor.SceneManagement;
+using UnityEditor;
+using UnityEditor.SceneManagement;
 
 public static class PakistanMakkahAutoDecorationBuilder
 {
