@@ -48,3 +48,8 @@ The Unity runtime graph now reads each exported edge's lengthMeters rather than 
 ## Large city route-search complexity
 
 Unity's directed shortest-path search now uses a binary min-heap frontier with a prebuilt outgoing adjacency list and exported metric edge costs. This avoids repeated full-edge scans and the quadratic full-node minimum scan. Expected Dijkstra complexity is O((V + E) log V) for non-negative edge lengths. The heap skips stale frontier entries and preserves directed one-way routing. A Python CI source-contract test guards the Unity implementation shape; Unity compilation and device profiling remain outstanding.
+
+
+## Fail-closed Unity import validation
+
+The Editor importer validates the complete map payload before creating any GameObjects. It checks the exported road and directed-edge counts against their arrays, requires non-empty road/node/edge arrays, rejects duplicate or blank graph node IDs, verifies every directed edge references two distinct existing nodes and has a finite positive metric length, and checks every road has at least two finite X/Z points and a finite positive width. A rejected file leaves the Unity scene unchanged; it is not partially imported. This is guarded by source-contract tests in `tests/test_osm_city_road_import.py`. These tests do not replace a Unity Editor compilation/import using an actual verified city export.
