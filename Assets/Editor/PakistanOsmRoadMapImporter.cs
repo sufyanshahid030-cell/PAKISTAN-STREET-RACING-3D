@@ -75,7 +75,7 @@ public static class PakistanOsmRoadMapImporter
         Undo.RegisterCreatedObjectUndo(root, "Import OSM city roads");
         Selection.activeGameObject = root;
         Debug.Log("Imported " + data.roadCount + " road features in " + createdChunks + " mesh/collider chunks, " + data.graph.nodes.Length + " nodes and " + data.graph.edges.Length + " directed edges for " + data.cityId + ". Attribution: " + data.attribution);
-        EditorUtility.DisplayDialog("OSM import complete", "Road segments: " + created + "\nGraph nodes: " + data.graph.nodes.Length + "\nDirected edges: " + data.graph.edges.Length + "\nConnected components: " + data.graph.connectedComponentCount + "\nVisual/topology validation still required.", "OK");
+        EditorUtility.DisplayDialog("OSM import complete", "Road features: " + data.roadCount + "\nMesh/collider chunks: " + createdChunks + "\nGraph nodes: " + data.graph.nodes.Length + "\nDirected edges: " + data.graph.edges.Length + "\nConnected components: " + data.graph.connectedComponentCount + "\nVisual/topology validation still required.", "OK");
 
     }
 
