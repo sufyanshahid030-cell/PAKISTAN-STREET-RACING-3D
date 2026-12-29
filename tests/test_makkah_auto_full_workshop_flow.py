@@ -300,7 +300,9 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("public int GetSupplierDeliverySecondsRemaining(int index)", manager)
         self.assertIn("nowTicks < supplierDeliveryUtcTicks[i]", manager)
         self.assertIn("int receivedQuantity = supplierPending[i]", manager)
-        self.assertIn("stock[i] = Mathf.Min(99, stock[i] + receivedQuantity)", manager)
+        self.assertIn("supplierArrived[i] = Mathf.Min(99, supplierArrived[i] + receivedQuantity)", manager)
+        self.assertIn("supplierPending[i] = 0", manager)
+        self.assertNotIn("stock[i] = Mathf.Min(99, stock[i] + receivedQuantity)", manager)
         self.assertIn('GUILayout.Label("SUPPLIER DELIVERY ETA: "', manager)
         self.assertIn('GUILayout.Button("ORDER TO 5")', manager)
 
