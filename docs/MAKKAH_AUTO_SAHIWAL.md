@@ -52,3 +52,8 @@ Customer package parts are now created as pending workshop components and reveal
 ## Stage-aware fitter work animation
 
 Hamza and Ahmar now receive a fitting stage derived from the assigned customer's remaining service time: initial inspection, exterior fitting, interior fitting, and final checks. Their arm reach, upper-body lean and tool rotation patterns change by stage, and each fitter receives the stage for their own assigned bay. This remains procedural low-poly animation; actual hand-to-component IK, collision-aware contact and Unity scene playback have not been verified.
+
+
+## Component-targeted fitting pass
+
+During an active customer job, each fitter's look target now advances through the actual child transforms of that car's pending decoration package. The target follows the next component being installed (LED, spoiler, seat accent, HD panel or ambient strip), and the animation pose category is selected from that component type. When no package target exists, the fitter safely falls back to the vehicle transform. This is target-point aiming only: the hands/tools are not yet attached to the component by IK, and visual alignment requires Unity scene verification.
