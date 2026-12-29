@@ -18,6 +18,8 @@ namespace PakistanStreetRacing
         };
         private readonly int[] stock = new int[6];
         private readonly int[] sold = new int[6];
+        private readonly int[] damagedStock = new int[6];
+        private static readonly string[] BinCodes = { "LED-A01", "INT-B02", "ELE-C03", "CAB-D04", "EXT-E05", "KIT-F06" };
         private readonly int[] supplierPending = new int[6];
         private readonly long[] supplierDeliveryUtcTicks = new long[6];
         private const int SupplierDeliverySeconds = 45;
@@ -93,6 +95,7 @@ namespace PakistanStreetRacing
             {
                 stock[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Stock" + i, i == 0 ? 3 : 2));
                 sold[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Sold" + i, 0));
+                damagedStock[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Damaged" + i, 0), 0, 99);
                 supplierPending[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "SupplierPending" + i, 0), 0, 99);
                 long.TryParse(PlayerPrefs.GetString(Prefix + "SupplierDeliveryTicks" + i, "0"), out supplierDeliveryUtcTicks[i]);
             }
@@ -272,6 +275,29 @@ namespace PakistanStreetRacing
             return packageIndex >= 0 && packageIndex < stock.Length && stock[packageIndex] > 0;
         }
 
+        public int GetDamagedStock(int index)
+        {
+            return index >= 0 && index < damagedStock.Length ? damagedStock[index] : 0;
+        }
+
+        public bool TryQuarantineDamagedStock(int index, int quantity)
+        {
+            if (index < 0 || index >= stock.Length || quantity < 1 || stock[index] < quantity) return false;
+            stock[index] -= quantity;
+            damagedStock[index] = Mathf.Min(99, damagedStock[index] + quantity);
+            SaveAll();
+            return true;
+        }
+
+        public bool TryReleaseQuarantinedStock(int index, int quantity)
+        {
+            if (index < 0 || index >= stock.Length || quantity < 1 || damagedStock[index] < quantity || stock[index] + quantity > 99) return false;
+            damagedStock[index] -= quantity;
+            stock[index] += quantity;
+            SaveAll();
+            return true;
+        }
+
         public int GetPackageStock(int packageIndex)
         {
             return packageIndex >= 0 && packageIndex < stock.Length ? stock[packageIndex] : 0;
@@ -436,6 +462,7 @@ namespace PakistanStreetRacing
             {
                 PlayerPrefs.SetInt(Prefix + "Stock" + i, stock[i]);
                 PlayerPrefs.SetInt(Prefix + "Sold" + i, sold[i]);
+                PlayerPrefs.SetInt(Prefix + "Damaged" + i, damagedStock[i]);
                 PlayerPrefs.SetInt(Prefix + "SupplierPending" + i, supplierPending[i]);
                 PlayerPrefs.SetString(Prefix + "SupplierDeliveryTicks" + i, supplierDeliveryUtcTicks[i].ToString());
             }
@@ -497,8 +524,12 @@ namespace PakistanStreetRacing
                 int unitCost = Wholesale[i];
                 string stockState = onHand == 0 && pending == 0 ? "OUT OF STOCK" : onHand + pending <= 2 ? "LOW STOCK" : "IN STOCK";
                 GUILayout.BeginVertical(GUI.skin.box);
-                GUILayout.Label(Items[i] + " | " + stockState);
-                GUILayout.Label("On hand: " + onHand + " | On order: " + pending + " | Sold: " + sold[i] + " | Wholesale/unit: Rs " + unitCost.ToString("N0"));
+                GUILayout.Label(Items[i] + " | " + stockState + " | BIN " + BinCodes[i]);
+                GUILayout.Label("On hand: " + onHand + " | Damaged/quarantine: " + damagedStock[i] + " | On order: " + pending + " | Sold: " + sold[i] + " | Wholesale/unit: Rs " + unitCost.ToString("N0"));
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("QUARANTINE DAMAGED -1") && stock[i] > 0) TryQuarantineDamagedStock(i, 1);
+                if (GUILayout.Button("RELEASE CHECKED -1") && damagedStock[i] > 0) TryReleaseQuarantinedStock(i, 1);
+                GUILayout.EndHorizontal();
                 if (pending > 0)
                     GUILayout.Label("SUPPLIER DELIVERY ETA: " + GetSupplierDeliverySecondsRemaining(i) + " sec");
                 else
