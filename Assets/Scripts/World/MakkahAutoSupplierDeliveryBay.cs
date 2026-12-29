@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PakistanStreetRacing
@@ -9,6 +10,9 @@ namespace PakistanStreetRacing
         [SerializeField] private Transform cartons;
         [SerializeField] private Transform storageShelves;
         [SerializeField] private Transform deliveryWorker;
+        [SerializeField] private Transform inspectionStation;
+        [SerializeField] private Transform acceptedStaging;
+        [SerializeField] private Transform quarantineCage;
         private Transform workerLeftArm;
         private Transform workerRightArm;
         private Transform palletJack;
@@ -28,6 +32,15 @@ namespace PakistanStreetRacing
         private float unloadElapsed;
         private int unloadingPackage = -1;
         private const float UnloadDuration = 12f;
+        private readonly Queue<bool> dispositionQueue = new Queue<bool>();
+        private int observedAcceptedActions;
+        private int observedRejectedActions;
+        private int dispositionBoxIndex;
+        private Transform activeDispositionCarton;
+        private Vector3 dispositionStart;
+        private Vector3 dispositionEnd;
+        private float dispositionElapsed;
+        private const float DispositionDuration = 1.15f;
 
         public void Configure(Transform van, Transform boxes, Transform shelves)
         {
@@ -42,6 +55,14 @@ namespace PakistanStreetRacing
             if (deliveryVan == null) deliveryVan = transform.Find("Makkah Auto supplier delivery van");
             if (cartons == null) cartons = transform.Find("Delivery Cartons");
             if (storageShelves == null) storageShelves = transform.Find("Auto accessories receiving shelves");
+            if (inspectionStation == null) inspectionStation = transform.Find("INCOMING PARTS INSPECTION STATION");
+            if (acceptedStaging == null) acceptedStaging = transform.Find("GREEN ACCEPTED STOCK STAGING RACK");
+            if (quarantineCage == null) quarantineCage = transform.Find("RED QUARANTINE AND REJECTED STOCK CAGE");
+            if (business != null)
+            {
+                observedAcceptedActions = business.AcceptedReceivingActionCount;
+                observedRejectedActions = business.RejectedReceivingActionCount;
+            }
             if (deliveryWorker == null) deliveryWorker = transform.Find("Supplier Delivery Driver");
             palletJack = transform.Find("Manual pallet jack");
             if (palletJack != null)
@@ -69,8 +90,11 @@ namespace PakistanStreetRacing
                 for (int i = 0; i < Mathf.Min(cartonStart.Length, cartons.childCount); i++)
                 {
                     cartonStart[i] = cartons.GetChild(i).localPosition;
-                    cartonEnd[i] = new Vector3(5.3f, 0.55f + (i / 4) * 1.35f, 1.3f) +
-                                   new Vector3(-1.65f + (i % 4) * 1.1f, 0f, 0f);
+                    if (inspectionStation != null)
+                        cartonEnd[i] = cartons.InverseTransformPoint(inspectionStation.TransformPoint(
+                            new Vector3(-1.2f + (i % 3) * 1.2f, 1.55f + (i / 3) * 0.12f, 0f)));
+                    else
+                        cartonEnd[i] = new Vector3(-1.2f + (i % 3) * 1.2f, 1.2f + (i / 3) * 0.9f, 2.7f);
                 }
             }
         }
@@ -78,6 +102,8 @@ namespace PakistanStreetRacing
         private void Update()
         {
             if (business == null || deliveryVan == null || cartons == null) return;
+            QueueDispositionChanges();
+            UpdateDispositionAnimation();
             if (!unloading)
             {
                 int selected = FindDeliveryNearArrival();
@@ -134,6 +160,51 @@ namespace PakistanStreetRacing
                 unloadingPackage = -1;
                 deliveryVan.localPosition = vanParkedPosition;
                 if (deliveryWorker != null) { deliveryWorker.localPosition = workerRestPosition; deliveryWorker.localRotation = workerRestRotation; if (palletJack != null) { palletJack.localPosition = palletJackStartPosition; palletJack.localRotation = palletJackStartRotation; } if (workerLeftArm != null) workerLeftArm.localRotation = leftArmRest; if (workerRightArm != null) workerRightArm.localRotation = rightArmRest; }
+            }
+        }
+
+        private void QueueDispositionChanges()
+        {
+            int accepted = business.AcceptedReceivingActionCount;
+            int rejected = business.RejectedReceivingActionCount;
+            int acceptedDelta = Mathf.Max(0, accepted - observedAcceptedActions);
+            int rejectedDelta = Mathf.Max(0, rejected - observedRejectedActions);
+            observedAcceptedActions = accepted;
+            observedRejectedActions = rejected;
+            // One representative carton per completed inspection action. Cap backlog so a long
+            // offline interval cannot create an unbounded animation queue.
+            for (int i = 0; i < Mathf.Min(acceptedDelta, 12); i++) dispositionQueue.Enqueue(true);
+            for (int i = 0; i < Mathf.Min(rejectedDelta, 12); i++) dispositionQueue.Enqueue(false);
+        }
+
+        private void UpdateDispositionAnimation()
+        {
+            if (activeDispositionCarton == null && dispositionQueue.Count > 0 && cartons.childCount > 0)
+            {
+                bool accepted = dispositionQueue.Dequeue();
+                activeDispositionCarton = cartons.GetChild(dispositionBoxIndex++ % cartons.childCount);
+                dispositionStart = activeDispositionCarton.localPosition;
+                Transform destination = accepted ? acceptedStaging : quarantineCage;
+                Vector3 localTarget = accepted
+                    ? new Vector3(-0.85f + (dispositionBoxIndex % 3) * 0.75f, 0.95f + ((dispositionBoxIndex / 3) % 2) * 1.0f, 0f)
+                    : new Vector3(-0.35f + (dispositionBoxIndex % 2) * 0.7f, 0.85f, 0.1f);
+                dispositionEnd = destination != null
+                    ? cartons.InverseTransformPoint(destination.TransformPoint(localTarget))
+                    : dispositionStart;
+                dispositionElapsed = 0f;
+                activeDispositionCarton.name = accepted ? "Accepted stock carton - staged" : "Rejected stock carton - quarantine";
+            }
+
+            if (activeDispositionCarton == null) return;
+            dispositionElapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(dispositionElapsed / DispositionDuration);
+            float smooth = t * t * (3f - 2f * t);
+            activeDispositionCarton.localPosition = Vector3.Lerp(dispositionStart, dispositionEnd, smooth) +
+                Vector3.up * (Mathf.Sin(t * Mathf.PI) * 0.22f);
+            if (t >= 1f)
+            {
+                activeDispositionCarton.localPosition = dispositionEnd;
+                activeDispositionCarton = null;
             }
         }
 
