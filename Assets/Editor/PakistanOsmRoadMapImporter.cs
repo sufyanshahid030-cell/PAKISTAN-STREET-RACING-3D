@@ -31,6 +31,7 @@ public static class PakistanOsmRoadMapImporter
         catch (Exception ex) { EditorUtility.DisplayDialog("Map import failed", ex.Message, "OK"); return; }
 
         GameObject root = new GameObject("OSM Verified Road Data - " + data.cityId);
+        var meshLifetime = root.AddComponent<PakistanGeneratedRoadMeshLifetime>();
         int createdChunks = 0;
         try
         {
@@ -54,7 +55,7 @@ public static class PakistanOsmRoadMapImporter
                 {
                     int count = Mathf.Min(roadsPerChunk, group.Value.Count - start);
                     var chunk = group.Value.GetRange(start, count);
-                    var go = BuildRoadBatch(chunk, material, group.Key, createdChunks);
+                    var go = BuildRoadBatch(chunk, material, group.Key, createdChunks, meshLifetime);
                     go.transform.SetParent(root.transform, false);
                     createdChunks++;
                 }
@@ -137,7 +138,7 @@ public static class PakistanOsmRoadMapImporter
     }
 
     // One mesh and collider per bounded road chunk instead of one per OSM way.
-    static GameObject BuildRoadBatch(List<PakistanRoadFeature> roads, Material material, string highway, int batchIndex)
+    static GameObject BuildRoadBatch(List<PakistanRoadFeature> roads, Material material, string highway, int batchIndex, PakistanGeneratedRoadMeshLifetime meshLifetime)
     {
         var vertices = new List<Vector3>();
         var triangles = new List<int>();
@@ -165,6 +166,7 @@ public static class PakistanOsmRoadMapImporter
         }
 
         Mesh mesh = new Mesh { name = "OSM " + highway + " road batch " + batchIndex };
+        meshLifetime.Register(mesh);
         mesh.indexFormat = vertices.Count > 65535
             ? UnityEngine.Rendering.IndexFormat.UInt32
             : UnityEngine.Rendering.IndexFormat.UInt16;
