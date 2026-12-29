@@ -433,7 +433,7 @@ public static class PakistanMakkahAutoDecorationBuilder
         plate.transform.SetParent(parent, false);
         plate.transform.localPosition = new Vector3(0f, 2.55f, 0f);
         TextMesh text = plate.AddComponent<TextMesh>();
-        text.text = displayName + "\\nAge " + age;
+        text.text = displayName + "\nAge " + age;
         text.anchor = TextAnchor.MiddleCenter;
         text.alignment = TextAlignment.Center;
         text.fontSize = 48;
