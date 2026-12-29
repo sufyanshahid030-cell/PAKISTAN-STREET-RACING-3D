@@ -21,6 +21,10 @@ namespace PakistanStreetRacing
         private readonly int[] supplierPending = new int[6];
         private readonly long[] supplierDeliveryUtcTicks = new long[6];
         private const int SupplierDeliverySeconds = 45;
+        private int receivingNoteNumber;
+        private int latestReceivingItem = -1;
+        private int latestReceivingQuantity;
+        private string latestReceivingUtc = "";
         private const string Prefix = "PSR_MakkahBusiness_";
         private const string CashKey = Prefix + "Cash";
         private const string ExpenseKey = Prefix + "Expenses";
@@ -58,6 +62,8 @@ namespace PakistanStreetRacing
         public int CompletedJobs { get { return jobs; } }
         public int UpgradeLevel { get { return upgradeLevel; } }
         public int AverageReview { get { return reviews == 0 ? 0 : Mathf.Clamp(Mathf.RoundToInt((float)ratingTotal / reviews), 1, 5); } }
+        public int LatestReceivingNoteNumber { get { return receivingNoteNumber; } }
+        public string LatestReceivingNote { get { return latestReceivingItem < 0 ? "No supplier delivery received yet." : "GRN-" + receivingNoteNumber.ToString("D5") + " | " + Items[latestReceivingItem] + " | Qty " + latestReceivingQuantity + " | " + latestReceivingUtc + " UTC"; } }
 
         private void Awake()
         {
@@ -68,6 +74,11 @@ namespace PakistanStreetRacing
             reviews = Mathf.Max(0, PlayerPrefs.GetInt(ReviewsKey, 0));
             ratingTotal = Mathf.Max(0, PlayerPrefs.GetInt(RatingKey, 0));
             upgradeLevel = Mathf.Clamp(PlayerPrefs.GetInt(UpgradeKey, 0), 0, 3);
+            receivingNoteNumber = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "ReceivingNoteNumber", 0));
+            latestReceivingItem = PlayerPrefs.GetInt(Prefix + "LatestReceivingItem", -1);
+            if (latestReceivingItem < -1 || latestReceivingItem >= Items.Length) latestReceivingItem = -1;
+            latestReceivingQuantity = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "LatestReceivingQuantity", 0));
+            latestReceivingUtc = PlayerPrefs.GetString(Prefix + "LatestReceivingUtc", "");
             for (int i = 0; i < stock.Length; i++)
             {
                 stock[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Stock" + i, i == 0 ? 3 : 2));
@@ -360,7 +371,12 @@ namespace PakistanStreetRacing
             for (int i = 0; i < supplierPending.Length; i++)
             {
                 if (supplierPending[i] <= 0 || supplierDeliveryUtcTicks[i] <= 0 || nowTicks < supplierDeliveryUtcTicks[i]) continue;
-                stock[i] = Mathf.Min(99, stock[i] + supplierPending[i]);
+                int receivedQuantity = supplierPending[i];
+                stock[i] = Mathf.Min(99, stock[i] + receivedQuantity);
+                receivingNoteNumber = Mathf.Min(2000000000, receivingNoteNumber + 1);
+                latestReceivingItem = i;
+                latestReceivingQuantity = receivedQuantity;
+                latestReceivingUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
                 supplierPending[i] = 0;
                 supplierDeliveryUtcTicks[i] = 0;
                 deliveredAny = true;
@@ -388,6 +404,10 @@ namespace PakistanStreetRacing
             PlayerPrefs.SetInt(ReviewsKey, reviews);
             PlayerPrefs.SetInt(RatingKey, ratingTotal);
             PlayerPrefs.SetInt(UpgradeKey, upgradeLevel);
+            PlayerPrefs.SetInt(Prefix + "ReceivingNoteNumber", receivingNoteNumber);
+            PlayerPrefs.SetInt(Prefix + "LatestReceivingItem", latestReceivingItem);
+            PlayerPrefs.SetInt(Prefix + "LatestReceivingQuantity", latestReceivingQuantity);
+            PlayerPrefs.SetString(Prefix + "LatestReceivingUtc", latestReceivingUtc);
             PlayerPrefs.SetInt(PayrollPayableKey, payrollPayable);
             PlayerPrefs.SetString(PayrollDayKey, payrollDay);
             PlayerPrefs.SetInt(Prefix + "DailyJobs", dailyJobs);
@@ -434,6 +454,10 @@ namespace PakistanStreetRacing
                 GUILayout.EndHorizontal();
             }
             GUILayout.Space(8f);
+            GUILayout.Label("GOODS RECEIVED NOTE (GRN)");
+            GUILayout.Label(LatestReceivingNote);
+            GUILayout.Label("Total supplier receipts recorded: " + receivingNoteNumber);
+            GUILayout.Space(4f);
             GUILayout.Label("INVENTORY / STOCK CONTROL");
             GUILayout.Label("Green = healthy stock | Amber = reorder soon | Red = out of stock");
             for (int i = 0; i < Items.Length; i++)
