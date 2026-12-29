@@ -15,6 +15,7 @@ namespace PakistanStreetRacing
         private Quaternion bodyRest;
         private bool working;
         private float phase;
+        private int workStage;
         private MakkahAutoNpcIdentity identity;
         private Transform workTarget;
         private Quaternion npcRestRotation;
@@ -61,6 +62,11 @@ namespace PakistanStreetRacing
             SetWorking(false);
         }
 
+        public void SetWorkStage(int stage)
+        {
+            workStage = Mathf.Clamp(stage, 0, 3);
+        }
+
         public void SetWorkTarget(Transform target)
         {
             workTarget = target;
@@ -70,7 +76,12 @@ namespace PakistanStreetRacing
         public void SetWorking(bool value)
         {
             working = value && IsOnDuty;
-            if (!working) SetWorkTarget(null);
+            if (!working)
+            {
+                SetWorkTarget(null);
+                workStage = 0;
+                phase = 0f;
+            }
             for (int i = 0; i < handTools.Length; i++)
                 if (handTools[i] != null) handTools[i].SetActive(working);
             if (!working)
@@ -100,15 +111,45 @@ namespace PakistanStreetRacing
                     transform.localRotation = Quaternion.Slerp(transform.localRotation, faceVehicle, Time.deltaTime * 5f);
                 }
             }
-            float swing = Mathf.Sin(phase) * 28f;
-            if (leftArm != null) leftArm.localRotation = leftRest * Quaternion.Euler(swing, 0f, -12f);
-            if (rightArm != null) rightArm.localRotation = rightRest * Quaternion.Euler(-swing, 0f, 12f);
-            if (upperBody != null) upperBody.localRotation = bodyRest * Quaternion.Euler(5f + Mathf.Sin(phase * 0.5f) * 3f, 0f, Mathf.Sin(phase * 0.35f) * 2f);
+            float motion = Mathf.Sin(phase);
+            Vector3 leftPose;
+            Vector3 rightPose;
+            float toolSpeed;
+            switch (workStage)
+            {
+                case 1: // Exterior lights and trim: reach forward, alternate tool turns.
+                    leftPose = new Vector3(-38f + motion * 7f, 0f, -24f);
+                    rightPose = new Vector3(-62f - motion * 9f, 0f, 18f);
+                    toolSpeed = 1.8f;
+                    break;
+                case 2: // Interior accessories: lean in and work lower.
+                    leftPose = new Vector3(24f + motion * 5f, 0f, -30f);
+                    rightPose = new Vector3(42f - motion * 6f, 0f, 24f);
+                    toolSpeed = 2.5f;
+                    break;
+                case 3: // Final inspection: smaller alternating checks.
+                    leftPose = new Vector3(-18f + motion * 4f, 0f, -12f);
+                    rightPose = new Vector3(-28f - motion * 4f, 0f, 12f);
+                    toolSpeed = 1.2f;
+                    break;
+                default: // Initial inspection.
+                    leftPose = new Vector3(-22f + motion * 5f, 0f, -16f);
+                    rightPose = new Vector3(-22f - motion * 5f, 0f, 16f);
+                    toolSpeed = 1.0f;
+                    break;
+            }
+            if (leftArm != null) leftArm.localRotation = leftRest * Quaternion.Euler(leftPose);
+            if (rightArm != null) rightArm.localRotation = rightRest * Quaternion.Euler(rightPose);
+            if (upperBody != null)
+            {
+                float lean = workStage == 2 ? 11f : workStage == 3 ? 2f : 6f;
+                upperBody.localRotation = bodyRest * Quaternion.Euler(lean + Mathf.Sin(phase * 0.5f) * 2f, 0f, Mathf.Sin(phase * 0.35f) * 2f);
+            }
             for (int i = 0; i < handTools.Length; i++)
             {
                 if (handTools[i] == null) continue;
-                float toolTwist = Mathf.Sin(phase * (i == 0 ? 1.8f : 2.4f)) * (i == 0 ? 32f : 48f);
-                handTools[i].transform.localRotation = toolRest[i] * Quaternion.Euler(toolTwist, 0f, Mathf.Cos(phase) * 8f);
+                float toolTwist = Mathf.Sin(phase * toolSpeed) * (workStage == 3 ? 12f : 34f);
+                handTools[i].transform.localRotation = toolRest[i] * Quaternion.Euler(toolTwist, 0f, Mathf.Cos(phase * toolSpeed) * 7f);
             }
         }
     }
