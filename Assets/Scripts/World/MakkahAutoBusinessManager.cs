@@ -18,6 +18,9 @@ namespace PakistanStreetRacing
         };
         private readonly int[] stock = new int[6];
         private readonly int[] sold = new int[6];
+        private readonly int[] supplierPending = new int[6];
+        private readonly long[] supplierDeliveryUtcTicks = new long[6];
+        private const int SupplierDeliverySeconds = 45;
         private const string Prefix = "PSR_MakkahBusiness_";
         private const string CashKey = Prefix + "Cash";
         private const string ExpenseKey = Prefix + "Expenses";
@@ -69,6 +72,8 @@ namespace PakistanStreetRacing
             {
                 stock[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Stock" + i, i == 0 ? 3 : 2));
                 sold[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Sold" + i, 0));
+                supplierPending[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "SupplierPending" + i, 0), 0, 99);
+                long.TryParse(PlayerPrefs.GetString(Prefix + "SupplierDeliveryTicks" + i, "0"), out supplierDeliveryUtcTicks[i]);
             }
             ResetDailyIfNeeded();
             payrollPayable = Mathf.Max(0, PlayerPrefs.GetInt(PayrollPayableKey, 0));
@@ -309,7 +314,7 @@ namespace PakistanStreetRacing
         public int GetRestockQuantityAvailable(int index, int requestedQuantity)
         {
             if (index < 0 || index >= stock.Length || requestedQuantity < 1) return 0;
-            return Mathf.Min(requestedQuantity, 99 - stock[index]);
+            return Mathf.Min(requestedQuantity, 99 - stock[index] - supplierPending[index]);
         }
 
         public int GetRestockCost(int index, int requestedQuantity)
@@ -320,17 +325,47 @@ namespace PakistanStreetRacing
             return cost >= int.MaxValue ? int.MaxValue : (int)cost;
         }
 
-        private bool Restock(int index, int quantity)
+        public bool TryPlaceSupplierOrder(int index, int quantity)
         {
+            if (index < 0 || index >= stock.Length || supplierPending[index] > 0) return false;
             int actualQuantity = GetRestockQuantityAvailable(index, quantity);
             if (actualQuantity <= 0) return false;
             int cost = GetRestockCost(index, actualQuantity);
             if (businessCash < cost) return false;
             businessCash -= cost;
             expenses = (int)Math.Min(2000000000L, (long)expenses + cost);
-            stock[index] += actualQuantity;
+            supplierPending[index] = actualQuantity;
+            supplierDeliveryUtcTicks[index] = DateTime.UtcNow.AddSeconds(SupplierDeliverySeconds).Ticks;
             SaveAll();
             return true;
+        }
+
+        public int GetSupplierPendingQuantity(int index)
+        {
+            return index >= 0 && index < supplierPending.Length ? supplierPending[index] : 0;
+        }
+
+        public int GetSupplierDeliverySecondsRemaining(int index)
+        {
+            if (index < 0 || index >= supplierPending.Length || supplierPending[index] <= 0) return 0;
+            long ticksRemaining = supplierDeliveryUtcTicks[index] - DateTime.UtcNow.Ticks;
+            if (ticksRemaining <= 0) return 0;
+            return Mathf.CeilToInt((float)(ticksRemaining / (double)TimeSpan.TicksPerSecond));
+        }
+
+        private void Update()
+        {
+            bool deliveredAny = false;
+            long nowTicks = DateTime.UtcNow.Ticks;
+            for (int i = 0; i < supplierPending.Length; i++)
+            {
+                if (supplierPending[i] <= 0 || supplierDeliveryUtcTicks[i] <= 0 || nowTicks < supplierDeliveryUtcTicks[i]) continue;
+                stock[i] = Mathf.Min(99, stock[i] + supplierPending[i]);
+                supplierPending[i] = 0;
+                supplierDeliveryUtcTicks[i] = 0;
+                deliveredAny = true;
+            }
+            if (deliveredAny) SaveAll();
         }
 
         private void BuyUpgrade()
@@ -361,6 +396,8 @@ namespace PakistanStreetRacing
             {
                 PlayerPrefs.SetInt(Prefix + "Stock" + i, stock[i]);
                 PlayerPrefs.SetInt(Prefix + "Sold" + i, sold[i]);
+                PlayerPrefs.SetInt(Prefix + "SupplierPending" + i, supplierPending[i]);
+                PlayerPrefs.SetString(Prefix + "SupplierDeliveryTicks" + i, supplierDeliveryUtcTicks[i].ToString());
             }
             PlayerPrefs.Save();
         }
@@ -402,30 +439,31 @@ namespace PakistanStreetRacing
             for (int i = 0; i < Items.Length; i++)
             {
                 int onHand = stock[i];
-                int suggested = Mathf.Max(0, 5 - onHand);
+                int pending = supplierPending[i];
+                int suggested = Mathf.Max(0, 5 - onHand - pending);
                 int unitCost = Wholesale[i];
-                string stockState = onHand == 0 ? "OUT OF STOCK" : onHand <= 2 ? "LOW STOCK" : "IN STOCK";
+                string stockState = onHand == 0 && pending == 0 ? "OUT OF STOCK" : onHand + pending <= 2 ? "LOW STOCK" : "IN STOCK";
                 GUILayout.BeginVertical(GUI.skin.box);
                 GUILayout.Label(Items[i] + " | " + stockState);
-                GUILayout.Label("On hand: " + onHand + " | Sold: " + sold[i] + " | Wholesale/unit: Rs " + unitCost.ToString("N0"));
-                GUILayout.BeginHorizontal();
-                if (GUILayout.Button("BUY +1 | Rs " + GetRestockCost(i, 1).ToString("N0")))
-                    Restock(i, 1);
-                if (GUILayout.Button("BUY +3 | Rs " + GetRestockCost(i, 3).ToString("N0")))
-                    Restock(i, 3);
-                if (GUILayout.Button("BUY +5 | Rs " + GetRestockCost(i, 5).ToString("N0")))
-                    Restock(i, 5);
-                GUILayout.EndHorizontal();
-                if (suggested > 0)
+                GUILayout.Label("On hand: " + onHand + " | On order: " + pending + " | Sold: " + sold[i] + " | Wholesale/unit: Rs " + unitCost.ToString("N0"));
+                if (pending > 0)
+                    GUILayout.Label("SUPPLIER DELIVERY ETA: " + GetSupplierDeliverySecondsRemaining(i) + " sec");
+                else
                 {
-                    int suggestedCost = GetRestockCost(i, suggested);
-                    GUILayout.Label("Suggested top-up to 5: +" + GetRestockQuantityAvailable(i, suggested) + " | Rs " + suggestedCost.ToString("N0"));
-                    if (GUILayout.Button("RESTOCK TO 5"))
-                        Restock(i, suggested);
-                    if (businessCash < suggestedCost)
-                        GUILayout.Label("Insufficient business cash for full top-up.");
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("ORDER +1 | Rs " + GetRestockCost(i, 1).ToString("N0"))) TryPlaceSupplierOrder(i, 1);
+                    if (GUILayout.Button("ORDER +3 | Rs " + GetRestockCost(i, 3).ToString("N0"))) TryPlaceSupplierOrder(i, 3);
+                    if (GUILayout.Button("ORDER +5 | Rs " + GetRestockCost(i, 5).ToString("N0"))) TryPlaceSupplierOrder(i, 5);
+                    GUILayout.EndHorizontal();
+                    if (suggested > 0)
+                    {
+                        int suggestedCost = GetRestockCost(i, suggested);
+                        GUILayout.Label("Suggested supplier order to reach 5: +" + GetRestockQuantityAvailable(i, suggested) + " | Rs " + suggestedCost.ToString("N0"));
+                        if (GUILayout.Button("ORDER TO 5")) TryPlaceSupplierOrder(i, suggested);
+                        if (businessCash < suggestedCost) GUILayout.Label("Insufficient business cash for suggested supplier order.");
+                    }
+                    else GUILayout.Label("Stock target reached.");
                 }
-                else GUILayout.Label("Stock target reached.");
                 GUILayout.EndVertical();
             }
             GUILayout.Space(8f);
