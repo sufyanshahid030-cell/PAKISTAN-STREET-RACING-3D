@@ -440,7 +440,7 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn('"Supplier delivery shortage / rejected"', manager)
         self.assertIn('GUILayout.Button("ACCEPT ALL (" + arrived + ")")', manager)
         self.assertIn('GUILayout.Button("REPORT SHORT / REJECT 1")', manager)
-        self.assertIn('"At receiving dock: " + arrived', manager)
+        self.assertIn('" | At receiving dock: " + arrived', manager)
 
 
     def test_arrived_supplier_stock_reserves_capacity_until_inspection_is_closed(self):
