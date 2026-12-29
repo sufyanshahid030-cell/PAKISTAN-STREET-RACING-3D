@@ -72,3 +72,8 @@ Each customer order now persists a sale-recorded guard. When the vehicle finishe
 ## Customer delivery receipt
 
 After the customer vehicle completes its exit route and the sale is recorded, the customer desk switches to an itemized receipt. It shows customer, package, a 65/35 parts-versus-fitting allocation of the agreed quote, zero additional discount/tax, total paid, payment status, delivery status and review/reputation status. The split is a transparent presentation estimate, not a supplier-backed inventory cost calculation; the negotiated quote remains the authoritative amount. Receipt numbering is a simple display identifier based on customer slot and completed-job count, not a globally unique invoice sequence. Verify legibility and safe-area layout in Unity on the target phone.
+
+
+## Persisted receipt snapshots and recent history
+
+Each completed delivery now receives a monotonically increasing local receipt number and snapshots its agreed total and package at delivery time. Those values are persisted per customer slot, so starting a later order cannot rewrite the previous receipt displayed for that slot. A 30-entry ring buffer stores receipt number, customer label, package, amount and UTC timestamp; the customer desk displays the latest five entries. The history is local PlayerPrefs data on this device/profile, not cloud-synced and not a legally compliant fiscal invoice ledger. The 65/35 parts/labour split remains an illustrative breakdown only. Source-contract tests cover snapshot persistence, sequence assignment and history display; Unity runtime and interruption testing remain outstanding.
