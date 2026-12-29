@@ -42,3 +42,8 @@ The five shop NPC blockouts now have visible palm/finger/thumb geometry, kameez 
 ## Fitter vehicle-facing interaction pass
 
 Hamza and Ahmar now receive the transform of the customer car assigned to their fitting job. While working, each fitter smoothly turns toward that vehicle in the shop's local coordinate frame; when the job ends or the fitter is taken off duty, the target is cleared and the NPC returns to its rest facing. This is a procedural orientation cue layered on the existing arm/tool animation, not a full IK hand-to-part system. Source tests cover assignment, facing and reset paths; scene-level visual verification remains pending.
+
+
+## Staged customer-car decoration installation
+
+Customer package parts are now created as pending workshop components and revealed progressively as the fitting timer advances. The customer desk displays an installed-parts counter, and the original fitting duration is saved so the visual progress can be reconstructed after loading. Completion forces the remaining parts visible before the job changes to ready-for-delivery. This is a staged visual installation sequence using the existing low-poly parts; it does not yet animate a fitter's hands attaching each individual component or provide photorealistic parts.
