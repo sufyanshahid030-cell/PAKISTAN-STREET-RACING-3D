@@ -126,3 +126,18 @@ def test_unity_importer_rejects_empty_or_invalid_road_geometry():
     assert "road.points.Length < 2" in source
     assert "float.IsNaN(point[0])" in source
     assert "float.IsInfinity(point[1])" in source
+
+
+def test_unity_importer_rolls_back_partial_scene_objects_on_build_failure():
+    source=(ROOT/"Assets"/"Editor"/"PakistanOsmRoadMapImporter.cs").read_text()
+    assert "DestroyImmediate(root);" in source
+    assert "Map import rolled back" in source
+    assert "Undo.RegisterCreatedObjectUndo(root" in source
+    assert source.index("DestroyImmediate(root);") < source.index("Undo.RegisterCreatedObjectUndo(root")
+
+def test_unity_importer_resolves_supported_road_shader_before_scene_mutation():
+    source=(ROOT/"Assets"/"Editor"/"PakistanOsmRoadMapImporter.cs").read_text()
+    assert "material = GetRoadMaterial();" in source
+    assert source.index("material = GetRoadMaterial();") < source.index('GameObject root = new GameObject(')
+    assert "No supported URP/Lit or Standard shader is available" in source
+    assert "BuildRoad(PakistanRoadFeature road, Material material)" in source
