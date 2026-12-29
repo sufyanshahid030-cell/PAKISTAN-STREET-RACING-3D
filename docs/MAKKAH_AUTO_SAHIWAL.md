@@ -32,3 +32,8 @@ Mirza Maqsood's owner character wears a fully round off-white prayer topi: its c
 ## NPC clothing detail pass
 
 All five shop NPC blockouts now include a restrained shalwar-kameez detail pass: a standing collar, front button placket, four buttons, chest pocket with top seam and lower hem piping. Details use the existing root-owned shared material cache and are intentionally low-poly so they do not multiply unique materials. This improves clothing readability only; the characters remain primitive blockouts without cloth simulation, fabric textures or rigged garment deformation. Source-contract tests cover the expected detail anchors; Unity visual inspection is still required.
+
+
+## NPC hands, shalwar and footwear pass
+
+The five shop NPC blockouts now have visible palm/finger/thumb geometry, kameez sleeve cuffs, separate shalwar trouser legs and ankle cuffs, plus dark traditional Peshawari-style shoes with soles. Fitter tools remain parented to Hamza and Ahmar's arm transforms. These are low-poly readable shapes, not articulated hand rigs or detailed footwear assets; the Unity Editor scene still needs a visual pass to check hand/tool alignment and floor contact. Source-contract tests cover the added geometry names.
