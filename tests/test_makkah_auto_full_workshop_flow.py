@@ -29,6 +29,18 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn("lifetime.GetOrCreate(color)", builder)
         self.assertIn("Object.DestroyImmediate(collider)", builder)
 
+    def test_mirza_has_long_tapered_dari_and_worker_has_neat_dari(self):
+        builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+        self.assertIn('"worker-dari"', builder)
+        self.assertIn("Shop worker - short neat Dari", builder)
+        self.assertIn("Shop worker - Dari chin", builder)
+        self.assertIn("Mirza Maqsood - long mature Dari upper", builder)
+        self.assertIn("Mirza Maqsood - long Dari middle", builder)
+        self.assertIn("Mirza Maqsood - tapered long beard tip", builder)
+        self.assertIn("Mirza Maqsood - Dari left side", builder)
+        self.assertIn("Mirza Maqsood - Dari right side", builder)
+        self.assertIn("halka healthy - Dari", builder)
+
     def test_generated_shop_materials_are_shared_cached_and_destroyed_with_root(self):
         builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
         lifetime = source("Assets/Scripts/World/PakistanGeneratedMaterialLifetime.cs")
