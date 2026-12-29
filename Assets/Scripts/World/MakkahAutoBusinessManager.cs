@@ -29,6 +29,7 @@ namespace PakistanStreetRacing
         private int adjustmentSequence;
         private static readonly string[] BinCodes = { "LED-A01", "INT-B02", "ELE-C03", "CAB-D04", "EXT-E05", "KIT-F06" };
         private readonly int[] supplierPending = new int[6];
+        private readonly int[] supplierArrived = new int[6];
         private readonly long[] supplierDeliveryUtcTicks = new long[6];
         private const int SupplierDeliverySeconds = 45;
         private int receivingNoteNumber;
@@ -115,6 +116,7 @@ namespace PakistanStreetRacing
                 overflowBinStock[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "OverflowBin" + i, 0), 0, stock[i]);
                 supplierShortage[i] = Mathf.Max(0, PlayerPrefs.GetInt(Prefix + "Shortage" + i, 0));
                 supplierPending[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "SupplierPending" + i, 0), 0, 99);
+                supplierArrived[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "SupplierArrived" + i, 0), 0, 99);
                 long.TryParse(PlayerPrefs.GetString(Prefix + "SupplierDeliveryTicks" + i, "0"), out supplierDeliveryUtcTicks[i]);
             }
             ResetDailyIfNeeded();
@@ -488,6 +490,40 @@ namespace PakistanStreetRacing
             return index >= 0 && index < supplierPending.Length ? supplierPending[index] : 0;
         }
 
+        public int GetSupplierArrivedQuantity(int index)
+        {
+            return index >= 0 && index < supplierArrived.Length ? supplierArrived[index] : 0;
+        }
+
+        public bool TryAcceptSupplierDelivery(int index, int acceptedQuantity)
+        {
+            if (index < 0 || index >= supplierArrived.Length || acceptedQuantity < 1 ||
+                acceptedQuantity > supplierArrived[index] || stock[index] + acceptedQuantity > 99) return false;
+            stock[index] += acceptedQuantity;
+            supplierArrived[index] -= acceptedQuantity;
+            receivingNoteNumber = Mathf.Min(2000000000, receivingNoteNumber + 1);
+            latestReceivingItem = index;
+            latestReceivingQuantity = acceptedQuantity;
+            latestReceivingUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+            int historySlot = receivingNoteNumber % ReceivingHistoryCapacity;
+            receivingHistoryItem[historySlot] = index;
+            receivingHistoryQuantity[historySlot] = acceptedQuantity;
+            receivingHistoryUtc[historySlot] = latestReceivingUtc;
+            RecordStockAdjustment(index, acceptedQuantity, "Supplier GRN accepted");
+            SaveAll();
+            return true;
+        }
+
+        public bool ReportArrivedSupplierShortage(int index, int quantity)
+        {
+            if (index < 0 || index >= supplierArrived.Length || quantity < 1 || supplierArrived[index] < quantity) return false;
+            supplierArrived[index] -= quantity;
+            supplierShortage[index] = Mathf.Min(2000000000, supplierShortage[index] + quantity);
+            RecordStockAdjustment(index, -quantity, "Supplier delivery shortage / rejected");
+            SaveAll();
+            return true;
+        }
+
         public int GetSupplierDeliverySecondsRemaining(int index)
         {
             if (index < 0 || index >= supplierPending.Length || supplierPending[index] <= 0) return 0;
@@ -504,15 +540,7 @@ namespace PakistanStreetRacing
             {
                 if (supplierPending[i] <= 0 || supplierDeliveryUtcTicks[i] <= 0 || nowTicks < supplierDeliveryUtcTicks[i]) continue;
                 int receivedQuantity = supplierPending[i];
-                stock[i] = Mathf.Min(99, stock[i] + receivedQuantity);
-                receivingNoteNumber = Mathf.Min(2000000000, receivingNoteNumber + 1);
-                latestReceivingItem = i;
-                latestReceivingQuantity = receivedQuantity;
-                latestReceivingUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-                int historySlot = receivingNoteNumber % ReceivingHistoryCapacity;
-                receivingHistoryItem[historySlot] = i;
-                receivingHistoryQuantity[historySlot] = receivedQuantity;
-                receivingHistoryUtc[historySlot] = latestReceivingUtc;
+                supplierArrived[i] = Mathf.Min(99, supplierArrived[i] + receivedQuantity);
                 supplierPending[i] = 0;
                 supplierDeliveryUtcTicks[i] = 0;
                 deliveredAny = true;
@@ -562,6 +590,7 @@ namespace PakistanStreetRacing
                 PlayerPrefs.SetInt(Prefix + "OverflowBin" + i, overflowBinStock[i]);
                 PlayerPrefs.SetInt(Prefix + "Shortage" + i, supplierShortage[i]);
                 PlayerPrefs.SetInt(Prefix + "SupplierPending" + i, supplierPending[i]);
+                PlayerPrefs.SetInt(Prefix + "SupplierArrived" + i, supplierArrived[i]);
                 PlayerPrefs.SetString(Prefix + "SupplierDeliveryTicks" + i, supplierDeliveryUtcTicks[i].ToString());
             }
             PlayerPrefs.Save();
@@ -618,12 +647,22 @@ namespace PakistanStreetRacing
             {
                 int onHand = stock[i];
                 int pending = supplierPending[i];
-                int suggested = Mathf.Max(0, 5 - onHand - pending);
+                int arrived = supplierArrived[i];
+                int suggested = Mathf.Max(0, 5 - onHand - pending - arrived);
                 int unitCost = Wholesale[i];
                 string stockState = onHand == 0 && pending == 0 ? "OUT OF STOCK" : onHand + pending <= 2 ? "LOW STOCK" : "IN STOCK";
                 GUILayout.BeginVertical(GUI.skin.box);
                 GUILayout.Label(Items[i] + " | " + stockState + " | BIN " + BinCodes[i]);
-                GUILayout.Label("On hand: " + onHand + " | Main bin: " + GetPrimaryBinStock(i) + " | Overflow bin: " + overflowBinStock[i] + " | Damaged: " + damagedStock[i] + " | Supplier shortage claims: " + supplierShortage[i] + " | On order: " + pending + " | Sold: " + sold[i] + " | Wholesale/unit: Rs " + unitCost.ToString("N0"));
+                GUILayout.Label("On hand: " + onHand + " | Main bin: " + GetPrimaryBinStock(i) + " | Overflow bin: " + overflowBinStock[i] + " | Damaged: " + damagedStock[i] + " | Supplier shortage claims: " + supplierShortage[i] + " | On order: " + pending + " | At receiving dock: " + arrived + " | Sold: " + sold[i] + " | Wholesale/unit: Rs " + unitCost.ToString("N0"));
+                if (arrived > 0)
+                {
+                    GUILayout.Label("RECEIVING INSPECTION: count cartons, check condition, then accept or report shortage.");
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("ACCEPT ALL (" + arrived + ")")) TryAcceptSupplierDelivery(i, arrived);
+                    if (GUILayout.Button("ACCEPT 1")) TryAcceptSupplierDelivery(i, 1);
+                    if (GUILayout.Button("REPORT SHORT / REJECT 1")) ReportArrivedSupplierShortage(i, 1);
+                    GUILayout.EndHorizontal();
+                }
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("QUARANTINE DAMAGED -1") && stock[i] > 0) TryQuarantineDamagedStock(i, 1);
                 if (GUILayout.Button("RELEASE CHECKED -1") && damagedStock[i] > 0) TryReleaseQuarantinedStock(i, 1);
@@ -637,6 +676,7 @@ namespace PakistanStreetRacing
                 GUILayout.EndHorizontal();
                 if (pending > 0)
                     GUILayout.Label("SUPPLIER DELIVERY ETA: " + GetSupplierDeliverySecondsRemaining(i) + " sec");
+                if (arrived > 0) GUILayout.Label("Stock is NOT usable until receiving inspection accepts it.");
                 else
                 {
                     GUILayout.BeginHorizontal();
