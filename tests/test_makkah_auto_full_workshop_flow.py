@@ -9,6 +9,14 @@ def source(path):
 
 
 class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
+    def test_npc_nameplates_use_real_line_breaks_not_visible_backslash_text(self):
+        builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+        nameplate = source("Assets/Scripts/World/MakkahAutoNpcNameplate.cs")
+        self.assertIn(r'displayName + "\\nAge "', builder)
+        self.assertIn(r'baseLabel + "\\nWITH CUSTOMER"', nameplate)
+        self.assertNotIn(r'\\\\nAge', builder)
+        self.assertNotIn(r'\\\\nWITH CUSTOMER', nameplate)
+
     def test_makkah_auto_has_unity_menu_builder_with_duplicate_guard_and_undo(self):
         builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
         self.assertIn('[MenuItem("PSR/Businesses/Build Makkah Auto - Sahiwal Railway Road")]', builder)
