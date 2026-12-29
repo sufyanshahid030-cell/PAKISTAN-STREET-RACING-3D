@@ -153,7 +153,7 @@ def test_unity_importer_resolves_supported_road_shader_before_scene_mutation():
 def test_unity_importer_batches_road_meshes_and_colliders():
     source=(ROOT/"Assets"/"Editor"/"PakistanOsmRoadMapImporter.cs").read_text()
     assert "const int roadsPerChunk = 128;" in source
-    assert "BuildRoadBatch(chunk, material, group.Key, createdChunks)" in source
+    assert "BuildRoadBatch(chunk, material, group.Key, createdChunks, meshLifetime)" in source
     assert "Dictionary<string, List<PakistanRoadFeature>>" in source
     assert "mesh.SetVertices(vertices);" in source
     assert "mesh.SetTriangles(triangles, 0, true);" in source
