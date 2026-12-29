@@ -254,9 +254,9 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
     def test_delivery_receipts_are_snapshotted_persisted_and_numbered(self):
         queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
         self.assertIn("private readonly int[] receiptNumber = new int[3]", queue)
-        self.assertIn("key + \\"ReceiptNumber\\"", queue)
-        self.assertIn("key + \\"ReceiptAmount\\"", queue)
-        self.assertIn("key + \\"ReceiptPackage\\"", queue)
+        self.assertIn('key + "ReceiptNumber"', queue)
+        self.assertIn('key + "ReceiptAmount"', queue)
+        self.assertIn('key + "ReceiptPackage"', queue)
         self.assertIn("PlayerPrefs.SetInt(ReceiptSequenceKey, nextReceipt)", queue)
         self.assertIn("ReceiptHistoryPrefix + (nextReceipt % ReceiptHistoryCapacity)", queue)
         self.assertIn("RECENT DELIVERY RECEIPTS", queue)
