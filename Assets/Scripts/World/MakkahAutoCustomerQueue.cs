@@ -637,19 +637,33 @@ namespace PakistanStreetRacing
             fitters[firstFitter].transform.localPosition = new Vector3(firstX - 1.7f, fitterRestPositions[firstFitter].y, 21.4f);
             Transform firstCar = queueRoot != null ? queueRoot.Find(Cars[firstJob]) : null;
             fitters[firstFitter].SetWorkTarget(firstCar);
+            fitters[firstFitter].SetWorkStage(GetDecorationWorkStage(firstJob));
             if (secondJob >= 0 && secondFitter >= 0)
             {
                 int secondBay = Mathf.Clamp(fittingBayIndex[secondJob], 0, 1);
                 fitters[secondFitter].transform.localPosition = new Vector3(FittingBayX[secondBay] - 1.7f, fitterRestPositions[secondFitter].y, 21.4f);
                 Transform secondCar = queueRoot != null ? queueRoot.Find(Cars[secondJob]) : null;
                 fitters[secondFitter].SetWorkTarget(secondCar);
+                fitters[secondFitter].SetWorkStage(GetDecorationWorkStage(secondJob));
             }
             else if (secondFitter >= 0)
             {
                 fitters[secondFitter].transform.localPosition = new Vector3(firstX + 1.7f, fitterRestPositions[secondFitter].y, 21.4f);
                 fitters[secondFitter].SetWorkTarget(firstCar);
+                fitters[secondFitter].SetWorkStage(GetDecorationWorkStage(firstJob));
             }
             fittersAtVehicle = true;
+        }
+
+        private int GetDecorationWorkStage(int jobIndex)
+        {
+            if (jobIndex < 0 || jobIndex >= serviceTotal.Length) return 0;
+            float duration = Mathf.Max(1f, serviceTotal[jobIndex]);
+            float progress = Mathf.Clamp01(1f - serviceRemaining[jobIndex] / duration);
+            if (progress < 0.25f) return 0; // inspection
+            if (progress < 0.55f) return 1; // exterior
+            if (progress < 0.85f) return 2; // interior
+            return 3; // final checks
         }
 
         private void RestoreFitterPositions()
