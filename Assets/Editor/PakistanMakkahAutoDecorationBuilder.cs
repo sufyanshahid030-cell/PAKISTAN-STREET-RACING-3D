@@ -1,9 +1,32 @@
 #if UNITY_EDITOR
 using UnityEngine;
-using UnityEditor;
+using UnityEditor;\nusing UnityEditor.SceneManagement;
 
 public static class PakistanMakkahAutoDecorationBuilder
 {
+    [MenuItem("PSR/Businesses/Build Makkah Auto - Sahiwal Railway Road")]
+    public static void BuildSahiwalFromMenu()
+    {
+        const string rootName = "MAKKAH AUTO - Railway Road Flagship Decoration Centre";
+        GameObject existing = GameObject.Find(rootName);
+        if (existing != null)
+        {
+            Selection.activeGameObject = existing;
+            EditorUtility.DisplayDialog("Makkah Auto already exists",
+                "The Sahiwal flagship shop is already in this scene. Existing shop selected; no duplicate was created.", "OK");
+            return;
+        }
+
+        BuildSahiwal();
+        GameObject created = GameObject.Find(rootName);
+        if (created != null)
+        {
+            Undo.RegisterCreatedObjectUndo(created, "Build Makkah Auto Sahiwal");
+            Selection.activeGameObject = created;
+            EditorSceneManager.MarkSceneDirty(created.scene);
+        }
+    }
+
     public static void BuildSahiwal()
     {
         GameObject root = new GameObject("MAKKAH AUTO - Railway Road Flagship Decoration Centre");
