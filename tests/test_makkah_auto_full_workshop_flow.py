@@ -9,6 +9,14 @@ def source(path):
 
 
 class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
+    def test_makkah_auto_has_unity_menu_builder_with_duplicate_guard_and_undo(self):
+        builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+        self.assertIn('[MenuItem("PSR/Businesses/Build Makkah Auto - Sahiwal Railway Road")]', builder)
+        self.assertIn("GameObject existing = GameObject.Find(rootName)", builder)
+        self.assertIn("Existing shop selected; no duplicate was created.", builder)
+        self.assertIn('Undo.RegisterCreatedObjectUndo(created, "Build Makkah Auto Sahiwal")', builder)
+        self.assertIn("EditorSceneManager.MarkSceneDirty(created.scene)", builder)
+
     def test_makkah_auto_customer_jobs_reserve_two_distinct_bays(self):
         queue = source("Assets/Scripts/World/MakkahAutoCustomerQueue.cs")
         builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
