@@ -116,10 +116,22 @@ public static class PakistanOsmRoadMapImporter
             if (road == null || road.points == null || road.points.Length < 2 ||
                 float.IsNaN(road.widthMeters) || float.IsInfinity(road.widthMeters) || road.widthMeters <= 0f)
                 return "Every road must contain at least two points and a finite positive width.";
-            foreach (var point in road.points)
+            for (int i = 0; i < road.points.Length; i++)
+            {
+                var point = road.points[i];
                 if (point == null || point.Length != 2 || float.IsNaN(point[0]) || float.IsInfinity(point[0]) ||
                     float.IsNaN(point[1]) || float.IsInfinity(point[1]))
                     return "Road coordinates must be finite X/Z pairs.";
+                // Consecutive duplicate points create zero-area triangles and unstable colliders.
+                if (i > 0)
+                {
+                    var previous = road.points[i - 1];
+                    float dx = point[0] - previous[0];
+                    float dz = point[1] - previous[1];
+                    if (dx * dx + dz * dz < 0.000001f)
+                        return "Road geometry contains consecutive duplicate points.";
+                }
+            }
         }
         return null;
     }
