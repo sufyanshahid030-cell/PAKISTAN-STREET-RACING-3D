@@ -370,5 +370,30 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertIn('" | BIN " + BinCodes[i]', manager)
 
 
+    def test_supplier_shortage_claims_reduce_usable_stock_and_persist(self):
+        manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+        self.assertIn("private readonly int[] supplierShortage = new int[6]", manager)
+        self.assertIn('Prefix + "Shortage" + i', manager)
+        self.assertIn("public bool ReportSupplierShortage(int index, int quantity)", manager)
+        self.assertIn("supplierShortage[index] = Mathf.Min(2000000000, supplierShortage[index] + quantity)", manager)
+        self.assertIn('"Supplier shortage claim"', manager)
+        self.assertIn('GUILayout.Button("REPORT SUPPLIER SHORT -1")', manager)
+
+    def test_physical_stocktake_adjustments_keep_a_persisted_rolling_audit_log(self):
+        manager = source("Assets/Scripts/World/MakkahAutoBusinessManager.cs")
+        self.assertIn("private const int StockAdjustmentHistoryCapacity = 20", manager)
+        self.assertIn("public bool AdjustPhysicalStockCount(int index, int countedQuantity)", manager)
+        self.assertIn("int delta = countedQuantity - stock[index]", manager)
+        self.assertIn('"Physical stock count"', manager)
+        self.assertIn('Prefix + "AdjustmentSequence"', manager)
+        self.assertIn('Prefix + "AdjustmentItem" + i', manager)
+        self.assertIn('Prefix + "AdjustmentDelta" + i', manager)
+        self.assertIn('Prefix + "AdjustmentReason" + i', manager)
+        self.assertIn('Prefix + "AdjustmentUtc" + i', manager)
+        self.assertIn('GUILayout.Button("STOCKTAKE -1")', manager)
+        self.assertIn('GUILayout.Button("STOCKTAKE +1")', manager)
+        self.assertIn('RECENT STOCK ADJUSTMENT / SHORTAGE LOG', manager)
+
+
 if __name__ == "__main__":
     unittest.main()
