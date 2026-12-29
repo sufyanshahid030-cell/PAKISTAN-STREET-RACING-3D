@@ -17,6 +17,19 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
         self.assertNotIn(r'\\nAge', builder)
         self.assertNotIn(r'\\nWITH CUSTOMER', nameplate)
 
+    def test_generated_shop_materials_are_shared_cached_and_destroyed_with_root(self):
+        builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
+        lifetime = source("Assets/Scripts/World/PakistanGeneratedMaterialLifetime.cs")
+        self.assertIn("root.AddComponent<PakistanStreetRacing.PakistanGeneratedMaterialLifetime>()", builder)
+        self.assertIn("lifetime.GetOrCreate(color)", builder)
+        self.assertNotIn("new Material(shader)", builder)
+        self.assertIn("Dictionary<Color, Material>", lifetime)
+        self.assertIn("materials.TryGetValue(color, out existing)", lifetime)
+        self.assertIn("private void OnDestroy()", lifetime)
+        self.assertIn("DestroyImmediate(material)", lifetime)
+        self.assertIn("Destroy(material)", lifetime)
+        self.assertIn("materials.Clear();", lifetime)
+
     def test_makkah_auto_has_unity_menu_builder_with_duplicate_guard_and_undo(self):
         builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
         self.assertIn('[MenuItem("PSR/Businesses/Build Makkah Auto - Sahiwal Railway Road")]', builder)
