@@ -54,7 +54,7 @@ public static class PakistanMakkahAutoDecorationBuilder
         // Fictionalized, non-photorealistic shop NPCs based on the user's requested roles.
         CreatePerson(root.transform, "Owner - Mirza Maqsood (Dari wale uncle)", 50, "owner-dari", new Vector3(-5f, 0f, 0f), 1.0f, new Color(0.22f, 0.25f, 0.28f), true);
         CreatePerson(root.transform, "Owner ka beta - Mahad", 22, "none", new Vector3(-2.8f, 0f, 0f), 0.96f, new Color(0.08f, 0.28f, 0.52f), false);
-        CreatePerson(root.transform, "Shop worker - age 25 - thora heavy", 25, "none", new Vector3(-0.5f, 0f, 1f), 1.08f, new Color(0.30f, 0.36f, 0.22f), false);
+        CreatePerson(root.transform, "Shop worker - age 25 - halka healthy - Dari", 25, "worker-dari", new Vector3(-0.5f, 0f, 1f), 1.08f, new Color(0.30f, 0.36f, 0.22f), false);
         CreatePerson(root.transform, "Hamza - slim fitter - normal beard", 28, "normal", new Vector3(5f, 0f, 5f), 0.92f, new Color(0.10f, 0.32f, 0.42f), false);
         CreatePerson(root.transform, "Ahmar - average fitter - dense rocky metal beard", 25, "rocky-metal", new Vector3(7.5f, 0f, 5f), 1.0f, new Color(0.50f, 0.20f, 0.12f), false);
         AddPart(root.transform, "Fitting bay work platform", new Vector3(6f, 0.12f, 10f), new Vector3(13f, 0.24f, 8f), new Color(0.22f, 0.24f, 0.26f));
@@ -372,9 +372,19 @@ public static class PakistanMakkahAutoDecorationBuilder
         if (beardStyle == "owner-dari")
         {
             Color saltPepper = new Color(0.20f, 0.19f, 0.17f);
-            AddPart(person.transform, "Mirza Maqsood - mature full Dari", new Vector3(0f, 1.62f, -0.13f), new Vector3(0.38f, 0.38f, 0.28f), saltPepper);
-            AddPart(person.transform, "Grey beard streak", new Vector3(-0.12f, 1.68f, -0.285f), new Vector3(0.07f, 0.20f, 0.025f), new Color(0.48f, 0.46f, 0.42f));
-            AddPart(person.transform, "Grey beard streak", new Vector3(0.12f, 1.68f, -0.285f), new Vector3(0.07f, 0.20f, 0.025f), new Color(0.48f, 0.46f, 0.42f));
+            AddPart(person.transform, "Mirza Maqsood - long mature Dari upper", new Vector3(0f, 1.61f, -0.15f), new Vector3(0.39f, 0.34f, 0.29f), saltPepper);
+            AddPart(person.transform, "Mirza Maqsood - long Dari middle", new Vector3(0f, 1.37f, -0.19f), new Vector3(0.32f, 0.34f, 0.25f), saltPepper);
+            AddPart(person.transform, "Mirza Maqsood - tapered long beard tip", new Vector3(0f, 1.13f, -0.20f), new Vector3(0.19f, 0.22f, 0.18f), saltPepper);
+            AddPart(person.transform, "Mirza Maqsood - Dari left side", new Vector3(-0.17f, 1.52f, -0.16f), new Vector3(0.12f, 0.34f, 0.22f), saltPepper);
+            AddPart(person.transform, "Mirza Maqsood - Dari right side", new Vector3(0.17f, 1.52f, -0.16f), new Vector3(0.12f, 0.34f, 0.22f), saltPepper);
+            AddPart(person.transform, "Mirza Maqsood - grey streak left", new Vector3(-0.12f, 1.62f, -0.305f), new Vector3(0.055f, 0.19f, 0.025f), new Color(0.48f, 0.46f, 0.42f));
+            AddPart(person.transform, "Mirza Maqsood - grey streak right", new Vector3(0.12f, 1.62f, -0.305f), new Vector3(0.055f, 0.19f, 0.025f), new Color(0.48f, 0.46f, 0.42f));
+        }
+        else if (beardStyle == "worker-dari")
+        {
+            Color naturalBlack = new Color(0.12f, 0.095f, 0.075f);
+            AddPart(person.transform, "Shop worker - short neat Dari", new Vector3(0f, 1.62f, -0.14f), new Vector3(0.35f, 0.25f, 0.25f), naturalBlack);
+            AddPart(person.transform, "Shop worker - Dari chin", new Vector3(0f, 1.47f, -0.19f), new Vector3(0.22f, 0.12f, 0.16f), naturalBlack);
         }
         else if (beardStyle == "normal")
         {
