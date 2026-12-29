@@ -367,6 +367,7 @@ public static class PakistanMakkahAutoDecorationBuilder
         person.transform.localPosition = position;
         person.transform.localScale = Vector3.one * scale;
         AddPart(person.transform, "Body", new Vector3(0f, 1.0f, 0f), new Vector3(0.58f, 1.0f, 0.32f), shirt);
+        BuildNpcShalwarKameezDetails(person.transform, shirt);
         AddPart(person.transform, "Head", new Vector3(0f, 1.85f, 0f), new Vector3(0.42f, 0.48f, 0.40f), new Color(0.62f, 0.42f, 0.30f));
         AddFaceDetails(person.transform);
         if (beardStyle == "owner-dari")
@@ -426,6 +427,28 @@ public static class PakistanMakkahAutoDecorationBuilder
         }
         if (label.Contains("fitter"))
             person.AddComponent<PakistanStreetRacing.MakkahAutoFitterAnimation>();
+    }
+
+    private static void BuildNpcShalwarKameezDetails(Transform person, Color shirt)
+    {
+        Color seam = Color.Lerp(shirt, Color.white, 0.22f);
+        Color button = new Color(0.82f, 0.78f, 0.66f);
+        // Subtle Pakistani kurta collar, front placket, buttons and chest pocket.
+        AddPart(person, "Kameez standing collar", new Vector3(0f, 1.455f, -0.172f),
+            new Vector3(0.23f, 0.105f, 0.055f), seam);
+        AddPart(person, "Kameez front button placket", new Vector3(0f, 1.17f, -0.169f),
+            new Vector3(0.075f, 0.47f, 0.025f), seam);
+        for (int i = 0; i < 4; i++)
+            AddSpherePart(person, "Kameez button " + (i + 1),
+                new Vector3(0f, 1.34f - i * 0.115f, -0.188f),
+                new Vector3(0.027f, 0.027f, 0.012f), button);
+        AddPart(person, "Kameez left chest pocket", new Vector3(-0.17f, 1.22f, -0.174f),
+            new Vector3(0.15f, 0.19f, 0.025f), seam);
+        AddPart(person, "Kameez pocket top seam", new Vector3(-0.17f, 1.315f, -0.19f),
+            new Vector3(0.15f, 0.018f, 0.018f), button);
+        // Light fabric piping on the lower hem keeps details restrained at game scale.
+        AddPart(person, "Kameez lower hem piping", new Vector3(0f, 0.535f, -0.166f),
+            new Vector3(0.55f, 0.025f, 0.025f), seam);
     }
 
     private static void AddFaceDetails(Transform parent)
