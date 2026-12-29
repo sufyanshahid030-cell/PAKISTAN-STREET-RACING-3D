@@ -623,14 +623,19 @@ namespace PakistanStreetRacing
             int firstBay = Mathf.Clamp(fittingBayIndex[firstJob], 0, 1);
             float firstX = FittingBayX[firstBay];
             fitters[firstFitter].transform.localPosition = new Vector3(firstX - 1.7f, fitterRestPositions[firstFitter].y, 21.4f);
+            Transform firstCar = queueRoot != null ? queueRoot.Find(Cars[firstJob]) : null;
+            fitters[firstFitter].SetWorkTarget(firstCar);
             if (secondJob >= 0 && secondFitter >= 0)
             {
                 int secondBay = Mathf.Clamp(fittingBayIndex[secondJob], 0, 1);
                 fitters[secondFitter].transform.localPosition = new Vector3(FittingBayX[secondBay] - 1.7f, fitterRestPositions[secondFitter].y, 21.4f);
+                Transform secondCar = queueRoot != null ? queueRoot.Find(Cars[secondJob]) : null;
+                fitters[secondFitter].SetWorkTarget(secondCar);
             }
             else if (secondFitter >= 0)
             {
                 fitters[secondFitter].transform.localPosition = new Vector3(firstX + 1.7f, fitterRestPositions[secondFitter].y, 21.4f);
+                fitters[secondFitter].SetWorkTarget(firstCar);
             }
             fittersAtVehicle = true;
         }
@@ -639,7 +644,11 @@ namespace PakistanStreetRacing
         {
             if (!fitterPositionsCached || !fittersAtVehicle || fitters == null) return;
             for (int i = 0; i < 2 && i < fitters.Length; i++)
-                if (fitters[i] != null) fitters[i].transform.localPosition = fitterRestPositions[i];
+                if (fitters[i] != null)
+                {
+                    fitters[i].SetWorkTarget(null);
+                    fitters[i].transform.localPosition = fitterRestPositions[i];
+                }
             fittersAtVehicle = false;
         }
 
