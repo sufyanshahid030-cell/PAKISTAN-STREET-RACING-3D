@@ -306,15 +306,31 @@ namespace PakistanStreetRacing
             return true;
         }
 
-        private void Restock(int index, int quantity)
+        public int GetRestockQuantityAvailable(int index, int requestedQuantity)
         {
-            if (index < 0 || index >= stock.Length || quantity < 1) return;
-            int cost = Wholesale[index] * quantity;
-            if (businessCash < cost) return;
+            if (index < 0 || index >= stock.Length || requestedQuantity < 1) return 0;
+            return Mathf.Min(requestedQuantity, 99 - stock[index]);
+        }
+
+        public int GetRestockCost(int index, int requestedQuantity)
+        {
+            int actualQuantity = GetRestockQuantityAvailable(index, requestedQuantity);
+            if (actualQuantity <= 0) return 0;
+            long cost = (long)Wholesale[index] * actualQuantity;
+            return cost >= int.MaxValue ? int.MaxValue : (int)cost;
+        }
+
+        private bool Restock(int index, int quantity)
+        {
+            int actualQuantity = GetRestockQuantityAvailable(index, quantity);
+            if (actualQuantity <= 0) return false;
+            int cost = GetRestockCost(index, actualQuantity);
+            if (businessCash < cost) return false;
             businessCash -= cost;
-            expenses = Mathf.Min(2000000000, expenses + cost);
-            stock[index] = Mathf.Min(99, stock[index] + quantity);
+            expenses = (int)Math.Min(2000000000L, (long)expenses + cost);
+            stock[index] += actualQuantity;
             SaveAll();
+            return true;
         }
 
         private void BuyUpgrade()
@@ -382,13 +398,35 @@ namespace PakistanStreetRacing
             }
             GUILayout.Space(8f);
             GUILayout.Label("INVENTORY / STOCK CONTROL");
+            GUILayout.Label("Green = healthy stock | Amber = reorder soon | Red = out of stock");
             for (int i = 0; i < Items.Length; i++)
             {
+                int onHand = stock[i];
+                int suggested = Mathf.Max(0, 5 - onHand);
+                int unitCost = Wholesale[i];
+                string stockState = onHand == 0 ? "OUT OF STOCK" : onHand <= 2 ? "LOW STOCK" : "IN STOCK";
+                GUILayout.BeginVertical(GUI.skin.box);
+                GUILayout.Label(Items[i] + " | " + stockState);
+                GUILayout.Label("On hand: " + onHand + " | Sold: " + sold[i] + " | Wholesale/unit: Rs " + unitCost.ToString("N0"));
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(Items[i] + " | Stock " + stock[i] + " | Sold " + sold[i], GUILayout.Width(width - 150f));
-                if (GUILayout.Button("RESTOCK +1 (Rs " + Wholesale[i].ToString("N0") + ")", GUILayout.Width(130f)))
+                if (GUILayout.Button("BUY +1 | Rs " + GetRestockCost(i, 1).ToString("N0")))
                     Restock(i, 1);
+                if (GUILayout.Button("BUY +3 | Rs " + GetRestockCost(i, 3).ToString("N0")))
+                    Restock(i, 3);
+                if (GUILayout.Button("BUY +5 | Rs " + GetRestockCost(i, 5).ToString("N0")))
+                    Restock(i, 5);
                 GUILayout.EndHorizontal();
+                if (suggested > 0)
+                {
+                    int suggestedCost = GetRestockCost(i, suggested);
+                    GUILayout.Label("Suggested top-up to 5: +" + GetRestockQuantityAvailable(i, suggested) + " | Rs " + suggestedCost.ToString("N0"));
+                    if (GUILayout.Button("RESTOCK TO 5"))
+                        Restock(i, suggested);
+                    if (businessCash < suggestedCost)
+                        GUILayout.Label("Insufficient business cash for full top-up.");
+                }
+                else GUILayout.Label("Stock target reached.");
+                GUILayout.EndVertical();
             }
             GUILayout.Space(8f);
             if (upgradeLevel < 3)
