@@ -12,8 +12,8 @@ class MakkahAutoFullWorkshopFlowTests(unittest.TestCase):
     def test_npc_nameplates_use_real_line_breaks_not_visible_backslash_text(self):
         builder = source("Assets/Editor/PakistanMakkahAutoDecorationBuilder.cs")
         nameplate = source("Assets/Scripts/World/MakkahAutoNpcNameplate.cs")
-        self.assertIn(r'displayName + "\\nAge "', builder)
-        self.assertIn(r'baseLabel + "\\nWITH CUSTOMER"', nameplate)
+        self.assertIn(r'displayName + "\nAge "', builder)
+        self.assertIn(r'baseLabel + "\nWITH CUSTOMER"', nameplate)
         self.assertNotIn(r'\\\\nAge', builder)
         self.assertNotIn(r'\\\\nWITH CUSTOMER', nameplate)
 
