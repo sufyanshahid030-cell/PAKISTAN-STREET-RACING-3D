@@ -75,3 +75,8 @@ The candidate extent is published by the Paintmaps Sahiwal sample page (30.16590
 ## Metric edge lengths and routing audit
 
 Unity road graph exports now store a precomputed `lengthMeters` on every directed edge. This avoids repeatedly looking up endpoint coordinates during route search and makes the route cost explicit in the exported graph. The graph audit rejects non-finite, zero or negative supplied edge lengths. Legacy graph files without this field remain readable by the audit, which derives their edge cost from node coordinates. These lengths represent planar local-metre segment distance only; they do not account for traffic, turn penalties, elevation or travel time.
+
+
+## Unity runtime route safety
+
+The Unity runtime uses a binary min-heap for Dijkstra frontier selection and skips stale queue entries. Before building adjacency, it rejects null edges, empty endpoint IDs, unknown nodes, self-loops and invalid/non-positive edge costs. This prevents null dictionary-key exceptions and malformed directed edges from entering a route search. Automated source-contract tests cover the heap path and endpoint guards; Unity compilation and device play tests are still separate release gates.
