@@ -138,18 +138,23 @@ namespace PakistanStreetRacing
                     toolSpeed = 1.0f;
                     break;
             }
-            if (leftArm != null) leftArm.localRotation = leftRest * Quaternion.Euler(leftPose);
-            if (rightArm != null) rightArm.localRotation = rightRest * Quaternion.Euler(rightPose);
+            float poseBlend = 1f - Mathf.Exp(-8f * Time.deltaTime);
+            if (leftArm != null)
+                leftArm.localRotation = Quaternion.Slerp(leftArm.localRotation, leftRest * Quaternion.Euler(leftPose), poseBlend);
+            if (rightArm != null)
+                rightArm.localRotation = Quaternion.Slerp(rightArm.localRotation, rightRest * Quaternion.Euler(rightPose), poseBlend);
             if (upperBody != null)
             {
                 float lean = workStage == 2 ? 11f : workStage == 3 ? 2f : 6f;
-                upperBody.localRotation = bodyRest * Quaternion.Euler(lean + Mathf.Sin(phase * 0.5f) * 2f, 0f, Mathf.Sin(phase * 0.35f) * 2f);
+                Quaternion bodyPose = bodyRest * Quaternion.Euler(lean + Mathf.Sin(phase * 0.5f) * 2f, 0f, Mathf.Sin(phase * 0.35f) * 2f);
+                upperBody.localRotation = Quaternion.Slerp(upperBody.localRotation, bodyPose, poseBlend);
             }
             for (int i = 0; i < handTools.Length; i++)
             {
                 if (handTools[i] == null) continue;
                 float toolTwist = Mathf.Sin(phase * toolSpeed) * (workStage == 3 ? 12f : 34f);
-                handTools[i].transform.localRotation = toolRest[i] * Quaternion.Euler(toolTwist, 0f, Mathf.Cos(phase * toolSpeed) * 7f);
+                Quaternion toolPose = toolRest[i] * Quaternion.Euler(toolTwist, 0f, Mathf.Cos(phase * toolSpeed) * 7f);
+                handTools[i].transform.localRotation = Quaternion.Slerp(handTools[i].transform.localRotation, toolPose, poseBlend);
             }
         }
     }
